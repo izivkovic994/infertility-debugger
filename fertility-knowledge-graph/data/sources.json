@@ -1,0 +1,261 @@
+{
+  "registry_version": "1.0.0",
+  "policy_source": "../specs/source-policy.md",
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "title": "WHO guideline for the prevention, diagnosis and treatment of infertility: summary of recommendations (2025)",
+      "organizations": [
+        "World Health Organization"
+      ],
+      "publication_year": 2025,
+      "publication_date": null,
+      "source_version": "Summary of recommendations",
+      "approved_material": "Summary of recommendations",
+      "edition": null,
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.who.int/publications/i/item/B09599",
+      "primary_coverage": "Global recommendations on infertility diagnosis and treatment.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-001/SRC-001_WHO_Infertility_Guideline_Summary_2025.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-002",
+      "title": "Fertility problems: assessment and treatment",
+      "organizations": [
+        "National Institute for Health and Care Excellence"
+      ],
+      "publication_year": 2026,
+      "publication_date": null,
+      "source_version": "Guideline NG257",
+      "edition": null,
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.nice.org.uk/guidance/NG257",
+      "primary_coverage": "Investigation procedures, diagnostic assessment, and recommended investigation order.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-002/SRC-002_NICE_NG257_Fertility_Problems_2026.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-003",
+      "title": "Fertility evaluation of infertile women: a committee opinion",
+      "organizations": [
+        "American Society for Reproductive Medicine"
+      ],
+      "publication_year": 2026,
+      "publication_date": "2026-10-01",
+      "source_version": "2026 committee opinion",
+      "edition": null,
+      "doi": "10.1016/j.fertnstert.2026.08.686",
+      "doi_url": "https://doi.org/10.1016/j.fertnstert.2026.08.686",
+      "pmid": null,
+      "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/",
+      "primary_coverage": "Female fertility evaluation and indications for investigation.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-003/SRC-003_ASRM_Fertility_Evaluation_Women_2026.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-004",
+      "title": "Diagnosis and treatment of infertility in men",
+      "organizations": [
+        "American Urological Association",
+        "American Society for Reproductive Medicine"
+      ],
+      "publication_year": 2020,
+      "publication_date": null,
+      "source_version": "Original publication 2020; amended 2024",
+      "edition": null,
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.auanet.org/guidelines-and-quality/guidelines/male-infertility",
+      "primary_coverage": "Male infertility assessment and diagnostic evaluation.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-004/SRC-004_AUA_ASRM_Male_Infertility_Guideline_2024.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-005",
+      "title": "WHO laboratory manual for the examination and processing of human semen",
+      "organizations": [
+        "World Health Organization"
+      ],
+      "publication_year": 2021,
+      "publication_date": null,
+      "source_version": "Sixth edition",
+      "edition": "6th edition",
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.who.int/publications/i/item/9789240030787",
+      "primary_coverage": "Semen analysis, laboratory procedures, and interpretation.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-005/SRC-005_WHO_Semen_Laboratory_Manual_6th_Edition_2021.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-006",
+      "title": "ESHRE evidence-based guideline on unexplained infertility",
+      "organizations": [
+        "European Society of Human Reproduction and Embryology"
+      ],
+      "publication_year": 2023,
+      "publication_date": null,
+      "source_version": "2023 ESHRE guideline",
+      "edition": null,
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.eshre.eu/guideline/UI",
+      "primary_coverage": "Required basic investigations and conditions for classifying infertility as unexplained.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-006/SRC-006_ESHRE_Unexplained_Infertility_Guideline_2023.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-007",
+      "title": "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
+      "organizations": [
+        "International PCOS Guideline"
+      ],
+      "publication_year": 2023,
+      "publication_date": null,
+      "source_version": "2023 International Evidence-based Guideline recommendations paper",
+      "edition": null,
+      "doi": "10.1093/humrep/dead156",
+      "doi_url": "https://doi.org/10.1093/humrep/dead156",
+      "pmid": null,
+      "url": "https://doi.org/10.1093/humrep/dead156",
+      "primary_coverage": "PCOS diagnostic criteria, diagnostic features, and exclusion of alternative causes.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-007/SRC-007_International_PCOS_Guideline_2023.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-008",
+      "title": "ESHRE guideline: Endometriosis",
+      "organizations": [
+        "European Society of Human Reproduction and Embryology"
+      ],
+      "publication_year": 2022,
+      "publication_date": null,
+      "source_version": "2022 ESHRE guideline",
+      "edition": null,
+      "doi": null,
+      "doi_url": null,
+      "pmid": null,
+      "url": "https://www.eshre.eu/Guideline/Endometriosis",
+      "primary_coverage": "Endometriosis diagnosis, imaging, and surgical assessment.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-008/SRC-008_ESHRE_Endometriosis_Guideline_2022.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-009",
+      "title": "Evidence-based guideline: premature ovarian insufficiency",
+      "organizations": [
+        "European Society of Human Reproduction and Embryology"
+      ],
+      "publication_year": 2024,
+      "publication_date": null,
+      "source_version": "2024 evidence-based guideline",
+      "edition": null,
+      "doi": "10.1093/hropen/hoae065",
+      "doi_url": "https://doi.org/10.1093/hropen/hoae065",
+      "pmid": null,
+      "url": "https://doi.org/10.1093/hropen/hoae065",
+      "primary_coverage": "Premature ovarian insufficiency, diagnostic criteria, and causes.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-009/SRC-009_ESHRE_Premature_Ovarian_Insufficiency_2024.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-010",
+      "title": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+      "organizations": [
+        "Endocrine Society"
+      ],
+      "publication_year": 2017,
+      "publication_date": null,
+      "source_version": "2017 Endocrine Society Clinical Practice Guideline",
+      "edition": null,
+      "doi": "10.1210/jc.2017-00131",
+      "doi_url": "https://doi.org/10.1210/jc.2017-00131",
+      "pmid": null,
+      "url": "https://doi.org/10.1210/jc.2017-00131",
+      "primary_coverage": "Functional hypothalamic amenorrhea, hypothalamic mechanisms, and associated factors.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-010/SRC-010_Endocrine_Society_Hypothalamic_Amenorrhea_2017.pdf"
+        ]
+      }
+    },
+    {
+      "source_id": "SRC-011",
+      "title": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+      "organizations": [
+        "Endocrine Society"
+      ],
+      "publication_year": 2011,
+      "publication_date": null,
+      "source_version": "2011 Endocrine Society Clinical Practice Guideline",
+      "edition": null,
+      "doi": "10.1210/jc.2010-1692",
+      "doi_url": "https://doi.org/10.1210/jc.2010-1692",
+      "pmid": null,
+      "url": "https://doi.org/10.1210/jc.2010-1692",
+      "primary_coverage": "Hyperprolactinemia, potential causes, diagnostic evaluation, and associated reproductive effects.",
+      "approval_status": "APPROVED",
+      "source_material_availability": {
+        "status": "AVAILABLE_LOCALLY",
+        "local_locations": [
+          "data/source-documents/SRC-011/SRC-011_Endocrine_Society_Hyperprolactinemia_2011.pdf"
+        ]
+      }
+    }
+  ]
+}

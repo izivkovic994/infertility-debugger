@@ -1,0 +1,19 @@
+# IntelliJ / IDE files
+.idea/
+*.iml
+
+# Java / Spring Boot (Maven & Gradle)
+target/
+build/
+.gradle/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# OS & Secrets / local AI configs
+.DS_Store
+Thumbs.db
+.env
+*.local

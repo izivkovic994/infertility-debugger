@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infertility Debugger Built on a Cause Graph</title>
+<style>
+:root { color-scheme: light; --ink:#1b1b1a; --quiet:#5c5b57; --rule:#dcdad3; --tint:#f5f4f0; --link:#1f5fb4; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink);
+font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 48px 28px 80px; }
+.eyebrow { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); margin: 0 0 10px; }
+.eyebrow.confidential { color: #a3361f; font-weight: 600; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 18px; letter-spacing: -.01em; }
+h2 { font-size: 21px; line-height: 1.3; margin: 40px 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); }
+h3 { font-size: 17px; margin: 28px 0 8px; }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 4px 0; }
+li > p { margin: 0 0 6px; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; overflow-wrap: anywhere; }
+strong { font-weight: 650; }
+code { font: 13.5px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; margin: 8px auto; }
+figure { margin: 22px 0; }
+figcaption { font-size: 13px; color: var(--quiet); text-align: center; margin-top: 6px; }
+.table-wrap { overflow-x: auto; margin: 6px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 650; background: var(--tint); border-bottom: 1px solid #c9c6bc; }
+tbody tr:last-child td { border-bottom: none; }
+footer { margin-top: 56px; font-size: 12.5px; color: var(--quiet); }
+@media (max-width: 600px) { main { padding: 28px 18px 60px; } h1 { font-size: 25px; } table { font-size: 13.5px; } }
+@media print {
+body { font-size: 11pt; }
+main { max-width: none; padding: 0; }
+h2 { break-after: avoid; }
+table, figure, img, tr { break-inside: avoid; }
+a { color: inherit; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('main table').forEach(t => {
+    const w = document.createElement('div'); w.className = 'table-wrap';
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+});
+</script>
+</head>
+<body>
+<main>
+<p class="eyebrow">Take-home exam · Candidate brief</p>
+<h1 id="infertility-debugger-built-on-a-cause-graph">Infertility
+Debugger Built on a Cause Graph</h1>
+<p>Design a tool that helps doctors find out why a couple cannot
+conceive, then build a small working version of it as an app. The tool
+ranks the
+possible causes, explains each one, and tells the doctor what to check
+next.</p>
+<h2 id="how-to-work">How to work</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What to hand in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Part 1 — Design</td>
+<td>A design document of at most 1,800 words, with one diagram of the graph&#39;s structure</td>
+</tr>
+<tr class="even">
+<td>Part 2 — Hands-on</td>
+<td>An app that runs on your laptop, the graph as a data file, code with
+a README that starts the app and reproduces your results, the app&#39;s
+output for each vignette, one figure, and a write-up of at most 900 words</td>
+</tr>
+<tr class="odd">
+<td>Review session</td>
+<td>60 minutes, after you hand in: nothing extra; see below</td>
+</tr>
+</tbody>
+</table>
+<p>In the review you run a vignette in your app, and we trace what it shows back to your graph and code and open the sources of three of your edges together. We then change a few findings in your app and bring one more vignette you have not seen, and you talk us through what the app shows. No further preparation is needed.</p>
+<h2 id="practical">Practical</h2>
+<p>Submit a private repository link or archive through the link in your
+invitation: a README with the run command, code, outputs, write-up, and the tools you used, AI assistants included. If you used an AI assistant, add a note of at most 250 words: what it got wrong, and how you found out. Word limits do not count figures, captions, tables of numbers or references. A CPU laptop is enough; no
+GPU or paid service is needed. If you do not finish, note where you
+stopped: a clear partial answer is better than a rushed complete one. If
+a source or account still blocks you after 15 minutes, use the supplied
+source packet instead and say so. Questions go to the interviewer named
+in your invitation; answers reach you within one working day, and
+clarifications go to every candidate. Ask privately for an accessible
+format, more calendar time, or an equivalent assessment based on
+existing work. The invitation states the fee, which is paid on hand-in
+whatever the outcome, the deadline, and when your submission is
+deleted.</p>
+<h2 id="scenario">Scenario</h2>
+<p>A network of fertility clinics wants a tool that helps doctors work
+out why a couple has not conceived. Infertility is commonly defined as
+no pregnancy after 12 months of regular unprotected intercourse.
+Evaluation can start earlier: ASRM starts it at 6 months from age 35,
+and sooner for known risks; NICE refers from age 36.</p>
+<p>The doctor enters what is known about the couple: history,
+examination, hormone results, imaging and semen analysis, usually
+incomplete. The tool should work like a debugger:</p>
+<ul>
+<li>It shows the possible causes that fit what is known, ranked, with
+the chain of reasoning behind each.</li>
+<li>It says what to check next and why, so the doctor can rule causes in
+or out with as few tests as possible.</li>
+<li>It points to the guidelines and papers behind every step.</li>
+</ul>
+<p>Hint: build the tool on a dependency graph of possible causes,
+organised by organ system and by the ovarian cycle, and collected from
+the supplied sources and any literature you add.</p>
+<p>Constraints:</p>
+<ul>
+<li>The tool supports the doctor&#39;s decision; the doctor makes it.</li>
+<li>Tests differ in cost, invasiveness and timing. Some blood tests are
+only valid on certain days of the cycle, and some tests need
+surgery.</li>
+<li>There is no patient data. The hands-on part uses the seven vignettes below, which we also supply as a structured file, with each lab result as a value, a unit and the lab&#39;s reference range.</li>
+</ul>
+<h2 id="part-1--design">Part 1 — Design</h2>
+<p>Answer three questions in at most 1,800 words, with one diagram of the graph&#39;s structure. State your assumptions: we care more about your
+reasoning than about completeness.</p>
+<ol type="1">
+<li>The cause graph. What are the nodes and what do the edges mean? How
+do organ systems and the ovarian cycle appear in it? How do you build it
+from the literature, and how do you keep it correct and current?</li>
+<li>The debugging loop. A doctor enters a couple&#39;s findings. How does
+the tool rank the possible causes, choose the next test, and explain
+both? Walk through one of the vignettes.</li>
+<li>Validation and safety. How do you show that the rankings and
+suggestions are right, and how does the doctor see when the tool is out
+of its depth?</li>
+</ol>
+<h2 id="part-2--hands-on">Part 2 — Hands-on</h2>
+<p>Build a working slice of the tool as an app and run it on the seven
+vignettes below. The app is a required deliverable, not an extra.</p>
+<ol type="1">
+<li>Build the graph as a data file: JSON, YAML or CSV, with 25 to 50 typed edges. Cover the hormonal axis in depth: hypothalamus, pituitary,
+thyroid, adrenal glands, ovary and weight. Cover the other causes well
+enough to discuss every vignette. Cite every edge to a passage you have
+opened, either in the source packet by recommendation number or by DOI
+or PubMed ID with a locator, and state its conditions. IDs from HPO or
+MONDO are a plus, not required.</li>
+<li>Build the debugger as an app. A doctor loads a vignette or enters a couple&#39;s findings, and the app shows the possible causes, ranked and provisional, with the findings for and against each, the missing information, and the next action or parallel actions, each with a cited reason. When the doctor adds or changes a finding, the ranking and the next actions update, and each step links to its edge and source. Lab results go in as values with units, as a clinic reports them, and are judged against the reference range. The app starts with one command from your README and runs on a CPU laptop with no hosted service. We start it on a clean Mac or Linux laptop with a current Chrome, Firefox or Safari: the README names everything to install, and the hand-in holds no virtual environment or other files tied to your machine. A plain local web page or desktop window is enough; it needs no polish, but a doctor must be able to use it without reading your code.</li>
+<li>Run the app on all seven vignettes and save each result, so it can
+be read without the app.</li>
+<li>Draw the graph, or its hormonal part, as one figure.</li>
+<li>In the write-up, explain how you built the graph and how the ranking
+and the choice of next action work. Say where the tool is wrong or
+unsure on the vignettes.</li>
+</ol>
+<p>No text mining, training or calibrated probabilities are needed; an explained score is enough.</p>
+<p>Hand in: the app, the graph file, code with a README that starts the
+app and reproduces the outputs, the output for each vignette, the figure, and a write-up of at most 900 words.</p>
+<h2 id="patient-vignettes">Patient vignettes</h2>
+<p>All seven couples are invented and their histories incomplete: a
+finding not stated is unknown, not normal. Each row gives the woman&#39;s
+history, what is known about her partner, and the results so far.</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>History</th>
+<th>Results so far</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>29 years old, trying for 14 months. Periods every 35 to 60 days;
+acne and excess hair growth; BMI 31. Partner&#39;s semen analysis
+normal.</td>
+<td>Transvaginal ultrasound: polycystic ovarian morphology in both
+ovaries. Total testosterone raised. No other blood tests yet.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>24, trying for 12 months. No period for 8 months; runs about 70 km a
+week; BMI 18. Partner&#39;s semen analysis normal.</td>
+<td>Pregnancy test negative. LH, FSH and estradiol low. Prolactin and
+TSH normal.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>32, trying for 18 months. Irregular periods for a year; milky nipple
+discharge; tired, gaining weight, often feels cold. Partner&#39;s semen
+analysis normal.</td>
+<td>Prolactin mildly raised. No other blood tests yet.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>38, trying for 7 months. Regular cycles, shortened from 29 to 24
+days over two years. Partner not yet tested.</td>
+<td>AMH low for her age. FSH raised on cycle day 3. Antral follicle
+count 4.</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>31, trying for 2 years. Regular 28-day cycles. Treated for chlamydia
+at 22; ectopic pregnancy at 27. Partner&#39;s semen analysis normal.</td>
+<td>Mid-luteal progesterone confirms ovulation.</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>34, trying for 15 months. Regular 28-day cycles; heavy periods for 2
+years. Partner&#39;s semen analysis normal.</td>
+<td>Mid-luteal progesterone confirms ovulation. Tubes open on
+hysterosalpingography. Transvaginal ultrasound: a 3 cm fibroid bulging
+into the uterine cavity.</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>33, trying for 16 months. Regular cycles; severe period pain and
+deep pain during intercourse. Partner not yet tested.</td>
+<td>Mid-luteal progesterone confirms ovulation. AMH normal. Tubes open
+on contrast ultrasound (HyCoSy).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources">Sources</h2>
+<p>We supply a source packet: the guideline passages the vignettes turn
+on, with their recommendation numbers. It is enough for the hands-on
+part; you need not read whole guidelines. Guidelines sometimes disagree;
+say which one each edge follows.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.who.int/publications/i/item/B09599">WHO
+guideline for the prevention, diagnosis and treatment of
+infertility</a>, summary of recommendations (2025)</td>
+<td>Global recommendations on diagnosis and treatment</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.nice.org.uk/guidance/NG257">NICE NG257:
+Fertility problems, assessment and treatment</a> (2026)</td>
+<td>Which investigations to offer, and in what order</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/">ASRM:
+Fertility evaluation of infertile women</a> (2026)</td>
+<td>Evaluation of the woman, and when to start</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.auanet.org/guidelines-and-quality/guidelines/male-infertility">AUA/ASRM:
+Diagnosis and treatment of infertility in men</a> (2020, amended
+2024)</td>
+<td>Evaluation of the man</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.who.int/publications/i/item/9789240030787">WHO
+laboratory manual for the examination of human semen</a> (6th edition,
+2021)</td>
+<td>Semen analysis</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.eshre.eu/guideline/UI">ESHRE: Unexplained
+infertility</a> (2023)</td>
+<td>The basic work-up needed before infertility is called
+unexplained</td>
+</tr>
+<tr class="odd">
+<td><a href="https://doi.org/10.1093/humrep/dead156">International PCOS
+guideline</a> (2023)</td>
+<td>Diagnosis of polycystic ovary syndrome, and what to exclude
+first</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.eshre.eu/Guideline/Endometriosis">ESHRE:
+Endometriosis</a> (2022)</td>
+<td>Diagnosis by imaging and by surgery</td>
+</tr>
+<tr class="odd">
+<td><a href="https://doi.org/10.1093/hropen/hoae065">ESHRE: Premature
+ovarian insufficiency</a> (2024)</td>
+<td>Diagnosis and causes</td>
+</tr>
+<tr class="even">
+<td><a href="https://doi.org/10.1210/jc.2017-00131">Endocrine Society:
+Functional hypothalamic amenorrhea</a> (2017)</td>
+<td>Hypothalamic causes of missed periods</td>
+</tr>
+<tr class="odd">
+<td><a href="https://doi.org/10.1210/jc.2010-1692">Endocrine Society:
+Hyperprolactinemia</a> (2011)</td>
+<td>Causes and work-up of raised prolactin</td>
+</tr>
+</tbody>
+</table>
+<p>Optional: <a href="https://hpo.jax.org">HPO</a> and <a href="https://mondo.monarchinitiative.org">MONDO</a> for term IDs; <a href="https://lhncbc.nlm.nih.gov/ii/tools/SemRep_SemMedDB_SKR/SemMedDB_download.html">SemMedDB</a>
+only if you already have it (final 2024 release, UMLS account, tables of
+several gigabytes). Its extraction is noisy: every edge still needs a
+passage you have read.</p>
+</main>
+</body>
+</html>

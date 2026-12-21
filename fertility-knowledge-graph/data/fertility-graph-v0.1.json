@@ -1,0 +1,268 @@
+{
+  "graph_id": "fertility-knowledge-graph",
+  "version": "0.1.0",
+  "status": "initial_evidence-backed_batch",
+  "description": "Initial evidence-backed FHA evaluation and energy-balance batch. This is not yet the complete physiological HPO-axis pathway or the final 25–50-edge graph.",
+  "sources": [
+    {
+      "source_id": "ES_FHA_2017",
+      "title": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+      "organization": "Endocrine Society",
+      "year": 2017,
+      "doi": "10.1210/jc.2017-00131",
+      "url": "https://www.endocrine.org/clinical-practice-guidelines/hypothalamic-amenorrhea",
+      "opened_locator": "Summary of Recommendations 1.1–1.2, 2.1, 2.4 and 3.2; Essential Points"
+    },
+    {
+      "source_id": "ASRM_FERTILITY_2026",
+      "title": "Fertility evaluation of infertile women: a committee opinion",
+      "organization": "American Society for Reproductive Medicine",
+      "year": 2026,
+      "doi": "10.1016/j.fertnstert.2026.08.686",
+      "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/",
+      "opened_locator": "Ovulatory Function: Luteal Progesterone and Ovulation Predictor Kits"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "energy_imbalance",
+      "label": "Energy imbalance",
+      "type": "physiological_state"
+    },
+    {
+      "id": "hpo_axis_function",
+      "label": "Hypothalamic–pituitary–ovarian (HPO) axis function",
+      "type": "physiological_process"
+    },
+    {
+      "id": "organic_or_anatomic_pathology",
+      "label": "Organic or anatomic causes of amenorrhea",
+      "type": "differential_diagnosis"
+    },
+    {
+      "id": "hypothalamus",
+      "label": "Hypothalamus",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "gnrh",
+      "label": "Gonadotropin-releasing hormone (GnRH)",
+      "type": "hormone"
+    },
+    {
+      "id": "pituitary_gland",
+      "label": "Pituitary gland",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "gonadotropins",
+      "label": "Gonadotropins (LH and FSH)",
+      "type": "hormone_group"
+    },
+    {
+      "id": "ovary",
+      "label": "Ovary",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "estradiol",
+      "label": "Estradiol",
+      "type": "hormone"
+    },
+    {
+      "id": "progesterone",
+      "label": "Progesterone",
+      "type": "hormone"
+    },
+    {
+      "id": "ovulation",
+      "label": "Ovulation",
+      "type": "physiological_event"
+    },
+    {
+      "id": "functional_hypothalamic_amenorrhea",
+      "label": "Functional hypothalamic amenorrhea (FHA)",
+      "type": "condition"
+    },
+    {
+      "id": "diet_exercise_weight_history",
+      "label": "Diet, exercise and weight history",
+      "type": "clinical_assessment"
+    },
+    {
+      "id": "body_weight_bmi",
+      "label": "Body weight and body mass index (BMI)",
+      "type": "clinical_finding"
+    },
+    {
+      "id": "prolonged_cycle_or_amenorrhea",
+      "label": "Prolonged menstrual cycles or amenorrhea",
+      "type": "clinical_finding"
+    },
+    {
+      "id": "fha_endocrine_panel",
+      "label": "FHA endocrine assessment panel",
+      "type": "investigation"
+    },
+    {
+      "id": "pcos",
+      "label": "Polycystic ovary syndrome (PCOS)",
+      "type": "condition"
+    },
+    {
+      "id": "androgen_excess",
+      "label": "Androgen excess",
+      "type": "clinical_finding"
+    },
+    {
+      "id": "polycystic_ovarian_morphology",
+      "label": "Polycystic ovarian morphology (PCOM)",
+      "type": "imaging_finding"
+    },
+    {
+      "id": "thyroid_gland",
+      "label": "Thyroid gland",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "thyroid_dysfunction",
+      "label": "Thyroid dysfunction",
+      "type": "condition"
+    },
+    {
+      "id": "prolactin",
+      "label": "Prolactin",
+      "type": "hormone"
+    },
+    {
+      "id": "hyperprolactinemia",
+      "label": "Hyperprolactinemia",
+      "type": "condition"
+    },
+    {
+      "id": "adrenal_glands",
+      "label": "Adrenal glands",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "adrenal_androgen_excess",
+      "label": "Adrenal androgen excess",
+      "type": "condition"
+    },
+    {
+      "id": "diminished_ovarian_reserve",
+      "label": "Diminished ovarian reserve",
+      "type": "clinical_finding"
+    },
+    {
+      "id": "ovarian_reserve_testing",
+      "label": "Ovarian reserve assessment (AMH, AFC, FSH and estradiol)",
+      "type": "investigation"
+    },
+    {
+      "id": "uterus",
+      "label": "Uterus",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "submucosal_leiomyoma",
+      "label": "Submucosal uterine fibroid (leiomyoma)",
+      "type": "condition"
+    },
+    {
+      "id": "fallopian_tubes",
+      "label": "Fallopian tubes",
+      "type": "anatomical_structure"
+    },
+    {
+      "id": "tubal_patency_testing",
+      "label": "Tubal patency assessment (HSG or HyCoSy)",
+      "type": "investigation"
+    },
+    {
+      "id": "tubal_factor_infertility",
+      "label": "Tubal factor infertility",
+      "type": "condition"
+    },
+    {
+      "id": "endometriosis",
+      "label": "Endometriosis",
+      "type": "condition"
+    },
+    {
+      "id": "semen_analysis",
+      "label": "Semen analysis",
+      "type": "investigation"
+    },
+    {
+      "id": "male_factor_infertility",
+      "label": "Male factor infertility",
+      "type": "condition"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E001",
+      "source": "energy_imbalance",
+      "target": "hpo_axis_function",
+      "type": "impairs_or_disrupts",
+      "description": "In adolescents and women with FHA, correcting energy imbalance is recommended to improve HPO-axis function.",
+      "conditions": [
+        "Applies to patients with FHA.",
+        "Correction may require increased caloric consumption, improved nutrition and/or reduced exercise; weight gain is often required."
+      ],
+      "evidence": {
+        "source_id": "ES_FHA_2017",
+        "locator": "Summary of Recommendations, section 3.2",
+        "recommendation": "3.2"
+      }
+    },
+    {
+      "id": "E002",
+      "source": "prolonged_cycle_or_amenorrhea",
+      "target": "functional_hypothalamic_amenorrhea",
+      "type": "triggers_evaluation_for",
+      "description": "Persistent cycle intervals longer than 45 days and/or amenorrhea for 3 months or more should prompt evaluation for FHA.",
+      "conditions": [
+        "This is an evaluation trigger, not a diagnostic criterion sufficient by itself."
+      ],
+      "evidence": {
+        "source_id": "ES_FHA_2017",
+        "locator": "Summary of Recommendations, section 1.2",
+        "recommendation": "1.2"
+      }
+    },
+    {
+      "id": "E003",
+      "source": "functional_hypothalamic_amenorrhea",
+      "target": "diet_exercise_weight_history",
+      "type": "requires_assessment_of",
+      "description": "When FHA is suspected, obtain a detailed history including diet, eating disorders, exercise, athletic training and weight fluctuations.",
+      "conditions": [
+        "Applies during evaluation of suspected FHA.",
+        "This is a recommended history-taking action, not proof that any one factor caused the amenorrhea."
+      ],
+      "evidence": {
+        "source_id": "ES_FHA_2017",
+        "locator": "Summary of Recommendations, section 2.1",
+        "recommendation": "2.1"
+      }
+    },
+    {
+      "id": "E004",
+      "source": "functional_hypothalamic_amenorrhea",
+      "target": "fha_endocrine_panel",
+      "type": "prompts_investigation",
+      "description": "Initial endocrine evaluation for FHA includes TSH, free T4, prolactin, LH, FSH, estradiol and AMH.",
+      "conditions": [
+        "Applies as part of the initial endocrine evaluation for FHA.",
+        "Add total testosterone and DHEA-S when clinical hyperandrogenism is present; add 8 AM 17-hydroxyprogesterone when late-onset CAH is suspected."
+      ],
+      "evidence": {
+        "source_id": "ES_FHA_2017",
+        "locator": "Summary of Recommendations, section 2.4",
+        "recommendation": "2.4"
+      }
+    }
+  ]
+}

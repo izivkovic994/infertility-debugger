@@ -1,0 +1,302 @@
+[
+  {
+    "id": "HYPOTHALAMUS",
+    "name": "Hypothalamus",
+    "type": "anatomy",
+    "description": "Hypothalamic structure in the specified reproductive hormonal scope."
+  },
+  {
+    "id": "PITUITARY_GLAND",
+    "name": "Pituitary gland",
+    "type": "anatomy",
+    "description": "Pituitary structure in the hormonal-axis and prolactin scope."
+  },
+  {
+    "id": "OVARY",
+    "name": "Ovary",
+    "type": "anatomy",
+    "description": "Ovarian structure for function, morphology, reserve assessment, and POI coverage."
+  },
+  {
+    "id": "FALLOPIAN_TUBES",
+    "name": "Fallopian tubes",
+    "type": "anatomy",
+    "description": "Tubal structure for patency and tubal-factor assessment."
+  },
+  {
+    "id": "OVARIAN_FUNCTION",
+    "name": "Ovarian function",
+    "type": "physiology",
+    "description": "Ovarian activity concept, kept distinct from reserve assessment and ovulation."
+  },
+  {
+    "id": "OVULATION",
+    "name": "Ovulation",
+    "type": "physiology",
+    "description": "Reproductive process assessed in several cases; not synonymous with menstrual regularity."
+  },
+  {
+    "id": "ENERGY_IMBALANCE",
+    "name": "Energy imbalance",
+    "type": "physiology",
+    "description": "Proposed mechanism concept in the FHA/energy-availability scope; not reducible to BMI alone."
+  },
+  {
+    "id": "HPA_AXIS_ACTIVATION",
+    "name": "HPA-axis activation",
+    "type": "physiology",
+    "description": "FHA-scoped concept for the SRC-010-described association between HPA-axis activation and reduced GnRH drive; not a general HPA-axis physiology model or a standalone diagnosis."
+  },
+  {
+    "id": "GNRH",
+    "name": "Gonadotropin-releasing hormone (GnRH)",
+    "type": "hormone",
+    "description": "Named hypothalamic-pituitary signalling concept."
+  },
+  {
+    "id": "LH",
+    "name": "Luteinizing hormone (LH)",
+    "type": "hormone",
+    "description": "Gonadotropin concept kept separate from FSH."
+  },
+  {
+    "id": "FSH",
+    "name": "Follicle-stimulating hormone (FSH)",
+    "type": "hormone",
+    "description": "Gonadotropin concept kept separate from LH and ovarian-reserve diagnoses."
+  },
+  {
+    "id": "ESTRADIOL",
+    "name": "Estradiol",
+    "type": "hormone",
+    "description": "Hormone concept relevant to the FHA and POI scope."
+  },
+  {
+    "id": "AMH",
+    "name": "Anti-Müllerian hormone (AMH)",
+    "type": "hormone",
+    "description": "Analyte kept distinct from ovarian-reserve interpretation and PCOS diagnosis."
+  },
+  {
+    "id": "PROLACTIN",
+    "name": "Prolactin",
+    "type": "hormone",
+    "description": "Analyte kept distinct from an elevated result, hyperprolactinemia, and identification of a cause."
+  },
+  {
+    "id": "TSH",
+    "name": "Thyroid-stimulating hormone (TSH)",
+    "type": "hormone",
+    "description": "Analyte present in the vignette and thyroid-related scope; other thyroid test details remain part of the assessment/input data."
+  },
+  {
+    "id": "TESTOSTERONE",
+    "name": "Testosterone",
+    "type": "hormone",
+    "description": "Analyte relevant to the reported biochemical androgen finding."
+  },
+  {
+    "id": "MENSTRUAL_PATTERN",
+    "name": "Menstrual pattern",
+    "type": "finding",
+    "description": "Observation category for reported cycle regularity, duration, amenorrhea, or bleeding pattern; each patient's actual pattern and value remains distinct data and must not be collapsed during interpretation."
+  },
+  {
+    "id": "OVULATORY_DYSFUNCTION",
+    "name": "Ovulatory dysfunction",
+    "type": "finding",
+    "description": "Diagnostic/evaluation finding kept distinct from menstrual pattern and from the physiological process of ovulation."
+  },
+  {
+    "id": "CLINICAL_HYPERANDROGENISM",
+    "name": "Clinical hyperandrogenism",
+    "type": "finding",
+    "description": "Clinical diagnostic feature. Hirsutism and acne remain distinct patient-data details; acne in isolation must not be treated as equivalent to the feature."
+  },
+  {
+    "id": "BIOCHEMICAL_HYPERANDROGENISM",
+    "name": "Biochemical hyperandrogenism",
+    "type": "finding",
+    "description": "Lab-derived feature kept distinct from clinical hyperandrogenism and from the testosterone analyte."
+  },
+  {
+    "id": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
+    "name": "Polycystic ovarian morphology (PCOM)",
+    "type": "finding",
+    "description": "Imaging finding, distinct from PCOS."
+  },
+  {
+    "id": "ELEVATED_PROLACTIN",
+    "name": "Elevated prolactin",
+    "type": "finding",
+    "description": "Abnormal result, distinct from prolactin as an analyte, hyperprolactinemia as a condition, and its cause."
+  },
+  {
+    "id": "GALACTORRHEA",
+    "name": "Galactorrhea",
+    "type": "finding",
+    "description": "Reported symptom relevant to the hyperprolactinemia vignette."
+  },
+  {
+    "id": "DYSMENORRHEA",
+    "name": "Dysmenorrhea",
+    "type": "finding",
+    "description": "Painful menstruation, represented as a patient finding that may prompt consideration of endometriosis but is not diagnostic."
+  },
+  {
+    "id": "DEEP_DYSPAREUNIA",
+    "name": "Deep dyspareunia",
+    "type": "finding",
+    "description": "Deep pain with intercourse, represented as a patient finding that may prompt consideration of endometriosis but is not diagnostic."
+  },
+  {
+    "id": "BODY_WEIGHT_CONTEXT",
+    "name": "Body-weight context",
+    "type": "finding",
+    "description": "Contextual patient information including BMI and weight history; neither item is a diagnosis or a complete physiological mechanism."
+  },
+  {
+    "id": "ENERGY_AVAILABILITY_CONTEXT",
+    "name": "Energy-availability context",
+    "type": "finding",
+    "description": "Patient-history context for reported dietary intake and exercise/training load; distinct from the proposed physiological mechanism ENERGY_IMBALANCE."
+  },
+  {
+    "id": "UTERINE_STRUCTURAL_FINDING",
+    "name": "Uterine structural finding",
+    "type": "finding",
+    "description": "Structural observation category for the reported fibroid and its cavity relationship. The exact lesion and location remain patient-data details; no subtype or causal effect is implied."
+  },
+  {
+    "id": "PCOS",
+    "name": "Polycystic ovary syndrome (PCOS)",
+    "type": "diagnosis",
+    "description": "Diagnosis distinct from PCOM and from individual clinical or biochemical features."
+  },
+  {
+    "id": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
+    "name": "Functional hypothalamic amenorrhea (FHA)",
+    "type": "diagnosis",
+    "description": "Diagnosis distinct from amenorrhea, BMI, exercise history, and compatible laboratory findings."
+  },
+  {
+    "id": "THYROID_DYSFUNCTION",
+    "name": "Thyroid dysfunction",
+    "type": "condition",
+    "description": "Differential condition; nonspecific symptoms alone do not establish it."
+  },
+  {
+    "id": "HYPERPROLACTINEMIA",
+    "name": "Hyperprolactinemia",
+    "type": "condition",
+    "description": "Condition distinct from the prolactin analyte, elevated result, and specific cause."
+  },
+  {
+    "id": "DRUG_INDUCED_HYPERPROLACTINEMIA",
+    "name": "Drug-induced hyperprolactinemia",
+    "type": "condition",
+    "description": "Source-named possible cause category, distinct from hyperprolactinemia as a finding/condition and from a specific medication history."
+  },
+  {
+    "id": "RENAL_FAILURE",
+    "name": "Renal failure",
+    "type": "condition",
+    "description": "Source-named condition considered in the differential evaluation of elevated prolactin; no patient-specific disease is presumed."
+  },
+  {
+    "id": "PROLACTINOMA",
+    "name": "Prolactinoma",
+    "type": "condition",
+    "description": "Specific possible diagnosis kept distinct so that elevated prolactin does not imply it automatically."
+  },
+  {
+    "id": "CONGENITAL_ADRENAL_HYPERPLASIA",
+    "name": "Congenital adrenal hyperplasia",
+    "type": "condition",
+    "description": "Named alternative cause in the source-supported androgen-excess differential; no subtype or diagnostic criteria are implied by this node."
+  },
+  {
+    "id": "DIMINISHED_OVARIAN_RESERVE",
+    "name": "Diminished ovarian reserve",
+    "type": "condition",
+    "description": "Reserve-related clinical concept distinct from ovarian-reserve measurements and POI."
+  },
+  {
+    "id": "PREMATURE_OVARIAN_INSUFFICIENCY",
+    "name": "Premature ovarian insufficiency (POI)",
+    "type": "diagnosis",
+    "description": "Diagnosis kept distinct from ovarian-reserve findings and diminished ovarian reserve."
+  },
+  {
+    "id": "ENDOMETRIOSIS",
+    "name": "Endometriosis",
+    "type": "condition",
+    "description": "Condition distinct from symptoms that may prompt consideration of it."
+  },
+  {
+    "id": "TUBAL_FACTOR_INFERTILITY",
+    "name": "Tubal factor infertility",
+    "type": "condition",
+    "description": "Tubal-related infertility concept; historical risk alone does not establish current tubal disease."
+  },
+  {
+    "id": "MALE_FACTOR_INFERTILITY",
+    "name": "Male-factor infertility",
+    "type": "condition",
+    "description": "Male reproductive factor without a generic partner node; assessment can be absent or incomplete."
+  },
+  {
+    "id": "UNEXPLAINED_INFERTILITY",
+    "name": "Unexplained infertility",
+    "type": "diagnosis",
+    "description": "Diagnosis concept distinct from an incomplete evaluation or an abnormal finding of unresolved significance."
+  },
+  {
+    "id": "THYROID_FUNCTION_ASSESSMENT",
+    "name": "Thyroid function assessment",
+    "type": "investigation",
+    "description": "Investigation concept for thyroid-related differential assessment; test analytes are recorded as data."
+  },
+  {
+    "id": "PROLACTIN_MEASUREMENT",
+    "name": "Prolactin measurement",
+    "type": "investigation",
+    "description": "Test concept distinct from the result and diagnosis."
+  },
+  {
+    "id": "ANDROGEN_ASSESSMENT",
+    "name": "Androgen assessment",
+    "type": "investigation",
+    "description": "Targeted androgen investigation concept. Any particular analytes beyond the separately represented testosterone node require passage-level support before inclusion in its scope."
+  },
+  {
+    "id": "OVARIAN_RESERVE_ASSESSMENT",
+    "name": "Ovarian reserve assessment",
+    "type": "investigation",
+    "description": "Assessment concept. AMH, AFC, FSH, and estradiol remain distinct data items and must not be treated as interchangeable."
+  },
+  {
+    "id": "OVULATION_ASSESSMENT",
+    "name": "Ovulation assessment",
+    "type": "investigation",
+    "description": "Assessment concept for ovulation; the reported method and results remain patient-data details."
+  },
+  {
+    "id": "PELVIC_ULTRASOUND",
+    "name": "Pelvic ultrasound",
+    "type": "investigation",
+    "description": "Imaging investigation represented in the PCOM and uterine structural vignettes."
+  },
+  {
+    "id": "TUBAL_PATENCY_ASSESSMENT",
+    "name": "Tubal patency assessment",
+    "type": "investigation",
+    "description": "Investigation concept covering methods such as those named in the vignettes; method and result remain patient-data details."
+  },
+  {
+    "id": "SEMEN_ANALYSIS",
+    "name": "Semen analysis",
+    "type": "investigation",
+    "description": "Male-factor assessment concept; an untested partner remains unassessed."
+  }
+]
