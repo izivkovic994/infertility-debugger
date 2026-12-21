@@ -1,6 +1,6 @@
 # Stage 4 Actionable Task Breakdown
 
-**Status: Stage 4 — Draft, not approved**
+**Status: Stage 4 — Approved**
 
 This document translates the approved [implementation plan](implementation-plan.md) into an ordered execution sequence. It does not authorize implementation while it remains Draft. After approval, execute one task at a time and only after its dependencies are complete.
 
@@ -10,7 +10,7 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Dependent** — may be selected only after the listed tasks are complete.
 - **Blocked** — cannot proceed until the named mapping, decision, or approval is resolved.
 - **Deferred** — requires a separate approved specification or a later project stage.
-- Readiness describes dependencies, not completion status. All tasks are **Not started**.
+- Readiness describes dependencies, not completion status. All tasks are **Not started** unless their status is explicitly marked **Complete** or **Blocked**.
 - Complexity is a relative scope indicator, not a time estimate.
 - If an implementation requirement is absent, ambiguous, or conflicts with an approved source, stop and request clarification. Do not infer clinical rules or change approved specifications.
 
@@ -25,11 +25,13 @@ This document translates the approved [implementation plan](implementation-plan.
 | 5 | TASK-013–TASK-014 | Evaluate logical groups, aggregate provisional candidates, and present differential categories after evaluation semantics and mappings are settled. |
 | 6 | TASK-015 | Discover investigations and graph coverage only after investigation-to-target, subject-applicability, and result-interpretation mappings are approved. |
 | 7 | TASK-016 | Assemble explanations and evidence traceability from evaluated results, preserving limitations and provenance. |
-| 8 | TASK-017–TASK-018 | Approve a detailed stateless REST API contract, then implement the backend API. No IDs, retrieval endpoints, or persistence are introduced. |
-| 9 | TASK-019–TASK-025 | Approve the consolidated frontend workflow/input/results specification, initialize Angular in the existing `frontend/`, implement workflows/results, and integrate with the approved API. |
-| 10 | TASK-026–TASK-028 | Approve reporting and export specifications, then implement the approved on-demand report/export behavior without server-side persistence. |
-| 11 | TASK-029 | Verify the seven vignettes using the approved limited source alternative and traceability requirements; do not claim full structured-laboratory or clinical validation. |
-| 12 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
+| 8 | TASK-031 | Resolve the planned security/privacy specification scope and complete its approved specification path before API implementation. |
+| 9 | TASK-017–TASK-018 | Approve a detailed stateless REST API contract, then implement the backend API; API implementation also depends on TASK-031. No IDs, retrieval endpoints, or persistence are introduced. |
+| 10 | TASK-019–TASK-025 | Approve the consolidated frontend workflow/input/results specification, resolve the frontend-root discrepancy, then initialize Angular and implement workflows/results and API integration. This work remains blocked until its required specifications and folder location are approved. |
+| 11 | TASK-026–TASK-028 | Approve reporting and export specifications, then implement the approved on-demand report/export behavior without server-side persistence. |
+| 12 | TASK-032–TASK-034 | Complete the separately planned verification, vignette-validation, and acceptance specifications after the relevant behavior specifications are settled. |
+| 13 | TASK-029 | Verify the seven vignettes using the approved limited source alternative and traceability requirements; do not claim full structured-laboratory or clinical validation. |
+| 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -37,9 +39,10 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-001 — Verifying backend and dependency baseline
 
+- **Status:** Complete.
 - **Readiness:** Ready after this task breakdown is approved.
-- **Objective:** Establish the actual Java/Maven baseline before graph work.
-- **Description:** Inspect Java version, Spring Boot scaffold, Maven Wrapper, current tests, and resolved dependencies. Verify whether Jackson is already available for JSON parsing and whether a compatible Draft 2020-12 JSON Schema validator is already present. Record findings in the task completion report; do not alter the build.
+- **Objective:** Establish the repository and Java/Maven baseline before graph work.
+- **Description:** Inspect the existing backend scaffold, Java version, Spring Boot version, Maven Wrapper, current tests, and resolved dependencies. Inspect the authoritative graph, schema, and source-registry locations and verify the current graph snapshot facts needed by later tasks. Determine whether Jackson is already available for JSON parsing and whether a compatible Draft 2020-12 JSON Schema validator is already present. Record findings in the task completion report; do not alter the build or graph assets.
 - **Dependencies:** None.
 - **Specification references:** [Graph Loading and Validation](specifications/03-backend/graph-loading-and-validation.md); [Knowledge Graph Contract](specifications/01-domain/knowledge-graph-contract.md); [Constitution](constitution.md).
 - **Implementation-plan references:** Sections 2, 5.2, 11, and 18.
@@ -52,8 +55,19 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** Commands and findings are recorded, with no build or source changes.
 - **Complexity:** Small.
 
+#### TASK-001 completion report
+
+- **Backend baseline:** Java 21 is Temurin 21.0.13.1. Maven 3.10.2 ran under that JDK. The backend POM targets Java 21 and Spring Boot 4.2.1.
+- **Test verification:** The existing Spring Boot context-load test passed through direct Maven invocation: 1 test, 0 failures, 0 errors; build successful.
+- **Resolved dependencies:** The successful `dependency:tree` output includes `org.springframework.boot:spring-boot-starter-jackson:4.2.1`, `tools.jackson.core:jackson-databind:3.1.9`, `tools.jackson.core:jackson-core:3.1.9`, and `com.fasterxml.jackson.core:jackson-annotations:2.21`. The filtered tree search found no NetworkNT, Everit, or other obvious JSON Schema validator dependency; therefore no Draft 2020-12 compatible validator is identified among the resolved dependencies.
+- **Graph snapshot:** Graph version 1.0.0; schema version 1.0.0; 50 nodes; 54 edges; one logical group; 69 embedded evidence records (68 edge-level and one group-level); 11 source registry entries. All graph evidence source IDs resolve in the registry. E052 and E053 retain their `present` conditions; LG001 retains `OR` and members E014/E015.
+- **Approved verification deviation:** Maven Wrapper verification was replaced by direct invocation of the available Maven 3.10.2 distribution under JDK 21, as explicitly approved by the owner. The direct test and dependency-tree commands both completed successfully.
+- **Separate maintenance issue:** Maven Wrapper 3.3.4 is `only-script`. Its Windows launcher contains an unguarded `.Target[0]` expression at `mvnw.cmd` line 92 (and again at line 95), which fails when the Maven user home is a normal directory. Wrapper files were not changed.
+- **Change boundary:** No application source, tests, POM, wrapper, graph JSON, schema, or registry files were modified.
+
 ### TASK-002 — Selecting the graph-schema validation mechanism
 
+- **Status:** Complete — owner approved the selected mechanism and dependency impact.
 - **Readiness:** Ready as a discovery and recommendation task; implementation requiring a new dependency remains blocked pending approval.
 - **Objective:** Identify one reliable mechanism for validating the actual JSON Schema Draft 2020-12 contract.
 - **Description:** Use TASK-001's dependency inventory to determine whether an already available validator supports the schema's actual features, including `oneOf`, conditional `if/then/else`, formats, and `additionalProperties`. If no suitable validator exists, present a concise recommendation and dependency impact for user approval before changing the POM. Do not implement a partial JSON Schema engine or silently replace schema validation with incomplete DTO checks.
@@ -69,25 +83,40 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** User has approved the validation mechanism, or the task is recorded Blocked with the required decision.
 - **Complexity:** Small.
 
+#### TASK-002 discovery report
+
+- **Existing dependencies:** TASK-001's resolved dependency tree contains Jackson 3 (`tools.jackson.core:jackson-databind:3.1.9`, `jackson-core:3.1.9`) and Jackson annotations 2.21, but no JSON Schema validator. No validator artifact/version is available in the current dependency set.
+- **Actual schema:** `graph.schema.json` declares Draft 2020-12 and uses `oneOf`, `if`/`then`/`else`, `format` (`date`, `uri`), and `additionalProperties: false`.
+- **Recommendation:** Add `com.networknt:json-schema-validator:3.0.9` after owner approval. The maintainer documents the 3.x line for Java 17+ with Jackson 3, Draft 2020-12 support, and support for `oneOf`, `if`/`then`/`else`, and `additionalProperties`. The library's 3.0.9 POM declares Jackson 3.1.8, Jackson YAML 3.1.8, and `com.ethlo.time:itu:1.14.0`; dependency mediation with the application's Jackson 3.1.9 must be reviewed when added. Optional Joni/GraalJS engines are only needed for fully ECMA-262-compatible regular-expression behavior; the current schema's patterns are simple anchored character classes and digits.
+- **Format behavior:** Under Draft 2020-12, `format` is annotation-only by default in NetworkNT. Enable `formatAssertionsEnabled(true)` to assert the schema's `date` and `uri` formats.
+- **Dependency change boundary:** Selection is approved; adding the dependency remains reserved for the later graph-validation implementation task. No dependency or source change was made in TASK-002.
+- **Owner decision:** Approved `com.networknt:json-schema-validator:3.0.9` for V1 on 2026-12-21. This is the selected V1 JSON Schema validation mechanism. Add it only in the later graph-validation implementation task; TASK-002 does not change `pom.xml`.
+- **Implementation requirements carried forward:** Select Draft 2020-12 explicitly; enable `formatAssertionsEnabled(true)`; keep schema loading local/offline with no automatic external retrieval; inspect Jackson 3.1.8 mediation against Spring Boot-managed Jackson 3.1.9 without arbitrary overrides or a Boot downgrade; exclude `jackson-dataformat-yaml` if the exact dependency permits it because validation uses JSON only; do not add Joni or GraalJS unless the graph schema's patterns require ECMA-262 behavior beyond the JDK-compatible subset, and document that limitation. Preserve the existing graph-schema and clinical-semantic boundaries.
+- **YAML exclusion check:** NetworkNT's 3.0.9 documentation lists `jackson-dataformat-yaml` as an automatically included dependency that may be excluded when YAML processing is not required; JSON-only use permits the exclusion. [NetworkNT README, 3.0.9 dependency guidance](https://github.com/networknt/json-schema-validator/blob/master/README.md).
+- **References:** [NetworkNT README](https://github.com/networknt/json-schema-validator/blob/master/README.md); [NetworkNT compatibility and keyword support](https://github.com/networknt/json-schema-validator/blob/master/doc/compatibility.md); [Maven Central artifact](https://central.sonatype.com/artifact/com.networknt/json-schema-validator).
+
 ### TASK-003 — Modeling the complete graph contract
 
+- **Status:** Complete — implementation and acceptance criteria verified.
 - **Readiness:** Dependent.
-- **Objective:** Create immutable Java models that represent every field defined by the authoritative graph schema.
-- **Description:** Model metadata and separate graph/schema versions; nodes and optional schema-defined node properties; directed edges, relationship types, conditions and all condition variants; logical groups, operators, optional `required_count` and member-reference variants; and every required and optional evidence field. Do not narrow the models to properties currently populated in the snapshot. Reject or preserve schema-unknown properties explicitly rather than silently dropping them.
+- **Objective:** Deserialize the complete graph into immutable Java models that represent every field defined by the authoritative graph schema.
+- **Description:** Model metadata and separate graph/schema versions; nodes and optional schema-defined node properties; directed edges, relationship types, conditions and all condition variants; logical groups, operators, optional `required_count` and member-reference variants; and every required and optional evidence field. Do not narrow the models to properties currently populated in the snapshot. Preserve all schema-defined data, including constructs that have no approved V1 reasoning semantics; schema validation, rather than silent DTO omission, rejects properties not allowed by the schema.
 - **Dependencies:** TASK-001.
 - **Specification references:** [Graph Loading and Validation](specifications/03-backend/graph-loading-and-validation.md); [Knowledge Graph Contract](specifications/01-domain/knowledge-graph-contract.md).
 - **Implementation-plan references:** Sections 5.3 and 18.
 - **Components:** `graph` domain model.
 - **Affected/expected files:** Java graph model classes under `infertility-debugger-backend/src/main/java/com/infertilitydebugger/backend/graph/`; focused model tests under `src/test/java/`.
 - **Expected outcome:** Immutable, type-safe graph models that round-trip or otherwise preserve all schema-defined graph data without disease-specific types.
-- **Acceptance criteria:** All graph/schema-version metadata, node properties, edge direction/type/description/conditions, logical-group properties/member variants, and evidence metadata including optional DOI/PMID/URL are represented. Deserialization does not silently ignore data.
-- **Tests and verification commands:** Add focused deserialization and preservation tests; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
+- **Acceptance criteria:** All graph/schema-version metadata, node properties, edge direction/type/description/conditions, logical-group properties/member variants, and evidence metadata including optional DOI/PMID/URL are represented. Deserialization does not silently ignore schema-defined data or imply that preserved unsupported constructs are evaluated.
+- **Tests and verification commands:** Test deserialization of the authoritative graph and schema-valid fixtures exercising optional fields and member-reference variants; verify unsupported constructs are preserved without exercising reasoning behavior. Run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Graph traversal, clinical mappings, evaluation behavior, graph mutation, and dependency changes.
 - **Completion conditions:** Model tests pass and demonstrate preservation of the actual graph structures and schema-defined optional fields.
+- **TASK-003 completion report:** Implemented immutable Java 21 records for the complete schema-defined graph structure, including metadata, optional node properties, all condition operator forms and JSON operands, logical-group member variants, and required/optional evidence metadata. `Condition.value` uses Jackson `@JsonInclude(NON_NULL)` so schema-defined omitted values for `PRESENT`/`ABSENT` remain absent during serialization; non-null operands are retained. Focused tests cover the authoritative graph snapshot, schema-valid optional fields, condition forms, member variants, omitted condition values, evidence DOI/PMID/URL preservation, and complete round-trip equality. Owner reports both `-Dtest=KnowledgeGraphModelTests test` and the full `test` suite passed in the verified Windows Maven 3.10.2/JDK 21 environment with no failures or errors. No dependencies or authoritative graph assets were changed.
 - **Complexity:** Medium.
 
 ### TASK-004 — Configuring authoritative graph-file loading
 
+- **Status:** Complete.
 - **Readiness:** Dependent.
 - **Objective:** Load only the configured authoritative graph file and report path or parse failures clearly.
 - **Description:** Implement `app.graph.path` with the environment override `INFERTILITY_DEBUGGER_GRAPH_PATH` and the repository-relative local default `../fertility-knowledge-graph/fertility-knowledge-graph.json`, resolved from the documented backend working directory. Read and parse the configured file using the verified existing JSON mechanism. Do not fall back to an empty graph, packaged alternative, or another path.
@@ -101,11 +130,13 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Tests and verification commands:** Add temporary-file tests for default path, property/environment override, missing/unreadable file, and malformed JSON; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Schema/reference validation (TASK-005), Spring lifecycle integration (TASK-006), and graph asset changes.
 - **Completion conditions:** All path and parse tests pass, and the canonical graph is read-only.
+- **TASK-004 completion report:** Implemented `app.graph.path` with the documented backend-working-directory default and `INFERTILITY_DEBUGGER_GRAPH_PATH` override, resolved through an injectable environment map. The loader reads and deserializes only the configured file and reports missing, unreadable, and invalid-JSON/deserialization failures with the configured location and category; it has no fallback graph. Owner reports the focused `GraphLoader` tests and complete backend test suite passed successfully in the normal Windows environment. Schema/reference validation remains TASK-005, and Spring lifecycle integration remains TASK-006. No dependencies or authoritative graph assets were changed.
 - **Complexity:** Medium.
 
 ### TASK-005 — Validating graph structure, references, and evidence records
 
-- **Readiness:** Blocked until TASK-002's schema-validation mechanism is approved.
+- **Status:** Complete.
+- **Readiness:** Dependent.
 - **Objective:** Reject structurally invalid graph or registry data while keeping evidence availability separate.
 - **Description:** Validate the graph against the actual Draft 2020-12 schema and approved contract. Validate required graph metadata and collections; all required node/edge/group/evidence properties; unique node, edge and logical-group IDs; edge endpoints; logical-group targets, member reference types and members; condition structures; and required evidence `source_id` resolution against `fertility-knowledge-graph/data/sources.json`. Report a schema-valid but unresolved registry reference distinctly. Preserve embedded evidence metadata. Do not open PDFs or require external URLs/DOIs to be reachable.
 - **Dependencies:** TASK-002 approval, TASK-003, TASK-004.
@@ -115,16 +146,18 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Affected/expected files:** Backend graph validation classes and fixtures/tests under `infertility-debugger-backend/src/`; read-only inputs are `fertility-knowledge-graph/data/graph.schema.json`, `fertility-knowledge-graph/data/sources.json`, and the authoritative graph JSON.
 - **Expected outcome:** Explicit structural and registry-reference validation with evidence-availability limitations reported separately.
 - **Acceptance criteria:** Invalid JSON/schema/required structure, duplicate IDs, dangling endpoints, invalid logical-group references, missing required evidence fields, malformed registry structure, or unresolved required `source_id` prevent a successful load with clear categorized errors. Missing PDFs, inaccessible optional URL/DOI, and present-but-incomplete locators do not invalidate an otherwise structurally valid graph. A required `source_id` not resolving in the registry is not mislabeled as a missing PDF.
-- **Tests and verification commands:** Add isolated fixtures for each invalid category and source-availability case; run `.\mvnw.cmd test` from `infertility-debugger-backend/`. No test may modify the authoritative graph or registry.
+- **Tests and verification commands:** Add isolated fixtures for each invalid category and a no-source-access case (for example, absent local PDF or unreachable-URL metadata) proving availability does not block loading; tests must not make network/PDF calls. Run `.\mvnw.cmd test` from `infertility-debugger-backend/`. No test may modify the authoritative graph or registry.
 - **Out of scope:** PDF parsing, network access, clinical evidence review, and medical-rule interpretation.
 - **Completion conditions:** Structural and registry fixtures pass with distinct failure categories; no external source document is required to load the graph.
+- **TASK-005 completion report:** Implemented schema, structural, snapshot, and source-registry validation through the validated graph-loading path. NetworkNT `json-schema-validator` 3.0.9 is used with Jackson Databind/Core 3.1.9 resolved; Jackson YAML is excluded. Draft 2020-12 is selected explicitly, the local schema is loaded without remote retrieval, and format assertions are enabled. Tests cover the authoritative graph, schema/type/required-property/condition/evidence and date/URI failures, duplicate IDs, dangling edge and logical-group references, malformed/duplicate/unresolved registry entries, source-availability independence, and validated loading. Owner reports the focused GraphValidator/GraphLoader tests and complete backend test suite passed in the IntelliJ/Windows environment. Missing PDFs and unavailable URLs are not accessed and do not block validation. The schema's patterns use simple character classes and digits; no Joni/GraalJS dependency is needed. No authoritative graph, schema, or registry content was changed. TASK-006 startup integration remains separate.
 - **Complexity:** Large.
 
 > **Graph-contract reconciliation recorded:** On 2026-12-21, the user approved the focused update to `knowledge-graph-contract.md` distinguishing snapshot structure, schema vocabulary, V1 reasoning semantics, registry-reference integrity, and independent source availability. The same approval requires no expansion of clinical semantics; `implementation-plan.md` §16.1 now clarifies that condition/group support is limited to `present` and `OR`. The graph and source IDs were not changed; TASK-005 validation responsibilities remain as listed above.
 
 ### TASK-006 — Failing application startup on graph-load errors
 
-- **Readiness:** Dependent; blocked until TASK-005 is complete.
+- **Status:** Complete.
+- **Readiness:** Dependent.
 - **Objective:** Ensure the Spring Boot application cannot start with a missing, invalid, or substitute graph.
 - **Description:** Integrate successful loading and validation into application startup using the configured graph path. Surface actionable startup errors with the path and failure category; do not catch errors and continue with an empty graph.
 - **Dependencies:** TASK-004, TASK-005.
@@ -137,10 +170,12 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Tests and verification commands:** Add Spring context tests for success and failure cases; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** API endpoints, patient case persistence, and graph modification.
 - **Completion conditions:** Lifecycle tests pass and failure cases cannot produce a successful empty-graph startup.
+- **TASK-006 completion report:** Integrated validated graph loading into Spring context creation. The application publishes a `KnowledgeGraph` bean only after the configured graph passes JSON parsing, Draft 2020-12 schema validation, structural/snapshot checks, and source-registry reference validation. Startup propagates fatal failures with the configured graph path and category; no empty or substitute graph is provided. Owner reports the complete Maven test suite finished with BUILD SUCCESS in IntelliJ/Windows. During final review, malformed JSON was found to be categorized as `SCHEMA` because graph parsing shared the schema setup catch. Graph parsing now reports `INVALID_JSON` separately, and focused validator/startup tests assert this distinction. Schema errors remain `SCHEMA`; structural and registry failures remain distinct. TASK-007 was not started, and no authoritative graph/schema/registry content was changed.
 - **Complexity:** Medium.
 
 ### TASK-007 — Verifying the approved graph snapshot
 
+- **Status:** Complete.
 - **Readiness:** Dependent.
 - **Objective:** Prove that the loaded model preserves the complete approved graph snapshot.
 - **Description:** Add snapshot tests against the exact repository graph and verify structure, counts, key conditions, group membership, registry resolution, versions, direction, descriptions, relationship types, and all embedded evidence metadata.
@@ -156,10 +191,18 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** Snapshot and full backend tests pass against the unchanged authoritative asset.
 - **Complexity:** Medium.
 
+#### TASK-007 completion report
+
+- **Snapshot verification:** The integrated Spring graph bean is compared with the complete authoritative JSON deserialized into the graph model. Tests verify graph/schema versions `1.0.0`, 50 nodes, 54 directed edges, one logical group, and 69 evidence records (68 edge-level and one group-level); unique IDs and resolved edge/group references; E052/E053 conditions; LG001 `OR` membership E014/E015; and evidence source references against the 11-entry registry. The model equality check verifies preservation of graph-defined properties, descriptions, conditions, direction, relationship types, and evidence metadata.
+- **Evidence availability:** A startup test supplies registry metadata marking source documents unavailable, removes local locations, and uses unreachable URL metadata; loading succeeds without opening PDFs or accessing URLs/DOIs.
+- **Verification:** Owner reports both `mvnw.cmd -Dtest=GraphSnapshotTests test` and `mvnw.cmd test` passed in the normal Windows/IntelliJ environment.
+- **Asset integrity:** The authoritative graph, schema, and source registry have no working-tree changes.
+
 ## Subsequent implementation tasks
 
 ### TASK-008 — Modeling subject-attributed cases and clinical inputs
 
+- **Status:** Complete — implementation and acceptance criteria verified.
 - **Readiness:** Dependent.
 - **Objective:** Represent one complete couple-level case and its subject-attributed inputs in Java.
 - **Description:** Implement immutable case, partner, couple-context, input, provenance, and subject-attribution models aligned with the approved case and clinical-input specifications. Preserve partner distinctions and avoid inferred sex, gender, reproductive role, or primary-patient assumptions.
@@ -174,6 +217,13 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Out of scope:** Graph mappings, persistence, API DTOs, and reasoning conclusions.
 - **Completion conditions:** Case-model tests pass for partner/couple attribution and preservation.
 - **Complexity:** Medium.
+
+#### TASK-008 completion report
+
+- **Model:** Added immutable case, neutral partner-slot, couple-context, clinical-input, provenance, subject-attribution, information-state, and current evaluation-context records/enums under the backend `casemodel` package. Inputs are held with their canonical partner, couple, or unresolved attribution; mismatched attribution and duplicate case-local input identifiers are rejected. Explicitly source-reported female/male labels are represented separately with the source wording preserved and do not determine partner slots. Values use defensively copied Jackson JSON nodes; collections are copied to immutable lists. No mappings, persistence, or lifecycle behavior were introduced.
+- **Tests:** Six focused tests cover distinct partner/couple attribution, input value and provenance/context preservation, six distinct states, missing/absent information, unresolved attribution and explicit labels, immutable collections/values, and rejection of cross-subject attribution and duplicate input identifiers.
+- **Verification:** `mvnw.cmd -Dtest=ClinicalCaseModelTests test` passed (6 tests, 0 failures/errors). `mvnw.cmd test` passed (41 tests, 0 failures/errors). Maven compiled with `--release 21`; the available runtime in this environment was Temurin 25.0.5.
+- **Scope:** No specifications, implementation plan, graph assets, dependencies, or other task statuses were changed.
 
 ### TASK-009 — Preserving clinical information states
 
@@ -249,15 +299,15 @@ This document translates the approved [implementation plan](implementation-plan.
 
 - **Readiness:** Dependent.
 - **Objective:** Evaluate graph-declared logical groups generically from member outcomes.
-- **Description:** Implement group resolution by declared member reference type and operator, including the approved LG001 `OR` behavior and deterministic precedence specified by the approved reasoning documents.
+- **Description:** Implement group resolution by declared member reference type and operator, limited to the approved LG001 `OR` behavior and deterministic precedence specified by the approved reasoning documents. Preserve but do not evaluate schema-valid unsupported operators.
 - **Dependencies:** TASK-011 and TASK-012.
 - **Specification references:** [Knowledge Graph Contract](specifications/01-domain/knowledge-graph-contract.md); [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md).
 - **Implementation-plan references:** Sections 5.6, 6, and 17.
 - **Components:** Logical-group evaluator.
 - **Affected/expected files:** Backend logical-group evaluator and tests.
 - **Expected outcome:** Group results preserve target, operator, member references, evidence, and member provenance.
-- **Acceptance criteria:** LG001 evaluates as declared from E014/E015; a group result is not itself a complete PCOS diagnosis; unsupported group structures remain explicit.
-- **Tests and verification commands:** Add tests for LG001 and generic supported operators/reference validation; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
+- **Acceptance criteria:** LG001 evaluates as declared from E014/E015; a group result is not itself a complete PCOS diagnosis; operators without approved V1 semantics remain explicit and unevaluated.
+- **Tests and verification commands:** Add tests for LG001 `OR`, member-reference resolution, and unsupported-operator handling; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Adding group members/operators or inferring clinical criteria.
 - **Completion conditions:** Group tests pass using graph-driven members and approved semantics.
 - **Complexity:** Medium.
@@ -318,8 +368,8 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Readiness:** Deferred until backend output structures are stable; required before API implementation or frontend/backend integration.
 - **Objective:** Define one approved request/response contract for stateless assessment evaluation.
 - **Description:** Create the focused API contract specification for a complete subject-attributed case request and complete assessment response. Define errors, validation, CORS/local boundary, and evidence/coverage/explanation payload responsibilities. Use no case/assessment IDs, retrieval GET endpoints, repositories, or persistence. Define report/export request lifecycle only to the level allowed by approved reporting decisions.
-- **Dependencies:** TASK-008–TASK-016 and approval of required request/output semantics.
-- **Specification references:** [Patient and Couple Case Model](specifications/01-domain/patient-and-couple-case-model.md); approved reasoning specifications; planned API entry in [Specification Index](specifications/specification-index.md).
+- **Dependencies:** TASK-008–TASK-016, TASK-031, and approval of required request/output semantics.
+- **Specification references:** [Patient and Couple Case Model](specifications/01-domain/patient-and-couple-case-model.md); approved reasoning specifications; API and security/privacy scope established by TASK-031.
 - **Implementation-plan references:** Sections 3–4, 9–10, 14, and 16.4.
 - **Components:** API contract specification.
 - **Affected/expected files:** `app-specification/specifications/03-backend/rest-api-contract.md`; update the existing specification index only as that document is drafted/approved.
@@ -334,16 +384,16 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-018 — Implementing stateless assessment API
 
-- **Readiness:** Blocked until TASK-017 and required backend services are approved and complete.
+- **Readiness:** Blocked until TASK-017, TASK-031, and required backend services are approved and complete.
 - **Objective:** Expose the approved evaluation operation through Spring MVC.
 - **Description:** Implement explicit request/response DTOs and API handling exactly as specified. Validate complete requests, invoke the assessment service, return complete results and field-level errors, and avoid logging clinical inputs.
-- **Dependencies:** TASK-016, TASK-017.
-- **Specification references:** Approved REST API contract; the planned Security and Privacy specification listed in the [Specification Index](specifications/specification-index.md), once approved.
+- **Dependencies:** TASK-016, TASK-017, TASK-031.
+- **Specification references:** Approved REST API contract and the security/privacy outcome approved through TASK-031.
 - **Implementation-plan references:** Sections 9, 13–14, and 17.
 - **Components:** Backend API and DTOs.
 - **Affected/expected files:** Backend `api` classes, DTOs, validation/error handling, and API tests.
 - **Expected outcome:** Local, stateless assessment API with no backend case or assessment storage.
-- **Acceptance criteria:** Contract tests confirm full-case evaluation and complete response; invalid request details are explicit; no GET retrieval, generated IDs, persistence, clinical-data logging, or stack-trace response is added.
+- **Acceptance criteria:** Contract tests confirm full-case evaluation and complete response; invalid request details are explicit; no GET retrieval, generated IDs, persistence, clinical-data logging, or stack-trace response is added; approved local-boundary and privacy requirements are met.
 - **Tests and verification commands:** Run API/controller tests and `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Frontend integration, report formats, databases, and unapproved API fields.
 - **Completion conditions:** Contract tests and full Maven tests pass.
@@ -404,17 +454,17 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-022 — Initializing Angular in the existing frontend
 
-- **Readiness:** Dependent.
-- **Objective:** Create the Angular application in the existing `frontend/` directory.
-- **Description:** Initialize the approved Angular 22 application in place, retain repository folder boundaries, and establish documented package scripts and baseline unit/build commands.
-- **Dependencies:** TASK-017 and approval of frontend scaffold/tooling details.
+- **Readiness:** Blocked until the frontend-root discrepancy is resolved and the selected path is approved.
+- **Objective:** Create the Angular application only in the owner-approved existing frontend directory.
+- **Description:** Initialize the approved Angular 22 application in the owner-approved existing frontend directory, retain repository folder boundaries, and establish documented package scripts and baseline unit/build commands. Do not create a duplicate frontend directory or rename an existing folder to resolve the current plan/repository mismatch without approval.
+- **Dependencies:** TASK-017, TASK-019–TASK-021, approval of frontend scaffold/tooling details, and explicit resolution of the directory mismatch between the approved plan's `frontend/` and the repository's existing `infertility-debugger-frontend/`.
 - **Specification references:** [Constitution](constitution.md); approved API contract.
 - **Implementation-plan references:** Sections 2, 8, 12, and 17.
 - **Components:** Frontend scaffold.
-- **Affected/expected files:** Existing `frontend/` directory, including generated Angular configuration and tests; no duplicate frontend directory.
+- **Affected/expected files:** The owner-approved frontend directory, currently unresolved: the approved plan names `frontend/`, while the repository contains `infertility-debugger-frontend/.gitkeep`. Generated Angular configuration and tests belong only in the approved location; no duplicate directory.
 - **Expected outcome:** Buildable Angular 22 scaffold with repeatable test/build commands.
-- **Acceptance criteria:** Scaffold remains in `frontend/`; no application UX or clinical behavior is implemented prematurely.
-- **Tests and verification commands:** From `frontend/`, run the scaffold's documented `npm test` and `npm run build`; both must pass.
+- **Acceptance criteria:** The scaffold is created only in the explicitly approved directory; no existing folder is renamed and no duplicate frontend is created; no application UX or clinical behavior is implemented prematurely.
+- **Tests and verification commands:** From the approved frontend directory, run the scaffold's documented `npm test` and `npm run build`; both must pass.
 - **Out of scope:** Backend API integration, clinical search, results UI, and unrelated dependency expansion.
 - **Completion conditions:** Baseline Angular tests/build pass and commands are documented.
 - **Complexity:** Medium.
@@ -428,10 +478,10 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Specification references:** Approved consolidated frontend workflow/input/results specification.
 - **Implementation-plan references:** Sections 8 and 17.
 - **Components:** Angular case, partner/couple, search, and input workflows.
-- **Affected/expected files:** Angular feature components/services and focused tests under `frontend/`.
+- **Affected/expected files:** Angular feature components/services and focused tests under the frontend directory approved in TASK-022.
 - **Expected outcome:** User can create/edit the current case with explicit subject and information-state data.
 - **Acceptance criteria:** All inputs use approved catalog/mappings; no missing state is converted to negative; Angular retains current case state.
-- **Tests and verification commands:** Run frontend unit tests and `npm run build` from `frontend/`; exact scripts established in TASK-022.
+- **Tests and verification commands:** Run frontend unit tests and `npm run build` from the directory approved in TASK-022; exact scripts are established there.
 - **Out of scope:** Assessment logic, result display, and API behavior not in the approved contract.
 - **Completion conditions:** Workflow tests and build pass against approved specifications.
 - **Complexity:** Large.
@@ -445,10 +495,10 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Specification references:** Approved consolidated frontend workflow/input/results specification.
 - **Implementation-plan references:** Sections 8–9 and 17.
 - **Components:** Angular assessment/results interface.
-- **Affected/expected files:** Angular results, evidence, investigations, coverage, and component tests under `frontend/`.
+- **Affected/expected files:** Angular results, evidence, investigations, coverage, and component tests under the frontend directory approved in TASK-022.
 - **Expected outcome:** Complete, traceable assessment presentation.
 - **Acceptance criteria:** Provisional language and limitation states are visible; no client-side duplicate medical reasoning or fabricated evidence is used. For the three selected review edges, source links open the recorded external URL; failures remain visible with citation metadata preserved. A local PDF fallback is allowed only after availability and rights are confirmed; PDFs are not bundled by implication.
-- **Tests and verification commands:** Run frontend component tests and `npm run build` from `frontend/`.
+- **Tests and verification commands:** Run frontend component tests and `npm run build` from the directory approved in TASK-022.
 - **Out of scope:** Changing API or reasoning semantics and implementing report formats.
 - **Completion conditions:** UI tests cover approved result states and build passes.
 - **Complexity:** Large.
@@ -528,14 +578,14 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Readiness:** Dependent.
 - **Objective:** Verify application behavior against the seven vignette descriptions using the approved limited source alternative, without claiming equivalence to the missing structured fixture.
 - **Description:** Use only facts present in `infertility-debugger-task.html` and `fertility-knowledge-graph/specs/vignettes.md`. Preserve stated qualitative results and unknown/missing states; do not reconstruct numeric laboratory values, units, reference ranges, expected diagnoses, or result interpretations. Verify only behaviors supported by approved mappings/semantics and retain explicit limitations in the app-independent outputs. This is not full structured-laboratory validation or a claim of clinical validity.
-- **Dependencies:** TASK-025, TASK-028, and approval of testing/verification and vignette specifications.
-- **Specification references:** Planned testing and verification, clinical validation and vignettes, and acceptance criteria entries in [Specification Index](specifications/specification-index.md).
+- **Dependencies:** TASK-025, TASK-028, TASK-032–TASK-034, and approval of the mappings and behavior specifications required for each asserted vignette state.
+- **Specification references:** Approved testing and verification, clinical validation and vignettes, and acceptance criteria specifications.
 - **Implementation-plan references:** Sections 11–12 and 17.
 - **Components:** Backend/frontend integration and delivery verification.
-- **Affected/expected files:** Backend/frontend test fixtures and approved output location; do not modify assignment materials or graph assets.
+- **Affected/expected files:** Backend test fixtures, frontend test fixtures under the owner-approved frontend directory, and approved output location; do not modify assignment materials or graph assets.
 - **Expected outcome:** Reproducible, limited verification evidence for all seven cases based only on the approved source material.
 - **Acceptance criteria:** No invented patient or laboratory data is used; unsupported mappings/results remain explicit; every asserted state is traceable to an approved input mapping and semantic rule; no medical accuracy or outcome guarantee is claimed.
-- **Tests and verification commands:** Run backend `.\mvnw.cmd verify` from `infertility-debugger-backend/`, frontend tests/build from `frontend/`, and the approved vignette verification command established by the test specification.
+- **Tests and verification commands:** Run backend `.\mvnw.cmd verify` from `infertility-debugger-backend/`, frontend tests/build from the owner-approved frontend directory, and the approved vignette verification command established by the test specification.
 - **Out of scope:** Changing vignettes, graph content, clinical rules, or expected states without approval.
 - **Completion conditions:** Limited verification and required app-independent outputs are produced for all seven cases where approved mappings permit; the absent structured fixture and resulting quantitative-validation limitation are disclosed.
 - **Complexity:** Large.
@@ -547,17 +597,85 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Readiness:** Dependent; source-PDF bundling is separately blocked on rights approval.
 - **Objective:** Produce a reproducible local package and complete assignment hand-in documentation.
 - **Description:** Document clean startup/build/test steps, verify packaged graph bytes or approved digest and versions against the authoritative repository graph, and prepare required hand-in artifacts. Preserve source IDs, bibliographic metadata, locators, and recorded external URLs in the review materials. Do not maintain a separately edited graph copy. Include PDFs only if distribution rights are explicitly approved.
-- **Dependencies:** TASK-007, TASK-025, TASK-028, TASK-029, and any packaging/source-rights approvals.
-- **Specification references:** Approved project requirements, test/verification specification, and export specification.
+- **Dependencies:** TASK-007, TASK-025, TASK-028–TASK-029, TASK-032–TASK-034, and any packaging/source-rights approvals.
+- **Specification references:** Approved project requirements, testing and verification specification, acceptance criteria, and export specification.
 - **Implementation-plan references:** Sections 7, 12, and 17.
 - **Components:** Packaging, startup, graph verification, and hand-in documentation.
 - **Affected/expected files:** Approved build/package configuration, startup documentation, and assignment hand-in outputs; no graph source modification.
 - **Expected outcome:** Clean-startable package with verified authoritative graph and complete hand-in materials.
 - **Acceptance criteria:** Clean build and startup pass; packaged graph matches the authoritative source and expected versions; no alternate graph is used; source-opening failures are disclosed without dropping citations; hand-in materials satisfy approved requirements. PDFs are not bundled unless distribution rights are explicitly approved.
-- **Tests and verification commands:** Run backend `.\mvnw.cmd clean verify` from `infertility-debugger-backend/`, frontend build/tests from `frontend/`, and documented clean-start/package verification.
+- **Tests and verification commands:** Run backend `.\mvnw.cmd clean verify` from `infertility-debugger-backend/`, frontend build/tests from the owner-approved frontend directory, and documented clean-start/package verification.
 - **Out of scope:** Modifying the authoritative graph, silently copying divergent graph data, or bundling PDFs without approval.
 - **Completion conditions:** Reproducible package and hand-in checklist are verified; all remaining rights or infrastructure blockers are reported.
 - **Complexity:** Large.
+
+### TASK-031 — Resolving security/privacy specification scope
+
+- **Readiness:** Deferred until the owner reviews the proposed scope choice; do not draft or approve the selected specification path before that decision.
+- **Objective:** Establish an approved security/privacy requirements path without duplicating existing requirements.
+- **Description:** Review the planned standalone specification against project requirements and implementation-plan Section 13. Present the scope choice for owner approval; if standalone is retained, complete and obtain approval for that specification. If the owner approves folding its bounded requirements into the API contract, record that decision and ensure TASK-017 owns those requirements. Do not invent controls or alter approved privacy decisions.
+- **Dependencies:** Approved project requirements, implementation-plan Section 13, and the current Draft index; the owner decision is this task's required outcome.
+- **Specification references:** Planned Security and Privacy entry in the existing [Specification Index](specifications/specification-index.md); [Project Requirements](specifications/01-domain/project-requirements.md).
+- **Implementation-plan references:** Sections 9, 13, 16, and 17.
+- **Components:** Specification governance and privacy requirements.
+- **Affected/expected files:** If separately retained, `app-specification/specifications/03-backend/security-and-privacy.md` and the existing index; if folded, the approved decision and later `rest-api-contract.md` scope. Do not create a replacement index or duplicate requirements.
+- **Expected outcome:** One owner-approved, reviewable location for the V1 security/privacy requirements.
+- **Acceptance criteria:** The owner-approved path is explicit; required privacy/local-boundary obligations are covered once; TASK-018 is gated on approval of the selected requirements path.
+- **Tests and verification commands:** Specification review against the approved plan and project requirements; no build or application tests.
+- **Out of scope:** Authentication, accounts, encryption, persistence, or other controls not required or approved.
+- **Completion conditions:** The chosen specification path is recorded and its required approval is complete before TASK-018.
+- **Complexity:** Small.
+
+### TASK-032 — Specifying testing and verification requirements
+
+- **Readiness:** Deferred until the behavior specifications and their acceptance boundaries are settled.
+- **Objective:** Define the verification methods and test outcomes required for the approved Version 1 behavior.
+- **Description:** Specify component and integration verification for graph integrity, case/input states, approved reasoning, stateless API, frontend behavior, reports/exports, packaging, and clean startup. Distinguish deterministic implementation verification from clinical validation claims; do not create or run application tests in this specification task.
+- **Dependencies:** TASK-007, TASK-017, TASK-019–TASK-021, TASK-026–TASK-027, TASK-031, and approval of the relevant behavior specifications.
+- **Specification references:** Planned testing and verification entry in the [Specification Index](specifications/specification-index.md); approved graph-loading and reasoning specifications.
+- **Implementation-plan references:** Sections 11–12 and 17–18.
+- **Components:** Quality and verification specification.
+- **Affected/expected files:** `app-specification/specifications/06-quality-and-delivery/testing-and-verification-requirements.md`; update the existing index only as approved.
+- **Expected outcome:** Approved verification scope, evidence requirements, and test/acceptance boundaries for implementation and delivery.
+- **Acceptance criteria:** Required test levels, graph fixtures, deterministic expected states, platform/build checks, and limits on clinical claims are clear and traceable to approved requirements; no test assumes unapproved mappings.
+- **Tests and verification commands:** Specification review against approved requirements and behavior specifications; no build or application tests.
+- **Out of scope:** Production test code, invented expected clinical outputs, or redefining approved semantics.
+- **Completion conditions:** The specification is reviewed and approved before TASK-029 or TASK-030.
+- **Complexity:** Medium.
+
+### TASK-033 — Specifying vignette validation and claims limits
+
+- **Readiness:** Deferred until the verification specification is approved.
+- **Objective:** Define the allowed use of the approved limited vignette source and the limits of resulting validation claims.
+- **Description:** Specify reproducible use of facts available in `infertility-debugger-task.html` and `fertility-knowledge-graph/specs/vignettes.md`, explicitly distinguishing them from the unavailable structured laboratory fixture. Define traceability, treatment of unmapped facts, and reporting of unsupported or unavailable expected states without reconstructing values, units, ranges, diagnoses, or interpretations.
+- **Dependencies:** TASK-032; the owner-approved limited-source alternative; relevant approved reasoning and safety specifications.
+- **Specification references:** Planned clinical validation and vignettes entry in the [Specification Index](specifications/specification-index.md); [Project Requirements](specifications/01-domain/project-requirements.md).
+- **Implementation-plan references:** Sections 11, 16, and 17.
+- **Components:** Vignette validation specification.
+- **Affected/expected files:** `app-specification/specifications/06-quality-and-delivery/clinical-validation-and-vignettes.md`; update the existing index only as approved.
+- **Expected outcome:** Approved vignette-use rules and explicit limits on quantitative and clinical-validity claims.
+- **Acceptance criteria:** The original structured fixture is not implied to exist; only verified source facts may be used; unresolved mappings remain unresolved; permitted claims and unavailable data are explicit.
+- **Tests and verification commands:** Specification review against the assignment, `vignettes.md`, and approved reasoning/safety documents; no build or application tests.
+- **Out of scope:** Reconstructing the fixture, generating expected diagnoses, or claiming clinical validation from vignette execution alone.
+- **Completion conditions:** The specification is reviewed and approved before TASK-029.
+- **Complexity:** Small.
+
+### TASK-034 — Specifying consolidated acceptance criteria
+
+- **Readiness:** Deferred until the behavior and quality specifications are settled.
+- **Objective:** Consolidate measurable system acceptance criteria with traceability to the approved requirement IDs.
+- **Description:** Map approved functional and delivery requirements to observable acceptance evidence, drawing from the detailed specifications without replacing or restating their rules. Record unresolved or blocked requirements as such; do not mark implementation complete or lower acceptance thresholds.
+- **Dependencies:** TASK-017, TASK-019–TASK-021, TASK-026–TASK-027, TASK-031–TASK-033, and approval of the applicable behavior specifications.
+- **Specification references:** Planned acceptance-criteria entry in the [Specification Index](specifications/specification-index.md); [Project Requirements](specifications/01-domain/project-requirements.md).
+- **Implementation-plan references:** Sections 11–12 and 17–18.
+- **Components:** System acceptance and traceability.
+- **Affected/expected files:** `app-specification/specifications/06-quality-and-delivery/acceptance-criteria.md`; update the existing index only as approved.
+- **Expected outcome:** Approved, measurable acceptance criteria traceable to REQ identifiers and supporting verification evidence.
+- **Acceptance criteria:** Each in-scope requirement has an observable acceptance result or an explicit approved deferral; criteria preserve the approved graph, reasoning, privacy, and delivery boundaries.
+- **Tests and verification commands:** Specification review and requirement-traceability check; no build or application tests.
+- **Out of scope:** Implementing features, changing requirements, or treating unresolved mapping/fixture decisions as satisfied.
+- **Completion conditions:** The specification is reviewed and approved before final TASK-029/TASK-030 acceptance.
+- **Complexity:** Medium.
 
 ## Unresolved dependencies and decisions
 
@@ -573,7 +691,9 @@ The following are explicit blockers and do not block Milestone 1's baseline, gra
 - **Reporting content/layout and export/file-handling specifications:** Required before report/export implementation.
 - **Structured vignette fixture:** The original structured file is unavailable in the repository. The limited alternative using assignment HTML and `vignettes.md` was approved; it does not provide missing numeric laboratory data or full quantitative validation.
 - **PDF distribution rights:** URL-first source opening is approved. Rights approval remains required before local PDF fallback where rights are uncertain or any PDF bundling/distribution.
-- **Security/privacy specification:** The Draft index still lists a standalone specification and TASK-018 depends on it. Whether to retain that document or incorporate its narrow requirements into the REST API contract remains for owner review.
+- **Security/privacy specification:** The Draft index lists a planned standalone document, while the implementation plan defines baseline privacy constraints. TASK-031 captures the owner decision whether to retain a focused standalone specification or bound those requirements within the API contract; TASK-018 remains gated on that approved path.
+- **Frontend root:** The approved implementation plan names `frontend/`, but the current repository contains `infertility-debugger-frontend/.gitkeep`. Resolve this mismatch by explicit owner approval/change control before TASK-022 or any downstream frontend task; do not rename the folder or create a duplicate.
+- **Quality specifications:** The index still lists separate testing/verification, vignette-validation, and consolidated-acceptance specifications. TASK-032–TASK-034 make these prerequisites explicit; TASK-029/TASK-030 remain blocked until the relevant specifications are approved.
 - **Specification index governance:** The existing Draft index is temporarily retained under user instruction. Its conflict with the no-permanent-index rule in `AGENTS.md` and existing plan/task references still requires a transition plan; do not create a replacement index or promote the current one.
 
 ## Copilot execution governance
