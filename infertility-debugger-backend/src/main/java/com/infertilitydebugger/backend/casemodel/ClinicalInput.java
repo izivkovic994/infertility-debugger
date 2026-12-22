@@ -1,8 +1,10 @@
 package com.infertilitydebugger.backend.casemodel;
 
 import java.util.Objects;
+import java.math.BigDecimal;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.DecimalNode;
 
 /** A recorded input with explicit state, subject, value, and provenance. */
 public record ClinicalInput(
@@ -11,7 +13,9 @@ public record ClinicalInput(
         InformationState state,
         JsonNode value,
         SubjectAttribution attribution,
-        InputProvenance provenance) {
+        InputProvenance provenance,
+        String unit,
+        JsonNode referenceRange) {
 
     public ClinicalInput {
         id = ClinicalCase.requireText(id, "id");
@@ -20,10 +24,26 @@ public record ClinicalInput(
         value = value == null ? null : value.deepCopy();
         Objects.requireNonNull(attribution, "attribution");
         Objects.requireNonNull(provenance, "provenance");
+        referenceRange = referenceRange == null ? null : referenceRange.deepCopy();
+    }
+
+    public ClinicalInput(String id, String concept, InformationState state, JsonNode value,
+            SubjectAttribution attribution, InputProvenance provenance) {
+        this(id, concept, state, value, attribution, provenance, null, null);
+    }
+
+    /** Constructs a JSON number from an arbitrary-precision decimal without a float/double conversion. */
+    public static JsonNode decimalValue(BigDecimal value) {
+        return DecimalNode.valueOf(Objects.requireNonNull(value, "value"));
     }
 
     @Override
     public JsonNode value() {
         return value == null ? null : value.deepCopy();
+    }
+
+    @Override
+    public JsonNode referenceRange() {
+        return referenceRange == null ? null : referenceRange.deepCopy();
     }
 }

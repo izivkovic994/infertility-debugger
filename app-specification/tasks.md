@@ -227,6 +227,7 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-009 — Preserving clinical information states
 
+- **Status:** Complete — implementation and acceptance criteria verified.
 - **Readiness:** Dependent.
 - **Objective:** Validate inputs while distinguishing all approved information states.
 - **Description:** Implement generic validation and representation for positive, negative, unknown, missing, not-assessed, and not-applicable states, including values, units, reference ranges, subject, and provenance where specified.
@@ -242,9 +243,18 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** State and validation tests pass without defaulting missing information.
 - **Complexity:** Medium.
 
+#### TASK-009 completion report
+
+- **Model:** Extended `ClinicalInput` with an optional verbatim unit string and optional defensively copied JSON reference range. Numeric values remain generic JSON nodes; `ClinicalInput.decimalValue(BigDecimal)` constructs arbitrary-precision `DecimalNode` values without float/double conversion. The original six information states remain unchanged.
+- **Validation:** Added deterministic, non-mutating validation results and issues identifying input ID, field, code, and message. Validation reports repeated input IDs, subject/container mismatches, non-finite numeric JSON values, and absent unit/reference-range metadata for numeric nodes. It does not parse text labels as numbers, infer whether a unit is required, interpret ranges, alter states, or modify supplied values. Duplicate/conflicting records remain in their original containers; identity duplicates produce issues rather than deduplication.
+- **Tests:** Focused tests cover all six states and attribution forms, exact decimal scale, unit/range preservation, missing unit/range reporting, non-finite numbers, text values not treated as measurements, structural issues, repeated/conflicting records, provenance, and immutability.
+- **Verification:** With Temurin Java 21.0.13.1, `mvnw.cmd -Dtest=ClinicalCaseModelTests test` passed (10 tests, 0 failures/errors), and `mvnw.cmd test` passed (45 tests, 0 failures/errors).
+- **Scope:** No dependencies, graph assets, specifications, implementation-plan content, mappings, persistence, API, or other task statuses were changed.
+
 ### TASK-010 — Adding approved clinical-input mappings
 
-- **Readiness:** Blocked.
+- **Status:** Complete — owner approval recorded and implementation acceptance criteria verified.
+- **Readiness:** Ready.
 - **Objective:** Map only explicitly approved input concepts to graph concepts.
 - **Description:** Implement a mapping registry from the approved mapping deliverable. Keep mappings separate from graph data and generic evaluation code. Do not invent, infer, or hardcode disease-specific mappings.
 - **Dependencies:** TASK-009 and explicit approval of the clinical-input-to-graph mapping catalog.
@@ -258,6 +268,15 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Out of scope:** Creating or approving clinical mappings; adding medical rules.
 - **Completion conditions:** Mapping approval exists and all registry tests pass; otherwise remain Blocked.
 - **Complexity:** Medium.
+
+#### TASK-010 completion report
+
+- **Owner approval:** On 2026-12-22, the project owner explicitly approved the V1 Clinical Input-to-Graph Mapping Approval Package and the catalog-creation corrections. The approved catalog is `infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v1.json`.
+- **Catalog:** Version 1.0.0 contains 22 mapped graph-node entries, 10 explicit unmapped entries, and two separate E052/E053 condition-field associations. `OUT_OF_CONTRACT` is returned for keys absent from the V1 catalog; it is not stored as a catalog-entry status. The retired `context.energy_availability` key is not an alias.
+- **Registry:** Added immutable catalog and lookup models, local resource/schema loading, Draft 2020-12 structural validation, unique-key/count validation, graph-node and condition-field reference validation, deterministic graph-node lookup, and separate condition-field metadata lookup. Condition information-state descriptions remain catalog data and are not executed by the registry. Catalog validation is required for application startup.
+- **Tests:** Added focused tests for approved and unmapped lookups, out-of-contract keys, the replacement energy-context key, multiple targets, condition-field separation, invalid catalog structures and graph references, and non-mutating lookup with repeated/conflicting input records. Added startup coverage proving the registry is loaded with the application. Existing graph loader and validator tests remain intact.
+- **Verification:** With Temurin Java 21.0.13.1 and Maven 3.10.2, `mvnw.cmd "-Dtest=MappingRegistryTests,MappingRegistryStartupTests" test` passed (12 tests, 0 failures/errors), and `mvnw.cmd test` passed (57 tests, 0 failures/errors). `git diff --check` passed. Maven required the process-local `MAVEN_USER_HOME` and `MAVEN_OPTS=-Duser.home=...` settings to access the existing user cache; no project build configuration was changed.
+- **Scope:** No graph, graph schema, source registry, source documents, dependencies, POM, Java case/input model, frontend, or unrelated task status was changed. TASK-011 remains Blocked.
 
 ### TASK-011 — Evaluating approved conditions and relationships
 

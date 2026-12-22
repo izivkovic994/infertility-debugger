@@ -1,9 +1,7 @@
 package com.infertilitydebugger.backend.casemodel;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /** One in-memory couple evaluation context for a request/response. */
 public record ClinicalCase(
@@ -26,23 +24,6 @@ public record ClinicalCase(
         }
         if (partnerOne.id().equals(partnerTwo.id())) {
             throw new IllegalArgumentException("partner identifiers must be distinct within a case");
-        }
-
-        Set<String> inputIds = new HashSet<>();
-        partnerOne.inputs().forEach(input -> requireUnique(inputIds, input));
-        partnerTwo.inputs().forEach(input -> requireUnique(inputIds, input));
-        coupleContext.inputs().forEach(input -> requireUnique(inputIds, input));
-        unresolvedInputs.forEach(input -> {
-            if (input.attribution().subject() != SubjectAttribution.Subject.UNRESOLVED) {
-                throw new IllegalArgumentException("input " + input.id() + " attribution is not unresolved");
-            }
-            requireUnique(inputIds, input);
-        });
-    }
-
-    private static void requireUnique(Set<String> ids, ClinicalInput input) {
-        if (!ids.add(input.id())) {
-            throw new IllegalArgumentException("clinical input identifiers must be unique within a case: " + input.id());
         }
     }
 
