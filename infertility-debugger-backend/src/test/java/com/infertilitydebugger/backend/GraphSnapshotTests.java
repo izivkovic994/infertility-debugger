@@ -104,7 +104,7 @@ class GraphSnapshotTests {
         JsonNode registry = mapper.readTree(Files.readString(AUTHORITATIVE_REGISTRY));
         Set<String> registryIds = new HashSet<>();
         for (JsonNode source : registry.path("sources")) {
-            assertTrue(registryIds.add(source.path("source_id").asText()), "registry IDs are unique");
+            assertTrue(registryIds.add(source.path("source_id").asString()), "registry IDs are unique");
         }
         assertEquals(11, registryIds.size());
 

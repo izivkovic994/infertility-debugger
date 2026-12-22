@@ -16,7 +16,6 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import com.infertilitydebugger.backend.graph.GraphValidationException;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 
 import tools.jackson.databind.JsonNode;
@@ -29,8 +28,6 @@ class GraphStartupIntegrationTests {
 
     private static final Path AUTHORITATIVE_GRAPH = Path.of("..", "fertility-knowledge-graph",
             "fertility-knowledge-graph.json");
-    private static final Path AUTHORITATIVE_SCHEMA = Path.of("..", "fertility-knowledge-graph", "data",
-            "graph.schema.json");
     private static final Path AUTHORITATIVE_REGISTRY = Path.of("..", "fertility-knowledge-graph", "data",
             "sources.json");
 
@@ -89,9 +86,9 @@ class GraphStartupIntegrationTests {
         ArrayNode sources = registry.withArray("sources");
         JsonNode firstEvidence = mapper.readTree(Files.readString(graphPath)).path("edges").get(0)
                 .path("evidence").get(0);
-        String requiredSourceId = firstEvidence.path("source_id").asText();
+        String requiredSourceId = firstEvidence.path("source_id").asString();
         for (int index = sources.size() - 1; index >= 0; index--) {
-            if (requiredSourceId.equals(sources.get(index).path("source_id").asText())) {
+            if (requiredSourceId.equals(sources.get(index).path("source_id").asString())) {
                 sources.remove(index);
             }
         }

@@ -104,7 +104,7 @@ class GraphValidatorTests {
 
     @Test
     void rejectsDuplicateNodeIdentifiersAsStructuralError() throws IOException {
-        object(graph.withArray("nodes").get(1)).put("id", graph.withArray("nodes").get(0).get("id").asText());
+        object(graph.withArray("nodes").get(1)).put("id", graph.withArray("nodes").get(0).get("id").asString());
         writeGraph();
 
         assertCategory(GraphValidationException.Category.STRUCTURAL);
@@ -135,9 +135,9 @@ class GraphValidatorTests {
         ObjectNode registry = (ObjectNode) mapper.readTree(Files.readString(registryPath));
         ArrayNode sources = registry.withArray("sources");
         String usedSourceId = object(graph.withArray("edges").get(0)).withArray("evidence")
-                .get(0).get("source_id").asText();
+                .get(0).get("source_id").asString();
         for (int index = sources.size() - 1; index >= 0; index--) {
-            if (usedSourceId.equals(sources.get(index).path("source_id").asText())) {
+            if (usedSourceId.equals(sources.get(index).path("source_id").asString())) {
                 sources.remove(index);
             }
         }

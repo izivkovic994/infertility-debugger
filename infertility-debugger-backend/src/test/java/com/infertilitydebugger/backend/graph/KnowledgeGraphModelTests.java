@@ -54,7 +54,7 @@ class KnowledgeGraphModelTests {
     }
 
     @Test
-    void preservesOptionalPropertiesAllConditionFormsAndMemberReferenceVariants() throws IOException {
+    void preservesOptionalPropertiesAllConditionFormsAndMemberReferenceVariants() {
         KnowledgeGraph graph = mapper.readValue(schemaValidFixture(), KnowledgeGraph.class);
 
         var node = graph.nodes().getFirst();

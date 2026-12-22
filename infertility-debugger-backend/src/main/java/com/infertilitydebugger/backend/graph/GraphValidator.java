@@ -55,7 +55,7 @@ public final class GraphValidator {
         Schema schema;
         try {
             JsonNode schemaDocument = mapper.readTree(Files.readString(schemaPath));
-            if (!EXPECTED_DIALECT.equals(schemaDocument.path("$schema").asText())) {
+            if (!EXPECTED_DIALECT.equals(schemaDocument.path("$schema").asString())) {
                 throw new IllegalArgumentException("schema must declare Draft 2020-12 dialect "
                         + EXPECTED_DIALECT);
             }
@@ -97,39 +97,39 @@ public final class GraphValidator {
 
         for (int index = 0; index < edges.size(); index++) {
             JsonNode edge = edges.get(index);
-            checkReference(edge.path("source").asText(), nodeIds,
+            checkReference(edge.path("source").asString(), nodeIds,
                     "edges[" + index + "].source", errors);
-            checkReference(edge.path("target").asText(), nodeIds,
+            checkReference(edge.path("target").asString(), nodeIds,
                     "edges[" + index + "].target", errors);
         }
         int evidenceCount = countEvidence(edges) + countEvidence(groups);
         for (int index = 0; index < groups.size(); index++) {
             JsonNode group = groups.get(index);
-            checkReference(group.path("target_node").asText(), nodeIds,
+            checkReference(group.path("target_node").asString(), nodeIds,
                     "logical_groups[" + index + "].target_node", errors);
             ArrayNode members = (ArrayNode) group.path("members");
             for (int memberIndex = 0; memberIndex < members.size(); memberIndex++) {
                 JsonNode member = members.get(memberIndex);
-                String type = member.path("ref_type").asText();
+                String type = member.path("ref_type").asString();
                 Set<String> targetIds = switch (type) {
                     case "edge" -> edgeIds;
                     case "logical_group" -> groupIds;
                     default -> Set.of();
                 };
-                checkReference(member.path("ref_id").asText(), targetIds,
+                checkReference(member.path("ref_id").asString(), targetIds,
                         "logical_groups[" + index + "].members[" + memberIndex + "] (ref_type="
                                 + type + ")", errors);
             }
         }
 
         JsonNode metadata = graph.path("metadata");
-        if (!EXPECTED_VERSION.equals(metadata.path("version").asText())
-                || !EXPECTED_VERSION.equals(metadata.path("schema_version").asText())
+        if (!EXPECTED_VERSION.equals(metadata.path("version").asString())
+                || !EXPECTED_VERSION.equals(metadata.path("schema_version").asString())
                 || nodes.size() != EXPECTED_NODES || edges.size() != EXPECTED_EDGES
                 || groups.size() != EXPECTED_GROUPS || evidenceCount != EXPECTED_EVIDENCE) {
             errors.add("approved snapshot mismatch: expected versions 1.0.0/1.0.0 and counts "
                     + "50 nodes, 54 edges, 1 logical group, 69 evidence records; got versions "
-                    + metadata.path("version").asText() + "/" + metadata.path("schema_version").asText()
+                    + metadata.path("version").asString() + "/" + metadata.path("schema_version").asString()
                     + " and counts " + nodes.size() + "/" + edges.size() + "/" + groups.size()
                     + "/" + evidenceCount);
         }
@@ -140,10 +140,10 @@ public final class GraphValidator {
             errors.add("approved conditions for E052 and E053 do not match the snapshot");
         }
         JsonNode approvedGroup = findById(groups, "LG001");
-        if (!"OR".equals(approvedGroup.path("operator").asText())
+        if (!"OR".equals(approvedGroup.path("operator").asString())
                 || approvedGroup.path("members").size() != 2
-                || !"E014".equals(approvedGroup.path("members").get(0).path("ref_id").asText())
-                || !"E015".equals(approvedGroup.path("members").get(1).path("ref_id").asText())) {
+                || !"E014".equals(approvedGroup.path("members").get(0).path("ref_id").asString())
+                || !"E015".equals(approvedGroup.path("members").get(1).path("ref_id").asString())) {
             errors.add("approved logical group LG001 does not retain OR membership E014/E015");
         }
         if (!errors.isEmpty()) {
@@ -173,7 +173,7 @@ public final class GraphValidator {
                 errors.add("sources[" + index + "] must be an object");
                 continue;
             }
-            String sourceId = sources.get(index).path("source_id").asText("");
+            String sourceId = sources.get(index).path("source_id").asString("");
             if (sourceId.isBlank()) {
                 errors.add("sources[" + index + "].source_id is missing or blank");
             } else if (!sourceIds.add(sourceId)) {
@@ -181,11 +181,11 @@ public final class GraphValidator {
             }
         }
         for (JsonNode edge : graph.path("edges")) {
-            checkEvidenceSources(edge.path("evidence"), "edge " + edge.path("id").asText(),
+            checkEvidenceSources(edge.path("evidence"), "edge " + edge.path("id").asString(),
                     sourceIds, errors);
         }
         for (JsonNode group : graph.path("logical_groups")) {
-            checkEvidenceSources(group.path("evidence"), "logical group " + group.path("id").asText(),
+            checkEvidenceSources(group.path("evidence"), "logical group " + group.path("id").asString(),
                     sourceIds, errors);
         }
         if (!errors.isEmpty()) {
@@ -197,7 +197,7 @@ public final class GraphValidator {
     private Set<String> uniqueIds(JsonNode collection, String label, List<String> errors) {
         Set<String> ids = new HashSet<>();
         for (int index = 0; index < collection.size(); index++) {
-            String id = collection.get(index).path("id").asText();
+            String id = collection.get(index).path("id").asString();
             if (!ids.add(id)) {
                 errors.add("duplicate " + label + " identifier '" + id + "' at index " + index);
             }
@@ -221,7 +221,7 @@ public final class GraphValidator {
 
     private JsonNode findById(JsonNode collection, String id) {
         for (JsonNode item : collection) {
-            if (id.equals(item.path("id").asText())) {
+            if (id.equals(item.path("id").asString())) {
                 return item;
             }
         }
@@ -230,14 +230,14 @@ public final class GraphValidator {
 
     private boolean hasPresentCondition(JsonNode edge, String field) {
         JsonNode conditions = edge.path("conditions");
-        return conditions.size() == 1 && field.equals(conditions.get(0).path("field").asText())
-                && "present".equals(conditions.get(0).path("operator").asText());
+        return conditions.size() == 1 && field.equals(conditions.get(0).path("field").asString())
+                && "present".equals(conditions.get(0).path("operator").asString());
     }
 
     private void checkEvidenceSources(JsonNode evidence, String owner, Set<String> sourceIds,
             List<String> errors) {
         for (JsonNode item : evidence) {
-            String sourceId = item.path("source_id").asText();
+            String sourceId = item.path("source_id").asString();
             if (!sourceIds.contains(sourceId)) {
                 errors.add(owner + " has unresolved evidence source_id '" + sourceId + "'");
             }
