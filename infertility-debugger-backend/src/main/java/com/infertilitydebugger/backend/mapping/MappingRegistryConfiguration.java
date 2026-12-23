@@ -12,8 +12,8 @@ import tools.jackson.databind.ObjectMapper;
 @Configuration(proxyBeanMethods = false)
 public class MappingRegistryConfiguration {
 
-    static final String CATALOG_RESOURCE = "mappings/clinical-input-to-graph-v1.json";
-    static final String SCHEMA_RESOURCE = "mappings/clinical-input-to-graph-v1.schema.json";
+    static final String CATALOG_RESOURCE = "mappings/clinical-input-to-graph-v2.json";
+    static final String SCHEMA_RESOURCE = "mappings/clinical-input-to-graph-v2.schema.json";
 
     @Bean
     MappingCatalog mappingCatalog(ObjectMapper mapper, KnowledgeGraph graph) {

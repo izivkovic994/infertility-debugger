@@ -21,7 +21,7 @@ import tools.jackson.databind.node.ArrayNode;
 /** Validates graph JSON against the local approved schema and graph-reference contract. */
 public final class GraphValidator {
 
-    private static final String EXPECTED_VERSION = "1.0.0";
+    private static final String EXPECTED_VERSION = "2.0.0";
     private static final String EXPECTED_DIALECT = "https://json-schema.org/draft/2020-12/schema";
     private static final int EXPECTED_NODES = 50;
     private static final int EXPECTED_EDGES = 54;
@@ -127,7 +127,7 @@ public final class GraphValidator {
                 || !EXPECTED_VERSION.equals(metadata.path("schema_version").asString())
                 || nodes.size() != EXPECTED_NODES || edges.size() != EXPECTED_EDGES
                 || groups.size() != EXPECTED_GROUPS || evidenceCount != EXPECTED_EVIDENCE) {
-            errors.add("approved snapshot mismatch: expected versions 1.0.0/1.0.0 and counts "
+            errors.add("approved snapshot mismatch: expected versions 2.0.0/2.0.0 and counts "
                     + "50 nodes, 54 edges, 1 logical group, 69 evidence records; got versions "
                     + metadata.path("version").asString() + "/" + metadata.path("schema_version").asString()
                     + " and counts " + nodes.size() + "/" + edges.size() + "/" + groups.size()
@@ -145,6 +145,13 @@ public final class GraphValidator {
                 || !"E014".equals(approvedGroup.path("members").get(0).path("ref_id").asString())
                 || !"E015".equals(approvedGroup.path("members").get(1).path("ref_id").asString())) {
             errors.add("approved logical group LG001 does not retain OR membership E014/E015");
+        }
+        JsonNode approvedE001 = findById(edges, "E001");
+        JsonNode conditions = approvedE001.path("conditions");
+        if (conditions.size() != 1
+                || !"menstrual_classification".equals(conditions.get(0).path("field").asString())
+                || !"one_of".equals(conditions.get(0).path("operator").asString())) {
+            errors.add("approved E001 categorical condition is missing");
         }
         if (!errors.isEmpty()) {
             throw failure(GraphValidationException.Category.STRUCTURAL, graphPath, errors);
@@ -183,6 +190,8 @@ public final class GraphValidator {
         for (JsonNode edge : graph.path("edges")) {
             checkEvidenceSources(edge.path("evidence"), "edge " + edge.path("id").asString(),
                     sourceIds, errors);
+            checkEvidenceIdentityDuplicates(edge.path("evidence"), "edge "
+                    + edge.path("id").asString(), errors);
         }
         for (JsonNode group : graph.path("logical_groups")) {
             checkEvidenceSources(group.path("evidence"), "logical group " + group.path("id").asString(),
@@ -240,6 +249,20 @@ public final class GraphValidator {
             String sourceId = item.path("source_id").asString();
             if (!sourceIds.contains(sourceId)) {
                 errors.add(owner + " has unresolved evidence source_id '" + sourceId + "'");
+            }
+        }
+    }
+
+    private void checkEvidenceIdentityDuplicates(JsonNode evidence, String owner, List<String> errors) {
+        Set<String> identities = new HashSet<>();
+        for (JsonNode item : evidence) {
+            String tuple = item.path("source_id").asString() + "\u0000"
+                    + item.path("document").asString() + "\u0000"
+                    + item.path("year").asString() + "\u0000"
+                    + item.path("source_version").asString() + "\u0000"
+                    + item.path("locator").asString();
+            if (!identities.add(tuple)) {
+                errors.add(owner + " has duplicate evidence identity tuple");
             }
         }
     }

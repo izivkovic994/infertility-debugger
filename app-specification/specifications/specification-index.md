@@ -1,15 +1,15 @@
 # Detailed Specification Index
 
-**Status: Draft — not approved**
+**Status: Draft â€” not approved**
 
-This Draft index temporarily records the Stage 2 specification map and individual document statuses. `graph-loading-and-validation.md` is Approved; the index itself remains unapproved and does not authorize implementation.
+This Draft index temporarily records the Stage 2 specification map and individual document statuses. The Implementation Plan retains its base approval history; its TASK-015 amendment is accepted by the Project Owner. `graph-loading-and-validation.md` is Approved; the index itself remains unapproved and does not authorize implementation.
 
 ## Status definitions
 
-- **Planned** — identified in the specification structure but not drafted.
-- **Draft** — drafting has begun; review and approval are pending.
-- **In Review** — submitted for review; approval is pending.
-- **Approved** — explicitly approved by the user.
+- **Planned** â€” identified in the specification structure but not drafted.
+- **Draft** â€” drafting has begun; review and approval are pending.
+- **In Review** â€” submitted for review; approval is pending.
+- **Approved** â€” explicitly approved by the user.
 
 ## Domain
 
@@ -17,8 +17,8 @@ This Draft index temporarily records the Stage 2 specification map and individua
 |---|---|---|---|---|
 | [`01-domain/project-requirements.md`](01-domain/project-requirements.md) | Define application purpose, users, end-to-end capability, boundaries, top-level requirements, acceptance criteria and source traceability. | Whole application | Assignment; Constitution; approved project decisions | Approved |
 | `glossary.md` | Establish consistent meanings for project, case, clinical, graph and reasoning terms used across specifications. | Cross-cutting terminology | Project requirements; graph contract; clinical input model | Planned |
-| [`01-domain/knowledge-graph-contract.md`](01-domain/knowledge-graph-contract.md) | Specify the authoritative graph's data structures, identifiers, node and edge fields, evidence, conditions, logical groups, completeness and compatibility requirements. | Knowledge graph | Project requirements; authoritative graph JSON | Approved |
-| [`01-domain/clinical-input-model.md`](01-domain/clinical-input-model.md) | Specify doctor-entered observations, histories, investigations, results, information states, attribution and mapping boundaries to graph concepts. | Clinical input | Approved project requirements; knowledge graph contract | Approved |
+| [`01-domain/knowledge-graph-contract.md`](01-domain/knowledge-graph-contract.md) | Specify the authoritative graph's data structures, identifiers, node and edge fields, evidence, conditions, logical groups, completeness and compatibility requirements. | Knowledge graph | Project requirements; authoritative graph JSON | Approved; TASK-015 amendment accepted |
+| [`01-domain/clinical-input-model.md`](01-domain/clinical-input-model.md) | Specify doctor-entered observations, histories, investigations, results, information states, attribution and mapping boundaries to graph concepts. | Clinical input | Approved project requirements; knowledge graph contract | Approved; TASK-015 amendment accepted |
 | [`01-domain/patient-and-couple-case-model.md`](01-domain/patient-and-couple-case-model.md) | Specify the couple case and the scope and ownership of partner one, partner two and couple-level information. | Case and patient domain | Project requirements; clinical input model | Approved |
 
 ## Reasoning engine
@@ -26,9 +26,9 @@ This Draft index temporarily records the Stage 2 specification map and individua
 | Document | Purpose and scope | Area | Important dependencies | Status |
 |---|---|---|---|---|
 | [`02-reasoning-engine/reasoning-engine-requirements.md`](02-reasoning-engine/reasoning-engine-requirements.md) | Define reasoning inputs, outputs, reevaluation behavior, supported scope and generic engine-level obligations. | Reasoning behavior | Project requirements; graph contract; clinical input model; patient and couple case model | Approved |
-| [`02-reasoning-engine/graph-evaluation-semantics.md`](02-reasoning-engine/graph-evaluation-semantics.md) | Specify directed traversal, relationship handling, conditions, logical groups, evidence collection and ambiguous or unsupported graph semantics. | Graph interpretation | Graph contract; clinical input model; reasoning requirements | Approved |
+| [`02-reasoning-engine/graph-evaluation-semantics.md`](02-reasoning-engine/graph-evaluation-semantics.md) | Specify directed traversal, relationship handling, conditions, logical groups, evidence collection and ambiguous or unsupported graph semantics. | Graph interpretation | Graph contract; clinical input model; reasoning requirements | Approved; TASK-015 amendment accepted |
 | [`02-reasoning-engine/differential-ranking.md`](02-reasoning-engine/differential-ranking.md) | Resolve and specify candidate ordering, support descriptions, uncertainty and separation from evidence certainty or statistical probability. | Differential output | Graph evaluation; clinical input model; clinical safety | Approved |
-| [`02-reasoning-engine/next-step-prioritization.md`](02-reasoning-engine/next-step-prioritization.md) | Specify how graph-supported missing assessments become explainable next-investigation suggestions and how any ordering is justified. | Further investigation | Graph evaluation; differential ranking; clinical safety | Approved |
+| [`02-reasoning-engine/next-step-prioritization.md`](02-reasoning-engine/next-step-prioritization.md) | Specify how graph-supported missing assessments become explainable next-investigation suggestions and how any ordering is justified. | Further investigation | Graph evaluation; differential ranking; clinical safety | Approved; TASK-015 amendment accepted |
 | [`02-reasoning-engine/explainability-and-clinical-safety.md`](02-reasoning-engine/explainability-and-clinical-safety.md) | Specify provisional language, reasoning traceability, uncertainty, limitations, risk-factor handling and out-of-scope behavior. | Safety and explanations | Graph contract; input model; ranking; prioritization | Approved |
 
 ## Backend

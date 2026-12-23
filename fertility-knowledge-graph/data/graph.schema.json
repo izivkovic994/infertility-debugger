@@ -67,7 +67,7 @@
           "format": "date"
         },
         "schema_version": {
-          "const": "1.0.0"
+          "const": "2.0.0"
         }
       }
     },
@@ -204,6 +204,12 @@
             "$ref": "#/$defs/condition"
           }
         },
+        "conditionOutcomePolicy": {
+          "$ref": "#/$defs/conditionOutcomePolicy"
+        },
+        "targetDerivation": {
+          "$ref": "#/$defs/targetDerivation"
+        },
         "evidence": {
           "type": "array",
           "minItems": 1,
@@ -211,7 +217,29 @@
             "$ref": "#/$defs/evidence"
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "conditions": {
+                "contains": {
+                  "properties": {
+                    "operator": {
+                      "const": "one_of"
+                    }
+                  },
+                  "required": ["operator"]
+                }
+              }
+            },
+            "required": ["conditions"]
+          },
+          "then": {
+            "required": ["conditionOutcomePolicy"]
+          }
+        }
+      ]
     },
     "condition": {
       "oneOf": [
@@ -337,7 +365,68 @@
               "minLength": 1
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/field"
+            },
+            "operator": {
+              "const": "one_of"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
+      ]
+    },
+    "conditionOutcomePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "SATISFIED",
+        "NOT_SATISFIED",
+        "INDETERMINATE",
+        "NOT_EVALUABLE",
+        "UNSUPPORTED"
+      ],
+      "properties": {
+        "SATISFIED": { "$ref": "#/$defs/edgeOutcome" },
+        "NOT_SATISFIED": { "$ref": "#/$defs/edgeOutcome" },
+        "INDETERMINATE": { "$ref": "#/$defs/edgeOutcome" },
+        "NOT_EVALUABLE": { "$ref": "#/$defs/edgeOutcome" },
+        "UNSUPPORTED": { "$ref": "#/$defs/edgeOutcome" }
+      }
+    },
+    "targetDerivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["onEdgeOutcome"],
+      "properties": {
+        "onEdgeOutcome": { "$ref": "#/$defs/edgeOutcome" }
+      }
+    },
+    "edgeOutcome": {
+      "enum": [
+        "SATISFIED",
+        "NOT_SATISFIED",
+        "INDETERMINATE",
+        "NOT_EVALUABLE",
+        "UNSUPPORTED"
       ]
     },
     "field": {

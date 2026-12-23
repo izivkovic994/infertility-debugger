@@ -95,6 +95,18 @@ No-current graph-supported support candidates shall identify applicable evaluate
 
 Not-evaluable candidates shall identify known inapplicability. Missing applicability shall remain indeterminate, not not-evaluable.
 
+### 3.4 Derived-concept traceability
+
+A derived-concept result must remain linked to the complete source `EdgeEvaluationResult`, including `eligibilityDisposition`, `evaluatedSubject`, `inputTraces`, and the edge outcome. Each contributing `InputEvaluationTrace` must retain its `mappingStatus`, `mappingLookup`, `applicabilityDisposition`, and complete original ClinicalInput. Preserve the original information state, subject attribution, general provenance and timing, and component-level `classificationProvenance` and timing when separate.
+
+Emit such a result only when the edge explicitly declares `targetDerivation`, TASK-011 eligibility permits it, every contributing input trace is `ELIGIBLE`, mapping and attribution satisfy the approved policy, and the edge outcome matches the declared derivation outcome. For E001 this means an `ELIGIBLE_PERSON` evaluation for the appropriate partner using a mapped `MENSTRUAL_PATTERN` input with an eligible same-partner trace. The result is an intermediate derived concept, not a ClinicalInput; it is not inserted into the input collection, does not automatically seed traversal, and grants no downstream availability or E016 evaluation.
+
+TASK-012 propagation is a separate authorization. It shall explain that an E001-derived `OVULATORY_DYSFUNCTION` result is available to E016 only through the explicit V1 traversal rule and only for the same evaluated partner. The downstream E016 edge still requires its own TASK-011 eligibility and GES evaluation. E016 does not establish PCOS and no PCOS node is made an intermediate source from E016. If E016 is reachable but cannot be evaluated, explain it as `RELEVANT_BUT_UNRESOLVED`, distinct from all clinical outcomes.
+
+### 3.5 Traversal provenance
+
+Traversal explanations shall retain the ordered node and edge path, every original input identifier, subject attribution, input state and provenance, upstream derived-result reference where applicable, cycle-boundary events, and processing state. Independent paths remain separate. Shared or correlated inputs shall not become independent support counts. TASK-012 does not aggregate candidate support; the preserved information is available to later TASK-014 aggregation.
+
 ## 4. Investigation explainability
 
 Each potentially relevant investigation shall preserve:

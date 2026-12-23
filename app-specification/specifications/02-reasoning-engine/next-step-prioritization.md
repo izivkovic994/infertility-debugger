@@ -510,3 +510,13 @@ The absence of a clinical sequencing method does not block parallel version-one 
 | Reevaluation after changes | Assignment Part 2; `REQ-014` |
 | No arbitrary urgency or probability | Constitution Article V; `REQ-015` |
 | Investigation graph structure | Knowledge graph contract; current graph JSON |
+
+### TASK-015 coverage limits
+
+Coverage presentation distinguishes **existing assessment coverage** (applicable, performed, available result, and approved interpretation supplies usable target information), **potential graph coverage** (approved discovery mapping and established applicability identify an unperformed eligible investigation), and **investigation records requiring clarification** (including unavailable reports, unknown performance, and available results awaiting approved interpretation).
+
+Potential graph coverage describes structural graph-linked investigation possibilities only. It does not establish a clinical recommendation, medical necessity, clinical optimality, result interpretability, or guaranteed ability to establish or exclude a target. All 14 result interpretations are BLOCKED in V1, so these results produce no target outcomes. Unknown performance is not not-performed; unknown applicability does not qualify as potential graph coverage. No automatic repeat suggestions are produced. Graph-minimal alternatives use approved discovery mappings and explicitly established unresolved targets; equal-size alternatives are ties, with no clinical optimality, urgency, necessity, or cost-efficiency claim.
+
+The exact four authorization dimensions and effective discovery gate are specified in the Clinical Input Model and `investigation-target-mappings-v1.json`. E021 remains blocked absent an approved explicit suspicion representation; E032/E033 remain blocked while TASK-011 eligibility is UNRESOLVED.
+
+This amendment is accepted by the Project Owner; the base specification approval history is retained.

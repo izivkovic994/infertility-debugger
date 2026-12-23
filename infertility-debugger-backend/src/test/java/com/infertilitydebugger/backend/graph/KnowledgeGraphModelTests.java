@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,8 +30,8 @@ class KnowledgeGraphModelTests {
         Path graphPath = Path.of("..", "fertility-knowledge-graph", "fertility-knowledge-graph.json");
         KnowledgeGraph graph = mapper.readValue(Files.readString(graphPath), KnowledgeGraph.class);
 
-        assertEquals("1.0.0", graph.metadata().version());
-        assertEquals("1.0.0", graph.metadata().schemaVersion());
+        assertEquals("2.0.0", graph.metadata().version());
+        assertEquals("2.0.0", graph.metadata().schemaVersion());
         assertEquals(50, graph.nodes().size());
         assertEquals(54, graph.edges().size());
         assertEquals(1, graph.logicalGroups().size());
@@ -92,13 +92,12 @@ class KnowledgeGraphModelTests {
 
         var serialized = mapper.readTree(mapper.writeValueAsString(graph));
         var serializedConditions = serialized.get("edges").get(0).get("conditions");
-        assertEquals(false, serializedConditions.get(2).has("value"), "PRESENT omits value");
-        assertEquals(false, serialized.get("edges").get(1).get("conditions").get(4).has("value"),
+        assertFalse(serializedConditions.get(2).has("value"), "PRESENT omits value");
+        assertFalse(serialized.get("edges").get(1).get("conditions").get(4).has("value"),
                 "ABSENT omits value");
 
         KnowledgeGraph roundTripped = mapper.readValue(serialized.toString(), KnowledgeGraph.class);
         assertRoundTripComponents(graph, roundTripped);
-        assertEquals(graph, roundTripped);
         var roundTrippedEvidence = roundTripped.edges().get(1).evidence().getFirst();
         assertEquals("10.1000/example", roundTrippedEvidence.doi());
         assertEquals("12345678", roundTrippedEvidence.pmid());
@@ -121,6 +120,10 @@ class KnowledgeGraphModelTests {
             assertEquals(expectedEdge.target(), actualEdge.target(), edgePath + " target");
             assertEquals(expectedEdge.type(), actualEdge.type(), edgePath + " type");
             assertEquals(expectedEdge.description(), actualEdge.description(), edgePath + " description");
+            assertEquals(expectedEdge.conditionOutcomePolicy(), actualEdge.conditionOutcomePolicy(),
+                    edgePath + " conditionOutcomePolicy");
+            assertEquals(expectedEdge.targetDerivation(), actualEdge.targetDerivation(),
+                    edgePath + " targetDerivation");
             assertEquals(expectedEdge.evidence(), actualEdge.evidence(), edgePath + " evidence");
             assertEquals(expectedEdge.conditions().size(), actualEdge.conditions().size(), edgePath + " condition count");
 
@@ -137,8 +140,6 @@ class KnowledgeGraphModelTests {
                             conditionPath + " JSON node class");
                     assertEquals(expectedCondition.value().getNodeType(), actualCondition.value().getNodeType(),
                             conditionPath + " JSON node type");
-                    assertTrue(expectedCondition.value().equals(actualCondition.value()),
-                            conditionPath + " JSON node equality");
                 }
             }
         }

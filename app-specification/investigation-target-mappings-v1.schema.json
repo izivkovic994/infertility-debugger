@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/investigation-target-mappings-v1.schema.json",
+  "title": "Investigation Target Mappings V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifactId", "version", "graphId", "graphVersion", "entries"],
+  "properties": {
+    "artifactId": {"const": "investigation-target-mappings"},
+    "version": {"const": "1.0.0"},
+    "graphId": {"const": "fertility-knowledge-graph"},
+    "graphVersion": {"const": "2.0.0"},
+    "entries": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"$ref": "#/$defs/entry"}}
+  },
+  "$defs": {"entry": {"type": "object", "additionalProperties": false, "required": ["edgeId", "investigationId", "targetId", "sourceReferences", "catalogueInclusion", "discoveryAuthorization", "subjectApplicabilityAuthorization", "resultInterpretationAuthorization"], "properties": {"edgeId": {"enum": ["E002", "E018", "E019", "E021", "E024", "E025", "E032", "E033", "E039", "E040", "E041", "E042", "E043", "E051"]}, "investigationId": {"type": "string", "minLength": 1}, "targetId": {"type": "string", "minLength": 1}, "sourceReferences": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^SRC-[0-9]{3}$"}}, "catalogueInclusion": {"enum": ["APPROVED", "BLOCKED", "UNRESOLVED"]}, "discoveryAuthorization": {"enum": ["APPROVED", "BLOCKED", "UNRESOLVED"]}, "subjectApplicabilityAuthorization": {"enum": ["APPROVED", "BLOCKED", "UNRESOLVED"]}, "resultInterpretationAuthorization": {"enum": ["APPROVED", "BLOCKED", "UNRESOLVED"]}}}}
+}

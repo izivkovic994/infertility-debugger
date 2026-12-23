@@ -1,0 +1,44 @@
+# TASK-011 V1 Relationship Eligibility Policy
+
+**Version:** 1.0.0
+**Status:** Approved
+**Project Owner approval:** 2026-12-22
+
+## Authority and boundary
+
+The authoritative knowledge graph remains the sole runtime medical knowledge source. This proposed policy governs whether and how each directed graph edge may be considered against case information. It neither replaces nor modifies graph data and defines no condition evaluator, clinical outcome, traversal algorithm, diagnosis rule, score, or probability.
+
+D1–D7 and the four policy clarifications are approved by the Project Owner — 2026-12-22. The policy materializes edge-specific scope classifications from the corrected 54-edge applicability assessment. It separates source subject scope, target subject scope, relationship evaluation scope, clinical role, eligibility disposition, and evaluation readiness. A candidate edge is not thereby clinically evaluated.
+
+Eligibility is evaluated independently for each directed edge and evaluated subject. Eligibility of one edge does not authorize another. Unknown or ambiguous applicability is `Indeterminate`. Where eligibility or scope semantics themselves have not been established, the relationship remains `Unsupported or unresolved`. `Not evaluable` applies only when an approved scope rule and known case facts establish that the particular edge/input-subject pairing is inapplicable. None of these states is `Not satisfied`. The policy `UNRESOLVED` eligibility disposition means policy-level scope/semantics are unresolved; it is distinct from runtime evaluation states. Eligibility is evaluated independently for each directed edge and evaluated subject. Eligibility of one edge does not authorize another. Unknown or ambiguous applicability is `Indeterminate`. Where eligibility or scope semantics themselves have not been established, the relationship remains `Unsupported or unresolved`. `Not evaluable` applies only when an approved scope rule and known case facts establish that the particular edge/input-subject pairing is inapplicable. None of these states is `Not satisfied`. The policy `UNRESOLVED` eligibility disposition means policy-level scope/semantics are unresolved; it is distinct from runtime evaluation states. These dimensions have separate meanings. **Source/target subject scope** identifies who the graph concept applies to (`PERSON`, `COUPLE`, or `UNRESOLVED`). **Relationship evaluation scope** identifies the person or couple context in which the directed edge is considered. **Eligibility disposition** says whether the edge is eligible for person-level evaluation, eligible for couple-level evaluation, explanatory only, or unresolved. **Evaluation readiness** describes the evidence, result and qualification prerequisites and limitations for evaluating the edge. It does not establish that those prerequisites are satisfied by the current case. Mechanistic concepts without supported patient attribution use `UNRESOLVED` subject scope even when their edge disposition is `STRUCTURAL_ONLY`.
+
+Source scope is based on approved mappings and explicit assessment context where available. Person-attributed findings, analytes, and investigations have `PERSON` scope; E042's person is specifically the actual specimen provider. This is not inferred from names/types. For E006, FHA is person-scoped but GnRH is unresolved; for E007–E008, GnRH source scope is unresolved while the measured LH/FSH targets are person-scoped. The pituitary source and prolactin target in E023, the GnRH target in E034, ovarian-function target in E038, hypothalamus target in E044, and both ends of E050/E054 remain `UNRESOLVED` where the graph and case mappings do not establish a case-subject association for those mechanistic/anatomical concepts. These rows remain structural-only. Unresolved scope does not assert that a concept is biologically couple-level or inapplicable.
+
+The schema uses separate controlled definitions: subject scopes are `PERSON`, `COUPLE`, or `UNRESOLVED`; eligibility dispositions are `ELIGIBLE_PERSON`, `ELIGIBLE_COUPLE`, `STRUCTURAL_ONLY`, or `UNRESOLVED`. `STRUCTURAL_ONLY` and `CROSS_PARTNER` are not subject scopes. CROSS_PARTNER is not an allowed V1 disposition.
+
+The machine-readable entries and schema are in `task-011-v1-relationship-eligibility-policy.json` and `.schema.json`. Entries retain graph IDs, descriptions, conditions, evidence records, scope rationale, qualifications/readiness, and limitations.
+
+## V1 rules
+
+- PERSON: use only explicitly attributed evidence for the same identified partner. No implicit cross-partner use. E042 is attributed to the actual semen specimen provider; neither partner identity nor reproductive role is inferred from graph labels.
+- COUPLE: couple facts remain couple-attributed. Under D7, separately evaluated partner results may contribute to a couple assessment with every record's attribution, state, provenance, timing, and identity preserved. No transfer, merge, duplication, or re-attribution is allowed.
+- STRUCTURAL_ONLY: retain directed relationship and evidence as explanatory graph context; do not emit a patient-specific relationship outcome from that edge alone.
+- UNRESOLVED: retain the relationship and limitation; do not convert uncertainty or unsupported semantics into Not satisfied.
+- CROSS_PARTNER: no current edge is classified CROSS_PARTNER and no exception is authorized.
+- Investigation identity, consideration/performance, result availability, and a recorded result are distinct. For an `assesses` edge, investigation identity, consideration or performance alone supplies no result. Only a recorded, applicable result meeting the graph-authored qualification may inform target evaluation.
+- E052/E053 retain their approved generic `present` condition mappings. Eligibility is separate from condition evaluation and outcome.
+- Preserve repeated/conflicting records. Do not deduplicate, select latest, infer precedence, or count repetition as independent support. Same-subject conflict follows generic state semantics; different partners' records are not a same-person conflict.
+
+## Couple-level unexplained-infertility pathway
+
+Graph descriptions and qualification prose do not create executable thresholds, cut-offs or algorithms unless separately approved semantics explicitly establish them.
+
+E045–E049 have person-scoped source concepts and a couple-level target/evaluation context. Their eligible attribution combinations are only partner-one result retained in the couple assessment or partner-two result retained in the couple assessment. No couple-attributed source input is allowed because no approved couple mapping exists for these person-scoped source concepts. This implements D7.1 without transferring or merging individual records. E042 separately requires attribution to the actual semen specimen provider.
+
+Their eligibility disposition is `ELIGIBLE_COUPLE`; their subject scopes remain separately represented. Separately evaluated individual results may contribute to couple assessment, but the policy does not aggregate or establish `UNEXPLAINED_INFERTILITY`.
+
+An incomplete couple assessment may be displayed as an unresolved possibility. Missing or unavailable results are not normal, negative, or satisfactory. Incomplete assessment cannot establish unexplained infertility. An abnormal result does not automatically explain the couple's infertility or suppress this candidate; preserve the individual possible cause and allow an explicitly explained parallel unresolved candidate. No sufficient-completion semantics, universal mandatory-test list, or aggregation formula is authorized. Until that authority is specified and approved, the couple-level outcome remains unresolved.
+
+## Remaining implementation limitation
+
+The missing authority is a deterministic definition of sufficient completion and aggregation for E045–E049: which relevant/applicable domains can support a couple-level unresolved/possible/established state, how their separately attributed results interact, and how conflicts/missingness affect that state. D7 explicitly prohibits inventing those semantics. The policy therefore encodes pathway eligibility and the unresolved boundary, not an aggregation algorithm. TASK-011 passed final acceptance on 2026-12-22 after policy approval and establishment of future task ownership boundaries. This limitation remains unresolved outside TASK-011; it does not authorize an aggregation algorithm or establishment of the couple-level target.

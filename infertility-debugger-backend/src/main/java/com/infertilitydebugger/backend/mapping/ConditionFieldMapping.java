@@ -10,6 +10,7 @@ public record ConditionFieldMapping(
         String edgeId,
         String conditionField,
         String operator,
+        String valuePath,
         List<String> restrictions) {
 
     public ConditionFieldMapping {
@@ -17,7 +18,6 @@ public record ConditionFieldMapping(
         Objects.requireNonNull(meaning, "meaning");
         Objects.requireNonNull(edgeId, "edgeId");
         Objects.requireNonNull(conditionField, "conditionField");
-        Objects.requireNonNull(operator, "operator");
-        restrictions = List.copyOf(Objects.requireNonNull(restrictions, "restrictions"));
+        restrictions = restrictions == null ? List.of() : List.copyOf(restrictions);
     }
 }

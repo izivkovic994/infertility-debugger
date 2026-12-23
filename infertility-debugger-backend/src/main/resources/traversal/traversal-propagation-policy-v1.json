@@ -1,0 +1,14 @@
+{
+  "policyVersion": "1.0.0",
+  "authority": "TASK-012",
+  "defaultDisposition": "UNRESOLVED",
+  "rules": [
+    {
+      "upstreamEdgeId": "E001",
+      "derivedNodeId": "OVULATORY_DYSFUNCTION",
+      "downstreamEdgeId": "E016",
+      "disposition": "ESTABLISHES_INTERMEDIATE",
+      "requiredUpstreamOutcome": "SATISFIED"
+    }
+  ]
+}

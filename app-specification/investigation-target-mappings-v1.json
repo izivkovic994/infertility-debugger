@@ -1,0 +1,180 @@
+{
+    "graphId":  "fertility-knowledge-graph",
+    "entries":  [
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E002",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "OVULATION_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "OVULATION",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E018",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "ANDROGEN_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "BIOCHEMICAL_HYPERANDROGENISM",
+                        "sourceReferences":  [
+                                                 "SRC-007"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E019",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "PELVIC_ULTRASOUND",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "POLYCYSTIC_OVARIAN_MORPHOLOGY",
+                        "sourceReferences":  [
+                                                 "SRC-007"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E021",
+                        "discoveryAuthorization":  "BLOCKED",
+                        "investigationId":  "ANDROGEN_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "CONGENITAL_ADRENAL_HYPERPLASIA",
+                        "sourceReferences":  [
+                                                 "SRC-010"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E024",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "PROLACTIN_MEASUREMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "PROLACTIN",
+                        "sourceReferences":  [
+                                                 "SRC-011"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E025",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "PROLACTIN_MEASUREMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "HYPERPROLACTINEMIA",
+                        "sourceReferences":  [
+                                                 "SRC-011",
+                                                 "SRC-002"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E032",
+                        "discoveryAuthorization":  "BLOCKED",
+                        "investigationId":  "THYROID_FUNCTION_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "UNRESOLVED",
+                        "targetId":  "THYROID_DYSFUNCTION",
+                        "sourceReferences":  [
+                                                 "SRC-002"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E033",
+                        "discoveryAuthorization":  "BLOCKED",
+                        "investigationId":  "THYROID_FUNCTION_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "UNRESOLVED",
+                        "targetId":  "TSH",
+                        "sourceReferences":  [
+                                                 "SRC-006"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E039",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "OVARIAN_RESERVE_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "DIMINISHED_OVARIAN_RESERVE",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E040",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "PELVIC_ULTRASOUND",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "UTERINE_STRUCTURAL_FINDING",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E041",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "TUBAL_PATENCY_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "TUBAL_FACTOR_INFERTILITY",
+                        "sourceReferences":  [
+                                                 "SRC-003",
+                                                 "SRC-006",
+                                                 "SRC-002"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E042",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "SEMEN_ANALYSIS",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "MALE_FACTOR_INFERTILITY",
+                        "sourceReferences":  [
+                                                 "SRC-004",
+                                                 "SRC-006"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E043",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "PELVIC_ULTRASOUND",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "ENDOMETRIOSIS",
+                        "sourceReferences":  [
+                                                 "SRC-008"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E051",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "TUBAL_PATENCY_ASSESSMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "FALLOPIAN_TUBES",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    }
+                ],
+    "graphVersion":  "2.0.0",
+    "artifactId":  "investigation-target-mappings",
+    "version":  "1.0.0"
+}

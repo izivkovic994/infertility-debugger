@@ -1,6 +1,5 @@
 package com.infertilitydebugger.backend.mapping;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,6 +33,8 @@ class MappingRegistryTests {
             "fertility-knowledge-graph.json");
     private static final String CATALOG_RESOURCE = "mappings/clinical-input-to-graph-v1.json";
     private static final String SCHEMA_RESOURCE = "mappings/clinical-input-to-graph-v1.schema.json";
+    private static final String V2_CATALOG_RESOURCE = "mappings/clinical-input-to-graph-v2.json";
+    private static final String V2_SCHEMA_RESOURCE = "mappings/clinical-input-to-graph-v2.schema.json";
 
     private final JsonMapper mapper = JsonMapper.builder().build();
     private MappingCatalogLoader loader;
@@ -144,7 +145,7 @@ class MappingRegistryTests {
     }
 
     @Test
-    void catalogSupportsMultipleTargetsWithoutRewritingThem() throws IOException {
+    void catalogSupportsMultipleTargetsWithoutRewritingThem() {
         ObjectNode changed = (ObjectNode) mapper.readTree(catalogJson);
         ArrayNode targets = (ArrayNode) changed.withArray("graphNodeMappings").get(0).get("graphNodeTargets");
         String existingTarget = targets.get(0).asString();
@@ -164,7 +165,7 @@ class MappingRegistryTests {
     }
 
     @Test
-    void rejectsMalformedCatalogJsonAndSchemaViolations() throws IOException {
+    void rejectsMalformedCatalogJsonAndSchemaViolations() {
         MappingCatalogException malformed = assertThrows(MappingCatalogException.class,
                 () -> loader.load("{ invalid", schemaJson, graph));
         assertEquals(MappingCatalogException.Category.INVALID_JSON, malformed.category());
@@ -185,14 +186,14 @@ class MappingRegistryTests {
         ObjectNode unmappedWithTarget = (ObjectNode) mapper.readTree(catalogJson);
         ArrayNode unmappedTargets = (ArrayNode) unmappedWithTarget.withArray("graphNodeMappings")
                 .get(22).get("graphNodeTargets");
-        unmappedTargets.add(graph.nodes().get(0).id());
+        unmappedTargets.add(graph.nodes().getFirst().id());
         MappingCatalogException targetOnUnmapped = assertThrows(MappingCatalogException.class,
                 () -> loader.load(mapper.writeValueAsString(unmappedWithTarget), schemaJson, graph));
         assertEquals(MappingCatalogException.Category.SCHEMA, targetOnUnmapped.category());
     }
 
     @Test
-    void rejectsDuplicateKeysAndUnexpectedCatalogCounts() throws IOException {
+    void rejectsDuplicateKeysAndUnexpectedCatalogCounts() {
         ObjectNode duplicate = (ObjectNode) mapper.readTree(catalogJson);
         duplicate.withArray("graphNodeMappings").get(1);
         ((ObjectNode) duplicate.withArray("graphNodeMappings").get(1))
@@ -209,7 +210,7 @@ class MappingRegistryTests {
     }
 
     @Test
-    void rejectsUnknownGraphNodeAndEdgeConditionReferences() throws IOException {
+    void rejectsUnknownGraphNodeAndEdgeConditionReferences() {
         ObjectNode nodeFixture = (ObjectNode) mapper.readTree(catalogJson);
         ArrayNode changedTargets = (ArrayNode) nodeFixture.withArray("graphNodeMappings")
                 .get(0).get("graphNodeTargets");
@@ -227,7 +228,7 @@ class MappingRegistryTests {
     }
 
     @Test
-    void rejectsConditionFieldsOrOperatorsThatDoNotMatchGraph() throws IOException {
+    void rejectsConditionFieldsOrOperatorsThatDoNotMatchGraph() {
         ObjectNode fieldFixture = (ObjectNode) mapper.readTree(catalogJson);
         ((ObjectNode) fieldFixture.withArray("conditionFieldMappings").get(0))
                 .put("conditionField", "wrong_field");
@@ -244,7 +245,7 @@ class MappingRegistryTests {
     }
 
     @Test
-    void lookupDoesNotEvaluateInformationStatesOrMutateClinicalInput() throws IOException {
+    void lookupDoesNotEvaluateInformationStatesOrMutateClinicalInput() {
         ClinicalInput input = new ClinicalInput("input-1", "symptom.dysmenorrhea",
                 InformationState.POSITIVE, mapper.readTree("{\"reported\":true}"),
                 SubjectAttribution.partnerOne(),
@@ -271,6 +272,46 @@ class MappingRegistryTests {
         assertEquals(originalValue, input.value());
         assertEquals(conflictingValue, conflictingRecord.value());
         assertEquals("present", lookup.operator());
+    }
+
+    @Test
+    void v2CountFailureReportsTheV2ConditionFieldExpectation() throws IOException {
+        ObjectNode changed = (ObjectNode) mapper.readTree(resourceText(V2_CATALOG_RESOURCE));
+        changed.withArray("conditionFieldMappings").remove(0);
+        String v2Schema = resourceText(V2_SCHEMA_RESOURCE);
+
+        MappingCatalogException failure = assertThrows(MappingCatalogException.class,
+                () -> loader.load(mapper.writeValueAsString(changed), v2Schema, graph));
+
+        assertEquals(MappingCatalogException.Category.STRUCTURE, failure.category());
+        assertTrue(failure.getMessage().contains("and 3 condition-field entries; got 32"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("and 2 condition-field entries"), failure.getMessage());
+    }
+
+    @Test
+    void v2ValuePathMustBePresentExactlyForCategoricalConditions() throws IOException {
+        String v2Catalog = resourceText(V2_CATALOG_RESOURCE);
+        String v2Schema = resourceText(V2_SCHEMA_RESOURCE);
+        assertEquals(3, loader.load(v2Catalog, v2Schema, graph).conditionFieldMappings().size());
+
+        ObjectNode categoricalWithoutPath = (ObjectNode) mapper.readTree(v2Catalog);
+        conditionMapping(categoricalWithoutPath, "E001").remove("valuePath");
+        MappingCatalogException missingPath = assertThrows(MappingCatalogException.class,
+                () -> loader.load(mapper.writeValueAsString(categoricalWithoutPath), v2Schema, graph));
+        assertEquals(MappingCatalogException.Category.GRAPH_REFERENCE, missingPath.category());
+
+        ObjectNode presentWithPath = (ObjectNode) mapper.readTree(v2Catalog);
+        conditionMapping(presentWithPath, "E052").put("valuePath", "/classification");
+        MappingCatalogException unexpectedPath = assertThrows(MappingCatalogException.class,
+                () -> loader.load(mapper.writeValueAsString(presentWithPath), v2Schema, graph));
+        assertEquals(MappingCatalogException.Category.GRAPH_REFERENCE, unexpectedPath.category());
+    }
+
+    private static ObjectNode conditionMapping(ObjectNode catalog, String edgeId) {
+        for (JsonNode entry : catalog.withArray("conditionFieldMappings")) {
+            if (edgeId.equals(entry.path("edgeId").asString())) return (ObjectNode) entry;
+        }
+        throw new AssertionError("no condition mapping for " + edgeId);
     }
 
     private String resourceText(String path) throws IOException {

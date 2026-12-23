@@ -1,0 +1,18 @@
+{
+  "registryVersion": "1.0.0",
+  "authority": "Clinical Input Model",
+  "fieldDefinitions": [
+    {
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "MENSTRUAL_HISTORY_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "OLIGOMENORRHEA",
+        "AMENORRHEA",
+        "REGULAR",
+        "OTHER_OR_AMBIGUOUS"
+      ]
+    }
+  ]
+}

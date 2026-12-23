@@ -86,9 +86,15 @@ public record KnowledgeGraph(
             RelationshipType type,
             String description,
             List<Condition> conditions,
+            @JsonProperty("conditionOutcomePolicy") JsonNode conditionOutcomePolicy,
+            @JsonProperty("targetDerivation") JsonNode targetDerivation,
             List<EvidenceReference> evidence) {
         public GraphEdge {
             conditions = immutableOptional(conditions);
+            conditionOutcomePolicy = conditionOutcomePolicy == null || conditionOutcomePolicy.isNull()
+                    ? null : conditionOutcomePolicy.deepCopy();
+            targetDerivation = targetDerivation == null || targetDerivation.isNull()
+                    ? null : targetDerivation.deepCopy();
             evidence = immutableRequired(evidence, "evidence");
         }
     }
@@ -137,7 +143,7 @@ public record KnowledgeGraph(
         EQUALS("equals"), NOT_EQUALS("not_equals"), GREATER_THAN("greater_than"),
         GREATER_THAN_OR_EQUAL("greater_than_or_equal"), LESS_THAN("less_than"),
         LESS_THAN_OR_EQUAL("less_than_or_equal"), PRESENT("present"), ABSENT("absent"),
-        WITHIN_RANGE("within_range"), OUTSIDE_RANGE("outside_range");
+        WITHIN_RANGE("within_range"), OUTSIDE_RANGE("outside_range"), ONE_OF("one_of");
 
         private final String jsonValue;
 

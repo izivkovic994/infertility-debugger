@@ -103,7 +103,7 @@ The engine shall use the complete graph snapshot identified by `knowledge-graph-
 - 50 typed nodes;
 - 54 directed edges;
 - edge evidence references;
-- both edge conditions currently present on `E052` and `E053`;
+- conditions on `E001`, `E052`, and `E053`, including E001's explicit condition-outcome and target-derivation declarations;
 - logical group `LG001`, with its `OR` operator and its edge references.
 
 The graph's node types currently include findings, hormones, investigations, diagnoses, conditions, physiology concepts, and anatomy concepts. The graph's relationship types are:
@@ -207,6 +207,16 @@ The result shall allow a reader to trace:
 - the graph evidence identifier, document, locator, summary, and available source reference.
 
 The engine shall not present evidence references as independent clinical proof or assign patient-specific certainty that the graph does not establish.
+
+### 6.1 Derived-concept result contract
+
+A derived-concept result may be emitted only when the graph edge explicitly declares `targetDerivation`, TASK-011 eligibility permits evaluation, every contributing input trace is eligible, mapping status/lookup and subject attribution satisfy the approved TASK-011 policy, and the edge outcome matches `targetDerivation.onEdgeOutcome`.
+
+Use the existing complete `EdgeEvaluationResult` as the source evaluation, including `eligibilityDisposition`, `evaluatedSubject`, and `inputTraces`; each `InputEvaluationTrace` retains `mappingStatus`, `mappingLookup`, and `applicabilityDisposition`. Do not introduce duplicate eligibility or outcome fields or another disposition/status model.
+
+For E001, the gate requires `ELIGIBLE_PERSON`, the appropriate evaluated partner, an input mapped to `MENSTRUAL_PATTERN`, an eligible input trace, and same-partner attribution permitted by policy. Preserve the original ClinicalInput, including `classificationProvenance` and its timing when separate from general input provenance.
+
+A derived result is not a ClinicalInput, is not inserted into the input collection, is not an automatic traversal seed, grants no downstream availability, and does not authorize E016 evaluation. No other edge is granted derivation permission by this change.
 
 ## 7. Insufficient, incomplete, ambiguous, and conflicting information
 
@@ -364,6 +374,8 @@ The doctor remains responsible for clinical interpretation and final decisions.
 | RER-030 | The exact candidate ordering methodology shall remain defined by `differential-ranking.md`. | Deferred; `REQ-015`; ranking unresolved |
 | RER-031 | The exact investigation grouping and prioritization methodology shall remain defined by `next-step-prioritization.md`. | Deferred; `REQ-012`; next-step unresolved |
 | RER-032 | Detailed explanation wording and uncertainty presentation shall remain defined by `explainability-and-clinical-safety.md`. | Deferred; Constitution Article III; assignment review traceability |
+| RER-033 | Derived-concept results shall be emitted only under explicit graph `targetDerivation`, TASK-011 edge eligibility, eligible mapped input traces, approved subject attribution, and a matching edge outcome. | GES §6.4; TASK-011 V1 Relationship Eligibility Policy |
+| RER-034 | A derived-concept result shall retain its complete source `EdgeEvaluationResult` and original clinical input/provenance, and shall not be a `ClinicalInput` or create TASK-012 traversal/downstream availability. | GES §6.4; Constitution Articles II–IV |
 
 ## 13. Acceptance criteria
 
@@ -387,6 +399,8 @@ The reasoning engine requirements are acceptable when the following scenarios ca
 16. The engine produces no patient-specific probability or arbitrary ranking score in a run. **RER-019, RER-028**
 17. The engine does not present a candidate or next action as confirmed disease or as replacing the doctor's decision. **RER-020, RER-021, RER-027**
 18. The complete 50-node, 54-edge graph is available to the engine without graph modification or pruning. **RER-007, RER-008**
+19. A derived-concept result is emitted only when the edge declares `targetDerivation`, TASK-011 eligibility and all contributing input traces permit evaluation, and the edge outcome matches the declared outcome. **RER-033**
+20. E001's derived result preserves the eligible partner, mapping/lookup, original input, information state, `classificationProvenance` and timing; it is not added to the ClinicalInput collection and does not seed traversal or authorize E016. **RER-034**
 
 ## 14. Dependencies and unresolved decisions
 

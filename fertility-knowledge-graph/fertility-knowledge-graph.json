@@ -1,11 +1,11 @@
 {
   "metadata": {
     "id": "fertility-knowledge-graph",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "title": "Fertility Knowledge Graph",
     "description": "Evidence-based graph for infertility-related clinical reasoning.",
     "created": "2026-12-19",
-    "schema_version": "1.0.0"
+    "schema_version": "2.0.0"
   },
   "nodes": [
     {
@@ -315,7 +315,27 @@
       "source": "MENSTRUAL_PATTERN",
       "target": "OVULATORY_DYSFUNCTION",
       "type": "indicates",
-      "description": "Irregular cycles, oligomenorrhea, or amenorrhea may establish an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Reasoning contribution: Flags when ovulatory dysfunction warrants consideration or further evaluation.",
+      "description": "General medical context: Irregular menstrual patterns, oligomenorrhea, or amenorrhea may indicate an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Machine-evaluable trigger: E001 is satisfied only when the mapped input contains a consistent, explicitly clinician-recorded classification of OLIGOMENORRHEA or AMENORRHEA. A recognized regular or other/ambiguous classification does not satisfy the condition and leaves the edge indeterminate under its condition-outcome policy. Missing, unknown, incomplete, or conflicting classifications remain indeterminate; unrecognized classifications are unsupported. The application does not classify raw measurements. A satisfied result is an intermediate finding, not a PCOS diagnosis.",
+      "conditions": [
+        {
+          "field": "menstrual_classification",
+          "operator": "one_of",
+          "value": [
+            "OLIGOMENORRHEA",
+            "AMENORRHEA"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "INDETERMINATE",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "targetDerivation": {
+        "onEdgeOutcome": "SATISFIED"
+      },
       "evidence": [
         {
           "source_id": "SRC-003",

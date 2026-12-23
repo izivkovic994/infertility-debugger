@@ -203,11 +203,11 @@ Positive information shall not automatically establish a target diagnosis. For e
 
 ## 6. Conditions and conditional relationships
 
-Only edges E052 and E053 contain conditions in the current graph. E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`.
+E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`; E001 uses `menstrual_classification` with operator `one_of`.
 
-The graph currently defines no general condition registry or mapping from condition fields to graph node identifiers. The condition field names are therefore generic condition fields, not node IDs.
+Condition fields are generic condition fields, not node IDs. Their associations are defined in the mapping catalog and keyed by (`edgeId`, `conditionField`); graph descriptions are not used to infer mappings.
 
-An approved mapping must establish how `dysmenorrhea` and `deep_dyspareunia` relate to case inputs. The mapping must preserve the reported symptom, subject, and information state.
+The approved mapping catalog identifies how `dysmenorrhea` and `deep_dyspareunia` relate to case inputs. The mapping must preserve the reported symptom, subject, and information state.
 
 ### 6.1 Generic condition evaluation
 
@@ -216,7 +216,7 @@ A condition object contains:
 - `field`: the condition field name;
 - `operator`: the condition operator.
 
-The only currently supported condition operator is `present`.
+The approved operators are `present` and `one_of`. Their generic mapping and value-selection behavior is defined below.
 
 For `present`:
 
@@ -228,19 +228,76 @@ For `present`:
 | Missing | Indeterminate |
 | Not assessed | Indeterminate |
 | Not applicable | Not evaluable |
-| No approved field mapping | Unsupported or unresolved |
 
 A positive result for `present` evaluates the condition only. It does not evaluate or confirm a target diagnosis.
 
 An unknown or missing field shall not satisfy `present`. An unrecorded finding shall not be converted to explicit negative.
 
-Unsupported operators shall not be interpreted by inferring a conventional meaning. They shall produce unsupported or unresolved.
+Unsupported operators shall not be interpreted by inferring a conventional meaning. They shall produce unsupported or unresolved. A missing, duplicate, or dangling condition-field mapping is a cross-artifact configuration inconsistency and fails startup; it is not a clinical condition outcome.
 
-For version 1, graph prose thresholds and conditions are descriptive only. A laboratory threshold, clinical instruction, unit, range, or interpretation mentioned in a graph description or evidence summary shall be preserved and displayed but shall not be converted into an executable condition or threshold. The engine shall not infer missing units, ranges, operators, or clinical interpretations from prose.
+Graph prose thresholds and conditions are descriptive unless explicitly structured in the graph. A laboratory threshold, clinical instruction, unit, range, or interpretation mentioned only in a graph description or evidence summary shall be preserved and displayed but shall not be converted into an executable condition or threshold. The engine shall not infer missing units, ranges, operators, or clinical interpretations from prose.
 
 Executable conditions require explicitly structured graph content, approved condition semantics, and an approved clinical-input mapping. A future structured condition shall become supported only through an explicit graph and specification change with associated acceptance criteria.
 
 The exact handling of E052 and E053 shall not be implemented as special-case ID rules. They shall be evaluated by the generic field/operator structure and their approved input mappings.
+
+### 6.2 Condition-field mappings and categorical values
+
+Each condition-field mapping is identified by (`edgeId`, `conditionField`) and selects an `inputKey` and, optionally, an RFC 6901 JSON Pointer `valuePath`. The mapping catalog selects the input field only; the graph declares the operator and qualifying values, and the Clinical Input Model owns recognized input vocabularies. These authorities must not be duplicated or inferred from input text, graph descriptions, or neighboring mappings.
+
+Each artifact is first validated independently against its own structural JSON Schema. Before the application starts, cross-artifact validation must verify that every evaluated graph condition has exactly one mapping, every mapping resolves to a real edge condition, each categorical mapping resolves to exactly one vocabulary definition by (`inputKey`, `valuePath`), selected types are compatible, every `one_of` value is recognized, mapping and vocabulary keys are unique, evidence identity tuples are unique within each edge, and graph/catalog/registry/policy/specification versions and structures agree. Any missing, duplicate, dangling, ambiguous, or incompatible configuration fails closed as a configuration inconsistency, never as a clinical nonmatch. Runtime validation separately handles actual input states, values, pointer resolution, conflicts, and unsupported records.
+
+For a value-based condition, evaluation requires a consistent input whose information state is `POSITIVE`. Resolve the selected value using the mapping's pointer, then require its type to match the authoritative vocabulary definition keyed by (`inputKey`, `valuePath`) and require the value to belong to that recognized vocabulary. For `one_of`, compare that recognized value against the graph-declared qualifying values:
+
+- A recognized match produces condition outcome `SATISFIED`.
+- A recognized nonmatch produces condition outcome `NOT_SATISFIED`.
+- An unrecognized value, malformed selected value type, unsupported operator, or unsupported condition configuration produces `UNSUPPORTED`.
+- Missing value, unknown information, negative state, not-assessed information, or conflicting records produces `INDETERMINATE`.
+- Known inapplicability produces `NOT_EVALUABLE` only when supported by the approved scope policy.
+- The classification value never overrides a contradictory or non-positive information state.
+
+Unknown categorical strings remain preserved and reportable as `UNSUPPORTED`; they are not rejected by an input JSON Schema enum. The recognized vocabulary for menstrual history is owned by the Clinical Input Model registry. The graph owns only condition-specific qualifying values.
+
+### 6.3 Condition outcomes and edge outcomes
+
+Condition outcomes and edge outcomes are separate. The edge's optional `conditionOutcomePolicy` maps all five condition outcomes (`SATISFIED`, `NOT_SATISFIED`, `INDETERMINATE`, `NOT_EVALUABLE`, `UNSUPPORTED`) to valid edge outcomes.
+
+When the policy is absent, the only default is identity mapping for `present` conditions. This preserves E052/E053 behavior. A `one_of` condition requires an explicit complete policy. A malformed or incomplete policy is `UNSUPPORTED`; it must not fall back to the default. E001 explicitly maps condition `NOT_SATISFIED` to edge `INDETERMINATE`, so a recognized regular or other/ambiguous classification does not produce a negative edge result.
+
+### 6.4 Derived-concept result
+
+A graph edge may emit a derived-concept result only when it explicitly declares `targetDerivation`, the edge outcome equals the declared `onEdgeOutcome`, and TASK-011 eligibility permits evaluation. Use the complete `EdgeEvaluationResult` as the source evaluation, including `eligibilityDisposition`, `evaluatedSubject`, and `inputTraces`; do not create duplicate eligibility or outcome fields.
+
+Every contributing `InputEvaluationTrace` must have `applicabilityDisposition: ELIGIBLE`; its `mappingStatus`, `mappingLookup`, and subject attribution must satisfy the approved mapping and edge eligibility policy. For E001 this requires `ELIGIBLE_PERSON`, the appropriate evaluated partner, a mapped input to `MENSTRUAL_PATTERN`, an eligible input trace, and same-partner attribution permitted by policy. The original ClinicalInput remains traceable in full, including `classificationProvenance` and its timing when separate from general input provenance.
+
+A derived result is not a ClinicalInput, is not inserted into the input collection, is not an automatic traversal seed, grants no downstream availability, and does not authorize E016 evaluation. No other edge receives target-derivation permission in this change.
+
+### 6.5 Intermediate propagation authorization
+
+Derived-result emission and intermediate propagation are separate stages. The separate TASK-012 traversal-propagation-policy v1 artifact is the sole authority for downstream availability.
+
+The policy uses `ESTABLISHES_INTERMEDIATE` as the only explicit V1 permission and `UNRESOLVED` as the default for every unlisted relationship. A `SATISFIED` upstream edge, a relationship label, or graph reachability alone does not authorize propagation.
+
+For each explicit rule, startup validation requires:
+
+- a unique `(upstreamEdgeId, downstreamEdgeId)` key;
+- existing upstream and downstream edges;
+- `derivedNodeId` equal to the upstream edge target;
+- `derivedNodeId` equal to the downstream edge source;
+- an upstream edge `targetDerivation`;
+- `targetDerivation.onEdgeOutcome` equal to `requiredUpstreamOutcome`;
+- `requiredUpstreamOutcome: SATISFIED`;
+- applicable TASK-011 policy entries for both edges.
+
+Missing, duplicate, dangling, malformed, or inconsistent policy configuration is a startup configuration inconsistency, not a clinical nonmatch.
+
+For E001 → E016, the explicit rule makes `OVULATORY_DYSFUNCTION` available as E016's source for the same evaluated partner. It does not satisfy E016 or establish PCOS. E016 retains independent TASK-011 eligibility and GES evaluation. E016 has no `targetDerivation` and PCOS must not become an intermediate traversal source from E016.
+
+### 6.6 Processing status and ownership
+
+TASK-011 evaluates an edge only when invoked with an applicable evaluation context. The existing `EdgeEvaluationResult.processingStatus` is separate from `outcome` and `conditionOutcome` and uses only the existing values `NOT_REACHED_OR_NOT_RELEVANT`, `RELEVANT_BUT_UNRESOLVED`, and `EVALUATED`. TASK-012 owns determining and attaching traversal/reachability states; TASK-011 must not infer them from clinical outcomes or add processing-status values. None of these statuses is one of the five clinical outcomes.
+
+Traversal propagation preserves the evaluated subject. A PARTNER_ONE-derived concept may enter only PARTNER_ONE downstream paths, and a PARTNER_TWO-derived concept may enter only PARTNER_TWO downstream paths. Couple-attributed evidence remains couple-attributed. Every downstream edge independently reapplies TASK-011 eligibility and attribution checks.
 
 ## 7. Logical groups
 
@@ -455,9 +512,9 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-017 | For an applicable `present` condition, an explicit negative result shall produce not satisfied for that condition. | Resolved by approved project decision |
 | GES-018 | A negative condition result shall not independently contradict or exclude a candidate, lower its ranking, or support an alternative diagnosis; candidate-level contradiction requires separately approved semantics. | Resolved by approved project decision |
 | GES-019 | Positive findings shall not establish a diagnosis unless approved graph semantics support that result. | Established; Constitution Article IV |
-| GES-020 | The engine shall evaluate the only current condition operator, `present`, generically by field and state. | Resolved for version 1 |
+| GES-020 | The engine shall evaluate approved condition operators generically by field and state; E052/E053 use `present`, and E001 uses `one_of` with a recognized categorical value. | Resolved by this specification |
 | GES-021 | E052 and E053 condition fields shall not be hardcoded as special-case IDs or node mappings. | Resolved by this specification |
-| GES-022 | Unsupported condition operators or unmapped condition fields shall produce unsupported or unresolved. | Resolved safety rule; graph contract identifies limited operator profile |
+| GES-022 | Unsupported condition operators produce unsupported or unresolved; missing, duplicate, or dangling condition-field mappings fail startup as configuration inconsistencies. | Resolved safety rule and cross-artifact validation contract |
 | GES-023 | The engine shall not execute prose laboratory thresholds or graph text as machine conditions or thresholds without an explicitly structured graph condition and approved mapping. | Resolved by approved project decision |
 | GES-024 | The engine shall evaluate LG001 using generic logical-group membership and OR semantics, allowing feature-level support for provisional PCOS without complete diagnostic inference. | Resolved by approved project decision |
 | GES-025 | LG001 shall keep E014 and E015 individually identifiable, shall not merge or double-count them, and shall not establish PCOS diagnosis. | Resolved by approved project decision |
@@ -477,6 +534,12 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-039 | Graph evaluation shall not establish a confirmed diagnosis or replace doctor judgment. | Established; Constitution Articles I and IV |
 | GES-040 | Graph evaluation shall not add medical relationships, thresholds, weights, probabilities, disease-specific rules, or semantics for unapproved graph structures. | Resolved; Constitution Articles II and V |
 | GES-041 | An unconditioned edge shall contribute to patient-specific evaluation only through established graph meaning, applicability, clinical-input mappings, and approved relationship semantics; otherwise its graph structure and evidence shall remain while patient-specific evaluation is unsupported or unresolved. | Resolved by this specification |
+| GES-042 | Condition mappings shall be keyed by (`edgeId`, `conditionField`) and select only an approved `inputKey` and optional RFC 6901 `valuePath`; the mapping catalog shall not duplicate graph operators/qualifying values or Clinical Input Model vocabularies. | Approved V2 artifact boundary |
+| GES-043 | Categorical condition evaluation shall validate positive consistent state, selected value type, and recognized vocabulary before comparing against graph-authored `one_of` values; recognized nonmatches are condition-level `NOT_SATISFIED` and unknown strings are `UNSUPPORTED`. | Clinical Input Model registry and graph condition |
+| GES-044 | Condition outcomes shall remain distinct from edge outcomes; absent policy defaults only `present` conditions to identity mapping, while `one_of` requires a complete explicit policy and malformed policies fail closed. | Graph contract V2 |
+| GES-045 | Cross-artifact startup validation shall fail closed on missing, duplicate, dangling, ambiguous, or incompatible graph, mapping, vocabulary, evidence-identity, policy, or version configuration. | Knowledge Graph Contract §7 |
+| GES-046 | A derived-concept result shall be emitted only by explicit `targetDerivation` and only when edge eligibility, evaluated subject, every contributing input trace, mapping, applicability, attribution, and declared edge outcome satisfy TASK-011 policy. | TASK-011 eligibility policy and graph declaration |
+| GES-047 | A derived-concept result shall retain its source `EdgeEvaluationResult` and original clinical input/provenance, shall not be a `ClinicalInput`, and shall not create TASK-012 traversal availability. | RER-027; Explainability and Clinical Safety |
 
 ## 14. Acceptance criteria
 
@@ -491,7 +554,7 @@ The graph-evaluation contract is acceptable when the following scenarios can be 
 7. A relationship with all required source and condition information available is satisfied or not satisfied according only to explicit case and graph evidence. **GES-008, GES-013**
 8. A relationship with missing source information produces indeterminate and retains the relevant graph edge and missing state. **GES-013, GES-015, GES-037**
 9. A conditional relationship with a positive mapped field for the `present` operator evaluates as satisfied without confirming the target. **GES-020, GES-019**
-10. An edge with an unmapped condition field or unsupported condition operator is marked unsupported or unresolved rather than false. **GES-022**
+10. An unsupported condition operator produces unsupported or unresolved; a missing/dangling condition mapping fails startup and never becomes a clinical nonmatch. **GES-022**
 11. LG001's members remain separately identifiable, and an OR outcome is derived from the two member outcomes without confirming PCOS. **GES-024, GES-025, GES-026**
 12. LG001 with one satisfied member and one indeterminate member produces satisfied. **GES-026**
 13. LG001 with no satisfied member and at least one indeterminate member produces indeterminate. **GES-026**
@@ -512,6 +575,13 @@ The graph-evaluation contract is acceptable when the following scenarios can be 
 28. Missing or unknown information about whether an OR member applies produces indeterminate for that member and shall not be converted to not evaluable. **GES-013, GES-016, GES-026**
 29. An unconditioned relationship with no established graph meaning, applicability, or approved clinical-input mapping is retained structurally with evidence but produces unsupported or unresolved for patient-specific evaluation. **GES-041**
 30. An unconditioned relationship shall not acquire patient-specific meaning solely from its relationship label or the existence of a source finding. **GES-010, GES-041**
+31. E001's recognized `OLIGOMENORRHEA` or `AMENORRHEA` classification with consistent `POSITIVE` state satisfies the condition; `REGULAR` and `OTHER_OR_AMBIGUOUS` are recognized nonmatches, and the explicit condition policy maps `NOT_SATISFIED` to edge `INDETERMINATE`. **GES-043, GES-044**
+32. An unknown menstrual classification string remains preservable and produces condition `UNSUPPORTED`; a malformed selected type is unsupported, while missing, unknown, negative, not-assessed, conflicting, or known-inapplicable inputs follow the distinct approved state/scope behavior. **GES-043**
+33. A classification cannot override a non-positive or conflicting information state; the application does not classify raw measurements, durations, or free text. **GES-043**
+34. An incomplete `conditionOutcomePolicy`, absent policy for `one_of`, duplicate/dangling mapping, graph qualifying value outside the recognized vocabulary, or inconsistent artifact versions fails startup validation instead of producing a clinical nonmatch; an unknown submitted input string is instead reported at runtime as unsupported. **GES-045**
+35. A derived result is emitted only for an eligible E001 edge evaluation with the required mapped input trace and same-partner attribution; it retains the original input and `classificationProvenance` but does not become a ClinicalInput or traversal seed. **GES-046, GES-047**
+36. A valid derived result is not sufficient for downstream traversal; only an explicit traversal-propagation rule may authorize availability, and all unlisted relationships default to `UNRESOLVED`.
+37. E001-derived `OVULATORY_DYSFUNCTION` may make E016 available only for the same partner. E016 retains independent eligibility and evaluation and does not establish PCOS or seed PCOS traversal.
 
 An OR group containing only missing information about whether a member applies produces indeterminate, not not evaluable. It shall not derive inapplicability from missing applicability information.
 
@@ -523,14 +593,14 @@ An OR group containing only missing information about whether a member applies p
 - Evaluation outcomes distinguish satisfied, not satisfied, indeterminate, not evaluable, and unsupported or unresolved.
 - Missing and unknown inputs cannot become negative.
 - Explicit negative, positive, unknown, missing, not-assessed, and not-applicable states remain distinct.
-- The current condition profile uses `present` on E052 and E053.
+- The graph uses `present` on E052 and E053 and `one_of` on E001; E001 has a complete explicit condition-outcome policy.
 - The current logical group profile uses LG001 with OR, E014, and E015.
 - Special-casing of E052, E053, or LG001 is prohibited.
 - An explicit negative finding for an applicable `present` condition produces not satisfied for that condition.
 - A negative condition result does not independently contradict or penalize a candidate diagnosis.
 - LG001 provides feature-level support for provisional PCOS without establishing PCOS or complete diagnostic criteria.
 - E014 and E015 remain individually identifiable and are not double-counted.
-- Graph prose thresholds and instructions are descriptive only and are not executable in version 1.
+- Graph prose thresholds and instructions are descriptive only unless represented by an approved structured condition and generic semantics.
 - Unknown relationship types, condition operators, logical-group operators, and reference types fail closed as unsupported or unresolved.
 - Intermediate concepts remain distinct from observed findings.
 
@@ -548,7 +618,7 @@ An OR group containing only missing information about whether a member applies p
 
 ### Requires explicit user decision
 
-- Approved application-level mappings for the `dysmenorrhea` and `deep_dyspareunia` condition fields used by E052 and E053 remain required. Generic condition evaluation does not itself approve those mappings.
+- The approved mapping catalog v2 supplies the E052/E053 `present` mappings and the E001 categorical mapping. Generic condition evaluation does not authorize any other mappings.
 - A new candidate-level contradiction or exclusion rule absent from the graph requires explicit clinical semantic approval before implementation.
 - A future graph change that introduces a new relationship type, condition operator, logical-group operator, or reference type requires explicit semantics and acceptance criteria before it may participate in evaluation.
 
@@ -576,3 +646,9 @@ The approved application-level mappings for the E052 and E053 condition fields, 
 | E052 and E053 conditions | Current graph JSON; knowledge graph contract condition description |
 | LG001 and PCOS feature-level OR | Current graph JSON; knowledge graph contract logical-group description |
 | Intermediate-concept and input distinctions | `CIN-008`; graph node descriptions |
+
+### TASK-015 investigation interpretation boundary
+
+For each of the 14 V1 investigation mappings, `resultInterpretationAuthorization` is `BLOCKED`. Preserve original clinical results and provenance, but do not derive a graph target outcome, normality, abnormality, target exclusion, or candidate support from these investigation results. In particular, normal semen analysis does not exclude male-factor infertility, and negative ultrasound does not exclude endometriosis. Discovery authorization identifies a structural graph-linked option only and does not authorize interpretation. Unsupported interpretation remains explicitly unsupported/awaiting approval; no clinical `INCONCLUSIVE` state is introduced.
+
+This amendment is accepted by the Project Owner; the base specification approval history is retained.

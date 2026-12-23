@@ -280,43 +280,45 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-011 — Evaluating approved conditions and relationships
 
-- **Readiness:** Blocked.
+- **Readiness:** Complete. Final acceptance confirmed all TASK-011 criteria. Investigation consideration/performance, result availability and qualified recorded results remain fail-closed in TASK-011 pending TASK-015 authority. E045–E049 sufficient-completion and couple-level aggregation remain future-owned; those target outcomes must remain unresolved and do not authorize an aggregation implementation in this task.
+- **Project Owner-approved task-boundary decision:** 2026-12-22. TASK-011 owns generic relationship/condition evaluation, mapping-status preservation, evaluation outcomes and complete graph/input traceability. TASK-012 owns traversal reachability states. TASK-014 owns candidate aggregation and D7.4 parallel-candidate presentation. TASK-015 owns investigation discovery, investigation-to-target mappings and result interpretation. TASK-016 owns complete assessment explanation assembly.
 - **Objective:** Implement generic condition and relationship evaluation using only approved semantics.
-- **Description:** Implement approved operators and relationship outcomes, preserving edge direction, relevance, subject applicability, and separate evaluation status versus clinical outcome. E052/E053 must use generic condition evaluation based on approved field mappings; do not special-case their edge IDs or hardcode disease-specific switches.
-- **Dependencies:** TASK-009, TASK-010, and approval of E052/E053 field mappings and patient-specific relationship eligibility.
-- **Specification references:** [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md); [Reasoning Engine Requirements](specifications/02-reasoning-engine/reasoning-engine-requirements.md).
+- **Description:** Implement approved operators and relationship outcomes, preserving edge direction, relevance, subject applicability, graph/evidence metadata, original input identity and mapping status, and separate evaluation status versus clinical outcome. E052/E053 must use generic condition evaluation based on approved field mappings; do not special-case their edge IDs or hardcode disease-specific switches.
+- **Dependencies:** TASK-009, TASK-010, and the owner-approved V1 Relationship Eligibility Policy (D1–D7).
+- **Specification references:** [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md); [Reasoning Engine Requirements](specifications/02-reasoning-engine/reasoning-engine-requirements.md); `task-011-relationship-eligibility-decision.md`; `task-011-graph-relationship-applicability-assessment.md`; approved `task-011-v1-relationship-eligibility-policy.md` and JSON/schema artifacts.
 - **Implementation-plan references:** Sections 5.5–5.6 and 16.3–16.5.
 - **Components:** Condition evaluator and relationship evaluator.
 - **Affected/expected files:** Backend `reasoning` classes and unit tests.
 - **Expected outcome:** Generic evaluator returns approved outcomes with reasons and provenance, while unresolved semantics remain explicit.
-- **Acceptance criteria:** The five approved outcomes remain distinct from processing status; relevant unresolved edges are not treated as clinical negatives; unapproved mappings or semantics are not guessed.
+- **Acceptance criteria:** (1) Generic approved relationship and condition evaluation is graph-driven, including edge-specific subject eligibility and approved `present` condition behavior and LG001 `OR` behavior. (2) Mapping status (`MAPPED`, `UNMAPPED`, `OUT_OF_CONTRACT`), eligibility disposition, processing status and the five clinical outcomes (`Satisfied`, `Not satisfied`, `Indeterminate`, `Not evaluable`, `Unsupported`) remain distinct. Mapping failure is never `Not satisfied`. (3) Every meaningful edge result retains edge identifier, directed source/target nodes, relationship type, graph-authored description/qualification, conditions and condition result, embedded graph evidence or complete references, original input IDs, subject attribution, information states, provenance and timing. (4) Person evidence stays with the same explicitly identified partner; couple evidence remains couple-attributed; partner records are never transferred, merged, duplicated or re-attributed for E045–E049. (5) Unresolved or ambiguous input subject/applicability produces `Indeterminate`; unresolved eligibility/scope semantics produce `Unsupported`; known inapplicability under an approved rule produces `Not evaluable`; none becomes `Not satisfied`. (6) E045–E049 are parameterized tests for `ELIGIBLE_COUPLE`, couple target scope, both approved partner-to-couple combinations, separately retained partner records and unresolved couple targets; no aggregation formula or unexplained-infertility outcome is introduced. (7) E042 retains actual specimen-provider attribution and never infers partner identity from graph labels. (8) Investigation identity, consideration/performance, result availability and actual recorded result remain distinct; performance is not a finding and absent mappings/results remain `Unsupported` or unresolved. (9) Repeated/conflicting records remain separate and repeated evidence is not double-counted. (10) Structural-only and unresolved-policy edges do not emit patient-specific findings or negatives. (11) Unsupported/unresolved semantics fail closed and graph evidence/provenance remain traceable. (12) Traversal reachability is not represented as a clinical outcome and is not implemented here.
 - **Tests and verification commands:** Add tests from the approved semantics and mapping fixtures; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Candidate ranking, disease-specific algorithms, or invented condition-field mappings.
-- **Completion conditions:** Required mappings and eligibility decisions are approved and all outcome tests pass; otherwise remain Blocked.
+- **Completion conditions:** Required mappings and eligibility decisions are approved and all outcome tests pass; otherwise remain Blocked. Sufficient-completion and aggregation semantics for E045–E049 remain explicitly future-owned and unresolved; no V1 result may establish the couple-level unexplained-infertility target without that authority.
 - **Complexity:** Large.
 
 ### TASK-012 — Traversing graph paths with provenance and cycle control
 
-- **Readiness:** Blocked.
+- **Readiness:** Complete. Deterministic traversal, path provenance, cycle control, policy loading and the E001/E016 integration tests are implemented and verified. Final acceptance evidence: complete actual-cycle fixtures for E006-E007-E011-E006 and E006-E008-E012-E006, independent converging paths, identical/distinct input provenance, path identity, and E001/E016/PCOS boundary tests pass; full backend suite reports 87 tests with 0 failures/errors/skipped.
 - **Objective:** Propagate intermediate concepts only through approved upstream semantics and terminate safely on cycles.
-- **Description:** Implement the deterministic worklist/queue model described in the approved plan. Seed it only from mapped inputs, evaluate relevant reachable relationships, preserve every original input and separate path provenance, avoid counting repeated/correlated paths as independent support, and prevent a cycle from creating new or self-reinforcing conclusions. Distinguish unreached/not relevant, relevant-but-unresolved, and evaluated edges.
-- **Dependencies:** TASK-010 and TASK-011.
+- **Description:** Implement the deterministic worklist/queue model described in the approved plan. Seed only directly mapped concepts. Make derived concepts available only through explicit traversal-policy rules. Preserve every original input and separate path provenance, avoid counting repeated/correlated paths as independent support, and prevent a cycle from creating new or self-reinforcing conclusions. Distinguish unreached/not relevant, relevant-but-unresolved, and evaluated edges.
+- **Dependencies:** TASK-010 Complete, TASK-011 Complete, TASK-035 Complete, and the approved TASK-012 traversal-propagation-policy v1 and controlled specification package. TASK-012 implementation requires separate Project Owner authorization.
 - **Specification references:** [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md); [Explainability and Clinical Safety](specifications/02-reasoning-engine/explainability-and-clinical-safety.md).
 - **Implementation-plan references:** Sections 5.6–5.7 and 6.
 - **Components:** Graph traversal and path/provenance model.
 - **Affected/expected files:** Backend reasoning traversal classes and focused graph-cycle fixtures/tests.
 - **Expected outcome:** Deterministic, finite traversal that permits approved intermediate propagation without inventing relationship semantics.
-- **Acceptance criteria:** No direct mapping is required for an intermediate concept when an approved upstream path establishes it. Unreached edges are not labeled Unsupported. Each path and original input is retained; revisiting a node does not create self-support. Tests use actual cycles from the immutable graph.
-- **Tests and verification commands:** Test deterministic queue order, path separation, same-input deduplication, unreached/unresolved/evaluated distinctions, and termination on actual graph cycles; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
-- **Out of scope:** Changing approved traversal rules, graph content, or adding disease-specific relationship semantics.
+- **Acceptance criteria:** An intermediate concept requires explicit propagation authorization in addition to a valid derived result and satisfied upstream outcome. Worklist ordering is deterministic. Same-subject attribution is mandatory. Unreached edges are not labeled Unsupported. Each path and original input is retained; revisiting a node does not create self-support. E001/E016 uses the explicit E001 rule only to make `OVULATORY_DYSFUNCTION` available to E016 for the same partner; E016 remains independently evaluated and PCOS is not established or seeded by E016. Tests use the actual cycles and preserve TASK-014's candidate aggregation boundary.
+- **Tests and verification commands:** Test deterministic queue order, path separation, same-input deduplication, unreached/unresolved/evaluated distinctions, subject-preserving E001/E016 availability, and termination on the actual graph cycles; run `.\mvnw.cmd test` from `infertility-debugger-backend/` after implementation authorization.
+- **Out of scope:** Changing approved traversal rules, graph content, candidate support counts, candidate aggregation, ranking, investigation discovery, or adding disease-specific relationship semantics.
+- **TASK-011 boundary:** Processing vocabulary and traversal reachability states belong to TASK-012. TASK-011 must not encode traversal states as clinical outcomes.
 - **Completion conditions:** The cycle discrepancy is resolved without silently editing the approved plan, and traversal tests pass.
 - **Complexity:** Large.
 
-> **Cycle discrepancy resolved by controlled change:** On 2026-12-21, the user approved correcting the example in the approved implementation plan's Section 5.7. It now identifies `E006 -> E007 -> E011 -> E006` and `E006 -> E008 -> E012 -> E006`, and clarifies that `E034` enters `GNRH` but is not part of a directed cycle. This records the authorized documentation correction; it does not change TASK-012's Blocked readiness or authorize implementation. TASK-012 remains blocked by its clinical-mapping dependencies.
+> **Cycle discrepancy resolved by controlled change:** On 2026-12-21, the user approved correcting the example in the approved implementation plan's Section 5.7. It now identifies `E006 -> E007 -> E011 -> E006` and `E006 -> E008 -> E012 -> E006`, and clarifies that `E034` enters `GNRH` but is not part of a directed cycle. This records the authorized documentation correction; it does not change TASK-012's Blocked readiness or authorize implementation. TASK-012 additionally depends on TASK-035's completion and approval of the V1 traversal-propagation policy; E001 derivation does not itself grant traversal availability.
 
 ### TASK-013 — Evaluating logical groups
 
-- **Readiness:** Dependent.
+- **Readiness:** Complete. Graph-driven LG001 member resolution, provenance-bearing OR results, missing-member handling and unsupported-operator preservation are implemented and verified.
 - **Objective:** Evaluate graph-declared logical groups generically from member outcomes.
 - **Description:** Implement group resolution by declared member reference type and operator, limited to the approved LG001 `OR` behavior and deterministic precedence specified by the approved reasoning documents. Preserve but do not evaluate schema-valid unsupported operators.
 - **Dependencies:** TASK-011 and TASK-012.
@@ -333,7 +335,7 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-014 — Aggregating provisional candidate presentation
 
-- **Readiness:** Blocked until the mapping and evaluation tasks are complete.
+- **Readiness:** Complete. Focused candidate aggregation tests and the complete backend suite verify the two-group presentation, contextual categories, LG001 deduplicated support, repeated/distinct input provenance, and the D7.4 unresolved UNEXPLAINED_INFERTILITY Group 2 override.
 - **Objective:** Present candidates using the approved differential groups without scores or unsupported rankings.
 - **Description:** Aggregate evaluated graph paths and logical-group results into the approved candidate groups and contextual categories. Preserve ties; do not use path counts, arbitrary scores, or probabilities.
 - **Dependencies:** TASK-010–TASK-013.
@@ -342,7 +344,7 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Components:** Candidate aggregation.
 - **Affected/expected files:** Backend candidate aggregation service and tests.
 - **Expected outcome:** Provisional candidates are grouped and explained according to approved categories.
-- **Acceptance criteria:** Supporting paths sharing inputs are not counted as independent support; candidates in a group remain tied unless an approved methodology states otherwise; uncertainty and out-of-scope limitations remain visible.
+- **Acceptance criteria:** Supporting paths sharing inputs are not counted as independent support; candidates in a group remain tied unless an approved methodology states otherwise; uncertainty and out-of-scope limitations remain visible. Preserve D7.4: an abnormal individual result must not automatically suppress the parallel unresolved unexplained-infertility candidate; retain the individual possible cause and unresolved couple-level candidate as distinguishable candidates where applicable.
 - **Tests and verification commands:** Add expected-state tests from approved reasoning fixtures; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Probabilities, weights, invented individual ranks, or confirmed diagnosis claims.
 - **Completion conditions:** Approved candidate rules are implemented and expected-state tests pass.
@@ -350,10 +352,10 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-015 — Discovering investigations and graph coverage
 
-- **Readiness:** Blocked.
+- **Readiness:** Complete. Focused TASK-015 tests report 24 passed; the full backend suite reports 124 passed, 0 failures/errors/skipped. Mapping, lifecycle, authorization, subject isolation, clarification, coverage tie and provenance tests pass.
 - **Objective:** Produce graph-supported investigation suggestions and coverage without inventing applicability or results.
 - **Description:** Reverse-look applicable `assesses` relationships for relevant unresolved targets, preserve subject/applicability/performance/result states, and enumerate smallest graph-defined investigation-node combinations with ties.
-- **Dependencies:** TASK-010–TASK-013 and approval of investigation-to-target mappings, subject applicability, and result interpretation.
+- **Dependencies:** TASK-010–TASK-013; Project Owner acceptance of TASK-015 amendments and mapping artifacts recorded.
 - **Specification references:** [Next-Step Prioritization](specifications/02-reasoning-engine/next-step-prioritization.md); [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md).
 - **Implementation-plan references:** Sections 5.9, 6, 16.3–16.5, and 17.
 - **Components:** Investigation discovery and graph coverage.
@@ -362,6 +364,7 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Acceptance criteria:** Only approved mappings/applicability/results are interpreted; absent results are not normal; no automatic repeat is proposed; equal-size coverage alternatives are tied.
 - **Tests and verification commands:** Add approved mapping/result fixtures and coverage tests; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Creating mappings, interpreting graph prose as executable rules, or assigning urgency/cost.
+- **TASK-011 boundary:** TASK-015 alone owns investigation-to-target mappings, investigation lifecycle distinctions and result interpretation. TASK-011 must retain investigation information fail-closed where approved authority is absent.
 - **Completion conditions:** All required decisions are approved and investigation/coverage tests pass; otherwise remain Blocked.
 - **Complexity:** Large.
 
@@ -379,6 +382,7 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Acceptance criteria:** Unreached edges are distinguishable from unsupported/unresolved and evaluated edges; every explanation links to the original input and graph evidence; evidence availability limitations remain explicit.
 - **Tests and verification commands:** Add traceability tests across multiple paths and evidence limitations; run `.\mvnw.cmd test` from `infertility-debugger-backend/`.
 - **Out of scope:** Altering evidence content, claiming independent source verification, or final report layout.
+- **TASK-011 boundary:** TASK-016 owns assembly of complete explanations and overall-assessment evidence traceability. TASK-011 supplies graph context and input traces but does not assemble a complete assessment explanation.
 - **Completion conditions:** Explanation tests verify all trace links and limitations.
 - **Complexity:** Large.
 
@@ -696,17 +700,34 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** The specification is reviewed and approved before final TASK-029/TASK-030 acceptance.
 - **Complexity:** Medium.
 
+### TASK-035 — Implementing approved categorical conditions and derived-concept results (TASK-011 follow-up)
+
+- **Readiness:** Complete. Focused TASK-035 tests and the complete backend suite pass after migration to the approved V2/V1 resources.
+- **Objective:** Implement the approved generic V2 condition, vocabulary, startup-validation, and derived-result contracts without changing TASK-012 traversal ownership.
+- **Description:** Load and structurally validate the Clinical Input Model vocabulary registry and mapping catalog v2; perform cross-artifact startup validation; evaluate generic RFC 6901 value paths and `one_of` conditions with state/value consistency and recognized-vocabulary checks; implement condition-to-edge outcome policy defaults and fail-closed handling; emit derived-concept results separately from ClinicalInputs only through the explicit graph declaration and complete TASK-011 eligibility, applicability, mapping, and attribution gate; preserve original inputs and component-level provenance/timing.
+- **Dependencies:** TASK-010 and TASK-011 (Complete); review/approval of the controlled E001 graph, schema, mapping, vocabulary and specification artifacts; explicit Project Owner authorization for implementation.
+- **Specification references:** [Clinical Input Model](specifications/01-domain/clinical-input-model.md); [Knowledge Graph Contract](specifications/01-domain/knowledge-graph-contract.md); [Graph Evaluation Semantics](specifications/02-reasoning-engine/graph-evaluation-semantics.md); [Reasoning Engine Requirements](specifications/02-reasoning-engine/reasoning-engine-requirements.md); [Explainability and Clinical Safety](specifications/02-reasoning-engine/explainability-and-clinical-safety.md); approved TASK-011 relationship-eligibility policy.
+- **Implementation-plan references:** Sections 5.2 and 5.4–5.6.
+- **Components:** Mapping/vocabulary registries, cross-artifact validator, condition evaluator, relationship evaluator and derived-concept result handling.
+- **Affected/expected files:** Backend mapping, validation and reasoning implementation and focused tests; migrate runtime resources from preserved mapping v1 to approved mapping v2 only after separate implementation authorization.
+- **Expected outcome:** Generic, fail-closed categorical condition evaluation and a traceable, eligibility-gated derived result, with no traversal or downstream-availability behavior.
+- **Acceptance criteria:** (1) Registry schema/version and definition-pair uniqueness are validated; mappings resolve one-to-one to graph conditions and categorical definitions resolve uniquely by (`inputKey`, `valuePath`). (2) `one_of` values are validated as a subset of the recognized Clinical Input Model vocabulary; unknown strings remain preservable and are reported `UNSUPPORTED`, not rejected by an input enum. (3) JSON Pointer resolution, malformed types, missing values, all information states, conflicts, and classification/state consistency follow GES. (4) E001 recognizes only `OLIGOMENORRHEA`/`AMENORRHEA` as condition matches; `REGULAR`/`OTHER_OR_AMBIGUOUS` map from condition `NOT_SATISFIED` to edge `INDETERMINATE`. (5) E052/E053 continue to use `present` with the identity default when no policy is present; incomplete/malformed policies and missing `one_of` policies fail closed without fallback. (6) Mapping status, lookup, eligibility disposition, evaluated subject, input applicability, processing status and clinical outcome remain separate; use only the existing processing-status vocabulary, and derivation requires eligible mapped traces and policy-permitted same-subject attribution. (7) Derived output retains the complete source `EdgeEvaluationResult`, original ClinicalInput, `classificationProvenance` and timing, and is not inserted into inputs or made available as a traversal seed. (8) Tests cover duplicate/dangling artifact keys, version mismatches, every E001 categorical/state outcome, both E052/E053 defaults, policy failures, mapping/attribution gates, and provenance preservation.
+- **Tests and verification commands:** Add the focused registry, cross-artifact, categorical evaluator, policy, derivation-gate and traceability tests above; run targeted backend tests and the backend suite after implementation authorization.
+- **Out of scope:** TASK-012 traversal/reachability states or downstream availability; candidate aggregation, D7.4 presentation, investigation discovery/results, complete assessment explanation assembly, new clinical semantics, or any derivation permission for another edge.
+- **Completion conditions:** Controlled artifacts are approved, separate implementation authorization is granted, all focused acceptance tests pass, and no TASK-012 work or authority is added.
+- **Complexity:** Large.
+
 ## Unresolved dependencies and decisions
 
 The following are explicit blockers and do not block Milestone 1's baseline, graph-model, path-loading, or snapshot work:
 
 - **Graph schema validator:** TASK-001 must establish the actual resolved dependencies. If no suitable Draft 2020-12 validator is already available, user approval is required before adding a materially expanding dependency or selecting a different validation approach.
-- **Clinical-input-to-graph mappings:** The unapproved [Clinical Mapping Proposal](clinical-mapping-proposal.md) identifies candidates and gaps; explicit mapping approval is still required before TASK-010 and downstream patient-specific reasoning.
-- **E052/E053 field mappings:** Required before condition evaluation in TASK-011.
-- **Patient-specific relationship eligibility:** Required before TASK-011 and TASK-012.
+- **Clinical-input-to-graph mappings:** TASK-010's V1 direct mappings are approved and complete. V2 adds the approved E001 condition-field association; runtime migration from preserved v1 resources remains a TASK-035 implementation dependency. Other unapproved clinical mappings remain deferred.
+- **E052/E053 field mappings:** Approved by TASK-010 and required for generic condition evaluation in TASK-011.
+- **Patient-specific relationship eligibility:** D1–D7 and the V1 Relationship Eligibility Policy were approved by the owner on 2026-12-22, and TASK-011 has passed final acceptance. Sufficient-completion and couple-target aggregation semantics for E045–E049 remain explicitly unresolved/future-owned; those edges cannot establish unexplained infertility until the semantics are specified and approved.
 - **Investigation-to-target mappings, subject applicability, and result interpretation:** Required before TASK-015.
 - **REST API contract:** Required and must be approved before backend/frontend integration; no server-side IDs, retrieval, or persistence are part of V1.
-- **Consolidated frontend workflow/input/results specification:** Required before its corresponding UI features; it does not block the graph-loader milestone. Clinical catalog and mapping decisions remain unresolved.
+- **Consolidated frontend workflow/input/results specification:** Required before its corresponding UI features; it does not block the graph-loader milestone. Clinical catalog decisions outside the approved TASK-010 mappings remain unresolved.
 - **Reporting content/layout and export/file-handling specifications:** Required before report/export implementation.
 - **Structured vignette fixture:** The original structured file is unavailable in the repository. The limited alternative using assignment HTML and `vignettes.md` was approved; it does not provide missing numeric laboratory data or full quantitative validation.
 - **PDF distribution rights:** URL-first source opening is approved. Rights approval remains required before local PDF fallback where rights are uncertain or any PDF bundling/distribution.

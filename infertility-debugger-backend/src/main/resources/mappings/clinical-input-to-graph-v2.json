@@ -1,0 +1,317 @@
+{
+  "catalogVersion": "2.0.0",
+  "description": "Version 2.0.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
+  "authority": {
+    "approval": "Project-owner approval of the V1 direct-mapping decisions and the controlled E001 specification and artifact change package.",
+    "governingSpecifications": [
+      "Clinical Input Model §§3.2, 4–10",
+      "Knowledge Graph Contract",
+      "Graph Evaluation Semantics §§2–6",
+      "Clinical Input Model vocabulary registry v1.0.0",
+      "Explainability and Clinical Safety §§2–3",
+      "Implementation Plan §§5.4–5.6, 16.3, 16.5"
+    ]
+  },
+  "mappingStatuses": {
+    "MAPPED": "Recognized input key with one or more explicitly approved graph-node targets.",
+    "UNMAPPED": "Recognized V1 input key deliberately having no graph-node target.",
+    "OUT_OF_CONTRACT": "Input key outside the V1 input contract."
+  },
+  "statusBoundary": "Mapping statuses describe catalog lookup only and are separate from graph-evaluation outcomes (Satisfied, Not satisfied, Indeterminate, Not evaluable, and Unsupported or unresolved). Invalid input structures and malformed values are handled by input validation, not mapping lookup.",
+  "preservationRules": [
+    "Mappings preserve the original input, information state, provenance, timing, and subject attribution.",
+    "Partner-specific inputs may be attributed to partner one or partner two only when explicitly supplied; otherwise attribution remains unresolved. No partner slot, sex, gender, or reproductive role is inferred.",
+    "Couple-level inputs remain couple-attributed. Records are not transferred, merged, overwritten, or deduplicated by this catalog.",
+    "Laboratory targets identify the analyte only. Preserve the original value and numeric precision, unit, reference range, subject, timing, information state, and provenance. No result interpretation or automatic relationship satisfaction is performed.",
+    "Investigation targets identify the investigation only. Considered/performed status, result availability, and a recorded result or finding remain separate. Investigation identity does not imply a positive or negative result.",
+    "Semen-analysis attribution identifies the actual specimen provider; an untested partner is not negative or normal.",
+    "The six clinical information states remain distinct: POSITIVE, NEGATIVE, UNKNOWN, MISSING_NOT_RECORDED, NOT_ASSESSED, and NOT_APPLICABLE."
+  ],
+  "excludedDerivedAssociations": [
+    "No direct clinical-input mapping from menstrual history to ovulatory dysfunction; an E001-derived result is separate and permitted only by the graph declaration and GES/TASK-011 gate.",
+    "Prolactin result to elevated prolactin or hyperprolactinemia.",
+    "Acne, hirsutism, or testosterone to clinical or biochemical hyperandrogenism.",
+    "Reported diet, exercise, or training context to energy imbalance.",
+    "PCOM or combinations of findings to PCOS.",
+    "Investigation performed to a positive or negative finding."
+  ],
+  "graphNodeMappings": [
+    {
+      "inputKey": "history.menstrual_pattern",
+      "meaning": "Reported menstrual-cycle regularity, duration, amenorrhea, or bleeding pattern.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["MENSTRUAL_PATTERN"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Preserve the reported pattern and details; do not infer ovulation or ovulatory dysfunction."]
+    },
+    {
+      "inputKey": "symptom.dysmenorrhea",
+      "meaning": "Reported painful menstruation.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["DYSMENORRHEA"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Does not establish endometriosis. The E052 condition-field association is separate from this node mapping and does not itself evaluate the edge."]
+    },
+    {
+      "inputKey": "symptom.deep_dyspareunia",
+      "meaning": "Reported deep pain with intercourse.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["DEEP_DYSPAREUNIA"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Does not establish endometriosis. The E053 condition-field association is separate from this node mapping and does not itself evaluate the edge."]
+    },
+    {
+      "inputKey": "symptom.galactorrhea",
+      "meaning": "Reported galactorrhea symptom.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["GALACTORRHEA"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Do not infer hyperprolactinemia or its cause."]
+    },
+    {
+      "inputKey": "imaging.pcom_report",
+      "meaning": "Imaging report recording polycystic ovarian morphology.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["POLYCYSTIC_OVARIAN_MORPHOLOGY"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Preserve report and imaging context. PCOM is distinct from PCOS."]
+    },
+    {
+      "inputKey": "lab.lh_result",
+      "meaning": "Reported luteinizing hormone analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["LH"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not interpret the value, infer abnormality, or automatically satisfy an outgoing relationship."]
+    },
+    {
+      "inputKey": "lab.fsh_result",
+      "meaning": "Reported follicle-stimulating hormone analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["FSH"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not interpret the value, infer abnormality, or automatically satisfy an outgoing relationship."]
+    },
+    {
+      "inputKey": "lab.estradiol_result",
+      "meaning": "Reported estradiol analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["ESTRADIOL"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not interpret the value, infer abnormality, or automatically satisfy an outgoing relationship."]
+    },
+    {
+      "inputKey": "lab.amh_result",
+      "meaning": "Reported anti-Müllerian hormone analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["AMH"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not infer ovarian-reserve status or PCOS."]
+    },
+    {
+      "inputKey": "lab.prolactin_result",
+      "meaning": "Reported prolactin analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["PROLACTIN"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not infer elevated prolactin, hyperprolactinemia, or an automatic outgoing relationship outcome."]
+    },
+    {
+      "inputKey": "lab.tsh_result",
+      "meaning": "Reported thyroid-stimulating hormone analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["TSH"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not infer thyroid dysfunction or exclude thyroid disease."]
+    },
+    {
+      "inputKey": "lab.testosterone_result",
+      "meaning": "Reported testosterone analyte result.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["TESTOSTERONE"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Analyte identity only; do not infer elevated or reduced results, biochemical hyperandrogenism, or diagnosis."]
+    },
+    {
+      "inputKey": "investigation.thyroid_function_assessment",
+      "meaning": "Identity of a thyroid-function assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["THYROID_FUNCTION_ASSESSMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Investigation identity only. Keep considered/performed status, result availability, and any result separate."]
+    },
+    {
+      "inputKey": "investigation.prolactin_measurement",
+      "meaning": "Identity of a prolactin measurement.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["PROLACTIN_MEASUREMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Investigation identity only; does not imply a result or hyperprolactinemia."]
+    },
+    {
+      "inputKey": "investigation.androgen_assessment",
+      "meaning": "Identity of a named androgen assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["ANDROGEN_ASSESSMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Map the investigation identity only. Do not encode an assumed analyte list, infer individual results, or infer hyperandrogenism."]
+    },
+    {
+      "inputKey": "investigation.ovarian_reserve_assessment",
+      "meaning": "Identity of an ovarian-reserve assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["OVARIAN_RESERVE_ASSESSMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Keep AMH, AFC, FSH, and estradiol as distinct data; do not infer diminished ovarian reserve."]
+    },
+    {
+      "inputKey": "investigation.ovulation_assessment",
+      "meaning": "Identity of an ovulation assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["OVULATION_ASSESSMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Investigation identity or performance does not establish ovulation or dysfunction."]
+    },
+    {
+      "inputKey": "investigation.pelvic_ultrasound",
+      "meaning": "Identity of a pelvic ultrasound investigation.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["PELVIC_ULTRASOUND"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Keep method, performance, result availability, and reported findings distinct."]
+    },
+    {
+      "inputKey": "investigation.tubal_patency_assessment",
+      "meaning": "Identity of a tubal-patency assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["TUBAL_PATENCY_ASSESSMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Do not infer patency, obstruction, or tubal-factor infertility from investigation identity or history."]
+    },
+    {
+      "inputKey": "investigation.semen_analysis",
+      "meaning": "Identity of a semen analysis for a specified specimen provider.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["SEMEN_ANALYSIS"],
+      "subjectScope": "SPECIMEN_PROVIDER",
+      "restrictions": ["Attribute to the actual specimen provider. An untested partner is not negative or normal."]
+    },
+    {
+      "inputKey": "context.body_weight",
+      "meaning": "Reported body-weight, BMI, or weight-history context.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["BODY_WEIGHT_CONTEXT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Preserve the supplied measurement/history and context; do not infer an abnormality or weight loss."]
+    },
+    {
+      "inputKey": "context.reported_diet_exercise_training",
+      "meaning": "Reported dietary intake and exercise or training context.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["ENERGY_AVAILABILITY_CONTEXT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Reported context only; do not treat it as calculated energy availability or infer ENERGY_IMBALANCE."]
+    },
+    {
+      "inputKey": "imaging.uterine_structural_report",
+      "meaning": "Broad reported uterine structural imaging findings.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["The broad report is not mapped to UTERINE_STRUCTURAL_FINDING, whose graph definition is narrower. Preserve the report without inference."]
+    },
+    {
+      "inputKey": "person.age",
+      "meaning": "Reported age of an explicitly identified person.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["No direct age graph node; do not map to a related condition or mechanism."]
+    },
+    {
+      "inputKey": "couple.trying_duration",
+      "meaning": "Reported duration for which the couple has been trying to conceive.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "COUPLE",
+      "restrictions": ["Keep couple-attributed; do not map to a diagnosis or apply an unapproved threshold."]
+    },
+    {
+      "inputKey": "test.pregnancy_result",
+      "meaning": "Reported result of a pregnancy test for an explicitly identified person.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["No direct graph target; preserve the test result without redirecting it to a related diagnosis."]
+    },
+    {
+      "inputKey": "symptom.acne",
+      "meaning": "Reported acne symptom.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["Do not map acne alone to CLINICAL_HYPERANDROGENISM or another diagnosis."]
+    },
+    {
+      "inputKey": "symptom.hirsutism",
+      "meaning": "Reported hirsutism symptom.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["Do not map hirsutism directly to a clinical or biochemical feature without another approved mapping."]
+    },
+    {
+      "inputKey": "history.chlamydia_treatment",
+      "meaning": "Reported history of chlamydia treatment.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["History may remain contextual; it does not establish obstruction or tubal-factor infertility."]
+    },
+    {
+      "inputKey": "history.ectopic_pregnancy",
+      "meaning": "Reported history of ectopic pregnancy.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["History does not establish obstruction or tubal-factor infertility."]
+    },
+    {
+      "inputKey": "lab.progesterone_result",
+      "meaning": "Reported progesterone analyte result.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["No progesterone analyte node; do not infer ovulation or ovulatory dysfunction."]
+    },
+    {
+      "inputKey": "assessment.antral_follicle_count",
+      "meaning": "Reported antral follicle count assessment or result.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["Do not map to diminished ovarian reserve or treat AFC as interchangeable with another reserve result."]
+    }
+  ],
+  "conditionFieldMappings": [
+    {
+      "edgeId": "E001",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The explicitly clinician-recorded menstrual-history classification selected from the Clinical Input Model vocabulary."
+    },
+    {
+      "edgeId": "E052",
+      "conditionField": "dysmenorrhea",
+      "inputKey": "symptom.dysmenorrhea",
+      "meaning": "The same reported dysmenorrhea input used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E053",
+      "conditionField": "deep_dyspareunia",
+      "inputKey": "symptom.deep_dyspareunia",
+      "meaning": "The same reported deep-dyspareunia input used by the graph-node mapping."
+    }
+  ]
+}

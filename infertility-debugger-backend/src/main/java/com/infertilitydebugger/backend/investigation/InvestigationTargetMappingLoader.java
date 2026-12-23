@@ -1,0 +1,99 @@
+package com.infertilitydebugger.backend.investigation;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.core.io.Resource;
+
+import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.graph.KnowledgeGraph.RelationshipType;
+import com.infertilitydebugger.backend.mapping.MappingCatalog;
+import com.infertilitydebugger.backend.reasoning.EdgeEligibilityDisposition;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** Loads the static TASK-015 catalog and validates graph and V2 identity references. */
+public final class InvestigationTargetMappingLoader {
+    private final ObjectMapper mapper;
+    public InvestigationTargetMappingLoader(ObjectMapper mapper) { this.mapper = mapper; }
+
+    public InvestigationTargetMappingCatalog load(Resource catalogResource, Resource schemaResource,
+            KnowledgeGraph graph, MappingCatalog v2, RelationshipEligibilityPolicy eligibility) {
+        try {
+            String catalogJson = read(catalogResource);
+            JsonNode schema = mapper.readTree(read(schemaResource));
+            var validator = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12).getSchema(schema);
+            validator.initializeValidators();
+            var errors = validator.validate(catalogJson, InputFormat.JSON);
+            if (!errors.isEmpty()) throw new IllegalStateException("Investigation mapping schema errors: " + errors);
+            JsonNode root = mapper.readTree(catalogJson);
+            if (!"2.0.0".equals(root.path("graphVersion").asString())
+                    || !graph.metadata().version().equals(root.path("graphVersion").asString())) {
+                throw new IllegalStateException("Investigation mapping graph version mismatch");
+            }
+            Set<String> edges = new HashSet<>();
+            List<InvestigationTargetMappingCatalog.Entry> entries = new ArrayList<>();
+            for (JsonNode row : root.path("entries")) {
+                String edgeId = row.path("edgeId").asString();
+                if (!edges.add(edgeId)) throw new IllegalStateException("Duplicate investigation edge " + edgeId);
+                var edge = graph.edges().stream().filter(e -> e.id().equals(edgeId)).findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Unknown graph edge " + edgeId));
+                String investigation = row.path("investigationId").asString();
+                String target = row.path("targetId").asString();
+                if (edge.type() != RelationshipType.ASSESSES || !edge.source().equals(investigation)
+                        || !edge.target().equals(target)) throw new IllegalStateException("Graph endpoint mismatch " + edgeId);
+                var policy = eligibility.forEdge(edgeId);
+                if (policy == null || !policy.sourceNodeId().equals(investigation)
+                        || !policy.targetNodeId().equals(target)) {
+                    throw new IllegalStateException("TASK-011 eligibility mapping mismatch " + edgeId);
+                }
+                if ("APPROVED".equals(row.path("discoveryAuthorization").asString())
+                        && policy.disposition() != EdgeEligibilityDisposition.ELIGIBLE_PERSON) {
+                    throw new IllegalStateException("TASK-011 blocks discovery for " + edgeId);
+                }
+                if ("BLOCKED".equals(row.path("discoveryAuthorization").asString())
+                        && !Set.of("E021", "E032", "E033").contains(edgeId)) {
+                    throw new IllegalStateException("Unexpected discovery block " + edgeId);
+                }
+                if (!"BLOCKED".equals(row.path("resultInterpretationAuthorization").asString())) {
+                    throw new IllegalStateException("V1 investigation interpretation must remain blocked: " + edgeId);
+                }
+                List<String> refs = new ArrayList<>();
+                row.path("sourceReferences").forEach(n -> refs.add(n.asString()));
+                Set<String> actual = new HashSet<>();
+                edge.evidence().forEach(e -> actual.add(e.sourceId()));
+                if (!actual.equals(new HashSet<>(refs))) throw new IllegalStateException("Evidence reference mismatch " + edgeId);
+                String expectedInputKey = "investigation." + investigation.toLowerCase(java.util.Locale.ROOT);
+                if (v2.graphNodeMappings().stream().noneMatch(m -> m.status().name().equals("MAPPED")
+                        && m.inputKey().equals(expectedInputKey)
+                        && m.graphNodeTargets().equals(List.of(investigation)))) {
+                    throw new IllegalStateException("No V2 investigation identity mapping for " + investigation);
+                }
+                entries.add(new InvestigationTargetMappingCatalog.Entry(edgeId, investigation, target, refs,
+                        auth(row, "catalogueInclusion"), auth(row, "discoveryAuthorization"),
+                        auth(row, "subjectApplicabilityAuthorization"), auth(row, "resultInterpretationAuthorization")));
+            }
+            if (entries.size() != 14) throw new IllegalStateException("Expected 14 investigation mappings");
+            return new InvestigationTargetMappingCatalog(root.path("artifactId").asString(),
+                    root.path("version").asString(), root.path("graphId").asString(),
+                    root.path("graphVersion").asString(), entries);
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not load investigation mapping catalog", e);
+        }
+    }
+    private String read(Resource r) throws IOException {
+        try (var in = r.getInputStream()) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }
+    }
+    private static InvestigationTargetMappingCatalog.Authorization auth(JsonNode row, String key) {
+        return InvestigationTargetMappingCatalog.Authorization.valueOf(row.path(key).asString());
+    }
+}

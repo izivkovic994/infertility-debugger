@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/clinical-input-value-vocabularies-v1.schema.json",
+  "title": "Clinical Input Value Vocabularies V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registryVersion", "authority", "fieldDefinitions"],
+  "properties": {
+    "registryVersion": { "const": "1.0.0" },
+    "authority": { "const": "Clinical Input Model" },
+    "fieldDefinitions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/fieldDefinition" }
+    }
+  },
+  "$defs": {
+    "fieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputKey",
+        "valuePath",
+        "expectedValueType",
+        "vocabularyId",
+        "recognizedValues"
+      ],
+      "properties": {
+        "inputKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "valuePath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+        },
+        "expectedValueType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vocabularyId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "recognizedValues": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

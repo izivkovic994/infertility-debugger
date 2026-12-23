@@ -121,6 +121,8 @@ com.infertilitydebugger.backend
   mapping
     ClinicalInputGraphMapping
     MappingRegistry
+    ClinicalInputValueVocabularyRegistry
+    CrossArtifactConsistencyValidator
   reasoning
     ConditionEvaluator
     RelationshipEvaluator
@@ -146,16 +148,21 @@ Package names are implementation details for the plan and may be refined during 
 
 - read the configured path to `fertility-knowledge-graph/fertility-knowledge-graph.json`;
 - deserialize it into immutable graph model objects;
-- validate JSON shape and required fields against the approved graph contract and schema;
+- validate JSON shape and required fields against the approved graph contract and schema version 2.0.0; graph content and graph schema versions are independently represented as 2.0.0;
 - validate node, edge and logical-group identifiers for uniqueness;
 - validate edge endpoints;
 - validate logical-group targets and members;
+- preserve and structurally validate conditions, `conditionOutcomePolicy`, `targetDerivation`, and all edge evidence metadata from the loaded graph models rather than duplicating graph content in application definitions;
 - validate embedded evidence objects against the graph schema, and verify that each structurally required `source_id` resolves in the source registry;
 - report invalid JSON, schema/contract violations, duplicate identifiers, dangling references and unresolved required source identifiers as explicit graph or registry integrity failures; fail graph loading rather than substituting an empty or alternate graph;
 - report unavailable source documents, inaccessible URLs/DOIs, and present-but-incomplete locators as evidence availability/traceability limitations, not structural graph failures;
 - keep the loaded graph unchanged during runtime.
 
 The existing `data/graph.schema.json` is the structural reference for the graph JSON. Its required evidence fields and source-ID enum are structural; optional source locators such as URL/DOI and local PDF availability are not prerequisites for loading. A source ID that is required by the schema but absent from `data/sources.json` is a distinct registry-reference integrity failure, not an unavailable-PDF condition. A locator field that is missing or empty where the schema requires it is structural failure; a present locator that does not identify a sufficiently precise passage is evidence-incomplete. Runtime implementation should use one consistent validation mechanism and avoid diverging rules between the JSON Schema and Java validation. No validation dependency is approved by this plan.
+
+At startup, individually load and structurally validate the graph, the mapping catalog v2.0.0 (`clinical-input-to-graph-v2.json`), the Clinical Input Model vocabulary registry v1.0.0 (`clinical-input-value-vocabularies-v1.json`), the TASK-011 eligibility-policy snapshot, and the TASK-012 traversal-propagation-policy v1 (`traversal-propagation-policy-v1.json`). Then run cross-artifact consistency validation before accepting evaluation requests. Verify exact condition-to-mapping resolution by (`edgeId`, `conditionField`), each mapping's graph condition, each categorical mapping's unique vocabulary definition by (`inputKey`, `valuePath`), selected value-type compatibility, `one_of` subset membership, unique mapping and vocabulary composite keys, per-edge evidence identity uniqueness (`source_id`, `document`, `year`, `source_version`, `locator`), and agreement among graph, schema, catalog, registry, policy and approved specification versions/structures. For traversal rules, verify unique upstream/downstream keys, edge existence, endpoint consistency, upstream `targetDerivation`, matching required outcome, `SATISFIED` for V1, and applicable TASK-011 policy entries. Missing, duplicate, dangling, ambiguous or incompatible configuration fails startup as a configuration inconsistency, not a clinical nonmatch. JSON Schema does not replace these cross-artifact checks.
+
+The legacy mapping v1 resources remain unchanged for compatibility/history. TASK-035 has completed the approved runtime migration contract; traversal implementation must load the V2 mapping, V1 vocabulary, TASK-011 policy, and TASK-012 propagation policy together.
 
 ### 5.3 Knowledge graph model
 
@@ -166,6 +173,7 @@ The graph model shall retain:
 - 54 edge objects;
 - 69 embedded evidence objects;
 - edge conditions;
+- condition-to-edge outcome policies and explicit target-derivation declarations;
 - logical groups;
 - evidence objects;
 - edge source/target direction;
@@ -184,6 +192,8 @@ The Java case model shall represent:
 - couple-level context;
 - clinical inputs;
 - approved input-to-graph mappings;
+- structured menstrual history with its clinician-recorded classification, original reported details, classification-specific provenance and timing;
+- the Clinical Input Model vocabulary registry, whose recognized values are separate from graph condition qualifiers;
 - all six information states;
 - subject attribution;
 - available provenance and timing context;
@@ -193,17 +203,18 @@ It shall not infer sex, gender, reproductive role or primary-patient status from
 
 ### 5.5 Condition evaluator
 
-The condition evaluator shall use generic condition fields and operators. Version 1 shall support only semantics already approved in the graph-evaluation specification:
+The condition evaluator shall use generic condition fields and operators. Approved `present` and `one_of` semantics shall be graph-driven:
 
-- `present`;
-- explicit negative -> not satisfied;
-- unknown/missing/not-assessed -> indeterminate;
-- not applicable -> not evaluable;
-- unmapped or unsupported condition -> unsupported or unresolved.
+- resolve condition mappings by (`edgeId`, `conditionField`), then use the selected `inputKey` and optional RFC 6901 JSON Pointer `valuePath`;
+- for `present`, preserve the approved explicit-positive/explicit-negative/unknown/missing/not-assessed/not-applicable behavior and use identity condition-to-edge mapping only when `conditionOutcomePolicy` is absent;
+- for value-based conditions, require a consistent `POSITIVE` input, resolve and type-check its selected value, and validate it against the Clinical Input Model vocabulary keyed by (`inputKey`, `valuePath`);
+- evaluate `one_of` by comparing a recognized value to graph-authored qualifying values; recognized nonmatch is condition `NOT_SATISFIED`, unknown value or malformed type is `UNSUPPORTED`, and a `one_of` condition requires a complete explicit `conditionOutcomePolicy`;
+- map condition outcomes to edge outcomes separately; malformed/incomplete policies fail closed and never use a default fallback;
+- keep missing, unknown, negative, not-assessed, conflicting and known-inapplicable inputs distinct under approved state and scope semantics.
 
 Graph prose thresholds and instructions shall remain descriptive. No numeric threshold or repeat rule shall be inferred from prose.
 
-`E052` and `E053` shall be evaluated generically through their `field` and `operator`; the implementation shall not hardcode their edge IDs or field names as disease-rule switches.
+`E001`, `E052` and `E053` shall be evaluated generically from graph conditions and edge-scoped mappings; the implementation shall not hardcode edge IDs or field names as disease-rule switches. Unknown categorical strings remain preservable and report as unsupported, not rejected by an input enum.
 
 ### 5.6 Relationship and logical-group evaluation
 
@@ -215,21 +226,45 @@ The relationship evaluator shall:
 - evaluate the relationship description and type without universal patient semantics;
 - produce the approved five-outcome result model while keeping evaluation status separate from the clinical outcome.
 
+Emit a derived-concept result only from the complete `EdgeEvaluationResult` when the edge declares `targetDerivation`, the declared edge outcome matches, TASK-011 eligibility permits evaluation, and each contributing `InputEvaluationTrace` has `applicabilityDisposition: ELIGIBLE` with mapped status, resolved lookup and allowed subject attribution. For E001 require `ELIGIBLE_PERSON`, the appropriate evaluated partner, mapped `MENSTRUAL_PATTERN` input and same-partner attribution permitted by the approved policy. Preserve the original ClinicalInput, including `classificationProvenance` and its separate timing. The derived result is not a ClinicalInput, is not inserted into the input collection, is not an automatic traversal seed, and grants no downstream availability or E016 evaluation.
+
+Traversal/reachability and downstream availability remain TASK-012 responsibilities; the evaluator does not attach traversal states or infer that a derived result is reachable.
+
 The logical-group evaluator shall evaluate LG001 using generic group and edge-member references with deterministic `OR` precedence. It shall not derive a complete PCOS diagnosis or double-count E014 and E015.
 
 ### 5.7 Cycle-safe graph traversal
 
 The current approved graph contains the directed cycles `E006 -> E007 -> E011 -> E006` and `E006 -> E008 -> E012 -> E006`; traversal must therefore not assume a DAG. `E034` enters `GNRH` but is not itself part of a directed cycle.
 
-Use a deterministic queue/worklist seeded only by graph concepts resolved through approved direct clinical-input mappings. For each reached concept, consider outgoing relationships that are relevant to the current assessment under approved graph semantics. A reached intermediate concept is eligible as a source only when an approved upstream relationship actually establishes it; absence of a direct input mapping for that intermediate concept is not, by itself, unsupported.
+TASK-012 uses a separate versioned traversal-propagation-policy v1 artifact for intermediate availability. The policy uses `ESTABLISHES_INTERMEDIATE` for explicit permission and `UNRESOLVED` as the default-deny result for unlisted relationships. It does not infer permission from relationship labels or a satisfied edge outcome.
+
+The initial explicit rule permits E001-derived `OVULATORY_DYSFUNCTION` to become available as the source for E016 only for the same evaluated partner. It does not satisfy E016 or establish PCOS. E016 retains independent TASK-011 eligibility and GES evaluation. E016 has no `targetDerivation`; PCOS must not become an intermediate traversal source from E016.
+
+Startup validation requires unique `(upstreamEdgeId, downstreamEdgeId)` keys and verifies edge existence, derived-node endpoints, upstream `targetDerivation`, matching required outcome, `SATISFIED` as the V1 required outcome, and both applicable TASK-011 policy entries. A malformed or unresolved rule fails startup as a configuration inconsistency.
+
+Use deterministic worklist seeds from approved direct mappings. Retain evaluated subject, directly mapped node ID, original input IDs and complete records, information states, provenance, empty initial edge/node paths, and `DIRECT_MAPPING` availability. Unmapped and out-of-contract inputs do not seed traversal.
+
+Authorized intermediate work items are created only from a valid TASK-035 derived result, an explicit `ESTABLISHES_INTERMEDIATE` rule, a matching upstream outcome, consistent subject attribution, and an independently evaluable downstream edge. Preserve the upstream `EdgeEvaluationResult` and `DerivedConceptResult`.
+
+Queue ordering is:
+
+1. evaluated subject;
+2. node ID;
+3. sorted original input IDs;
+4. ordered edge-ID path;
+5. current outgoing edge ID.
+
+Process outgoing edges in ascending edge-ID order. Preserve independent alternative paths as separate work items and never infer a deterministic order from unordered collection iteration.
+
+The path identity is `(subject, ordered edge IDs, ordered node IDs, set of original input IDs)`. It provides traceability, not an evidence count. Process a concrete edge reached through the same original input and identical edge path once. Preserve distinct record IDs and their provenance, retain independent paths, and do not count shared or correlated paths as independent evidence. TASK-012 shall preserve this provenance for later TASK-014 use but shall not implement candidate support counts or aggregation.
+
+Use path-local cycle detection. Maintain nodes visited on the current path. If an outgoing edge targets an already visited node, record a cycle-boundary event and do not enqueue it. Preserve independent paths and never use a global visited-node set or permit a cycle to create another conclusion.
 
 For each assessment, retain a processing state distinct from the five graph-evaluation outcomes:
 
-- **Not reached / not relevant:** no patient-specific evaluation was attempted because the relationship was outside the relevant reachable subgraph. This is not Unsupported or unresolved.
-- **Relevant but unsupported / unresolved:** the relationship is relevant and reachable, but required mapping or semantics are not approved or cannot be resolved. Preserve the approved Unsupported or unresolved evaluation outcome and its reason; do not treat it as a clinical negative.
-- **Evaluated under approved semantics:** processing completed with the approved relationship semantics and retains its resulting clinical outcome (Satisfied, Not satisfied, Indeterminate, or Not evaluable) and full provenance.
-
-Keep each provenance path separate, including original input identity, subject, state, and ordered graph edge/node path. Append, rather than overwrite, edge outcomes when the same edge is reached through distinct paths. Use path-local cycle detection: do not extend a path through a node already on that path. Record the encountered edge and cycle boundary for traceability, but do not use a cycle to create another available concept or conclusion. Deduplicate support by its underlying clinical input and approved reasoning basis; paths sharing an input or otherwise correlated shall not be counted as independent support. This plan specifies execution constraints, not new relationship semantics.
+- **NOT_REACHED_OR_NOT_RELEVANT:** no patient-specific evaluation was attempted because the relationship was outside the relevant reachable subgraph. It is not Unsupported or unresolved.
+- **RELEVANT_BUT_UNRESOLVED:** the relationship is relevant and reachable, but required mapping or semantics are not approved or cannot be resolved. It remains distinct from clinical outcomes. E016 must use this status when it cannot be independently evaluated under approved semantics.
+- **EVALUATED:** processing completed under approved semantics and retains its clinical outcome and full provenance.
 
 ### 5.8 Candidate aggregation
 
@@ -292,7 +327,7 @@ assessment request
   -> validate request structure and subject attribution
   -> preserve all original clinical inputs and their information states
   -> resolve approved input-to-graph mappings as initial concept context
-  -> initialize deterministic worklist from mapped concepts
+  -> initialize deterministic worklist from direct-mapping seeds
   -> select relevant outgoing relationships reachable from current context
   -> evaluate conditions and relationships under approved semantics
   -> add eligible intermediate concepts only when approved semantics establish them
@@ -312,6 +347,7 @@ Pseudocode:
 ```text
 evaluate(case, graph):
     context = validateAndPreserveCompleteCase(case)
+    traversalPolicy = loadAndValidateTraversalPropagationPolicy(graph)
     mappedSeeds = resolveApprovedDirectMappings(context.inputs)
     worklist = deterministicQueue(mappedSeeds)
     evaluated = {}
@@ -332,7 +368,7 @@ evaluate(case, graph):
             recordEdgeOutcome(evaluated, edge, outcome, current.provenance)
             recordDistinctPath(paths, edge, outcome, current.provenance)
 
-            if approvedSemanticsEstablishTargetConcept(edge, outcome):
+            if traversalPolicy.establishesIntermediate(edge, outcome, current.subject):
                 if current.path already contains edge.target:
                     recordCycleBoundary(edge, current.path)
                     continue
@@ -361,7 +397,7 @@ The authoritative runtime file shall remain:
 
 For local development, configure a graph file path (for example `app.graph.path`, with an environment-variable override such as `INFERTILITY_DEBUGGER_GRAPH_PATH`). Its documented default shall be `../fertility-knowledge-graph/fertility-knowledge-graph.json`, resolved relative to the backend process working directory used by the documented Maven Wrapper command. An explicit configuration override may point to the same approved authoritative file in another local checkout. If the configured file is missing, unreadable, invalid, or fails structural validation, startup shall fail clearly and name the configured location and validation category. The loader shall not silently load an empty graph, a stale graph, or an alternate file.
 
-Graph version `1.0.0` and schema version `1.0.0` shall be preserved in metadata. The first-milestone snapshot check shall verify 50 nodes, 54 edges, one logical group, and 69 embedded evidence records. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
+The approved graph content version and schema version are independently preserved as `2.0.0` in the existing metadata fields. The V2 snapshot check shall verify 50 nodes, 54 edges, one logical group, 69 embedded evidence records, E001's structured condition/outcome/derivation declarations, E052/E053 `present` conditions, and LG001's OR membership. The V1 mapping catalog/schema remain unchanged; the new mapping v2 resources are not runtime-compatible until the separately authorized TASK-035 migration. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
 
 For future packaging, supply the same authoritative graph as one verified build artifact derived from the repository file (or include that exact file as a single packaged resource). Do not maintain a separately edited graph copy in Java resources or frontend assets. Packaging verification shall compare the packaged bytes or approved content digest and graph/schema versions with the authoritative source. If the graph cannot be verified as the approved snapshot, packaging or startup must fail rather than fall back to another graph.
 
@@ -494,11 +530,13 @@ The following persistence decisions require approval:
 
 - parse the current JSON;
 - validate all required top-level, metadata, node, edge, condition, logical-group and evidence structures against the current schema;
-- verify graph version `1.0.0` and schema version `1.0.0`;
+- verify graph content version `2.0.0` and schema version `2.0.0`;
 - verify 50 nodes, 54 edges, one logical group and 69 embedded evidence records;
 - verify unique node, edge and logical-group IDs;
 - verify all edge endpoints, logical-group targets, member types and referenced members;
-- verify E052 and E053 each retain the expected `field` and `present` operator;
+- verify E001 retains its `one_of`, complete `conditionOutcomePolicy`, explicit `targetDerivation`, and embedded SRC-003 evidence; verify E052 and E053 each retain the expected `field` and `present` operator;
+- validate mapping catalog v2.0.0 and its schema independently from the preserved v1 resources; verify all approved direct and unmapped TASK-010 entries remain unchanged in the v2 catalog;
+- validate the Clinical Input Model vocabulary registry/schema v1.0.0 and cross-artifact condition mappings, recognized-vocabulary subset, composite-key uniqueness, per-edge evidence identity uniqueness, and graph/catalog/registry/policy/specification version consistency;
 - verify LG001 retains `OR` and references E014/E015;
 - verify every required evidence `source_id` resolves in the 11-entry source registry;
 - preserve graph descriptions, edge types/direction, conditions, logical-group structure and every evidence field;
@@ -638,7 +676,7 @@ No implementation change shall:
 - Angular frontend.
 - Complete 50-node, 54-edge graph with one logical group and 69 embedded evidence records.
 - No graph modification or pruning.
-- Generic graph reasoning under approved Version 1 semantics only: the `present` condition operator and `OR` logical-group behavior. Other schema-permitted condition/group constructs are unsupported unless separately specified and approved.
+- Generic graph reasoning under approved semantics: `present` and `one_of` conditions, the E001 condition-outcome/target-derivation declarations, and LG001 `OR` behavior. Other schema-permitted condition/group constructs remain unsupported unless separately specified and approved.
 - Two-group differential with contextual categories.
 - Parallel or equally positioned version-one investigation suggestions.
 - No probability, ranking score or automatic repeat testing.
@@ -712,7 +750,7 @@ The implementation sequence shall be incremental and verifiable:
 
 5. Implement a mapping registry only after approved mappings exist.
 
-6. Implement condition and relationship evaluation under approved Version 1 semantics; schema permission alone does not establish support.
+6. Implement condition and relationship evaluation under approved GES semantics; schema permission alone does not establish support. TASK-035 requires separate authorization before implementing the V2 categorical evaluator, cross-artifact validator, or derived-result emission.
 
 7. Implement generic LG001/OR evaluation.
 
@@ -746,6 +784,8 @@ The first coding milestone is:
 
 Acceptance for this milestone:
 
+> The original TASK-007 completion evidence below records validation of graph/schema version 1.0.0 before the separately approved V2 E001 artifact change. It is retained as historical evidence; V2 evaluator, catalog migration, vocabulary loading, and cross-artifact checks are pending TASK-035 and separate implementation authorization.
+
 - the exact configured authoritative file `fertility-knowledge-graph/fertility-knowledge-graph.json` is loaded; the local default, explicit override, and missing/invalid-file failure are verified;
 - metadata preserves graph version `1.0.0` and schema version `1.0.0`;
 - the approved snapshot contains exactly 50 nodes, 54 edges, one logical group and 69 embedded evidence records (68 edge-level and one group-level);
@@ -761,3 +801,11 @@ Acceptance for this milestone:
 - no graph node, edge, relationship, condition, logical-group member or evidence record is added, removed, rewritten or pruned, and no disease-specific rules are introduced.
 
 The 69 evidence records are embedded graph objects; they are not 69 locally required PDF files. The loader milestone validates their structure and source identity, not source-document access or independent verification of medical claims.
+
+TASK-015 uses `app-specification/investigation-target-mappings-v1.json` and its JSON Schema. Validate its envelope, exact edge set, statuses, uniqueness, graph version, edge endpoints, source references, and consistency with TASK-011 before use. Patient-specific discovery requires all discovery-side authorization gates, established actual applicability, satisfied conditions, and no conflicting TASK-011 restriction. E021 is blocked until an approved machine-readable explicit suspicion representation exists; E032/E033 are blocked while unresolved in TASK-011. All 14 result interpretations remain blocked and discovery produces no target outcomes.
+
+The optional `investigationLifecycle` on ClinicalInput has optional `applicability`, `performance`, `resultAvailability`, and `performedAt` fields. Omission means no assertion; `UNKNOWN` means explicitly assessed but unknown; `KNOWN_NOT_APPLICABLE` means established inapplicability. NOT_PERFORMED rejects AVAILABLE, REPORT_UNAVAILABLE, and UNKNOWN availability; it permits NO_RESULT_RECORD or omitted availability. PERFORMED permits AVAILABLE, NO_RESULT_RECORD, REPORT_UNAVAILABLE, or UNKNOWN. REPORT_UNAVAILABLE requires PERFORMED and means an existing report cannot be accessed. NO_RESULT_RECORD means no result record is in the submitted case and does not imply non-performance. AVAILABLE requires an associated result record. KNOWN_NOT_APPLICABLE rejects PERFORMED, AVAILABLE, and REPORT_UNAVAILABLE. Investigation ClinicalInput.state NOT_APPLICABLE requires KNOWN_NOT_APPLICABLE; that lifecycle state carries no result record or positive/negative/unknown result state. All contradictory or unlisted combinations fail validation. Preserve original values, units, precision, ranges, methodology and provenance. `performedAt` is performance time; reuse matching existing timestamps and do not duplicate source-record recording time. No INCONCLUSIVE clinical state.
+
+The discovery/coverage service planned in �5.9 is not authorized by this amendment for implementation. Its later implementation must preserve the three coverage classes and limitations in Next-Step Prioritization. No automatic repeat suggestions.
+
+This amendment is accepted by the Project Owner; the base specification approval history is retained.

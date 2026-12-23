@@ -44,8 +44,8 @@ class GraphSnapshotTests {
 
         assertEquals(authoritativeModel, graph,
                 "validated Spring graph bean must preserve every schema-defined graph property");
-        assertEquals("1.0.0", graph.metadata().version());
-        assertEquals("1.0.0", graph.metadata().schemaVersion());
+        assertEquals("2.0.0", graph.metadata().version());
+        assertEquals("2.0.0", graph.metadata().schemaVersion());
         assertEquals(50, graph.nodes().size());
         assertEquals(54, graph.edges().size());
         assertEquals(1, graph.logicalGroups().size());
@@ -72,10 +72,10 @@ class GraphSnapshotTests {
         for (KnowledgeGraph.LogicalGroup group : graph.logicalGroups()) {
             assertTrue(nodeIds.contains(group.targetNode()), group.id() + " target resolves");
             for (var member : group.members()) {
-                if (member instanceof EdgeMemberReference edgeMember) {
-                    assertTrue(edgeIds.contains(edgeMember.refId()), group.id() + " edge member resolves");
-                } else if (member instanceof KnowledgeGraph.LogicalGroupMemberReference groupMember) {
-                    assertTrue(groupIds.contains(groupMember.refId()), group.id() + " group member resolves");
+                if (member instanceof EdgeMemberReference(String refId)) {
+                    assertTrue(edgeIds.contains(refId), group.id() + " edge member resolves");
+                } else if (member instanceof KnowledgeGraph.LogicalGroupMemberReference(String refId)) {
+                    assertTrue(groupIds.contains(refId), group.id() + " group member resolves");
                 }
             }
         }

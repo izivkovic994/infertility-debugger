@@ -1,0 +1,67 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+The authoritative project instructions (workflow, sources of truth, change control, clinical rules) are imported here; do not duplicate them in this file:
+
+@app-specification/AGENTS.md
+
+When working on the knowledge graph itself, also read `fertility-knowledge-graph/AGENTS.md`.
+
+## Commands
+
+Run everything from `infertility-debugger-backend/` (Java 21, Maven wrapper). The working directory matters: the graph, schemas and policies are resolved through `../` paths and `user.dir`, so launching from the repository root fails at startup.
+
+```powershell
+.\mvnw.cmd test                                      # full suite
+.\mvnw.cmd test '-Dtest=GraphLoaderTests'            # one class (keep the quotes in PowerShell)
+.\mvnw.cmd test '-Dtest=GraphLoaderTests#methodName' # one method
+.\mvnw.cmd spring-boot:run                           # start the application
+.\mvnw.cmd package                                   # build the jar
+```
+
+- No linter or formatter is configured.
+- `Application run failed` errors in the test log are expected: `GraphStartupIntegrationTests` deliberately starts the application with invalid configuration. Trust the Surefire summary.
+
+## Current state
+
+- `app-specification/tasks.md` holds the status of every task, the open blockers and the boundaries between tasks. Check it before assuming something is missing by accident.
+- Only the backend reasoning core exists so far. There are no REST controllers, and `infertility-debugger-frontend/` is an empty placeholder.
+- `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The frontend naming mismatch is a recorded open decision, so do not rename the folder or create a duplicate.
+
+## Architecture
+
+The backend is a generic interpreter. Medical knowledge and the authority to act on it live in versioned JSON artifacts, each paired with a JSON Schema; the Java code only loads, cross-checks and evaluates them. A change in clinical behavior normally means an owner-approved artifact change, not a new branch in Java.
+
+### Artifacts and where they load from
+
+| Artifact | Location | Role |
+|---|---|---|
+| Knowledge graph, schema, source registry | `fertility-knowledge-graph/` (paths set in `application.properties`; `INFERTILITY_DEBUGGER_GRAPH_PATH` overrides the graph path) | Nodes, directed edges, conditions, logical groups, evidence |
+| Relationship eligibility policy | `app-specification/task-011-v1-relationship-eligibility-policy.json` | Per edge: whether, and for which subject, it may be evaluated |
+| Investigation target mappings | `app-specification/investigation-target-mappings-v1.json` | Which investigations may be suggested for which targets |
+| Clinical input to graph mappings | backend `resources/mappings/` (v2 is loaded; v1 is preserved and used only by tests) | Input concepts to nodes, input fields to edge conditions |
+| Value vocabularies | backend `resources/clinical-inputs/` | Recognized categorical values |
+| Traversal propagation policy | backend `resources/traversal/` | Which derived concepts may feed downstream edges |
+
+The JSON files in `app-specification/` are therefore runtime dependencies, not just documentation.
+
+All of these load as Spring beans and fail startup when invalid. `CrossArtifactValidator` additionally checks that the graph, mappings and vocabulary agree, and pins their exact versions, so a version bump needs matching changes there and in `GraphSnapshotTests`, which also pins node, edge and evidence counts.
+
+### Reasoning pipeline
+
+1. **`casemodel`**: a `ClinicalCase` holds inputs attributed to partner one, partner two, the couple, or left unresolved. Each input carries an information state and provenance.
+2. **`mapping`**: `MappingRegistry` resolves input concepts to graph nodes. Being unmapped is its own status, never a negative finding.
+3. **`traversal`**: `GraphTraversalEngine` runs a deterministic worklist seeded from directly mapped inputs. It calls `RelationshipEvaluator` per edge and continues to a derived node only when the edge is satisfied and the propagation policy authorizes it. Cycles end as recorded `CycleBoundary` entries.
+4. **`reasoning`**: `RelationshipEvaluator` evaluates one edge for one subject (eligibility policy first, then `ConditionEvaluator`). `LogicalGroupEvaluator` combines edge results; only `OR` is supported. `CandidateAggregator` places candidates into two provisional groups plus a contextual list, with no scores.
+5. **`investigation`**: `InvestigationDiscoveryCoverageService` suggests investigations for unresolved targets and enumerates the smallest covering combinations, preserving ties.
+
+`GraphTraversalEngine` and `CandidateAggregator` are not Spring beans, and no service runs the whole pipeline yet; tests construct them directly.
+
+### Semantics that span the code
+
+- Mapping status, eligibility disposition, processing status and `EvaluationOutcome` (`SATISFIED`, `NOT_SATISFIED`, `INDETERMINATE`, `NOT_EVALUABLE`, `UNSUPPORTED`) are separate dimensions. Do not collapse one into another.
+- Anything without approved semantics fails closed as `UNSUPPORTED` with a reason. This is why unconditioned edges and couple-level aggregation (E045–E049) return `UNSUPPORTED`; it is not an unfinished stub.
+- Results retain original input IDs, subject, path and graph evidence. Paths sharing the same inputs are not independent support, and one partner's evidence never satisfies an edge for the other.
+
+Jackson 3 is in use: import from `tools.jackson.*`, and use `asString()` rather than `asText()`.

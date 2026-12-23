@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/traversal-propagation-policy-v1.schema.json",
+  "title": "TASK-012 V1 Traversal Propagation Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["policyVersion", "authority", "defaultDisposition", "rules"],
+  "properties": {
+    "policyVersion": { "const": "1.0.0" },
+    "authority": { "const": "TASK-012" },
+    "defaultDisposition": { "const": "UNRESOLVED" },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstreamEdgeId",
+        "derivedNodeId",
+        "downstreamEdgeId",
+        "disposition",
+        "requiredUpstreamOutcome"
+      ],
+      "properties": {
+        "upstreamEdgeId": { "type": "string", "pattern": "^E[0-9]{3}$" },
+        "derivedNodeId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "downstreamEdgeId": { "type": "string", "pattern": "^E[0-9]{3}$" },
+        "disposition": { "const": "ESTABLISHES_INTERMEDIATE" },
+        "requiredUpstreamOutcome": { "const": "SATISFIED" }
+      }
+    }
+  }
+}

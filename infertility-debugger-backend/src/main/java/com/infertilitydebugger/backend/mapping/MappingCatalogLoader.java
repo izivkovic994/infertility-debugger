@@ -25,10 +25,11 @@ import tools.jackson.databind.ObjectMapper;
 /** Loads and validates the local, owner-approved mapping catalog. */
 public final class MappingCatalogLoader {
 
-    private static final String EXPECTED_VERSION = "1.0.0";
+    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "2.0.0");
     private static final int EXPECTED_MAPPED_NODE_ENTRIES = 22;
     private static final int EXPECTED_UNMAPPED_NODE_ENTRIES = 10;
-    private static final int EXPECTED_CONDITION_FIELD_ENTRIES = 2;
+    private static final int EXPECTED_V1_CONDITION_FIELD_ENTRIES = 2;
+    private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 3;
 
     private final ObjectMapper mapper;
 
@@ -116,8 +117,9 @@ public final class MappingCatalogLoader {
                     entry.path("meaning").asString(),
                     entry.path("edgeId").asString(),
                     entry.path("conditionField").asString(),
-                    entry.path("operator").asString(),
-                    strings(entry.path("restrictions"))));
+                    entry.has("operator") ? entry.path("operator").asString() : null,
+                    entry.has("valuePath") ? entry.path("valuePath").asString() : null,
+                    entry.has("restrictions") ? strings(entry.path("restrictions")) : List.of()));
         }
         return new MappingCatalog(document.path("catalogVersion").asString(),
                 document.path("description").asString(), graphMappings, conditionMappings);
@@ -132,17 +134,19 @@ public final class MappingCatalogLoader {
     }
 
     private void validateCatalog(MappingCatalog catalog, KnowledgeGraph graph) {
-        if (!EXPECTED_VERSION.equals(catalog.catalogVersion())) {
+        if (!SUPPORTED_VERSIONS.contains(catalog.catalogVersion())) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unsupported mapping catalog version '" + catalog.catalogVersion()
-                            + "'; expected " + EXPECTED_VERSION);
+                            + "'; supported catalog versions are 1.0.0 and 2.0.0");
         }
+        int expectedConditions = "1.0.0".equals(catalog.catalogVersion())
+                ? EXPECTED_V1_CONDITION_FIELD_ENTRIES : EXPECTED_V2_CONDITION_FIELD_ENTRIES;
         if (catalog.graphNodeMappings().size() != EXPECTED_MAPPED_NODE_ENTRIES
                 + EXPECTED_UNMAPPED_NODE_ENTRIES
-                || catalog.conditionFieldMappings().size() != EXPECTED_CONDITION_FIELD_ENTRIES) {
+                || catalog.conditionFieldMappings().size() != expectedConditions) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unexpected mapping catalog entry counts: expected 22 mapped plus 10 unmapped graph-node "
-                            + "entries and 2 condition-field entries; got "
+                            + "entries and " + expectedConditions + " condition-field entries; got "
                             + catalog.graphNodeMappings().size() + " graph-node entries and "
                             + catalog.conditionFieldMappings().size() + " condition-field entries");
         }
@@ -189,13 +193,15 @@ public final class MappingCatalogLoader {
                             + mappedCount + " MAPPED and " + unmappedCount + " UNMAPPED");
         }
 
-        Set<String> conditionInputKeys = new HashSet<>();
+        Set<String> conditionMappingKeys = new HashSet<>();
         var graphMappingByInputKey = catalog.graphNodeMappings().stream()
                 .collect(java.util.stream.Collectors.toMap(GraphNodeMapping::inputKey, mapping -> mapping));
         for (ConditionFieldMapping mapping : catalog.conditionFieldMappings()) {
-            if (!conditionInputKeys.add(mapping.inputKey())) {
+            String mappingKey = mapping.edgeId() + "\u0000" + mapping.conditionField();
+            if (!conditionMappingKeys.add(mappingKey)) {
                 throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
-                        "Duplicate condition-field input key '" + mapping.inputKey() + "'");
+                        "Duplicate condition-field mapping pair '" + mapping.edgeId() + "/"
+                                + mapping.conditionField() + "'");
             }
             if (!graphEdgeIds.contains(mapping.edgeId())) {
                 throw new MappingCatalogException(MappingCatalogException.Category.GRAPH_REFERENCE,
@@ -223,7 +229,12 @@ public final class MappingCatalogLoader {
     }
 
     private boolean sameCondition(Condition condition, ConditionFieldMapping mapping) {
-        return mapping.conditionField().equals(condition.field())
-                && mapping.operator().equals(condition.operator().jsonValue());
+        if (!mapping.conditionField().equals(condition.field())) return false;
+        if (mapping.operator() != null) {
+            return mapping.operator().equals(condition.operator().jsonValue());
+        }
+        // V2 mappings omit the graph-owned operator; only categorical conditions select a value.
+        boolean categorical = condition.operator() == KnowledgeGraph.ConditionOperator.ONE_OF;
+        return categorical == (mapping.valuePath() != null);
     }
 }

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/clinical-input-to-graph-v2.schema.json",
+  "title": "V2 Clinical Input-to-Graph Mapping Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalogVersion",
+    "description",
+    "authority",
+    "mappingStatuses",
+    "statusBoundary",
+    "preservationRules",
+    "excludedDerivedAssociations",
+    "graphNodeMappings",
+    "conditionFieldMappings"
+  ],
+  "properties": {
+    "catalogVersion": { "const": "2.0.0" },
+    "description": { "type": "string", "minLength": 1 },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval", "governingSpecifications"],
+      "properties": {
+        "approval": { "type": "string", "minLength": 1 },
+        "governingSpecifications": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "mappingStatuses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["MAPPED", "UNMAPPED", "OUT_OF_CONTRACT"],
+      "properties": {
+        "MAPPED": { "type": "string", "minLength": 1 },
+        "UNMAPPED": { "type": "string", "minLength": 1 },
+        "OUT_OF_CONTRACT": { "type": "string", "minLength": 1 }
+      }
+    },
+    "statusBoundary": { "type": "string", "minLength": 1 },
+    "preservationRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "excludedDerivedAssociations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "graphNodeMappings": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/graphNodeMapping" }
+    },
+    "conditionFieldMappings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/conditionFieldMapping" }
+    }
+  },
+  "$defs": {
+    "graphNodeMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputKey", "meaning", "status", "graphNodeTargets", "subjectScope", "restrictions"],
+      "properties": {
+        "inputKey": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+        "meaning": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["MAPPED", "UNMAPPED"] },
+        "graphNodeTargets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+        },
+        "subjectScope": { "enum": ["PERSON", "SPECIMEN_PROVIDER", "COUPLE"] },
+        "restrictions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "MAPPED" } }, "required": ["status"] },
+          "then": { "properties": { "graphNodeTargets": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "UNMAPPED" } }, "required": ["status"] },
+          "then": { "properties": { "graphNodeTargets": { "maxItems": 0 } } }
+        }
+      ]
+    },
+    "conditionFieldMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputKey", "edgeId", "conditionField"],
+      "properties": {
+        "inputKey": { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$" },
+        "meaning": { "type": "string", "minLength": 1 },
+        "edgeId": { "type": "string", "pattern": "^E[0-9]{3,}$" },
+        "conditionField": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "valuePath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+        }
+      }
+    }
+  }
+}

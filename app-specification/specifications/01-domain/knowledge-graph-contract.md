@@ -10,7 +10,7 @@ The authoritative file is:
 
 `fertility-knowledge-graph/fertility-knowledge-graph.json`
 
-Its metadata identifies graph version `1.0.0` and schema version `1.0.0`. The graph is the sole source of medical knowledge used by the reasoning engine. Application code may provide generic data loading, reference checking, traversal, condition handling and explanation, but must not independently introduce disease-specific medical knowledge or silently override graph content.
+Its metadata identifies graph content version `2.0.0` and schema version `2.0.0`. The graph is the sole source of medical knowledge used by the reasoning engine. Application code may provide generic data loading, reference checking, traversal, condition handling and explanation, but must not independently introduce disease-specific medical knowledge or silently override graph content.
 
 The current approved graph contains 50 nodes and 54 directed edges. Use the complete graph. Its 54 edges are an explicitly approved deviation from the assignment's upper limit of 50; no edge may be removed to satisfy that limit.
 
@@ -29,7 +29,7 @@ There is no top-level source/evidence registry, explicit node/edge count, or add
 
 ### Structural schema vocabulary
 
-The schema defines a broader structural vocabulary than the current snapshot, including optional node properties (`aliases`, `external_references`, and `tags`); relationship labels not present in the snapshot; multiple condition forms and operators; `AND`, `OR`, and `AT_LEAST` logical-group operators with schema-defined `required_count` support; edge and logical-group member references; and optional evidence metadata. These are schema-permitted structures, not evidence that the Version 1 reasoning engine supports them. Within the condition and logical-group constructs, approved Version 1 support is limited to `present` conditions and `OR` logical-group behavior as specified in `graph-evaluation-semantics.md`; this does not replace or expand separately approved relationship semantics.
+The schema defines a broader structural vocabulary than the current snapshot, including optional node properties (`aliases`, `external_references`, and `tags`); relationship labels not present in the snapshot; multiple condition forms and operators; optional condition-to-edge outcome policies and target derivation declarations; `AND`, `OR`, and `AT_LEAST` logical-group operators with schema-defined `required_count` support; edge and logical-group member references; and optional evidence metadata. Schema permission does not by itself approve runtime semantics. Approved V2 condition and derivation behavior is specified in `graph-evaluation-semantics.md`.
 
 ### Metadata
 
@@ -38,11 +38,11 @@ The current `metadata` object contains:
 | Field | Current value | Data form |
 |---|---|---|
 | `id` | `fertility-knowledge-graph` | String |
-| `version` | `1.0.0` | String |
+| `version` | `2.0.0` | String |
 | `title` | `Fertility Knowledge Graph` | String |
 | `description` | `Evidence-based graph for infertility-related clinical reasoning.` | String |
 | `created` | `2026-12-19` | Date-formatted string |
-| `schema_version` | `1.0.0` | String |
+| `schema_version` | `2.0.0` | String |
 
 The graph version and schema version are distinct fields, even though both currently have the same value.
 
@@ -85,7 +85,9 @@ Every current edge contains:
 | `type` | String | Relationship-type label. |
 | `description` | String | Graph-authored relationship qualification and explanation. |
 | `evidence` | Array of evidence objects | Sources and locators supporting the edge. |
-| `conditions` | Array, when present | Attached condition objects; present on two current edges only. |
+| `conditions` | Array, when present | Attached condition objects; present on E001, E052 and E053 in V2. |
+| `conditionOutcomePolicy` | Object, optional | Complete mapping from every condition outcome to a valid edge outcome; present for E001. |
+| `targetDerivation` | Object, optional | Explicit generic declaration of the edge outcome that permits deriving its target; present only for E001. |
 
 The `source` and `target` values must resolve to node `id` values. Edges are directed from `source` to `target`; the JSON does not declare a reverse edge implicitly.
 
@@ -109,14 +111,11 @@ This contract records the stored type labels; it does not define how they are in
 
 ### Edge conditions
 
-Only edges `E052` and `E053` contain `conditions`. Each has an array with one object containing:
+Edges `E001`, `E052` and `E053` contain `conditions`. E052 and E053 each have one `present` condition. E001 has a `one_of` condition with a non-empty array of unique, non-empty string qualifying values. The graph owns those condition-specific qualifying values; the Clinical Input Model owns the general recognized categorical vocabulary.
 
-| Field | Current value |
-|---|---|
-| `field` | `dysmenorrhea` on `E052`; `deep_dyspareunia` on `E053` |
-| `operator` | `present` |
+Condition field mappings are edge-scoped and are identified by (`edgeId`, `conditionField`); they select an `inputKey` and may select a value using an RFC 6901 JSON Pointer `valuePath`. This association is stored in the mapping catalog, not inferred from condition prose.
 
-No other condition fields, operators, value types, or condition-combination structure occur in the current graph. The `field` values are not node IDs. The JSON does not define a separate registry mapping condition fields to doctor-entered data.
+`conditionOutcomePolicy`, when present, must contain exactly the five condition-outcome keys `SATISFIED`, `NOT_SATISFIED`, `INDETERMINATE`, `NOT_EVALUABLE` and `UNSUPPORTED`; each value must be a valid edge outcome. E001 maps `NOT_SATISFIED` to `INDETERMINATE`. `targetDerivation`, when present, contains `onEdgeOutcome` with a valid edge outcome. Neither field belongs in the eligibility-policy snapshot or mapping catalog.
 
 ### Logical groups
 
@@ -133,7 +132,7 @@ The graph contains one logical group, `LG001`, with these fields:
 
 Each current member reference has `ref_type: "edge"` and a `ref_id` identifying an edge. `LG001` references `E014` and `E015`. The target node must resolve to a node ID, and each current edge member must resolve to an edge ID.
 
-This describes the current snapshot only. The schema permits additional condition/group operators and reference forms, but within those constructs Version 1 reasoning supports only the `present` condition operator and `OR` logical-group behavior. Other schema-valid condition/group forms must not be interpreted as supported reasoning behavior; they remain unsupported or unresolved until explicitly specified and approved. Relationship semantics remain governed by `graph-evaluation-semantics.md`.
+This describes the current snapshot only. Approved V2 reasoning supports `present` on E052/E053, `one_of` on E001 with its explicit complete condition-outcome policy, and `OR` for LG001. Other schema-valid condition/group forms must not be interpreted as supported reasoning behavior; they remain unsupported or unresolved until explicitly specified and approved. Relationship semantics remain governed by `graph-evaluation-semantics.md`.
 
 ## 6. Evidence and source references
 
@@ -155,33 +154,50 @@ Every evidence object in the current file contains:
 
 The graph does not embed a source registry. The JSON Schema validates evidence-record structure and constrains `source_id` to its declared identifier set; independently, every evidence `source_id` must resolve to a record in `fertility-knowledge-graph/data/sources.json` (11 records in the current registry). A missing registry record is an evidence-reference integrity failure, distinct from whether a source PDF or URL is available or accessible. A valid registry reference does not establish that the cited passage has been independently revalidated by the application.
 
-Evidence attached to a relationship or logical group must remain associated with that exact graph element when displayed or exported. The application must preserve the available identifier, document/version, locator, summary, status, and URL/DOI values rather than replacing them with an untraceable paraphrase. How evidence contributes to clinical evaluation is outside this contract.
+Evidence attached to a relationship or logical group must remain associated with that exact graph element when displayed or exported. Within an edge, evidence identity is the tuple (`source_id`, `document`, `year`, `source_version`, `locator`); those tuples must be unique within that edge. The application must preserve the available identifier, document/version, locator, summary, status, and URL/DOI values rather than replacing them with an untraceable paraphrase. How evidence contributes to clinical evaluation is outside this contract.
 
 ## 7. Structural integrity requirements
 
 ### Schema and graph-level integrity
 
-The graph JSON must validate against `fertility-knowledge-graph/data/graph.schema.json` using its declared Draft 2020-12 dialect. This is the structural contract for required fields, optional fields, permitted values, and schema-defined condition and logical-group variants. Schema validation does not establish cross-record reference integrity, source-registry integrity, snapshot completeness, or reasoning-engine support.
+**Structural validation:** The graph JSON, mapping catalog, Clinical Input Model vocabulary registry, TASK-011 eligibility-policy snapshot, and TASK-012 traversal-propagation-policy are each validated independently against their own Draft 2020-12 JSON Schemas. Structural validation checks each document's shape; it does not establish cross-artifact consistency or runtime clinical-input validity.
 
-In addition to schema validation, graph-level validation must verify that node, edge, and logical-group identifiers are unique within their respective collections; every edge endpoint and logical-group target resolves to a node; and each logical-group member resolves according to its declared reference type (edge or logical group). Evidence `source_id` registry resolution is a separate integrity check against `data/sources.json`. These checks do not test PDF or URL availability.
+**Cross-artifact startup validation:** After all five artifacts are loaded and structurally validated, startup validation must fail closed as a configuration inconsistency unless all of the following hold:
 
-Schema-valid constructs outside the Version 1 reasoning semantics must not be silently coerced, dropped, or treated as supported. The complete graph data must be preserved; unsupported reasoning constructs remain explicit and unresolved pending approval. This requirement does not add graph fields or clinical interpretation.
+- every evaluated graph condition resolves to exactly one mapping keyed by (`edgeId`, `conditionField`), and every such mapping resolves to an actual condition on its graph edge;
+- each categorical mapping resolves to exactly one Clinical Input Model vocabulary definition keyed by (`inputKey`, `valuePath`), with a compatible selected value type;
+- every graph `one_of` qualifying value belongs to that recognized vocabulary;
+- mapping keys and vocabulary field-definition pairs are unique;
+- each edge's evidence identity tuples are unique within that edge;
+- graph, schema, mapping catalog, vocabulary registry, eligibility-policy snapshot, and approved specification versions and structures are consistent.
+
+Missing, duplicate, dangling, ambiguous or incompatible configuration is not a clinical nonmatch. JSON Schema alone is not used to check cross-artifact vocabulary membership, composite mapping/vocabulary keys, evidence tuple uniqueness or source-registry resolution.
+
+The separately owned TASK-012 traversal-propagation-policy v1 artifact is loaded and structurally validated in addition to the graph and evaluation artifacts. It must not be inferred from graph relationship labels or stored in the graph. For every rule, startup validation must verify a unique `(upstreamEdgeId, downstreamEdgeId)` key, existing upstream/downstream edges, endpoint consistency, upstream `targetDerivation`, matching required-upstream outcome, `SATISFIED` as the V1 required outcome, and applicable TASK-011 eligibility entries for both edges. Missing or duplicate rules, invalid endpoints, or inconsistent derivation/policy declarations fail startup as configuration inconsistencies. Unlisted relationships default to `UNRESOLVED` and have no propagation permission.
+
+Graph-level integrity validation must additionally verify that node, edge and logical-group identifiers are unique within their respective collections; every edge endpoint and logical-group target resolves to a node; each logical-group member resolves according to its declared reference type; and evidence `source_id` values resolve against `data/sources.json`. These checks do not test PDF or URL availability.
+
+**Runtime validation:** Actual clinical input states, values, RFC 6901 pointer resolution, conflicts, unsupported values and inconsistent records are evaluated at runtime under `graph-evaluation-semantics.md`. Unknown submitted strings remain preservable and are reported as `UNSUPPORTED`; they are not rejected by a request-schema enum.
+
+Schema-valid constructs outside the approved reasoning semantics must not be silently coerced, dropped, or treated as supported. The complete graph data must be preserved; unsupported reasoning constructs remain explicit and unresolved pending approval. This requirement does not add graph fields or clinical interpretation.
 
 ### Snapshot consistency checks
 
-The current approved snapshot contains 50 unique node IDs, 54 unique edge IDs (`E001`–`E054`), one unique logical-group ID, and no dangling edge endpoints, group target or current edge-member references. The current values are `version: "1.0.0"` and `schema_version: "1.0.0"`. Validation should detect an unexpected mismatch from the approved snapshot rather than silently accepting a partial or altered graph.
+The current approved V2 snapshot contains 50 unique node IDs, 54 unique edge IDs (`E001`–`E054`), one unique logical-group ID, and no dangling edge endpoints, group target or current edge-member references. The current values are `version: "2.0.0"` and `schema_version: "2.0.0"`. Validation should detect an unexpected mismatch from the approved snapshot rather than silently accepting a partial or altered graph.
 
 The JSON metadata does not declare the collection counts or an integrity hash. Count and completeness comparison therefore requires an approved expected snapshot or other approved integrity reference; the application must not pretend those values are embedded in the metadata.
 
 ### Limits of what can be inferred
 
-The formal JSON Schema is the structural authority for the graph format, while this contract defines graph-level integrity and the boundary between stored structure and approved Version 1 reasoning. The schema does not define registry-reference resolution, current-snapshot completeness, source availability, or clinical meaning. Any schema or graph-format change requires explicit review and approval; schema permission alone does not expand reasoning semantics.
+The formal JSON Schema is the structural authority for the graph format, while this contract defines graph-level integrity and the boundary between stored structure and approved reasoning. The schema does not define registry-reference resolution, cross-artifact vocabulary membership, current-snapshot completeness, source availability, or clinical meaning. Any schema or graph-format change requires explicit review and approval; schema permission alone does not expand reasoning semantics.
 
 ## 8. Versioning and change control
 
-The graph identifies its content version in `metadata.version` and its data format version in `metadata.schema_version`. Its authoritative location is the path in Section 1. The application must use the complete approved graph, including all 54 edges; the assignment's 25–50-edge limit is intentionally superseded by explicit user approval.
+The graph identifies its content version in `metadata.version` and its data format version in `metadata.schema_version`; both are `2.0.0` for this approved change, and they remain independent version fields. The mapping catalog is `clinical-input-to-graph-v2.json` at catalog version `2.0.0`; its schema is `clinical-input-to-graph-v2.schema.json` at schema version `2.0.0`. The Clinical Input Model vocabulary registry and its structural schema are each version `1.0.0` at their approved resource paths. The TASK-012 traversal-propagation-policy and structural schema are each version `1.0.0`. The legacy mapping catalog/schema v1 files remain unchanged for compatibility/history.
 
-No graph node, edge, relationship type, condition, logical-group member, or evidence reference may be added, removed, or modified without explicit user approval. An approved change must preserve the authoritative file as the source of truth and be reviewed for corresponding contract, evaluation and validation changes. This document does not prescribe a versioning process beyond requiring the graph's own version fields to be respected.
+These artifacts use Semantic Versioning (`MAJOR.MINOR.PATCH`): MAJOR denotes incompatible semantic or structural changes, MINOR denotes backward-compatible additions, and PATCH denotes backward-compatible corrections that do not change the contract or interpretation. Graph content, graph schema, mapping catalog, mapping schema, vocabulary registry, vocabulary schema, and traversal propagation policy/schema are versioned independently using their existing metadata or resource-identifier conventions.
+
+No graph node, edge, relationship type, condition, logical-group member, or evidence reference may be added, removed, or modified without explicit user approval. An approved change must preserve the authoritative file as the source of truth and be reviewed for corresponding contract, evaluation and validation changes.
 
 ## 9. Graph/application boundary
 
@@ -201,11 +217,11 @@ No graph node, edge, relationship type, condition, logical-group member, or evid
 | Generic graph use and no hardcoded disease-specific rules | Constitution, Articles II–III; `REQ-008` |
 | Graph as sole medical-knowledge authority, complete graph and approved 54-edge deviation | Constitution, Article II; approved project decision; `REQ-007` |
 | Preserve graph traceability in explanations | Constitution, Articles II–III; `REQ-010` and `REQ-013` |
-| Actual metadata, nodes, edges, evidence, conditions and group | Current JSON at `fertility-knowledge-graph/fertility-knowledge-graph.json`, version `1.0.0` |
+| Actual metadata, nodes, edges, evidence, conditions and group | Current JSON at `fertility-knowledge-graph/fertility-knowledge-graph.json`, version `2.0.0` |
 
 The following remain unresolved for the relevant later specifications:
 
-- How condition `field` names map to approved clinical input fields and how patient-specific relationship eligibility and subject applicability are established.
+- How patient-specific relationship eligibility and subject applicability are established; field mappings are stored in the versioned mapping catalog and recognized categorical vocabularies are owned by the Clinical Input Model.
 - How investigation-to-target/subject mappings and reported investigation-result interpretations are approved.
 - Whether a future graph version may introduce new node types, relationship types, condition operators, or member-reference types, and how compatibility is handled.
 - How evidence status labels are presented or interpreted; this contract does not assign them a clinical certainty scale.
@@ -213,3 +229,11 @@ The following remain unresolved for the relevant later specifications:
 - Whether local PDF fallback is available and permitted, and whether any source PDFs may be redistributed, separately from the approved URL-first review workflow.
 
 The schema does not resolve these clinical-mapping, compatibility, or source-presentation decisions; they must not be guessed here.
+
+### TASK-015 V1 investigation mapping authorization
+
+The versioned `investigation-target-mappings-v1.json` catalog contains exactly the 14 graph `assesses` edges and references their graph edge, investigation node, target node, and embedded source identifiers. It is separate from the V2 Clinical Input-to-Graph identity catalog and contains no medical descriptions, evidence prose, or clinical rules. Four dimensions are independent: `catalogueInclusion`, `discoveryAuthorization`, `subjectApplicabilityAuthorization`, and `resultInterpretationAuthorization`.
+
+Patient-specific discovery requires approved catalogue inclusion, discovery authorization, and subject applicability authorization; established case applicability; satisfied conditional requirements; and no conflicting TASK-011 restriction. Result interpretation authorization is independent. All 14 interpretations are BLOCKED in V1; no investigation result may derive a target outcome. E032 and E033 are discovery BLOCKED while TASK-011 remains UNRESOLVED. E021 is discovery BLOCKED because no approved machine-readable representation for explicit late-onset CAH suspicion exists. Do not infer suspicion or create a mapping. Subject attribution follows explicit Partner One/Partner Two case inputs; E042 follows the actual semen specimen provider. No default couple attribution or cross-partner inference.
+
+This amendment is accepted by the Project Owner; the base specification approval history is retained.
