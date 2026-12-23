@@ -42,7 +42,7 @@ public final class RelationshipEvaluator {
         KnowledgeGraph.GraphEdge edge = graph.edges().stream().filter(candidate -> candidate.id().equals(edgeId))
                 .findFirst().orElse(null);
         RelationshipEligibilityPolicy.EdgePolicy edgePolicy = policy.forEdge(edgeId);
-        List<ClinicalInput> all = List.copyOf(pathInputs);
+        List<ClinicalInput> all = withConditionInputs(edge, subject, clinicalCase, pathInputs);
         List<ClinicalInput> contributing = new ArrayList<>();
         List<ClinicalInput> excluded = new ArrayList<>();
         if (edge == null || edgePolicy == null) {
@@ -52,6 +52,10 @@ public final class RelationshipEvaluator {
         if (!edge.source().equals(edgePolicy.sourceNodeId()) || !edge.target().equals(edgePolicy.targetNodeId())) {
             return result(edgeId, subject, edgePolicy.disposition(), EvaluationOutcome.UNSUPPORTED, null,
                     contributing, all, "Policy endpoints do not match the directed graph edge.", all);
+        }
+        if (!policy.appliesTo(edgeId, subject)) {
+            return result(edgeId, subject, edgePolicy.disposition(), EvaluationOutcome.NOT_EVALUABLE, null,
+                    contributing, all, "Approved policy: this relationship does not apply to this partner.", all);
         }
         if (edgePolicy.disposition() == EdgeEligibilityDisposition.STRUCTURAL_ONLY
                 || edgePolicy.disposition() == EdgeEligibilityDisposition.UNRESOLVED) {
@@ -112,10 +116,25 @@ public final class RelationshipEvaluator {
                 contributing, excluded, "No approved patient-state interpretation is defined for this unconditioned relationship.", all);
     }
 
+    /** Adds this partner's records for the edge's other condition fields to the records on the path. */
+    private List<ClinicalInput> withConditionInputs(KnowledgeGraph.GraphEdge edge, Subject subject,
+            ClinicalCase clinicalCase, List<ClinicalInput> pathInputs) {
+        if (edge == null || edge.conditions() == null) return List.copyOf(pathInputs);
+        List<ClinicalInput> inputs = new ArrayList<>(pathInputs);
+        for (ClinicalInput input : allInputs(clinicalCase)) {
+            if (input.attribution().subject() == subject && !inputs.contains(input)
+                    && edge.conditions().stream().anyMatch(condition -> registry
+                            .lookupConditionField(edge.id(), condition.field(), input.concept()).isPresent())) {
+                inputs.add(input);
+            }
+        }
+        return List.copyOf(inputs);
+    }
+
     private List<ClinicalInput> sourceInputs(String sourceNode, List<ClinicalInput> inputs) {
         List<ClinicalInput> matches = new ArrayList<>();
         for (ClinicalInput input : inputs) {
-            var mapping = registry.lookupGraphNodes(input.concept());
+            var mapping = registry.lookupGraphNodes(input);
             if (mapping.graphNodeTargets().contains(sourceNode)) matches.add(input);
         }
         return matches;
@@ -137,8 +156,9 @@ public final class RelationshipEvaluator {
         KnowledgeGraph.GraphEdge graphEdge = graph.edges().stream()
                 .filter(candidate -> candidate.id().equals(edgeId)).findFirst().orElse(null);
         EdgeEvaluationResult.ProcessingStatus processingStatus =
-                disposition == EdgeEligibilityDisposition.UNRESOLVED
-                        || disposition == EdgeEligibilityDisposition.STRUCTURAL_ONLY
+                outcome != EvaluationOutcome.NOT_EVALUABLE
+                        && (disposition == EdgeEligibilityDisposition.UNRESOLVED
+                        || disposition == EdgeEligibilityDisposition.STRUCTURAL_ONLY)
                         || outcome == EvaluationOutcome.UNSUPPORTED
                         ? EdgeEvaluationResult.ProcessingStatus.RELEVANT_BUT_UNRESOLVED
                         : EdgeEvaluationResult.ProcessingStatus.EVALUATED;
@@ -231,7 +251,7 @@ public final class RelationshipEvaluator {
                 .filter(candidate -> candidate.id().equals(edgeId)).findFirst().orElse(null);
         List<EdgeEvaluationResult.InputEvaluationTrace> traces = new ArrayList<>();
         for (ClinicalInput input : inputs) {
-            GraphNodeLookupResult lookup = registry.lookupGraphNodes(input.concept());
+            GraphNodeLookupResult lookup = registry.lookupGraphNodes(input);
             traces.add(new EdgeEvaluationResult.InputEvaluationTrace(input, lookup.status(), lookup,
                     inputApplicability(edge, edgePolicy, evaluatedSubject, input)));
         }
@@ -241,6 +261,9 @@ public final class RelationshipEvaluator {
     private EdgeEvaluationResult.InputApplicabilityDisposition inputApplicability(
             KnowledgeGraph.GraphEdge edge, RelationshipEligibilityPolicy.EdgePolicy edgePolicy,
             Subject evaluatedSubject, ClinicalInput input) {
+        if (edgePolicy != null && !policy.appliesTo(edgePolicy.edgeId(), evaluatedSubject)) {
+            return EdgeEvaluationResult.InputApplicabilityDisposition.NOT_EVALUABLE;
+        }
         if (edge == null || edgePolicy == null
                 || !edge.source().equals(edgePolicy.sourceNodeId())
                 || !edge.target().equals(edgePolicy.targetNodeId())

@@ -1,0 +1,87 @@
+import type { ApiError } from '../api/contract';
+import type { CaseRecord, CurrentCase, InternalSubject } from '../model/case';
+import { internalSubject } from '../model/case';
+import type { FieldMessages, RecordField } from '../model/record-validation';
+
+export interface RejectedField {
+  readonly record: CaseRecord | null;
+  readonly field: RecordField;
+  readonly text: string;
+}
+
+/** Doctor-facing wording for the investigation rules L1-L14 of the REST API contract. */
+const RULES: Readonly<Record<string, string>> = {
+  L1: 'An investigation that was not performed cannot have this answer about a report.',
+  L2: 'An investigation that was not performed cannot have a result.',
+  L3: 'A report that cannot be accessed needs the answer that the investigation was performed.',
+  L4: '“Report available” needs the result as reported.',
+  L5: '“No result record” contradicts the result that was entered.',
+  L6: 'An investigation that does not apply cannot be performed or have a report.',
+  L7: 'An investigation that does not apply cannot have a result, or a state that reports one.',
+  L8: 'The state “Not applicable” needs the answer “Not applicable” to “Does it apply?”.',
+  L9: 'When it is unknown whether the investigation was performed, this answer about a report is not possible.',
+  L10: 'A result was entered, so the report cannot be inaccessible or unknown.',
+  L11: 'The state reports a result, which contradicts the answer about the report.',
+  L12: 'The state reports a result or an unknown result, but the investigation was not performed.',
+  L13: 'The state says that there is no result, but a result was entered.',
+  L14: 'A time of performance contradicts the other answers.',
+};
+const CODES: Readonly<Record<string, string>> = {
+  REQUIRED: 'Required information is missing here.',
+  INVALID_TYPE: 'This entry was not accepted in this form.',
+  INVALID_VALUE: 'This entry was not accepted.',
+  VALUE_AS_RECORDED_MISMATCH: 'The number could not be submitted exactly as entered.',
+  VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE: 'The number could not be submitted exactly as entered.',
+};
+const FIELDS: readonly (readonly [prefix: string, field: RecordField])[] = [
+  ['investigationLifecycle', 'investigation'],
+  ['valueAsRecorded', 'entry'],
+  ['value', 'entry'],
+  ['unit', 'unit'],
+  ['referenceRange', 'rangeText'],
+  ['classificationProvenance', 'classification'],
+  ['provenance/origin', 'origin'],
+  ['provenance', 'context'],
+  ['state', 'state'],
+];
+
+const CONTAINERS: Readonly<Record<string, InternalSubject>> = {
+  partnerOne: 'PARTNER_ONE',
+  partnerTwo: 'PARTNER_TWO',
+  couple: 'COUPLE',
+};
+
+/** Every returned error, with the record and field its `inputId` or `path` identifies. */
+export function rejectedFields(current: CurrentCase, errors: readonly ApiError[]): RejectedField[] {
+  return errors.map((error) => {
+    const [, container, index, rest] =
+      /^\/(partnerOne|partnerTwo|couple)(?:\/inputs)?\/(\d+)\/?(.*)$/.exec(error.path ?? '') ?? [];
+    const record =
+      current.records.find((item) => item.id === error.inputId) ??
+      (container ? recordsOf(current, container)[Number(index)] : undefined) ??
+      null;
+    const field = FIELDS.find(([prefix]) => rest?.startsWith(prefix))?.[1];
+    return {
+      record,
+      field: field ?? (error.rule ? 'investigation' : 'record'),
+      text:
+        RULES[error.rule ?? ''] ??
+        CODES[error.code] ??
+        `This was not accepted by the assessment (${error.code}).`,
+    };
+  });
+}
+
+export function messagesFor(rejected: readonly RejectedField[], recordId: string): FieldMessages {
+  const messages: FieldMessages = {};
+  for (const { record, field, text } of rejected) {
+    if (record?.id === recordId)
+      messages[field] = messages[field] ? `${messages[field]} ${text}` : text;
+  }
+  return messages;
+}
+
+function recordsOf(current: CurrentCase, container: string): readonly CaseRecord[] {
+  const internal = CONTAINERS[container];
+  return current.records.filter((record) => internalSubject(record.subject) === internal);
+}

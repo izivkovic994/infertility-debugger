@@ -1,0 +1,109 @@
+import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../app/model/case';
+import { emptyContent } from '../app/model/case';
+import { vignetteRecords } from '../app/model/vignettes';
+
+/** Cases whose backend responses are stored in `responses/`. Refresh them with `npm run fixtures`. */
+export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
+  ...Object.fromEntries(
+    [1, 2, 3, 4, 5, 6, 7].map((number) => [`vignette-${number}`, vignetteRecords(number)]),
+  ),
+  'vignette-1-oligomenorrhea': change(1, 'history.menstrual_pattern', {
+    classification: 'OLIGOMENORRHEA',
+  }),
+  'vignette-1-testosterone-unclassified': change(1, 'lab.testosterone_result', {
+    classification: null,
+  }),
+  'vignette-2-amenorrhea': change(2, 'history.menstrual_pattern', { classification: 'AMENORRHEA' }),
+  'vignette-4-semen-applicable': change(4, 'investigation.semen_analysis', {
+    applicability: 'APPLICABLE',
+  }),
+  'vignette-5-tubal-applicable': [
+    ...vignetteRecords(5),
+    notPerformed('investigation.tubal_patency_assessment', 'APPLICABLE'),
+  ],
+  'vignette-7-ultrasound-applicable': [
+    ...vignetteRecords(7),
+    notPerformed('investigation.pelvic_ultrasound', 'APPLICABLE'),
+  ],
+  'vignette-7-ultrasound-unknown': [
+    ...vignetteRecords(7),
+    notPerformed('investigation.pelvic_ultrasound', 'UNKNOWN'),
+  ],
+  'vignette-7-both-applicable': [
+    ...change(7, 'investigation.semen_analysis', { applicability: 'APPLICABLE' }),
+    notPerformed('investigation.pelvic_ultrasound', 'APPLICABLE'),
+  ],
+  'pain-absent': [record('a', 'symptom.dysmenorrhea', 'female', { state: 'NEGATIVE' })],
+  'pain-conflicting': [
+    record('a', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),
+    record('b', 'symptom.dysmenorrhea', 'female', { state: 'NEGATIVE' }),
+  ],
+  'states-without-finding': [
+    record('a', 'symptom.dysmenorrhea', 'female', { state: 'UNKNOWN' }),
+    record('b', 'symptom.deep_dyspareunia', 'female', { state: 'MISSING_NOT_RECORDED' }),
+    record('c', 'symptom.galactorrhea', 'female', { state: 'NOT_ASSESSED' }),
+    record('d', 'history.ectopic_pregnancy', 'female', { state: 'NOT_APPLICABLE' }),
+  ],
+  'prolactin-with-range': [
+    record('a', 'lab.prolactin_result', 'female', {
+      state: 'POSITIVE',
+      entry: '5.20',
+      unit: 'ng/mL',
+      rangeLow: '1.0',
+      rangeHigh: '4.0',
+      rangeUnit: 'ng/mL',
+      classification: 'RAISED',
+    }),
+  ],
+  // Findings of both people, some of which apply to the female partner only.
+  'both-partners': [
+    record('a', 'history.menstrual_pattern', 'female', {
+      state: 'POSITIVE',
+      classification: 'AMENORRHEA',
+    }),
+    record('b', 'lab.lh_result', 'female', { state: 'POSITIVE', classification: 'LOW' }),
+    record('c', 'lab.lh_result', 'male', { state: 'POSITIVE', classification: 'LOW' }),
+    record('d', 'lab.testosterone_result', 'male', { state: 'POSITIVE', classification: 'RAISED' }),
+    record('g', 'history.chlamydia_treatment', 'male', { state: 'POSITIVE' }),
+    record('h', 'investigation.prolactin_measurement', 'female', {
+      state: 'NOT_ASSESSED',
+      applicability: 'APPLICABLE',
+      performance: 'NOT_PERFORMED',
+    }),
+    record('i', 'lab.prolactin_result', 'male', { state: 'POSITIVE', classification: 'RAISED' }),
+    record('e', 'investigation.semen_analysis', 'male', {
+      state: 'NOT_ASSESSED',
+      applicability: 'APPLICABLE',
+      performance: 'NOT_PERFORMED',
+    }),
+    record('f', 'couple.trying_duration', 'couple', { state: 'POSITIVE', entry: '1 year' }),
+  ],
+  empty: [],
+};
+
+export function record(
+  id: string,
+  concept: string,
+  subject: SubjectKey,
+  content: Partial<RecordContent>,
+): CaseRecord {
+  return { ...emptyContent(), origin: 'PATIENT_REPORTED', ...content, id, concept, subject };
+}
+
+export function scenarioCase(name: string): CurrentCase {
+  return { caseId: `fixture-${name}`, records: SCENARIOS[name] };
+}
+
+function change(vignette: number, concept: string, content: Partial<RecordContent>): CaseRecord[] {
+  return vignetteRecords(vignette).map((item) =>
+    item.concept === concept ? { ...item, ...content } : item,
+  );
+}
+
+function notPerformed(concept: string, applicability: CaseRecord['applicability']): CaseRecord {
+  return record('added', concept, 'female', {
+    state: 'NOT_ASSESSED',
+    applicability,
+    performance: 'NOT_PERFORMED',
+  });
+}

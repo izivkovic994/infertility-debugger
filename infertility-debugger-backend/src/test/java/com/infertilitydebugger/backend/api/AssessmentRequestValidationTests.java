@@ -147,6 +147,20 @@ class AssessmentRequestValidationTests {
     }
 
     @Test
+    void aLabelThatContradictsTheFixedRoleIsRejectedAndNeverMovesTheRecord() {
+        for (String[] role : new String[][] {{ONE, "partnerOne", "FEMALE_PARTNER", "MALE_PARTNER"},
+                {TWO, "partnerTwo", "MALE_PARTNER", "FEMALE_PARTNER"}}) {
+            String request = caseOf(input("x", "person.age", "UNKNOWN", role[0]));
+            String plain = "\"" + role[0] + "\"}";
+            String labeled = "\"" + role[0] + "\",\"reportedPartnerLabel\":{\"label\":\"%s\",\"sourceText\":\"text\"}}";
+            accept(request.replace(plain, labeled.formatted(role[2])));
+            assertEquals(List.of("PARTNER_LABEL_ROLE_MISMATCH /" + role[1]
+                            + "/inputs/0/attribution/reportedPartnerLabel/label x"),
+                    reject(request.replace(plain, labeled.formatted(role[3]))));
+        }
+    }
+
+    @Test
     void everyLifecycleCombinationGetsTheApprovedVerdict() {
         for (String concept : List.of("investigation.pelvic_ultrasound", "imaging.uterine_structural_report",
                 "not.in.catalog")) {

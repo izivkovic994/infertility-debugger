@@ -44,12 +44,12 @@ class GraphSnapshotTests {
 
         assertEquals(authoritativeModel, graph,
                 "validated Spring graph bean must preserve every schema-defined graph property");
-        assertEquals("2.0.0", graph.metadata().version());
+        assertEquals("2.2.0", graph.metadata().version());
         assertEquals("2.0.0", graph.metadata().schemaVersion());
-        assertEquals(50, graph.nodes().size());
-        assertEquals(54, graph.edges().size());
+        assertEquals(52, graph.nodes().size());
+        assertEquals(57, graph.edges().size());
         assertEquals(1, graph.logicalGroups().size());
-        assertEquals(68, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
+        assertEquals(75, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
         assertEquals(1, graph.logicalGroups().stream().mapToInt(group -> group.evidence().size()).sum());
     }
 
@@ -137,7 +137,7 @@ class GraphSnapshotTests {
                 InfertilityDebuggerBackendApplication.class)
                 .web(WebApplicationType.NONE)
                 .run("--app.graph.registry-path=" + temporaryRegistry)) {
-            assertEquals(50, context.getBean(KnowledgeGraph.class).nodes().size());
+            assertEquals(52, context.getBean(KnowledgeGraph.class).nodes().size());
         } finally {
             Files.deleteIfExists(temporaryRegistry);
         }

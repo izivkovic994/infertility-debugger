@@ -1,0 +1,37 @@
+# Infertility Debugger frontend
+
+Angular 22 application for entering a couple's case and reading the provisional assessment the backend returns. Behavior is defined by the approved [frontend specification](../app-specification/specifications/04-frontend/frontend-workflows-input-and-results.md).
+
+## Run it locally
+
+Needs Java 21 and Node 24.15 or later. Use two terminals:
+
+```powershell
+cd infertility-debugger-backend; .\mvnw.cmd spring-boot:run   # API on http://127.0.0.1:8080
+cd infertility-debugger-frontend; npm install; npm start      # http://localhost:4200
+```
+
+Open `http://localhost:4200` exactly. The backend accepts browser calls from no other address, so `http://127.0.0.1:4200` does not work.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `npm start` | Development server |
+| `npm test` | Unit tests; add `-- --watch=false` for one run |
+| `npm run build` | Production build into `dist/` |
+| `npm run fixtures` | Refresh the stored backend responses used by the tests; needs a running backend |
+
+## Structure
+
+| Folder | Content |
+|---|---|
+| `src/app/model` | Case and record types, the 32 inputs, the seven vignettes, number and record checks |
+| `src/app/api` | Request builder, API client, contract types |
+| `src/app/case` | Case state, start screen, input search, record editor |
+| `src/app/results` | Results by female partner, male partner and couple, and all fixed wording |
+| `src/testing` | Test scenarios and their real backend responses |
+
+- The case and result live in memory only. Nothing is written to browser storage, the address or a file.
+- The frontend contains no medical reasoning. It shows what the backend returns.
+- `input-catalog.spec.ts` fails when the inputs differ from the backend mapping catalog.

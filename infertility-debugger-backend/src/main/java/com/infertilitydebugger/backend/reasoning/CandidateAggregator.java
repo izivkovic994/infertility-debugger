@@ -102,11 +102,14 @@ public final class CandidateAggregator {
         this.policy = Objects.requireNonNull(policy);
     }
 
+    /** Results of a relationship that does not apply to the evaluated partner never make a candidate. */
     public CandidateDifferential aggregate(
-            List<EdgeEvaluationResult> edgeResults,
+            List<EdgeEvaluationResult> allEdgeResults,
             List<LogicalGroupEvaluator.LogicalGroupEvaluationResult> logicalGroupResults) {
-        Objects.requireNonNull(edgeResults);
+        Objects.requireNonNull(allEdgeResults);
         Objects.requireNonNull(logicalGroupResults);
+        List<EdgeEvaluationResult> edgeResults = allEdgeResults.stream()
+                .filter(result -> policy.appliesTo(result.edgeId(), result.evaluatedSubject())).toList();
 
         Map<String, CandidatePresentationBuilder> builders = new LinkedHashMap<>();
 
@@ -144,8 +147,7 @@ public final class CandidateAggregator {
         for (RelationshipEligibilityPolicy.EdgePolicy unresolved : couplePolicies) {
             if (!reachedCoupleTargets.contains(unresolved.targetNodeId())) continue;
             KnowledgeGraph.GraphNode candidateNode = findNode(unresolved.targetNodeId());
-            if (!isCandidateNode(candidateNode)
-                    || !"UNEXPLAINED_INFERTILITY".equals(candidateNode.id())) continue;
+            if (!isCandidateNode(candidateNode)) continue;
             CandidatePresentationBuilder builder = builders.computeIfAbsent(
                     candidateNode.id(), id -> new CandidatePresentationBuilder(
                             candidateNode.id(), candidateNode.name()));
@@ -197,21 +199,18 @@ public final class CandidateAggregator {
         Set<String> supportKeys = new HashSet<>();
 
         for (LogicalGroupEvaluator.LogicalGroupEvaluationResult group : groups) {
-            if (group.outcome() == EvaluationOutcome.SATISFIED
-                    && "PCOS".equals(group.targetNodeId())) {
+            if (group.outcome() == EvaluationOutcome.SATISFIED) {
                 addGroupSupport(builder.candidateId, group, supportTraces, supportKeys);
             }
         }
 
         for (EdgeEvaluationResult edgeResult : edgeResults) {
             if (edgeResult.graphEdge() == null) continue;
-            if (edgeResult.graphEdge().target().equals("PCOS")
-                    && isLG001Member(edgeResult.edgeId())) {
-                if (groups.stream().anyMatch(group ->
-                        "LG001".equals(group.groupId())
-                                && group.outcome() == EvaluationOutcome.SATISFIED)) {
-                    continue;
-                }
+            // Members of a satisfied group are already represented by it and are not independent support.
+            if (groups.stream().anyMatch(group -> group.outcome() == EvaluationOutcome.SATISFIED
+                    && group.memberEvaluations().stream().anyMatch(member ->
+                            member.memberReference().refId().equals(edgeResult.edgeId())))) {
+                continue;
             }
             if (isEligibleSatisfiedSupport(edgeResult)) {
                 addEdgeSupport(builder.candidateId, edgeResult, supportTraces, supportKeys);
@@ -298,10 +297,6 @@ public final class CandidateAggregator {
         }
         return edgeResult.graphEdge().type() == KnowledgeGraph.RelationshipType.SUPPORTS
                 || edgeResult.graphEdge().type() == KnowledgeGraph.RelationshipType.INDICATES;
-    }
-
-    private boolean isLG001Member(String edgeId) {
-        return "E014".equals(edgeId) || "E015".equals(edgeId);
     }
 
     private void addEdgeSupport(String candidateId, EdgeEvaluationResult edgeResult,

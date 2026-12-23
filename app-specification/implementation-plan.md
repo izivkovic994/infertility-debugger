@@ -23,11 +23,11 @@ The plan is governed by:
 
 The repository has the following relevant existing state:
 
-- `frontend/` is present but contains no application files.
+- `infertility-debugger-frontend/` was present without application files when this plan was written. It has contained the Angular 22 application since 2026-12-23 (TASK-022).
 - `infertility-debugger-backend/` is the existing Java application scaffold. It is distinct from the reserved project folder name `Backend/` described by project instructions.
 - The backend uses Java 21, Spring Boot `4.2.1`, Maven Wrapper, Spring Web MVC, validation and Actuator. The POM contains starter dependencies and a context-load test.
 - The backend application class is `com.infertilitydebugger.backend.InfertilityDebuggerBackendApplication`.
-- No Angular project files were found, including `package.json` or `angular.json`.
+- No Angular project files were found at that time, including `package.json` or `angular.json`.
 - No existing REST controllers or reasoning components were found.
 - The authoritative graph is at `fertility-knowledge-graph/fertility-knowledge-graph.json`.
 - A graph schema and source registry exist under `fertility-knowledge-graph/data/`.
@@ -35,7 +35,7 @@ The repository has the following relevant existing state:
 - No application test suite beyond the generated Spring context-load test was found.
 - No README for the application or existing startup scripts for the frontend was found.
 
-Existing scaffolding shall be preserved. Angular shall be created inside `frontend/` rather than replacing the backend or moving existing folders. The backend scaffold shall be reused. If a future implementation decision requires changing the backend directory name or moving the scaffold, it requires approval because the project instructions preserve existing folder boundaries.
+Existing scaffolding shall be preserved. Angular shall be created inside `infertility-debugger-frontend/` rather than replacing the backend or moving existing folders. The backend scaffold shall be reused. If a future implementation decision requires changing the backend directory name or moving the scaffold, it requires approval because the project instructions preserve existing folder boundaries.
 
 ## 3. Overall architecture
 
@@ -148,7 +148,7 @@ Package names are implementation details for the plan and may be refined during 
 
 - read the configured path to `fertility-knowledge-graph/fertility-knowledge-graph.json`;
 - deserialize it into immutable graph model objects;
-- validate JSON shape and required fields against the approved graph contract and schema version 2.0.0; graph content and graph schema versions are independently represented as 2.0.0;
+- validate JSON shape and required fields against the approved graph contract and schema version 2.0.0; graph content version 2.2.0 is represented independently of the schema version;
 - validate node, edge and logical-group identifiers for uniqueness;
 - validate edge endpoints;
 - validate logical-group targets and members;
@@ -160,7 +160,7 @@ Package names are implementation details for the plan and may be refined during 
 
 The existing `data/graph.schema.json` is the structural reference for the graph JSON. Its required evidence fields and source-ID enum are structural; optional source locators such as URL/DOI and local PDF availability are not prerequisites for loading. A source ID that is required by the schema but absent from `data/sources.json` is a distinct registry-reference integrity failure, not an unavailable-PDF condition. A locator field that is missing or empty where the schema requires it is structural failure; a present locator that does not identify a sufficiently precise passage is evidence-incomplete. Runtime implementation should use one consistent validation mechanism and avoid diverging rules between the JSON Schema and Java validation. No validation dependency is approved by this plan.
 
-At startup, individually load and structurally validate the graph, the mapping catalog v2.0.0 (`clinical-input-to-graph-v2.json`), the Clinical Input Model vocabulary registry v1.0.0 (`clinical-input-value-vocabularies-v1.json`), the TASK-011 eligibility-policy snapshot, and the TASK-012 traversal-propagation-policy v1 (`traversal-propagation-policy-v1.json`). Then run cross-artifact consistency validation before accepting evaluation requests. Verify exact condition-to-mapping resolution by (`edgeId`, `conditionField`), each mapping's graph condition, each categorical mapping's unique vocabulary definition by (`inputKey`, `valuePath`), selected value-type compatibility, `one_of` subset membership, unique mapping and vocabulary composite keys, per-edge evidence identity uniqueness (`source_id`, `document`, `year`, `source_version`, `locator`), and agreement among graph, schema, catalog, registry, policy and approved specification versions/structures. For traversal rules, verify unique upstream/downstream keys, edge existence, endpoint consistency, upstream `targetDerivation`, matching required outcome, `SATISFIED` for V1, and applicable TASK-011 policy entries. Missing, duplicate, dangling, ambiguous or incompatible configuration fails startup as a configuration inconsistency, not a clinical nonmatch. JSON Schema does not replace these cross-artifact checks.
+At startup, individually load and structurally validate the graph, the mapping catalog v2.2.0 (`clinical-input-to-graph-v2.json`), the Clinical Input Model vocabulary registry v1.2.0 (`clinical-input-value-vocabularies-v1.json`), the TASK-011 eligibility-policy snapshot, and the TASK-012 traversal-propagation-policy v1 (`traversal-propagation-policy-v1.json`). Then run cross-artifact consistency validation before accepting evaluation requests. Verify exact condition-to-mapping resolution by (`edgeId`, `conditionField`), each mapping's graph condition, each categorical mapping's unique vocabulary definition by (`inputKey`, `valuePath`), selected value-type compatibility, `one_of` subset membership, unique mapping and vocabulary composite keys, per-edge evidence identity uniqueness (`source_id`, `document`, `year`, `source_version`, `locator`), and agreement among graph, schema, catalog, registry, policy and approved specification versions/structures. For traversal rules, verify unique upstream/downstream keys, edge existence, endpoint consistency, upstream `targetDerivation`, matching required outcome, `SATISFIED` for V1, and applicable TASK-011 policy entries. Missing, duplicate, dangling, ambiguous or incompatible configuration fails startup as a configuration inconsistency, not a clinical nonmatch. JSON Schema does not replace these cross-artifact checks.
 
 The legacy mapping v1 resources remain unchanged for compatibility/history. TASK-035 has completed the approved runtime migration contract; traversal implementation must load the V2 mapping, V1 vocabulary, TASK-011 policy, and TASK-012 propagation policy together.
 
@@ -169,9 +169,9 @@ The legacy mapping v1 resources remain unchanged for compatibility/history. TASK
 The graph model shall retain:
 
 - metadata and graph/schema versions;
-- 50 node objects;
-- 54 edge objects;
-- 69 embedded evidence objects;
+- 52 node objects;
+- 57 edge objects;
+- 76 embedded evidence objects;
 - edge conditions;
 - condition-to-edge outcome policies and explicit target-derivation declarations;
 - logical groups;
@@ -199,7 +199,7 @@ The Java case model shall represent:
 - available provenance and timing context;
 - current evaluation context and result data only for the lifetime of the request/response.
 
-It shall not infer sex, gender, reproductive role or primary-patient status from partner position. It shall reject or report unsupported concepts instead of inventing mappings.
+Partner one is the Female partner and partner two the Male partner (PCC-005). The mapping shall not infer findings, anatomy or primary-patient status from that role. Which partner a relationship applies to is stated by the eligibility policy, not by the mapping. It shall reject or report unsupported concepts instead of inventing mappings.
 
 ### 5.5 Condition evaluator
 
@@ -397,7 +397,7 @@ The authoritative runtime file shall remain:
 
 For local development, configure a graph file path (for example `app.graph.path`, with an environment-variable override such as `INFERTILITY_DEBUGGER_GRAPH_PATH`). Its documented default shall be `../fertility-knowledge-graph/fertility-knowledge-graph.json`, resolved relative to the backend process working directory used by the documented Maven Wrapper command. An explicit configuration override may point to the same approved authoritative file in another local checkout. If the configured file is missing, unreadable, invalid, or fails structural validation, startup shall fail clearly and name the configured location and validation category. The loader shall not silently load an empty graph, a stale graph, or an alternate file.
 
-The approved graph content version and schema version are independently preserved as `2.0.0` in the existing metadata fields. The V2 snapshot check shall verify 50 nodes, 54 edges, one logical group, 69 embedded evidence records, E001's structured condition/outcome/derivation declarations, E052/E053 `present` conditions, and LG001's OR membership. The V1 mapping catalog/schema remain unchanged; the new mapping v2 resources are not runtime-compatible until the separately authorized TASK-035 migration. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
+The approved graph content version `2.2.0` and schema version `2.0.0` are independently preserved in the existing metadata fields. The V2 snapshot check shall verify 52 nodes, 57 edges, one logical group, 76 embedded evidence records, E001's structured condition/outcome/derivation declarations, E052/E053 `present` conditions, and LG001's OR membership. The V1 mapping catalog/schema remain unchanged; the new mapping v2 resources are not runtime-compatible until the separately authorized TASK-035 migration. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
 
 For future packaging, supply the same authoritative graph as one verified build artifact derived from the repository file (or include that exact file as a single packaged resource). Do not maintain a separately edited graph copy in Java resources or frontend assets. Packaging verification shall compare the packaged bytes or approved content digest and graph/schema versions with the authoritative source. If the graph cannot be verified as the approved snapshot, packaging or startup must fail rather than fall back to another graph.
 
@@ -425,12 +425,12 @@ PDF inspection is not part of the first implementation milestone and shall not b
 
 ## 8. Angular frontend architecture
 
-The frontend shall be an Angular application created in the existing `frontend/` directory. Angular version shall align with the approved Constitution's Angular 22 technology decision.
+The frontend shall be an Angular application created in the existing `infertility-debugger-frontend/` directory. Angular version shall align with the approved Constitution's Angular 22 technology decision.
 
 ### Major components and services
 
 - `CaseShellComponent`: owns the current case selection and assessment state in Angular.
-- `PartnerInputComponent`: manages partner one and partner two context.
+- `PartnerInputComponent`: manages the Female partner and Male partner sections, mapped to the backend's partner one and partner two.
 - `CoupleInputComponent`: manages couple-level context.
 - `ClinicalSearchComponent`: searches only an approved input catalog; it shall not expose raw graph nodes.
 - `ClinicalInputComponent`: captures categorical, numeric, laboratory, investigation and provenance values.
@@ -530,12 +530,12 @@ The following persistence decisions require approval:
 
 - parse the current JSON;
 - validate all required top-level, metadata, node, edge, condition, logical-group and evidence structures against the current schema;
-- verify graph content version `2.0.0` and schema version `2.0.0`;
-- verify 50 nodes, 54 edges, one logical group and 69 embedded evidence records;
+- verify graph content version `2.2.0` and schema version `2.0.0`;
+- verify 52 nodes, 57 edges, one logical group and 76 embedded evidence records;
 - verify unique node, edge and logical-group IDs;
 - verify all edge endpoints, logical-group targets, member types and referenced members;
 - verify E001 retains its `one_of`, complete `conditionOutcomePolicy`, explicit `targetDerivation`, and embedded SRC-003 evidence; verify E052 and E053 each retain the expected `field` and `present` operator;
-- validate mapping catalog v2.0.0 and its schema independently from the preserved v1 resources; verify all approved direct and unmapped TASK-010 entries remain unchanged in the v2 catalog;
+- validate mapping catalog v2.2.0 and its schema independently from the preserved v1 resources; verify all approved direct and unmapped TASK-010 entries remain in the v2 catalog, except for the owner-approved changes recorded under TASK-036;
 - validate the Clinical Input Model vocabulary registry/schema v1.0.0 and cross-artifact condition mappings, recognized-vocabulary subset, composite-key uniqueness, per-edge evidence identity uniqueness, and graph/catalog/registry/policy/specification version consistency;
 - verify LG001 retains `OR` and references E014/E015;
 - verify every required evidence `source_id` resolves in the 11-entry source registry;
@@ -602,7 +602,7 @@ cd infertility-debugger-backend
 ./mvnw spring-boot:run
 ```
 
-After Angular implementation, the frontend shall be initialized with tooling under `frontend/` and receive a documented package script. A single local start command may be implemented by an approved build task or root script later. No root startup script shall be created during planning.
+After Angular implementation, the frontend shall be initialized with tooling under `infertility-debugger-frontend/` and receive a documented package script. A single local start command may be implemented by an approved build task or root script later. No root startup script shall be created during planning.
 
 Version-one verification shall include:
 
@@ -674,7 +674,7 @@ No implementation change shall:
 
 - Java 21 and Spring Boot backend.
 - Angular frontend.
-- Complete 50-node, 54-edge graph with one logical group and 69 embedded evidence records.
+- Complete 52-node, 57-edge graph with one logical group and 76 embedded evidence records.
 - No graph modification or pruning.
 - Generic graph reasoning under approved semantics: `present` and `one_of` conditions, the E001 condition-outcome/target-derivation declarations, and LG001 `OR` behavior. Other schema-permitted condition/group constructs remain unsupported unless separately specified and approved.
 - Two-group differential with contextual categories.
@@ -685,7 +685,7 @@ No implementation change shall:
 ### 16.2 Architecture choices proposed by this plan
 
 - reuse `infertility-debugger-backend/`;
-- create Angular in existing `frontend/`;
+- create Angular in existing `infertility-debugger-frontend/`;
 - use Spring REST and JSON;
 - use stateless evaluation requests containing the complete subject-attributed case;
 - keep the current case and latest assessment in Angular application state, without server-side case or assessment storage;
@@ -762,11 +762,11 @@ The implementation sequence shall be incremental and verifiable:
 
 11. Establish/approve the focused REST API contract (or expand and approve this plan as that contract), then add a stateless evaluation endpoint and explicit request/response DTOs.
 
-12. Initialize Angular in `frontend/`.
+12. Initialize Angular in `infertility-debugger-frontend/`.
 
-13. Implement case entry and approved search/input controls.
+13. Implement case entry and approved search/input controls (TASK-023), then the assessment results interface (TASK-024).
 
-14. Integrate frontend with the approved stateless assessment API. The consolidated frontend workflow/input/results specification must be approved before implementing its user-facing workflows, but does not block the earlier graph-loader milestone.
+14. Integrate frontend with the approved stateless assessment API (TASK-025). The consolidated frontend workflow/input/results specification must be approved before implementing its user-facing workflows, but does not block the earlier graph-loader milestone.
 
 15. Add report view and approved export behavior.
 
@@ -788,7 +788,7 @@ Acceptance for this milestone:
 
 - the exact configured authoritative file `fertility-knowledge-graph/fertility-knowledge-graph.json` is loaded; the local default, explicit override, and missing/invalid-file failure are verified;
 - metadata preserves graph version `1.0.0` and schema version `1.0.0`;
-- the approved snapshot contains exactly 50 nodes, 54 edges, one logical group and 69 embedded evidence records (68 edge-level and one group-level);
+- the approved snapshot contains exactly 52 nodes, 57 edges, one logical group and 76 embedded evidence records (75 edge-level and one group-level);
 - node, edge and logical-group IDs are unique;
 - every edge source and target resolves to a node;
 - every logical-group target and member reference resolves to the correct graph collection and reference type;

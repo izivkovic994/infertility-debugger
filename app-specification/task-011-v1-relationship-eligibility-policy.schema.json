@@ -4,16 +4,19 @@
   "title": "TASK-011 V1 Relationship Eligibility Policy",
   "type": "object",
   "additionalProperties": false,
-  "required": ["policyVersion", "status", "ownerApproval", "graphId", "graphVersion", "graphSchemaVersion", "authority", "approvedDecisions", "globalRules", "coupleAggregation", "edges"],
+  "required": ["policyVersion", "status", "ownerApproval", "graphId", "graphVersion", "graphSchemaVersion", "authority", "approvedDecisions", "globalRules", "coupleAggregation", "partnerEligibilityApproval", "partnerRoles", "partnerSpecificConcepts", "edges"],
   "properties": {
-    "policyVersion": { "const": "1.0.0" },
+    "policyVersion": { "const": "1.1.0" },
     "status": { "const": "Approved" },
     "ownerApproval": { "type": "object", "additionalProperties": false, "required": ["approvedBy", "approvalDate"], "properties": { "approvedBy": { "const": "Project Owner" }, "approvalDate": { "const": "2026-12-22", "format": "date" } } },
     "graphId": { "const": "fertility-knowledge-graph" },
-    "graphVersion": { "const": "2.0.0" },
+    "graphVersion": { "const": "2.2.0" },
     "graphSchemaVersion": { "const": "2.0.0" },
     "authority": { "type": "string", "minLength": 1 },
     "approvedDecisions": { "const": ["D1", "D2", "D3", "D4", "D5", "D6", "D7.1", "D7.2", "D7.3", "D7.4", "D7.5"] },
+    "partnerEligibilityApproval": { "type": "object", "additionalProperties": false, "required": ["approvedBy", "approvalDate"], "properties": { "approvedBy": { "const": "Project Owner" }, "approvalDate": { "const": "2026-12-23", "format": "date" } } },
+    "partnerRoles": { "const": { "PARTNER_ONE": "FEMALE_PARTNER", "PARTNER_TWO": "MALE_PARTNER" } },
+    "partnerSpecificConcepts": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["nodeId", "eligiblePartner", "basis"], "properties": { "nodeId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "eligiblePartner": { "$ref": "#/$defs/partner" }, "basis": { "type": "string", "minLength": 1 } } } },
     "globalRules": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
     "coupleAggregation": {
       "type": "object",
@@ -29,11 +32,12 @@
         "rule": { "type": "string", "minLength": 1 }
       }
     },
-    "edges": { "type": "array", "minItems": 54, "maxItems": 54, "items": { "$ref": "#/$defs/edge" } }
+    "edges": { "type": "array", "minItems": 57, "maxItems": 57, "items": { "$ref": "#/$defs/edge" } }
   },
   "$defs": {
     "subjectScope": { "enum": ["PERSON", "COUPLE", "UNRESOLVED"] },
     "eligibilityDisposition": { "enum": ["ELIGIBLE_PERSON", "ELIGIBLE_COUPLE", "STRUCTURAL_ONLY", "UNRESOLVED"] },
+    "partner": { "enum": ["PARTNER_ONE", "PARTNER_TWO"] },
     "attributionCombination": { "enum": ["PARTNER_ONE_TO_PARTNER_ONE", "PARTNER_TWO_TO_PARTNER_TWO", "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT", "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"] },
     "field": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "condition": {
@@ -58,7 +62,7 @@
     },
     "edge": {
       "type": "object", "additionalProperties": false,
-      "required": ["edgeId", "sourceNodeId", "targetNodeId", "relationshipType", "graphDescription", "conditions", "scope", "clinicalRole", "eligibilityDisposition", "eligibleAttributionCombinations", "crossPartnerException", "readiness", "qualification", "assessmentRationale", "remainingLimitation", "evidence", "evidenceInventoryReferences"],
+      "required": ["edgeId", "sourceNodeId", "targetNodeId", "relationshipType", "graphDescription", "conditions", "scope", "clinicalRole", "eligibilityDisposition", "eligiblePartners", "partnerEligibilityBasis", "eligibleAttributionCombinations", "crossPartnerException", "readiness", "qualification", "assessmentRationale", "remainingLimitation", "evidence", "evidenceInventoryReferences"],
       "properties": {
         "edgeId": { "type": "string", "pattern": "^E[0-9]{3}$" }, "sourceNodeId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
         "targetNodeId": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }, "relationshipType": { "enum": ["supports", "assesses", "indicates", "involves", "may_contribute_to", "associated_with", "regulates", "produces", "inhibits"] },
@@ -66,6 +70,8 @@
         "scope": { "type": "object", "additionalProperties": false, "required": ["source", "target", "evaluation"], "properties": { "source": { "$ref": "#/$defs/subjectScope" }, "target": { "$ref": "#/$defs/subjectScope" }, "evaluation": { "$ref": "#/$defs/subjectScope" } } },
         "clinicalRole": { "type": "string", "minLength": 1 }, "eligibilityDisposition": { "$ref": "#/$defs/eligibilityDisposition" },
         "eligibleAttributionCombinations": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/attributionCombination" } },
+        "eligiblePartners": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/partner" } },
+        "partnerEligibilityBasis": { "type": "string", "minLength": 1 },
         "crossPartnerException": { "const": false },
         "readiness": { "type": "object", "additionalProperties": false, "required": ["summary", "patientOutcomeNotImplied"], "properties": { "summary": { "type": "string", "minLength": 1 }, "patientOutcomeNotImplied": { "const": true } } },
         "qualification": { "type": "string", "minLength": 1 }, "assessmentRationale": { "type": "string", "minLength": 1 }, "remainingLimitation": { "type": "string", "minLength": 1 },
@@ -73,8 +79,8 @@
         "sourceAttributionRule": { "type": "string" }, "coupleTargetStatus": { "const": "UNRESOLVED_PENDING_SUFFICIENT_COMPLETION_SEMANTICS" }
       },
       "allOf": [
-        { "if": { "properties": { "eligibilityDisposition": { "const": "ELIGIBLE_PERSON" } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "scope": { "properties": { "evaluation": { "const": "PERSON" } } }, "eligibleAttributionCombinations": { "const": ["PARTNER_ONE_TO_PARTNER_ONE", "PARTNER_TWO_TO_PARTNER_TWO"] } } } },
-        { "if": { "properties": { "eligibilityDisposition": { "const": "ELIGIBLE_COUPLE" } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "eligibleAttributionCombinations": { "const": ["PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT", "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"] } } } },
+        { "if": { "properties": { "eligibilityDisposition": { "const": "ELIGIBLE_PERSON" } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "scope": { "properties": { "evaluation": { "const": "PERSON" } } }, "eligibleAttributionCombinations": { "minItems": 1, "items": { "enum": ["PARTNER_ONE_TO_PARTNER_ONE", "PARTNER_TWO_TO_PARTNER_TWO"] } } } } },
+        { "if": { "properties": { "eligibilityDisposition": { "const": "ELIGIBLE_COUPLE" } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "eligibleAttributionCombinations": { "minItems": 1, "items": { "enum": ["PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT", "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"] } } } } },
         { "if": { "properties": { "eligibilityDisposition": { "const": "ELIGIBLE_COUPLE" } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "scope": { "properties": { "source": { "const": "PERSON" }, "target": { "const": "COUPLE" }, "evaluation": { "const": "COUPLE" } } }, "edgeId": { "enum": ["E045", "E046", "E047", "E048", "E049"] }, "coupleTargetStatus": { "const": "UNRESOLVED_PENDING_SUFFICIENT_COMPLETION_SEMANTICS" } }, "required": ["coupleTargetStatus"] } },
         { "if": { "properties": { "eligibilityDisposition": { "enum": ["STRUCTURAL_ONLY", "UNRESOLVED"] } }, "required": ["eligibilityDisposition"] }, "then": { "properties": { "scope": { "properties": { "evaluation": { "const": "UNRESOLVED" } } }, "eligibleAttributionCombinations": { "const": [] }, "coupleTargetStatus": false } } },
         { "if": { "properties": { "edgeId": { "enum": ["E045", "E046", "E047", "E048", "E049"] } }, "required": ["edgeId"] }, "then": { "required": ["coupleTargetStatus"] }, "else": { "properties": { "coupleTargetStatus": false } } },

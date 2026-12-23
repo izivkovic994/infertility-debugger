@@ -49,10 +49,10 @@ public class AssessmentConfiguration {
 
     @Bean
     AssessmentService assessmentService(KnowledgeGraph graph, MappingRegistry mapping,
-            GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
+            RelationshipEligibilityPolicy policy, GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
             CandidateAggregator candidateAggregator, InvestigationTargetMappingCatalog investigationCatalog,
             InvestigationDiscoveryCoverageService investigationService, ExplanationBuilder explanationBuilder) {
-        return new AssessmentService(graph, mapping, traversalEngine, groupEvaluator, candidateAggregator,
+        return new AssessmentService(graph, mapping, policy, traversalEngine, groupEvaluator, candidateAggregator,
                 investigationCatalog, investigationService, explanationBuilder);
     }
 }

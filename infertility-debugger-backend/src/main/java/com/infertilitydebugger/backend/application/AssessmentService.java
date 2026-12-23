@@ -18,19 +18,20 @@ import com.infertilitydebugger.backend.casemodel.ClinicalCase;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.ClinicalInputValidator;
 import com.infertilitydebugger.backend.casemodel.InformationState;
+import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycleValidator;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.Target;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
-import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Authorization;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePresentation;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 import com.infertilitydebugger.backend.traversal.TraversalResult;
 import com.infertilitydebugger.backend.traversal.TraversedEdge;
@@ -41,6 +42,7 @@ public final class AssessmentService {
 
     private final KnowledgeGraph graph;
     private final MappingRegistry mapping;
+    private final RelationshipEligibilityPolicy policy;
     private final GraphTraversalEngine traversalEngine;
     private final LogicalGroupEvaluator groupEvaluator;
     private final CandidateAggregator candidateAggregator;
@@ -51,11 +53,12 @@ public final class AssessmentService {
     private final InvestigationLifecycleValidator lifecycleValidator = new InvestigationLifecycleValidator();
 
     public AssessmentService(KnowledgeGraph graph, MappingRegistry mapping,
-            GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
+            RelationshipEligibilityPolicy policy, GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
             CandidateAggregator candidateAggregator, InvestigationTargetMappingCatalog investigationCatalog,
             InvestigationDiscoveryCoverageService investigationService, ExplanationBuilder explanationBuilder) {
         this.graph = Objects.requireNonNull(graph);
         this.mapping = Objects.requireNonNull(mapping);
+        this.policy = Objects.requireNonNull(policy);
         this.traversalEngine = Objects.requireNonNull(traversalEngine);
         this.groupEvaluator = Objects.requireNonNull(groupEvaluator);
         this.candidateAggregator = Objects.requireNonNull(candidateAggregator);
@@ -82,7 +85,7 @@ public final class AssessmentService {
         List<PartnerGroupResult> groups = evaluateGroups(traversal);
         var differential = candidateAggregator.aggregate(traversal.evaluatedEdges(),
                 groups.stream().map(PartnerGroupResult::result).toList());
-        List<UnresolvedTarget> targets = unresolvedTargets(traversal, groups, differential);
+        List<UnresolvedTarget> targets = unresolvedTargets(clinicalCase, traversal, groups, differential);
         var investigations = investigationService.evaluate(investigationInputs(clinicalCase),
                 targets.stream().filter(UnresolvedTarget::discoverable).map(UnresolvedTarget::target).toList());
         return new AssessmentResult(clinicalCase, inputValidator.validate(clinicalCase), traversal,
@@ -96,7 +99,7 @@ public final class AssessmentService {
     public List<InvestigationLifecycleValidator.Violation> lifecycleViolations(ClinicalInput input) {
         boolean investigationConcept = input.investigationLifecycle() == null
                 && input.state() == InformationState.NOT_APPLICABLE
-                && mapping.lookupGraphNodes(input.concept()).graphNodeTargets().stream()
+                && mapping.lookupGraphNodes(input).graphNodeTargets().stream()
                         .anyMatch(this::isInvestigationNode);
         return lifecycleValidator.validate(input, investigationConcept);
     }
@@ -118,7 +121,7 @@ public final class AssessmentService {
         }
     }
 
-    /** Evaluates a group for a partner only when at least one member edge was reached for that partner. */
+    /** Evaluates a group for a partner only when a member edge that applies to that partner was reached. */
     private List<PartnerGroupResult> evaluateGroups(TraversalResult traversal) {
         List<PartnerGroupResult> results = new ArrayList<>();
         for (Subject partner : PARTNERS) {
@@ -133,11 +136,12 @@ public final class AssessmentService {
     }
 
     /** Keeps distinct paths to one member apart by evaluating each combination separately. */
-    private static List<Map<String, EdgeEvaluationResult>> memberResults(KnowledgeGraph.LogicalGroup group,
+    private List<Map<String, EdgeEvaluationResult>> memberResults(KnowledgeGraph.LogicalGroup group,
             Subject partner, TraversalResult traversal) {
         List<Map<String, EdgeEvaluationResult>> combinations = List.of(Map.of());
         for (KnowledgeGraph.MemberReference member : group.members()) {
-            if (!(member instanceof KnowledgeGraph.EdgeMemberReference(String edgeId))) continue;
+            if (!(member instanceof KnowledgeGraph.EdgeMemberReference(String edgeId))
+                    || !policy.appliesTo(edgeId, partner)) continue;
             List<EdgeEvaluationResult> reached = traversal.evaluatedEdges().stream()
                     .filter(edge -> edge.edgeId().equals(edgeId) && edge.evaluatedSubject() == partner)
                     .toList();
@@ -157,9 +161,10 @@ public final class AssessmentService {
 
     /**
      * Approved rule: concepts targeted by an indeterminate relationship, plus ordinary Group 1 and
-     * Group 2 candidates, each only for the partner whose own results made it relevant.
+     * Group 2 candidates, each only for the partner whose own results made it relevant. A partner
+     * evaluation rule can add a target that no finding made relevant.
      */
-    private List<UnresolvedTarget> unresolvedTargets(TraversalResult traversal,
+    private List<UnresolvedTarget> unresolvedTargets(ClinicalCase clinicalCase, TraversalResult traversal,
             List<PartnerGroupResult> groups, CandidateAggregator.CandidateDifferential differential) {
         Map<TargetKey, TargetTrace> traces = new LinkedHashMap<>();
         for (TraversedEdge traversed : traversal.traversedEdges()) {
@@ -172,13 +177,14 @@ public final class AssessmentService {
                 EvaluationOutcome.SATISFIED, traversal, groups);
         addCandidates(traces, differential.group2(), Basis.GROUP_2_CANDIDATE,
                 EvaluationOutcome.INDETERMINATE, traversal, groups);
+        addPartnerEvaluations(traces, clinicalCase);
         return traces.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey(Comparator.comparing(TargetKey::subject)
                         .thenComparing(TargetKey::nodeId)))
                 .map(entry -> new UnresolvedTarget(
                         Target.unresolved(entry.getKey().nodeId(), entry.getKey().subject(),
                                 List.copyOf(entry.getValue().inputIds()), List.copyOf(entry.getValue().edgeIds())),
-                        entry.getValue().bases(), isDiscoverable(entry.getKey().nodeId())))
+                        entry.getValue().bases(), isDiscoverable(entry.getKey())))
                 .toList();
     }
 
@@ -208,6 +214,47 @@ public final class AssessmentService {
         }
     }
 
+    /**
+     * Applies only to a partner the relationship is eligible for and the case itself names on a record
+     * of that investigation. Any record showing that it was done,
+     * reported or not applicable for that partner stops the rule.
+     */
+    private void addPartnerEvaluations(Map<TargetKey, TargetTrace> traces, ClinicalCase clinicalCase) {
+        for (InvestigationTargetMappingCatalog.Entry entry : investigationCatalog.entries()) {
+            if (entry.partnerEvaluationRule() == null || !entry.discoveryApproved()) continue;
+            List<String> context = clinicalCase.coupleContext().inputs().stream()
+                    .filter(input -> input.attribution().subject() == Subject.COUPLE
+                            && input.state() == InformationState.POSITIVE
+                            && input.concept().equals(entry.partnerEvaluationRule().requiredCoupleInput()))
+                    .map(ClinicalInput::id).toList();
+            if (context.isEmpty()) continue;
+            for (Subject partner : PARTNERS) {
+                if (!policy.appliesTo(entry.edgeId(), partner)) continue;
+                List<ClinicalInput> records = clinicalCase.allInputs().stream()
+                        .filter(input -> input.attribution().subject() == partner
+                                && mapping.lookupGraphNodes(input).graphNodeTargets()
+                                        .contains(entry.investigationId())).toList();
+                if (records.isEmpty() || !records.stream().allMatch(AssessmentService::notDone)) continue;
+                TargetTrace trace = traces.computeIfAbsent(new TargetKey(partner, entry.targetId()), key ->
+                        new TargetTrace(EnumSet.noneOf(Basis.class), new TreeSet<>(), new TreeSet<>()));
+                trace.bases().add(Basis.PARTNER_EVALUATION);
+                trace.inputIds().addAll(context);
+                records.forEach(input -> trace.inputIds().add(input.id()));
+            }
+        }
+    }
+
+    private static boolean notDone(ClinicalInput input) {
+        if (input.state() != InformationState.NOT_ASSESSED && input.state() != InformationState.UNKNOWN
+                && input.state() != InformationState.MISSING_NOT_RECORDED) return false;
+        InvestigationLifecycle lifecycle = input.investigationLifecycle();
+        return lifecycle == null
+                || lifecycle.performance() != InvestigationLifecycle.Performance.PERFORMED
+                && lifecycle.applicability() != InvestigationLifecycle.Applicability.KNOWN_NOT_APPLICABLE
+                && lifecycle.resultAvailability() != InvestigationLifecycle.ResultAvailability.AVAILABLE
+                && lifecycle.resultAvailability() != InvestigationLifecycle.ResultAvailability.REPORT_UNAVAILABLE;
+    }
+
     private static void add(Map<TargetKey, TargetTrace> traces, String nodeId, Basis basis,
             TraversedEdge traversed) {
         Subject subject = traversed.result().evaluatedSubject();
@@ -220,11 +267,9 @@ public final class AssessmentService {
         trace.edgeIds().add(traversed.result().edgeId());
     }
 
-    private boolean isDiscoverable(String nodeId) {
-        return investigationCatalog.entries().stream().anyMatch(entry -> entry.targetId().equals(nodeId)
-                && entry.catalogueInclusion() == Authorization.APPROVED
-                && entry.discoveryAuthorization() == Authorization.APPROVED
-                && entry.subjectApplicabilityAuthorization() == Authorization.APPROVED);
+    private boolean isDiscoverable(TargetKey target) {
+        return investigationCatalog.entries().stream().anyMatch(entry -> entry.targetId().equals(target.nodeId())
+                && entry.discoveryApproved() && policy.appliesTo(entry.edgeId(), target.subject()));
     }
 
     /**
@@ -235,7 +280,7 @@ public final class AssessmentService {
         List<ClinicalInput> inputs = new ArrayList<>();
         for (ClinicalInput input : clinicalCase.allInputs()) {
             if (input.investigationLifecycle() == null) continue;
-            for (String nodeId : mapping.lookupGraphNodes(input.concept()).graphNodeTargets()) {
+            for (String nodeId : mapping.lookupGraphNodes(input).graphNodeTargets()) {
                 if (!isInvestigationNode(nodeId)) continue;
                 inputs.add(new ClinicalInput(input.id(), nodeId, input.state(), input.value(),
                         input.attribution(), input.provenance(), input.unit(), input.referenceRange(),

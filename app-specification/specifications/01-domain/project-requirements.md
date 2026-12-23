@@ -61,7 +61,7 @@ At a functional level, the assessment output must:
 - Suggest relevant next diagnostic actions with a cited reason and, where available, identify parallel actions.
 - Communicate uncertainty, unsupported or ambiguous graph interpretation, and limitations in the information available.
 
-The graph has 50 typed nodes, 54 directed edges, evidence records, two machine-readable edge conditions (`E052` and `E053`) and one logical group (`LG001`, `OR`). The full graph is an approved intentional deviation from the assignment's numerical maximum of 50 edges. It must not be pruned or modified to meet that maximum.
+The graph has 52 typed nodes, 57 directed edges, evidence records, machine-readable conditions on 14 edges and one logical group (`LG001`, `OR`). The full graph is an approved intentional deviation from the assignment's numerical maximum of 50 edges. It must not be pruned or modified to meet that maximum.
 
 No diagnosis-ranking formula, probability, point system, edge-count score, or test-priority algorithm is established by this document. The graph's descriptions and evidence must not be converted into unsupported patient-specific certainty. Detailed specifications must resolve the applicable semantics and identify any behavior the graph cannot support.
 

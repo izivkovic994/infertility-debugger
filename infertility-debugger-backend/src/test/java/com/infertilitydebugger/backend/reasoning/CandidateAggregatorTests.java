@@ -134,7 +134,8 @@ class CandidateAggregatorTests {
     void eachUnexplainedInfertilityRelationshipCanMakeTheCandidateRelevant() {
         for (String edgeId : List.of("E045", "E046", "E047", "E048", "E049")) {
             var differential = aggregator.aggregate(List.of(edgeResult(edgeId, EvaluationOutcome.UNSUPPORTED,
-                    SubjectAttribution.Subject.PARTNER_TWO, input("a"))), List.of());
+                    edgeId.equals("E049") ? SubjectAttribution.Subject.PARTNER_TWO
+                            : SubjectAttribution.Subject.PARTNER_ONE, input("a"))), List.of());
             assertEquals(List.of("UNEXPLAINED_INFERTILITY"), differential.group2().stream()
                     .map(CandidateAggregator.CandidatePresentation::candidateNodeId).toList(), edgeId);
         }
@@ -230,9 +231,9 @@ class CandidateAggregatorTests {
 
     @Test
     void samePartnerAttributionIsRetainedForEachPartnersSupport() {
-        EdgeEvaluationResult one = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult one = edgeResult("E026", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
-        EdgeEvaluationResult two = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult two = edgeResult("E026", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_TWO, input("m2", SubjectAttribution.partnerTwo()));
 
         var traces = aggregator.aggregate(List.of(one, two), List.of())
@@ -243,6 +244,18 @@ class CandidateAggregatorTests {
         assertEquals(Set.of("m1"), traces.get(0).originalInputIds());
         assertEquals(SubjectAttribution.Subject.PARTNER_TWO, traces.get(1).subject());
         assertEquals(Set.of("m2"), traces.get(1).originalInputIds());
+    }
+
+    @Test
+    void aRelationshipThatDoesNotApplyToThePartnerNeverMakesACandidate() {
+        for (EvaluationOutcome outcome : EvaluationOutcome.values()) {
+            var differential = aggregator.aggregate(List.of(
+                    edgeResult("E016", outcome, SubjectAttribution.Subject.PARTNER_TWO, input("a")),
+                    edgeResult("E045", outcome, SubjectAttribution.Subject.PARTNER_TWO, input("b")),
+                    edgeResult("E042", outcome, SubjectAttribution.Subject.PARTNER_ONE, input("c"))), List.of());
+            assertTrue(differential.group1().isEmpty() && differential.group2().isEmpty()
+                    && differential.contextual().isEmpty(), outcome.name());
+        }
     }
 
     private EdgeEvaluationResult edgeResult(String edgeId, EvaluationOutcome outcome,

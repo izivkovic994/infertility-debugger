@@ -1,6 +1,6 @@
 # REST API Contract
 
-**Status: Approved** (Project Owner, 2026-12-23)
+**Status: Approved** (Project Owner, 2026-12-23; amended the same day for the fixed partner roles, TASK-037)
 
 ## 1. Purpose and authority
 
@@ -56,7 +56,7 @@ A report or export operation is not defined here because its content and format 
 
 - **API-012** `caseId` shall be a non-blank string. No other format is required. The backend shall echo it unchanged and shall not generate it, persist it, use it to look anything up, or treat it as a credential.
 - **API-013** All four input arrays shall be present and may be empty. An entirely empty case is valid.
-- **API-014** The two partners are identified by position only. The order shall not imply sex, gender, anatomy, reproductive role or a primary patient, and the contract has no field for names or contact details.
+- **API-014** `PARTNER_ONE` is the Female partner and `PARTNER_TWO` is the Male partner. The roles are fixed in Version 1 and no property selects them. They decide only which relationships apply (GES-048). They shall not imply anatomy, findings or a primary patient, and the contract has no field for names or contact details.
 
 The client should choose a `caseId` that does not identify a person, because it is echoed and may appear in saved output.
 
@@ -103,6 +103,8 @@ The client should choose a `caseId` that does not identify a person, because it 
 
 `reportedPartnerLabel` preserves an explicit source label: `label` (`FEMALE_PARTNER` or `MALE_PARTNER`) and non-blank `sourceText`. It is never used to choose a partner and is not allowed with `COUPLE`.
 
+- **API-061** A `reportedPartnerLabel` that contradicts the fixed role of its container (`MALE_PARTNER` in `partnerOne`, `FEMALE_PARTNER` in `partnerTwo`) shall be rejected with `PARTNER_LABEL_ROLE_MISMATCH`. The backend shall not move the record.
+
 - **API-016** A `subject` that differs from its container shall be rejected. The backend shall not move or reattribute the record.
 - An unresolved subject is valid input. It stays unresolved and is not assigned to a partner.
 
@@ -130,6 +132,8 @@ A laboratory result uses the same input record: `value`, `valueAsRecorded`, `uni
 - No clinical plausibility limits apply.
 
 `history.menstrual_pattern` uses an object value with an optional string `classification`. A classification outside the approved vocabulary is valid input: it is preserved and its relationship is reported as `UNSUPPORTED`, not as a request error.
+
+The LH, FSH, estradiol, AMH, prolactin and testosterone results may use the same form: an object with `reportedDetails` (the result as entered) and an optional `classification` of `LOW`, `NORMAL` or `RAISED`. The backend never derives a classification.
 
 #### 5.6.1 Original decimal text
 
@@ -327,6 +331,8 @@ In the table, `MALFORMED_REQUEST` is the response code. The other `400` codes ar
 | Input `id` repeated anywhere in the case, across both partners, the couple and unresolved inputs | `400`, `DUPLICATE_INPUT_ID` |
 | `subject` differs from its container | `400`, `SUBJECT_ATTRIBUTION_MISMATCH` |
 | `reportedPartnerLabel` on a couple input | `400`, `PARTNER_LABEL_ON_COUPLE_INPUT` |
+| `reportedPartnerLabel` contradicts the fixed role of the partner | `400`, `PARTNER_LABEL_ROLE_MISMATCH` |
+| A finding recorded for a partner to whom its relationships do not apply | Accepted; the relationships are `NOT_EVALUABLE` and yield no candidate |
 | Lifecycle rule L1–L14 violated | `400`, `CONTRADICTORY_INVESTIGATION_LIFECYCLE`, with the rule |
 | `valueAsRecorded` is not a decimal number, or its comma is ambiguous | `400`, `INVALID_VALUE` |
 | `valueAsRecorded` without a numeric `value` | `400`, `VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE` |
@@ -421,7 +427,7 @@ Each entry is one investigation for one partner: `node`, `subject`, `targets` an
 
 ### 7.6 Coverage
 
-- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`), `discoverable` (whether an approved investigation mapping exists), `upstreamInputIds`, `upstreamEdgeIds`.
+- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`, `PARTNER_EVALUATION`), `discoverable` (whether an approved investigation mapping exists), `upstreamInputIds`, `upstreamEdgeIds`.
 - `alternatives`: each smallest covering combination, with `investigationIds`, `coveredTargetIds`, `coveringEdges` (`edgeId`, `subject`) and `tied`. The subject of each investigation is read from `coveringEdges`.
 - `limitations`: limitation codes.
 
@@ -1225,7 +1231,7 @@ The implementation satisfies this contract when tests demonstrate that:
 11. Unknown and duplicate properties are rejected. Explicit `null` behaves like omission. **API-007, API-008**
 12. Unmapped and out-of-catalog inputs return `200` and appear with their mapping status and limitation. **API-025**
 13. `INDETERMINATE`, `NOT_EVALUABLE` and `UNSUPPORTED` results return `200` with an empty error channel. **API-023, API-038**
-14. For each subject, `reached` and `notReached` together contain all 54 edges without overlap, and unreached, unresolved, unsupported and evaluated relationships are distinguishable. **API-030, API-031**
+14. For each subject, `reached` and `notReached` together contain all 57 edges without overlap, and unreached, unresolved, unsupported and evaluated relationships are distinguishable. **API-030, API-031**
 15. Every `traceId`, `logicalGroupTraceId`, input identifier and edge identifier used in the response resolves within it, and every referenced edge carries its evidence. **API-024, API-033**
 16. An empty case returns `200` with no candidates; unexplained infertility appears only under API-027. **API-013, API-027**
 17. Equally small coverage alternatives are all returned as tied, and no score, rank or probability property exists. **API-026, API-029**
@@ -1248,6 +1254,8 @@ The implementation satisfies this contract when tests demonstrate that:
 34. A numeric value whose range is `{}` or contains only `unit` is reported as having no range; a range with only `text` is not. **API-058**
 35. Different unit texts produce `REFERENCE_RANGE_UNIT_DIFFERS` with status `200`, and evaluation results equal those of the same case with identical texts. Identical texts, or a missing unit on either side, do not produce it. **API-059**
 36. `performance: UNKNOWN` with omitted `resultAvailability` returns `200` with `resultAvailability: null`, and nothing in the response reports the result as negative or the report as unavailable. The same record with `UNKNOWN` availability returns `400` with rule L9. **API-018, API-060**
+37. A label that matches the role of its container is accepted. One that contradicts it returns `400` with `PARTNER_LABEL_ROLE_MISMATCH`. **API-061**
+38. The seven vignettes sent with both partners exchanged return no condition or suggestion for the wrong partner, and every record is returned unchanged. **API-014**
 
 ## 13. Traceability
 

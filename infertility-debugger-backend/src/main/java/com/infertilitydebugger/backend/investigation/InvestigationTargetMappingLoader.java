@@ -36,7 +36,7 @@ public final class InvestigationTargetMappingLoader {
             var errors = validator.validate(catalogJson, InputFormat.JSON);
             if (!errors.isEmpty()) throw new IllegalStateException("Investigation mapping schema errors: " + errors);
             JsonNode root = mapper.readTree(catalogJson);
-            if (!"2.0.0".equals(root.path("graphVersion").asString())
+            if (!"2.2.0".equals(root.path("graphVersion").asString())
                     || !graph.metadata().version().equals(root.path("graphVersion").asString())) {
                 throw new IllegalStateException("Investigation mapping graph version mismatch");
             }
@@ -80,7 +80,8 @@ public final class InvestigationTargetMappingLoader {
                 }
                 entries.add(new InvestigationTargetMappingCatalog.Entry(edgeId, investigation, target, refs,
                         auth(row, "catalogueInclusion"), auth(row, "discoveryAuthorization"),
-                        auth(row, "subjectApplicabilityAuthorization"), auth(row, "resultInterpretationAuthorization")));
+                        auth(row, "subjectApplicabilityAuthorization"), auth(row, "resultInterpretationAuthorization"),
+                        partnerEvaluationRule(row, v2)));
             }
             if (entries.size() != 14) throw new IllegalStateException("Expected 14 investigation mappings");
             return new InvestigationTargetMappingCatalog(root.path("artifactId").asString(),
@@ -92,6 +93,16 @@ public final class InvestigationTargetMappingLoader {
     }
     private String read(Resource r) throws IOException {
         try (var in = r.getInputStream()) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }
+    }
+    private static InvestigationTargetMappingCatalog.PartnerEvaluationRule partnerEvaluationRule(
+            JsonNode row, MappingCatalog v2) {
+        if (!row.has("partnerEvaluationRule")) return null;
+        String key = row.path("partnerEvaluationRule").path("requiredCoupleInput").asString();
+        if (v2.graphNodeMappings().stream().noneMatch(m -> m.inputKey().equals(key)
+                && m.subjectScope().equals("COUPLE"))) {
+            throw new IllegalStateException("Partner evaluation rule needs an approved couple input: " + key);
+        }
+        return new InvestigationTargetMappingCatalog.PartnerEvaluationRule(key);
     }
     private static InvestigationTargetMappingCatalog.Authorization auth(JsonNode row, String key) {
         return InvestigationTargetMappingCatalog.Authorization.valueOf(row.path(key).asString());

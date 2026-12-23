@@ -70,7 +70,7 @@ final class ResponseAssertions {
                 }
             }
             reached.forEach(edge -> assertTrue(all.add(edge), edge + " is both reached and unreached"));
-            assertEquals(54, all.size());
+            assertEquals(57, all.size());
         }
     }
 

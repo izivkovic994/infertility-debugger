@@ -306,7 +306,7 @@ The ranking presentation shall retain subject attribution for every finding:
 
 Partner findings shall not be copied or merged. Semen-analysis findings shall remain attributable to the assessed partner. Couple-level findings shall not be assigned to either partner.
 
-Candidate support shall not infer reproductive role or sex from partner position. A candidate may use only findings approved for the applicable subject and candidate relationship.
+A candidate shall be listed for a partner only through relationships that apply to that partner (GES-048). A candidate may use only findings approved for the applicable subject and candidate relationship.
 
 ## 14. Candidate presentation and explainability
 
@@ -369,6 +369,7 @@ The distinction between graph evidence quality and patient-specific support shal
 | DR-034 | A candidate whose relevant relationships are all known not to apply shall be Not evaluable rather than missing or negative. | Established aggregation rule |
 | DR-035 | A candidate with only Unsupported or unresolved relevant relationships shall be Structural or unsupported and shall not contribute candidate support. | Established aggregation rule |
 | DR-036 | After excluding eligible Satisfied, relevant Indeterminate, and relevant Unsupported or unresolved outcomes, a candidate shall be No current graph-supported support from evaluated findings when at least one applicable relationship has been evaluated and none provides eligible satisfied support. | Established aggregation rule |
+| DR-037 | A relationship that does not apply to the evaluated partner shall not list, support or place a candidate, not even in the contextual list. DR-034 concerns relationships that apply to the partner but not to the recorded context. | Amended by the Project Owner on 2026-12-23 (TASK-037); GES-048 |
 
 ## 16. Acceptance criteria
 

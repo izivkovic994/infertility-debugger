@@ -1,0 +1,205 @@
+{
+  "caseId": "vignette-7",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "v7-0",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": 33,
+        "valueAsRecorded": "33"
+      },
+      {
+        "id": "v7-2",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "reportedDetails": "Regular cycles",
+          "classification": "REGULAR"
+        }
+      },
+      {
+        "id": "v7-3",
+        "concept": "symptom.dysmenorrhea",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "severe"
+      },
+      {
+        "id": "v7-4",
+        "concept": "symptom.deep_dyspareunia",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "deep pain during intercourse"
+      },
+      {
+        "id": "v7-6",
+        "concept": "lab.progesterone_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Mid-luteal"
+        },
+        "value": "confirms ovulation"
+      },
+      {
+        "id": "v7-7",
+        "concept": "lab.amh_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "reportedDetails": "normal",
+          "classification": "NORMAL"
+        }
+      },
+      {
+        "id": "v7-8",
+        "concept": "investigation.tubal_patency_assessment",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Contrast ultrasound (HyCoSy)"
+        },
+        "value": "tubes open"
+      },
+      {
+        "id": "v7-thyroid_function_assessment",
+        "concept": "investigation.thyroid_function_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v7-prolactin_measurement",
+        "concept": "investigation.prolactin_measurement",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v7-androgen_assessment",
+        "concept": "investigation.androgen_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v7-pelvic_ultrasound",
+        "concept": "investigation.pelvic_ultrasound",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "v7-5",
+        "concept": "investigation.semen_analysis",
+        "state": "NOT_ASSESSED",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Partner not yet tested"
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "NOT_PERFORMED"
+        }
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "v7-1",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "16 months"
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

@@ -221,12 +221,12 @@ These are coverage requirements, not instructions to create a separate node for 
 
 ### 7.1. Graph Size
 
-The graph may contain no more than 50 nodes; there is no fixed target node count. The node maximum is a limit, not a quota.
+The graph may contain no more than 55 nodes; there is no fixed target node count. The node maximum is a limit, not a quota.
 
-The graph must contain 25–54 meaningful, evidence-supported typed edges. Do not add edges merely to reach 54. If fewer than 25 relationships can be supported without artificial or redundant claims, report the limitation rather than inventing relationships.
+The graph must contain 25–60 meaningful, evidence-supported typed edges. Do not add edges merely to reach 60. If fewer than 25 relationships can be supported without artificial or redundant claims, report the limitation rather than inventing relationships.
 
 Prefer the smallest graph that adequately represents the required scope and all seven vignettes.
-If necessary, evidence-supported coverage cannot fit within the 54-edge maximum, report the conflict for review rather than silently deleting meaningful relationships or weakening required coverage.
+If necessary, evidence-supported coverage cannot fit within the 60-edge maximum, report the conflict for review rather than silently deleting meaningful relationships or weakening required coverage.
 
 ---
 

@@ -1,0 +1,4 @@
+/dist
+/.angular
+/src/testing/responses
+package-lock.json

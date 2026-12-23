@@ -284,15 +284,15 @@ class MappingRegistryTests {
                 () -> loader.load(mapper.writeValueAsString(changed), v2Schema, graph));
 
         assertEquals(MappingCatalogException.Category.STRUCTURE, failure.category());
-        assertTrue(failure.getMessage().contains("and 3 condition-field entries; got 32"), failure.getMessage());
-        assertTrue(failure.getMessage().contains("and 2 condition-field entries"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("and 19 condition-field entries; got 32"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("and 18 condition-field entries"), failure.getMessage());
     }
 
     @Test
     void v2ValuePathMustBePresentExactlyForCategoricalConditions() throws IOException {
         String v2Catalog = resourceText(V2_CATALOG_RESOURCE);
         String v2Schema = resourceText(V2_SCHEMA_RESOURCE);
-        assertEquals(3, loader.load(v2Catalog, v2Schema, graph).conditionFieldMappings().size());
+        assertEquals(19, loader.load(v2Catalog, v2Schema, graph).conditionFieldMappings().size());
 
         ObjectNode categoricalWithoutPath = (ObjectNode) mapper.readTree(v2Catalog);
         conditionMapping(categoricalWithoutPath, "E001").remove("valuePath");

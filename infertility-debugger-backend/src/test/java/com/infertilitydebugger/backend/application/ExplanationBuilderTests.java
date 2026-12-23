@@ -53,6 +53,7 @@ import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult.ProcessingStatus;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -77,6 +78,8 @@ class ExplanationBuilderTests {
     private LogicalGroupEvaluator groupEvaluator;
     @Autowired
     private CandidateAggregator aggregator;
+    @Autowired
+    private RelationshipEligibilityPolicy policy;
 
     @TempDir
     Path directory;
@@ -135,10 +138,10 @@ class ExplanationBuilderTests {
                 menstrual("m1", "OLIGOMENORRHEA", ONE), menstrual("m2", "NEW_UNKNOWN_VALUE", TWO)));
 
         assertEquals(ProcessingStatus.EVALUATED, only(explanation, "E001", Subject.PARTNER_ONE).status());
-        assertEquals(ProcessingStatus.RELEVANT_BUT_UNRESOLVED,
-                only(explanation, "E001", Subject.PARTNER_TWO).status());
-        assertEquals(ProcessingStatus.RELEVANT_BUT_UNRESOLVED,
-                only(explanation, "E016", Subject.PARTNER_ONE).status());
+        EdgeTrace inapplicable = only(explanation, "E001", Subject.PARTNER_TWO);
+        assertEquals(EvaluationOutcome.NOT_EVALUABLE, inapplicable.result().outcome());
+        assertTrue(codes(inapplicable.limitations()).contains(Code.RELATIONSHIP_NOT_EVALUABLE));
+        assertEquals(ProcessingStatus.EVALUATED, only(explanation, "E016", Subject.PARTNER_ONE).status());
         EdgeTrace unreached = only(explanation, "E016", Subject.PARTNER_TWO);
         assertEquals(ProcessingStatus.NOT_REACHED_OR_NOT_RELEVANT, unreached.status());
         assertNull(unreached.result());
@@ -182,13 +185,13 @@ class ExplanationBuilderTests {
 
     @Test
     void groupExplanationShowsReachedAndUnreachedMembersForItsPartner() {
-        var input = dysmenorrhea("i1", InformationState.POSITIVE, TWO);
+        var input = dysmenorrhea("i1", InformationState.POSITIVE, ONE);
         AssessmentExplanation explanation = builder.build(service.evaluate(caseWith(input),
                 traversal(synthetic(graph, "E014", EvaluationOutcome.SATISFIED, input, List.of()))));
 
         var reasoning = candidate(explanation, "PCOS").reasoning();
         assertEquals(1, reasoning.size());
-        assertEquals(Subject.PARTNER_TWO, reasoning.getFirst().subject());
+        assertEquals(Subject.PARTNER_ONE, reasoning.getFirst().subject());
         var group = reasoning.getFirst().groups().getFirst();
         assertEquals("LG001", group.group().result().groupId());
         assertSame(reasoning.getFirst().edges().getFirst(), group.reachedMembers().getFirst());
@@ -351,7 +354,7 @@ class ExplanationBuilderTests {
         // V1 has one investigation per target, so a tie needs a synthetic second mapping.
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 entry("E043", "PELVIC_ULTRASOUND"), entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
-        var tiedService = new AssessmentService(graph, mapping, engine, groupEvaluator, aggregator, catalog,
+        var tiedService = new AssessmentService(graph, mapping, policy, engine, groupEvaluator, aggregator, catalog,
                 new InvestigationDiscoveryCoverageService(catalog, graph), builder);
         AssessmentExplanation explanation = tiedService.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "REGULAR", ONE),
@@ -370,7 +373,7 @@ class ExplanationBuilderTests {
 
     @Test
     void validUnmappedInvestigationRecordsStayVisibleWithTheirMappingStatus() {
-        ClinicalInput unmapped = notPerformed("i1", "imaging.uterine_structural_report", ONE);
+        ClinicalInput unmapped = notPerformed("i1", "test.pregnancy_result", ONE);
         ClinicalInput outside = notPerformed("i2", "PELVIC_ULTRASOUND", TWO);
         AssessmentExplanation explanation = service.assess(caseWith(unmapped, outside));
 

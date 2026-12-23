@@ -71,8 +71,8 @@ class RelationshipEvaluatorTests {
 
     @Test
     void otherPartnerInputCannotSatisfyPersonEdge() {
-        var result = evaluator.evaluate("E052", SubjectAttribution.Subject.PARTNER_TWO,
-                caseWith(input("d1", "symptom.dysmenorrhea", InformationState.POSITIVE, SubjectAttribution.partnerOne())));
+        var result = evaluator.evaluate("E052", SubjectAttribution.Subject.PARTNER_ONE,
+                caseWith(input("d1", "symptom.dysmenorrhea", InformationState.POSITIVE, SubjectAttribution.partnerTwo())));
         assertEquals(EvaluationOutcome.INDETERMINATE, result.outcome());
         assertTrue(result.contributingInputs().isEmpty());
         assertEquals(List.of("d1"), result.excludedInputs().stream().map(ClinicalInput::id).toList());
@@ -80,7 +80,7 @@ class RelationshipEvaluatorTests {
         assertEquals(EdgeEvaluationResult.InputApplicabilityDisposition.NOT_EVALUABLE,
                 trace.applicabilityDisposition());
         assertEquals("d1", trace.input().id());
-        assertEquals(SubjectAttribution.Subject.PARTNER_ONE, trace.input().attribution().subject());
+        assertEquals(SubjectAttribution.Subject.PARTNER_TWO, trace.input().attribution().subject());
         assertEquals(InformationState.POSITIVE, trace.input().state());
         assertEquals(Instant.parse("2026-12-22T10:00:00Z"), trace.input().provenance().recordedAt());
         assertEquals("d1", trace.input().provenance().sourceReference());
@@ -96,20 +96,21 @@ class RelationshipEvaluatorTests {
     }
 
     @Test
-    void coupleEdgesPreserveBothPartnersAndDoNotAggregateTarget() {
+    void coupleEdgesUseTheEligiblePartnerAndDoNotAggregateTarget() {
         var result = evaluator.evaluate("E045", SubjectAttribution.Subject.COUPLE, caseWith(
                 input("m1", "history.menstrual_pattern", InformationState.POSITIVE, SubjectAttribution.partnerOne()),
                 input("m2", "history.menstrual_pattern", InformationState.NEGATIVE, SubjectAttribution.partnerTwo())));
         assertEquals(EdgeEligibilityDisposition.ELIGIBLE_COUPLE, result.eligibilityDisposition());
         assertEquals(EvaluationOutcome.UNSUPPORTED, result.outcome());
-        assertEquals(List.of("m1", "m2"), result.contributingInputs().stream().map(ClinicalInput::id).toList());
+        assertEquals(List.of("m1"), result.contributingInputs().stream().map(ClinicalInput::id).toList());
+        assertEquals(List.of("m2"), result.excludedInputs().stream().map(ClinicalInput::id).toList());
         assertFalse(result.explanation().isBlank());
         assertEquals("MENSTRUAL_PATTERN", result.graphEdge().source());
         assertEquals("UNEXPLAINED_INFERTILITY", result.graphEdge().target());
         assertEquals(KnowledgeGraph.RelationshipType.SUPPORTS, result.graphEdge().type());
         assertFalse(result.graphEdge().description().isBlank());
         assertFalse(result.graphEdge().evidence().isEmpty());
-        assertEquals(result.contributingInputs().size(), result.inputTraces().size());
+        assertEquals(2, result.inputTraces().size());
         assertTrue(result.inputTraces().stream().allMatch(trace ->
                 trace.mappingStatus() == MappingStatus.MAPPED));
         assertEquals(List.of("m1", "m2"),
@@ -154,9 +155,9 @@ class RelationshipEvaluatorTests {
     @Test
     void onlyApprovedMappedFieldAndOperatorAreUsed() {
         assertEquals(EvaluationOutcome.SATISFIED, evaluateSymptom(InformationState.POSITIVE));
-        var e053 = evaluator.evaluate("E053", SubjectAttribution.Subject.PARTNER_TWO,
+        var e053 = evaluator.evaluate("E053", SubjectAttribution.Subject.PARTNER_ONE,
                 caseWith(input("dd", "symptom.deep_dyspareunia", InformationState.POSITIVE,
-                        SubjectAttribution.partnerTwo())));
+                        SubjectAttribution.partnerOne())));
         assertEquals(EvaluationOutcome.SATISFIED, e053.conditionOutcome());
         var otherKey = evaluator.evaluate("E052", SubjectAttribution.Subject.PARTNER_ONE,
                 caseWith(input("wrong", "symptom.acne", InformationState.POSITIVE, SubjectAttribution.partnerOne())));
@@ -267,12 +268,12 @@ class RelationshipEvaluatorTests {
     }
 
     @Test
-    void semenAnalysisProviderIsNotInferredFromGraphOrPartnerLabel() {
+    void semenAnalysisAppliesToTheMalePartnerOnly() {
         var clinicalCase = caseWith(input("semen", "investigation.semen_analysis", InformationState.POSITIVE,
                 SubjectAttribution.partnerTwo()));
         var other = evaluator.evaluate("E042", SubjectAttribution.Subject.PARTNER_ONE, clinicalCase);
         assertEquals(SubjectAttribution.Subject.PARTNER_ONE, other.evaluatedSubject());
-        assertEquals(EvaluationOutcome.INDETERMINATE, other.outcome());
+        assertEquals(EvaluationOutcome.NOT_EVALUABLE, other.outcome());
         assertTrue(other.contributingInputs().isEmpty());
         assertEquals(List.of("semen"), other.excludedInputs().stream().map(ClinicalInput::id).toList());
         assertEquals(EdgeEvaluationResult.InputApplicabilityDisposition.NOT_EVALUABLE,
@@ -350,7 +351,7 @@ class RelationshipEvaluatorTests {
         var wrongPartner = evaluator.evaluate("E001", SubjectAttribution.Subject.PARTNER_TWO,
                 caseWith(menstrualInput("m1", "OLIGOMENORRHEA",
                         InformationState.POSITIVE, SubjectAttribution.partnerOne())));
-        assertEquals(EvaluationOutcome.INDETERMINATE, wrongPartner.outcome());
+        assertEquals(EvaluationOutcome.NOT_EVALUABLE, wrongPartner.outcome());
         assertNull(wrongPartner.derivedConceptResult());
     }
 

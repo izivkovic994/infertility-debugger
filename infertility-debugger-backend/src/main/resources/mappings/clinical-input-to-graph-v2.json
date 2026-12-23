@@ -1,13 +1,13 @@
 {
-  "catalogVersion": "2.0.0",
-  "description": "Version 2.0.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
+  "catalogVersion": "2.2.0",
+  "description": "Version 2.2.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
   "authority": {
     "approval": "Project-owner approval of the V1 direct-mapping decisions and the controlled E001 specification and artifact change package.",
     "governingSpecifications": [
       "Clinical Input Model §§3.2, 4–10",
       "Knowledge Graph Contract",
       "Graph Evaluation Semantics §§2–6",
-      "Clinical Input Model vocabulary registry v1.0.0",
+      "Clinical Input Model vocabulary registry v1.2.0",
       "Explainability and Clinical Safety §§2–3",
       "Implementation Plan §§5.4–5.6, 16.3, 16.5"
     ]
@@ -22,18 +22,19 @@
     "Mappings preserve the original input, information state, provenance, timing, and subject attribution.",
     "Partner-specific inputs may be attributed to partner one or partner two only when explicitly supplied; otherwise attribution remains unresolved. No partner slot, sex, gender, or reproductive role is inferred.",
     "Couple-level inputs remain couple-attributed. Records are not transferred, merged, overwritten, or deduplicated by this catalog.",
-    "Laboratory targets identify the analyte only. Preserve the original value and numeric precision, unit, reference range, subject, timing, information state, and provenance. No result interpretation or automatic relationship satisfaction is performed.",
+    "Laboratory targets identify the analyte only. Preserve the original value and numeric precision, unit, reference range, subject, timing, information state, and provenance. The application never classifies a number. Only a recorded classification, matched to an explicit graph condition, can satisfy a relationship.",
     "Investigation targets identify the investigation only. Considered/performed status, result availability, and a recorded result or finding remain separate. Investigation identity does not imply a positive or negative result.",
     "Semen-analysis attribution identifies the actual specimen provider; an untested partner is not negative or normal.",
     "The six clinical information states remain distinct: POSITIVE, NEGATIVE, UNKNOWN, MISSING_NOT_RECORDED, NOT_ASSESSED, and NOT_APPLICABLE."
   ],
   "excludedDerivedAssociations": [
     "No direct clinical-input mapping from menstrual history to ovulatory dysfunction; an E001-derived result is separate and permitted only by the graph declaration and GES/TASK-011 gate.",
-    "Prolactin result to elevated prolactin or hyperprolactinemia.",
-    "Acne, hirsutism, or testosterone to clinical or biochemical hyperandrogenism.",
+    "Prolactin result directly to hyperprolactinemia; the elevated-prolactin finding counts only through the structured condition on E026.",
+    "Acne or hirsutism to clinical hyperandrogenism, and testosterone directly to biochemical hyperandrogenism; the latter is derived only through the structured condition on E022.",
     "Reported diet, exercise, or training context to energy imbalance.",
     "PCOM or combinations of findings to PCOS.",
-    "Investigation performed to a positive or negative finding."
+    "Investigation performed to a positive or negative finding.",
+    "Chlamydia or ectopic pregnancy history to tubal damage, obstruction or an established tubal factor; E056 and E057 express risk history only."
   ],
   "graphNodeMappings": [
     {
@@ -104,17 +105,22 @@
       "inputKey": "lab.amh_result",
       "meaning": "Reported anti-Müllerian hormone analyte result.",
       "status": "MAPPED",
-      "graphNodeTargets": ["AMH"],
+      "graphNodeTargets": [
+        "AMH"
+      ],
       "subjectScope": "PERSON",
-      "restrictions": ["Analyte identity only; do not infer ovarian-reserve status or PCOS."]
+      "restrictions": [
+        "Analyte identity only. Low ovarian reserve is considered only when the result is recorded as low, as E055 requires; a number alone never implies it. Do not infer PCOS."
+      ]
     },
     {
       "inputKey": "lab.prolactin_result",
       "meaning": "Reported prolactin analyte result.",
       "status": "MAPPED",
-      "graphNodeTargets": ["PROLACTIN"],
+      "graphNodeTargets": ["PROLACTIN", "ELEVATED_PROLACTIN"],
+      "targetConditions": [{ "graphNodeTarget": "ELEVATED_PROLACTIN", "valuePath": "/classification", "oneOf": ["RAISED"] }],
       "subjectScope": "PERSON",
-      "restrictions": ["Analyte identity only; do not infer elevated prolactin, hyperprolactinemia, or an automatic outgoing relationship outcome."]
+      "restrictions": ["The elevated-prolactin link exists only for a result recorded as raised; E026 requires the same. A number alone, or the presence of a result, never implies elevation or a cause."]
     },
     {
       "inputKey": "lab.tsh_result",
@@ -215,10 +221,14 @@
     {
       "inputKey": "imaging.uterine_structural_report",
       "meaning": "Broad reported uterine structural imaging findings.",
-      "status": "UNMAPPED",
-      "graphNodeTargets": [],
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "UTERINE_STRUCTURAL_FINDING"
+      ],
       "subjectScope": "PERSON",
-      "restrictions": ["The broad report is not mapped to UTERINE_STRUCTURAL_FINDING, whose graph definition is narrower. Preserve the report without inference."]
+      "restrictions": [
+        "Report identity only. The finding stays a reported imaging observation: do not infer a lesion subtype, a diagnosis, clinical significance or a cause of infertility."
+      ]
     },
     {
       "inputKey": "person.age",
@@ -263,18 +273,26 @@
     {
       "inputKey": "history.chlamydia_treatment",
       "meaning": "Reported history of chlamydia treatment.",
-      "status": "UNMAPPED",
-      "graphNodeTargets": [],
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "CHLAMYDIA_INFECTION_HISTORY"
+      ],
       "subjectScope": "PERSON",
-      "restrictions": ["History may remain contextual; it does not establish obstruction or tubal-factor infertility."]
+      "restrictions": [
+        "Treatment is taken as a report of past infection; it does not establish obstruction or tubal-factor infertility."
+      ]
     },
     {
       "inputKey": "history.ectopic_pregnancy",
       "meaning": "Reported history of ectopic pregnancy.",
-      "status": "UNMAPPED",
-      "graphNodeTargets": [],
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "ECTOPIC_PREGNANCY_HISTORY"
+      ],
       "subjectScope": "PERSON",
-      "restrictions": ["History does not establish obstruction or tubal-factor infertility."]
+      "restrictions": [
+        "History does not establish obstruction or tubal-factor infertility."
+      ]
     },
     {
       "inputKey": "lab.progesterone_result",
@@ -312,6 +330,115 @@
       "conditionField": "deep_dyspareunia",
       "inputKey": "symptom.deep_dyspareunia",
       "meaning": "The same reported deep-dyspareunia input used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E011",
+      "conditionField": "lh_classification",
+      "inputKey": "lab.lh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the LH result against its own laboratory range."
+    },
+    {
+      "edgeId": "E011",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
+    },
+    {
+      "edgeId": "E012",
+      "conditionField": "fsh_classification",
+      "inputKey": "lab.fsh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the FSH result against its own laboratory range."
+    },
+    {
+      "edgeId": "E012",
+      "conditionField": "estradiol_classification",
+      "inputKey": "lab.estradiol_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the estradiol result against its own laboratory range."
+    },
+    {
+      "edgeId": "E012",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
+    },
+    {
+      "edgeId": "E013",
+      "conditionField": "estradiol_classification",
+      "inputKey": "lab.estradiol_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the estradiol result against its own laboratory range."
+    },
+    {
+      "edgeId": "E013",
+      "conditionField": "fsh_classification",
+      "inputKey": "lab.fsh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the FSH result against its own laboratory range."
+    },
+    {
+      "edgeId": "E013",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
+    },
+    {
+      "edgeId": "E015",
+      "conditionField": "testosterone_classification",
+      "inputKey": "lab.testosterone_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the testosterone result against its own laboratory range."
+    },
+    {
+      "edgeId": "E016",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
+    },
+    {
+      "edgeId": "E017",
+      "conditionField": "polycystic_ovarian_morphology",
+      "inputKey": "imaging.pcom_report",
+      "meaning": "The same reported PCOM input used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E022",
+      "conditionField": "testosterone_classification",
+      "inputKey": "lab.testosterone_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the testosterone result against its own laboratory range."
+    },
+    {
+      "edgeId": "E026",
+      "conditionField": "prolactin_classification",
+      "inputKey": "lab.prolactin_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the prolactin result against its own laboratory range."
+    },
+    {
+      "edgeId": "E055",
+      "conditionField": "amh_classification",
+      "inputKey": "lab.amh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the AMH result for the reported context."
+    },
+    {
+      "edgeId": "E056",
+      "conditionField": "chlamydia_history",
+      "inputKey": "history.chlamydia_treatment",
+      "meaning": "The same reported chlamydia history used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E057",
+      "conditionField": "ectopic_pregnancy_history",
+      "inputKey": "history.ectopic_pregnancy",
+      "meaning": "The same reported ectopic pregnancy history used by the graph-node mapping."
     }
   ]
 }

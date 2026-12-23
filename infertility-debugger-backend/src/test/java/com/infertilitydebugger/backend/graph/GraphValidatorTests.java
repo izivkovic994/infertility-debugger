@@ -200,8 +200,8 @@ class GraphValidatorTests {
 
         KnowledgeGraph loaded = loader.loadValidated(graphPath, validator);
 
-        assertEquals(50, loaded.nodes().size());
-        assertEquals(54, loaded.edges().size());
+        assertEquals(52, loaded.nodes().size());
+        assertEquals(57, loaded.edges().size());
     }
 
     private void assertCategory(GraphValidationException.Category category) throws IOException {

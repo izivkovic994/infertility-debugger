@@ -112,13 +112,12 @@ The assignment supplies age for some vignettes and partner-specific semen-analys
 
 The model shall not collect or infer:
 
-- sex or gender from partner position;
-- reproductive anatomy or role from partner position;
+- anatomy, history or findings from the fixed role of a partner (PCC-005);
 - marital status;
 - whether a partner is the "patient";
 - a diagnosis or clinical state that is absent from the source record.
 
-Clinically relevant role information shall be recorded only when it is supplied or separately approved. If the source describes "the woman" or "the female partner" and that attribution is clinically relevant, it may be preserved as an explicit domain label. It must not be inferred from partner one or partner two. Likewise, semen-analysis attribution shall identify the partner who supplied or was assessed, not default to a sex or gender inferred from order.
+Clinically relevant role information shall be recorded only when it is supplied or separately approved. If the source describes "the woman" or "the female partner" and that attribution is clinically relevant, it may be preserved as an explicit domain label. A label shall not contradict the fixed role of PCC-005 and shall never move a record to the other partner. Semen-analysis information belongs to partner two, the Male partner.
 
 ## 6. Subject attribution
 
@@ -148,7 +147,7 @@ When clinical information is passed to the reasoning engine:
 
 Reasoning and report results shall refer back to the attributed subject. Graph explanations shall not describe partner one evidence as partner two evidence, and they shall not imply that a couple-level finding belongs to only one partner.
 
-If the assignment or vignettes use "female partner" or "male partner" labels, those labels are explicit source attributions. They shall not be silently translated into a partner order or used to infer unrecorded characteristics of the other partner.
+If the assignment or vignettes use "female partner" or "male partner" labels, those labels are explicit source attributions. They correspond to the fixed roles of PCC-005 and shall not be used to infer unrecorded characteristics of either partner.
 
 ## 7. Relationship with the clinical input model
 
@@ -236,7 +235,7 @@ Authentication, authorization, encryption, storage technology, retention duratio
 | PCC-002 | A couple shall contain two distinct partner participants and shall not require legal marriage or imply a primary patient. | Established |
 | PCC-003 | The case shall keep partner one, partner two, and couple-level clinical information distinguishable. | Established |
 | PCC-004 | The case shall associate clinical inputs with the correct partner or with the couple collectively. | Established |
-| PCC-005 | Partner ordering shall not determine sex, gender, anatomy, reproductive role, or primary-patient status. | Established |
+| PCC-005 | In Version 1 the two partners have fixed roles: partner one is the Female partner and partner two is the Male partner. The role decides only which relationships apply (GES-048). It shall not be used to infer anatomy, history, a finding or a primary patient. | Amended by the Project Owner on 2026-12-23 (TASK-037) |
 | PCC-006 | The model shall collect only partner or demographic details required by an approved clinical input, and shall not require names or other unnecessary identifiers. | Established |
 | PCC-007 | A semen-analysis or other partner-specific finding shall remain attributed to the partner who supplied or was assessed, even if that partner is not labeled by the other partner's position. | Established |
 | PCC-008 | Couple-level information shall represent shared context or findings explicitly belonging to the couple, and shall not duplicate partner-specific findings. | Proposed - approval required |
@@ -254,7 +253,7 @@ Authentication, authorization, encryption, storage technology, retention duratio
 
 The case model is acceptable when the following scenarios can be verified:
 
-1. A case can be created for two partners, with each partner represented independently and no partner designated as primary. **PCC-001, PCC-002, PCC-005**
+1. A case can be created for two partners in their fixed roles, with each partner represented independently and no partner designated as primary. **PCC-001, PCC-002, PCC-005**
 2. A partner-specific finding can be associated with partner one or partner two, and it remains separate from the other partner's findings. **PCC-003, PCC-004, PCC-007**
 3. A couple-level finding or shared context can be associated with the couple rather than either partner. **PCC-008**
 4. Changing one partner's finding does not alter or duplicate the other partner's findings. **PCC-010, PCC-012**
@@ -265,7 +264,7 @@ The case model is acceptable when the following scenarios can be verified:
 9. Reasoning results and reports can be traced to the correct case and identify partner-specific versus couple-level evidence. **PCC-015, PCC-016**
 10. When one case is updated or reassessed, findings and results from another case remain isolated. **PCC-012, PCC-016**
 11. If reassessment behavior is implemented, a new evaluation reflects changed information while the model clearly identifies whether prior assessment results are preserved. **PCC-013, PCC-014**
-12. Ambiguous subject attribution is preserved as unresolved and is not assigned to a partner solely by ordering or sex assumptions. **PCC-009, PCC-005**
+12. Ambiguous subject attribution is preserved as unresolved and is not assigned to a partner solely by default. **PCC-009, PCC-005**
 
 ## 13. Traceability and unresolved decisions
 
@@ -298,8 +297,6 @@ The case model is acceptable when the following scenarios can be verified:
 - Whether a couple can have more than one clinical case.
 - Whether case or assessment data persists and, if so, for how long.
 - Exact case and assessment identifiers, titles, and lifecycle states.
-- Whether a partner's explicit sex, gender, anatomy, or reproductive role is collected and under what approved clinical vocabulary.
-- Whether clinical-role labels such as "female partner" and "male partner" are stored, derived from source text, or represented only as explicit source attributions.
 - Whether repeated or conflicting measurements should be grouped into an assessment snapshot or remain only as current case inputs.
 - Whether and how earlier reassessment results are retained, reopened, finalized, or displayed.
 

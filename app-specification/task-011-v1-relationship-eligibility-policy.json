@@ -14,6 +14,7 @@
                           ],
     "graphSchemaVersion":  "2.0.0",
     "globalRules":  [
+                        "PARTNER_ONE is the Female partner and PARTNER_TWO is the Male partner. A relationship is considered only for its eligible partners; for the other partner it is Not evaluable, never Not satisfied, and it produces no finding, candidate, open question or suggestion.",
                         "Evaluate eligibility independently for each directed edge and evaluated subject.",
                         "PERSON evidence belongs to the explicitly identified same partner; no implicit cross-partner combination.",
                         "COUPLE-attributed input remains couple-attributed and does not become individual evidence.",
@@ -25,8 +26,138 @@
                         "Unknown applicability is Indeterminate; unsupported eligibility semantics are Unsupported or unresolved; known inapplicability is Not evaluable. None is Not satisfied.",
                         "Graph prose is not executable thresholds/algorithms unless separately approved semantics establish it."
                     ],
-    "policyVersion":  "1.0.0",
+    "policyVersion":  "1.1.0",
     "authority":  "Graph remains the sole runtime medical knowledge source. This policy governs subject applicability and eligibility only; it does not replace or modify graph knowledge.",
+    "partnerEligibilityApproval":  {
+        "approvedBy":  "Project Owner",
+        "approvalDate":  "2026-12-23"
+    },
+    "partnerRoles":  {
+        "PARTNER_ONE":  "FEMALE_PARTNER",
+        "PARTNER_TWO":  "MALE_PARTNER"
+    },
+    "partnerSpecificConcepts":  [
+        {
+            "nodeId":  "OVARY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "FALLOPIAN_TUBES",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "OVARIAN_FUNCTION",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "OVULATION",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "MENSTRUAL_PATTERN",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "OVULATORY_DYSFUNCTION",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "POLYCYSTIC_OVARIAN_MORPHOLOGY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "DYSMENORRHEA",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "UTERINE_STRUCTURAL_FINDING",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "ECTOPIC_PREGNANCY_HISTORY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "PCOS",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "DIMINISHED_OVARIAN_RESERVE",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "PREMATURE_OVARIAN_INSUFFICIENCY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "ENDOMETRIOSIS",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "TUBAL_FACTOR_INFERTILITY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "OVARIAN_RESERVE_ASSESSMENT",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "OVULATION_ASSESSMENT",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "PELVIC_ULTRASOUND",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "TUBAL_PATENCY_ASSESSMENT",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "DEEP_DYSPAREUNIA",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "Placed under the female partner by the Project Owner on 2026-12-23. The approved graph uses it only for conditions of the female partner."
+        },
+        {
+            "nodeId":  "AMH",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "Placed under the female partner by the Project Owner on 2026-12-23. The approved graph uses it only for conditions of the female partner."
+        },
+        {
+            "nodeId":  "MALE_FACTOR_INFERTILITY",
+            "eligiblePartner":  "PARTNER_TWO",
+            "basis":  "The approved graph defines this concept as male reproductive evaluation."
+        },
+        {
+            "nodeId":  "SEMEN_ANALYSIS",
+            "eligiblePartner":  "PARTNER_TWO",
+            "basis":  "The approved graph defines this concept as male reproductive evaluation."
+        }
+    ],
     "edges":  [
                   {
                       "sourceNodeId":  "MENSTRUAL_PATTERN",
@@ -38,9 +169,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E001",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: MENSTRUAL_PATTERN, OVULATORY_DYSFUNCTION.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Irregular cycles, oligomenorrhea, or amenorrhea may establish an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Reasoning contribution: Flags when ovulatory dysfunction warrants consideration or further evaluation.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -90,9 +222,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E002",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATION_ASSESSMENT, OVULATION.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Method and result remain patient data; methods cited include luteal progesterone, urinary LH, and ultrasound when indicated. Reasoning contribution: Connects an investigation to the process it evaluates without asserting a result.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -135,9 +268,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E003",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Only when the documented intake/expenditure history supports an energy deficit; exercise volume or BMI alone is insufficient. Reasoning contribution: Represents relevant history without equating a lifestyle observation with a mechanism.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -192,6 +326,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E004",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -236,6 +372,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E005",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -280,6 +418,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E006",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -336,6 +476,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E007",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -380,6 +522,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E008",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -424,9 +568,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E009",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA, MENSTRUAL_PATTERN.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Amenorrhea or menstrual disturbance is part of the described FHA presentation; the vignette\u0027s reported duration must be preserved. Reasoning contribution: Connects FHA to the relevant observed menstrual pattern.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -469,6 +614,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E010",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA, OVULATORY_DYSFUNCTION.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -513,11 +660,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E011",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic.",
+                      "qualification":  "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic. Structured condition: LH recorded as low, in recorded amenorrhea.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
                       "evidence":  [
                                        {
@@ -537,7 +685,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic.",
+                      "graphDescription":  "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic. Structured condition: LH recorded as low, in recorded amenorrhea.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
@@ -558,11 +706,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E012",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty.",
+                      "qualification":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
                       "evidence":  [
                                        {
@@ -582,12 +731,32 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty.",
+                      "graphDescription":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
                       "conditions":  [
-
+                                         {
+                                             "field":  "fsh_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "NORMAL"
+                                                       ]
+                                         },
+                                         {
+                                             "field":  "estradiol_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "LOW"
+                                                       ]
+                                         },
+                                         {
+                                             "field":  "menstrual_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "AMENORRHEA"
+                                                       ]
+                                         }
                                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV08"
@@ -603,11 +772,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E013",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only.",
+                      "qualification":  "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only. Structured condition: estradiol recorded as low together with FSH that is not recorded as raised, in recorded amenorrhea.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
                       "evidence":  [
                                        {
@@ -627,7 +797,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only.",
+                      "graphDescription":  "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only. Structured condition: estradiol recorded as low together with FSH that is not recorded as raised, in recorded amenorrhea.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
@@ -648,9 +818,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E014",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PCOS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -705,11 +876,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E015",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PCOS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold.",
+                      "qualification":  "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold. Structured condition: the testosterone result behind the biochemical finding is recorded as raised against its own laboratory range.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -740,7 +912,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold.",
+                      "graphDescription":  "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold. Structured condition: the testosterone result behind the biochemical finding is recorded as raised against its own laboratory range.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -762,11 +934,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E016",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATORY_DYSFUNCTION, PCOS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework.",
+                      "qualification":  "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework. Structured condition: the menstrual classification behind the ovulatory finding is recorded as oligomenorrhea or amenorrhea.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -786,7 +959,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework.",
+                      "graphDescription":  "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework. Structured condition: the menstrual classification behind the ovulatory finding is recorded as oligomenorrhea or amenorrhea.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -807,11 +980,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E017",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: POLYCYSTIC_OVARIAN_MORPHOLOGY, PCOS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome.",
+                      "qualification":  "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome. Structured condition: polycystic ovarian morphology recorded as present.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -842,7 +1016,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome.",
+                      "graphDescription":  "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome. Structured condition: polycystic ovarian morphology recorded as present.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -864,9 +1038,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E018",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passage of SRC-007 concerns the diagnosis of PCOS only.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Total/free testosterone are source-supported assessments; assay method and result remain data. Reasoning contribution: Maps the investigation to the biochemical finding it evaluates.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -909,9 +1084,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E019",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PELVIC_ULTRASOUND, POLYCYSTIC_OVARIAN_MORPHOLOGY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Use the applicable adult ultrasound criteria; adolescent use is outside this relationship. Reasoning contribution: Represents the imaging route for assessing PCOM.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -954,9 +1130,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E020",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: AMH, POLYCYSTIC_OVARIAN_MORPHOLOGY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Adults only, using validated assay-specific thresholds; AMH may be used instead of ultrasound to define PCOM, not as a separate additional criterion or stand-alone PCOS diagnosis. Reasoning contribution: Captures the source-approved alternative PCOM assessment while avoiding double counting.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -999,9 +1176,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E021",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "17-hydroxyprogesterone is indicated when late-onset CAH is suspected; this is not a universal screen. Reasoning contribution: Represents an evidenced alternative-cause investigation.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -1044,11 +1222,12 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E022",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passage of SRC-007 concerns the diagnosis of PCOS only.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding.",
+                      "qualification":  "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding. Structured condition: testosterone recorded as raised against its own laboratory range.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -1068,7 +1247,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding.",
+                      "graphDescription":  "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding. Structured condition: testosterone recorded as raised against its own laboratory range.",
                       "relationshipType":  "indicates",
                       "targetNodeId":  "BIOCHEMICAL_HYPERANDROGENISM",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -1089,6 +1268,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E023",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1133,6 +1314,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E024",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE",
                                                               "PARTNER_TWO_TO_PARTNER_TWO"
@@ -1178,6 +1361,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E025",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE",
                                                               "PARTNER_TWO_TO_PARTNER_TWO"
@@ -1234,11 +1419,13 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E026",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE",
                                                               "PARTNER_TWO_TO_PARTNER_TWO"
                                                           ],
-                      "qualification":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology.",
+                      "qualification":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -1258,7 +1445,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology.",
+                      "graphDescription":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
                       "relationshipType":  "indicates",
                       "targetNodeId":  "HYPERPROLACTINEMIA",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -1279,6 +1466,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E027",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1323,6 +1512,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E028",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: MENSTRUAL_PATTERN.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1367,6 +1558,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E029",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1411,6 +1604,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E030",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1455,6 +1650,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E031",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1499,6 +1696,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E032",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited recommendation 1.18.12 of SRC-002 addresses thyroid testing of women and people with female reproductive organs only.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1542,6 +1741,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E033",
+                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1585,6 +1786,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E034",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1629,9 +1832,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E035",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: MENSTRUAL_PATTERN, PREMATURE_OVARIAN_INSUFFICIENCY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Spontaneous amenorrhea or irregular cycles for at least 4 months in a person under 40; pregnancy must be excluded in amenorrhea and hormonal-therapy effects considered. The latter qualifications are not represented as a complete executable rule here. Reasoning contribution: Represents the menstrual component of POI criteria, not a diagnosis by itself.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -1674,9 +1878,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E036",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PREMATURE_OVARIAN_INSUFFICIENCY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "FSH above 25 IU/L in the source-defined clinical context; repeat after 4ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ6 weeks only if diagnostic uncertainty. Reasoning contribution: Represents the biochemical criterion without treating a vague ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“elevatedÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â result as meeting the threshold.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
@@ -1719,9 +1924,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E037",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PREMATURE_OVARIAN_INSUFFICIENCY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Low estradiol with elevated FSH provides additional confirmation; estradiol alone is not a diagnostic test for POI. Reasoning contribution: Keeps supporting hormonal evidence distinct from the primary criterion.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
@@ -1764,6 +1970,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E038",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PREMATURE_OVARIAN_INSUFFICIENCY, OVARIAN_FUNCTION.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -1808,9 +2016,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E039",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVARIAN_RESERVE_ASSESSMENT, DIMINISHED_OVARIAN_RESERVE.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Interpret in context of age, risk factors, and treatment history; reserve tests do not independently predict natural fertility or establish POI. Reasoning contribution: Separates reserve assessment from diagnosis and fertility prognosis.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -1853,9 +2062,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E040",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PELVIC_ULTRASOUND, UTERINE_STRUCTURAL_FINDING.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Imaging evaluates uterine anatomy; a reported lesion does not establish that it caused infertility. Reasoning contribution: Maps structural assessment while preserving uncertainty about clinical significance.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -1866,7 +2076,7 @@
                                            "year":  2026,
                                            "source_version":  "2026 committee opinion",
                                            "locator":  "PDF p. 6, printed p. 1032; Uterine abnormalities",
-                                           "passage_summary":  "Describes uterine ultrasound as an imaging method for assessing uterine anatomy and abnormalities.",
+                                           "passage_summary":  "Describes ultrasound as the best available imaging for assessing uterine anatomy. Transvaginal ultrasound allows visualization of most uterine pathologies, such as leiomyomas (fibroids), polyps and adenomyosis, \"which may play a role in infertility\". The wording is conditional and does not establish a cause.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1016/j.fertnstert.2026.08.686",
                                            "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
@@ -1898,9 +2108,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E041",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_PATENCY_ASSESSMENT, TUBAL_FACTOR_INFERTILITY.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Method, risk profile, and result matter. Previous chlamydia infection and previous ectopic pregnancy are patient-history inputs relevant to assessment context; neither alone proves obstruction, and a patent result does not exclude every tubal/peritoneal factor. Reasoning contribution: Supports investigation of the tubal differential without converting risk history into disease.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -1980,7 +2191,6 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
                                                               "PARTNER_TWO_TO_PARTNER_TWO"
                                                           ],
                       "sourceNodeId":  "SEMEN_ANALYSIS",
@@ -1990,6 +2200,8 @@
 
                                      ],
                       "edgeId":  "E042",
+                      "eligiblePartners":  ["PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: SEMEN_ANALYSIS, MALE_FACTOR_INFERTILITY.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-004",
@@ -2032,9 +2244,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E043",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PELVIC_ULTRASOUND, ENDOMETRIOSIS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Imaging is part of diagnostic work-up; negative imaging does not exclude endometriosis, particularly superficial disease. Reasoning contribution: Supports investigation without treating symptoms or imaging as definitive.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -2076,6 +2289,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E044",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -2124,8 +2339,7 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT",
-                                                              "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
+                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
                                                           ],
                       "sourceNodeId":  "MENSTRUAL_PATTERN",
                       "graphDescription":  "Regular cycles are an accepted route for assessing ovulatory function in the cited work-up; they do not establish all ovarian function as normal. Reasoning contribution: Represents the initial ovarian/ovulatory assessment domain, not a sufficient diagnosis.",
@@ -2134,6 +2348,8 @@
 
                                      ],
                       "edgeId":  "E045",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: MENSTRUAL_PATTERN.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-006",
@@ -2192,8 +2408,7 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT",
-                                                              "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
+                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
                                                           ],
                       "sourceNodeId":  "OVULATION_ASSESSMENT",
                       "graphDescription":  "Use when confirmation is warranted; only an explicitly normal result is supportive. No test result or a missing test is not normal. Reasoning contribution: Represents the alternative directed assessment route.",
@@ -2202,6 +2417,8 @@
 
                                      ],
                       "edgeId":  "E046",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATION_ASSESSMENT.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-006",
@@ -2260,8 +2477,7 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT",
-                                                              "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
+                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
                                                           ],
                       "sourceNodeId":  "TUBAL_PATENCY_ASSESSMENT",
                       "graphDescription":  "Requires an explicitly demonstrated normal/patent result; in patients at high risk, visual demonstration is necessary. Reasoning contribution: Represents the tubal domain of the baseline work-up.",
@@ -2270,6 +2486,8 @@
 
                                      ],
                       "edgeId":  "E047",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_PATENCY_ASSESSMENT.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-006",
@@ -2305,8 +2523,7 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT",
-                                                              "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
+                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
                                                           ],
                       "sourceNodeId":  "PELVIC_ULTRASOUND",
                       "graphDescription":  "Requires a normal uterine-cavity assessment; ESHRE recommends ultrasound, preferably 3D, to exclude uterine anomalies. Reasoning contribution: Represents the uterine domain without treating an unreported scan as normal.",
@@ -2315,6 +2532,8 @@
 
                                      ],
                       "edgeId":  "E048",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: PELVIC_ULTRASOUND.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-006",
@@ -2350,7 +2569,6 @@
                                     "source":  "PERSON"
                                 },
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_RESULT_RETAINED_TO_COUPLE_ASSESSMENT",
                                                               "PARTNER_TWO_RESULT_RETAINED_TO_COUPLE_ASSESSMENT"
                                                           ],
                       "sourceNodeId":  "SEMEN_ANALYSIS",
@@ -2360,6 +2578,8 @@
 
                                      ],
                       "edgeId":  "E049",
+                      "eligiblePartners":  ["PARTNER_TWO"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: SEMEN_ANALYSIS.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-006",
@@ -2391,6 +2611,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E050",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVARIAN_FUNCTION, OVARY.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -2435,9 +2657,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E051",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_PATENCY_ASSESSMENT, FALLOPIAN_TUBES.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "HSG and HyCoSy assess tubal patency; method and result remain patient data. This edge does not imply obstruction or fertility impact. Reasoning contribution: Connects the retained tubal anatomy node to the investigation without treating risk history as disease.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -2480,9 +2703,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E052",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: DYSMENORRHEA, ENDOMETRIOSIS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition. Reasoning contribution: Represents symptom-level clinical relevance while preserving diagnostic uncertainty.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -2527,9 +2751,10 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E053",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: DEEP_DYSPAREUNIA, ENDOMETRIOSIS.",
                       "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
                       "qualification":  "Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition. Reasoning contribution: Represents symptom-level clinical relevance while preserving diagnostic uncertainty.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
@@ -2574,6 +2799,8 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E054",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
@@ -2607,9 +2834,188 @@
                       "evidenceInventoryReferences":  [
                                                           "EV36"
                                                       ]
+                  },
+                  {
+                      "sourceNodeId":  "AMH",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E055",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: AMH, DIMINISHED_OVARIAN_RESERVE.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a recorded reserve marker as provisional evidence.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 5, printed p. 1031; Ovarian Reserve",
+                                           "passage_summary":  "AMH is a named biochemical test of ovarian reserve. Diminished ovarian reserve describes a reduced response to ovarian stimulation compared with women of comparable age, in women with regular menses. All reserve tests must be interpreted with age, risk factors and prior treatment.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       },
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 6, printed p. 1032; Ovarian Reserve, continued",
+                                           "passage_summary":  "AMH reflects oocyte quantity, not quality. Studies of low AMH and natural pregnancy conflict, and AMH was a poor predictor of spontaneous pregnancy. A single AMH interpreted with age, risk factors and treatment history is the standard approach.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a recorded reserve marker as provisional evidence.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "DIMINISHED_OVARIAN_RESERVE",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "amh_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "LOW"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV37"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "CHLAMYDIA_INFECTION_HISTORY",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E056",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_FACTOR_INFERTILITY.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result is recorded.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-006",
+                                           "document":  "ESHRE evidence-based guideline on unexplained infertility",
+                                           "year":  2023,
+                                           "source_version":  "2023 ESHRE guideline",
+                                           "locator":  "PDF p. 34, printed p. 34; tubal-patency justification",
+                                           "passage_summary":  "Past chlamydia infection is listed among histories placing a patient at high risk for tubal occlusion.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.eshre.eu/guideline/UI"
+                                       },
+                                       {
+                                           "source_id":  "SRC-006",
+                                           "document":  "ESHRE evidence-based guideline on unexplained infertility",
+                                           "year":  2023,
+                                           "source_version":  "2023 ESHRE guideline",
+                                           "locator":  "PDF p. 8, printed p. 8; recommendation 9 (GPP)",
+                                           "passage_summary":  "In patients at high risk for tubal abnormality, visual demonstration of tubal patency is necessary.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.eshre.eu/guideline/UI"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result is recorded.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "TUBAL_FACTOR_INFERTILITY",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "chlamydia_history",
+                                             "operator":  "present"
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV38"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "ECTOPIC_PREGNANCY_HISTORY",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E057",
+                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "partnerEligibilityBasis":  "Partner-specific concept: ECTOPIC_PREGNANCY_HISTORY, TUBAL_FACTOR_INFERTILITY.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. The location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-002",
+                                           "document":  "Fertility problems: assessment and treatment",
+                                           "year":  2026,
+                                           "source_version":  "Guideline NG257",
+                                           "locator":  "PDF p. 28, printed p. 28; recommendations 1.18.13 and 1.18.15",
+                                           "passage_summary":  "Previous ectopic pregnancy is an example of a comorbidity that changes tubal assessment: hysterosalpingography is for women not known to have such comorbidities, and laparoscopy and dye is offered to those thought to have them.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.nice.org.uk/guidance/NG257"
+                                       },
+                                       {
+                                           "source_id":  "SRC-006",
+                                           "document":  "ESHRE evidence-based guideline on unexplained infertility",
+                                           "year":  2023,
+                                           "source_version":  "2023 ESHRE guideline",
+                                           "locator":  "PDF p. 46, printed p. 46; Laparoscopy, justification",
+                                           "passage_summary":  "Previous ectopic pregnancy is named among histories that place women at risk for tubo-peritoneal disease.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.eshre.eu/guideline/UI"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. The location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "TUBAL_FACTOR_INFERTILITY",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "ectopic_pregnancy_history",
+                                             "operator":  "present"
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV39"
+                                                      ]
                   }
               ],
-    "graphVersion":  "2.0.0",
+    "graphVersion":  "2.2.0",
     "coupleAggregation":  {
                               "rule":  "No sufficient-completion rule, mandatory assessment list, threshold, or aggregation algorithm is defined. Keep target outcome unresolved until approved authority defines it.",
                               "missingOrUnavailableIsNormal":  false,

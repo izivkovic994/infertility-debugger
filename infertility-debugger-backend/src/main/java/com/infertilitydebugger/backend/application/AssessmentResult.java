@@ -57,7 +57,9 @@ public record AssessmentResult(
         public enum Basis {
             INDETERMINATE_RELATIONSHIP,
             GROUP_1_CANDIDATE,
-            GROUP_2_CANDIDATE
+            GROUP_2_CANDIDATE,
+            /** Both partners are being evaluated. No finding points to the target. */
+            PARTNER_EVALUATION
         }
     }
 }

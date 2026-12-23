@@ -1,0 +1,265 @@
+{
+  "caseId": "vignette-2",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "v2-0",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": 24,
+        "valueAsRecorded": "24"
+      },
+      {
+        "id": "v2-2",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "reportedDetails": "No period for 8 months",
+          "classification": "AMENORRHEA"
+        },
+        "classificationProvenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Chosen when the case was prepared; a doctor must confirm it."
+        }
+      },
+      {
+        "id": "v2-3",
+        "concept": "context.reported_diet_exercise_training",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "runs about 70 km a week"
+      },
+      {
+        "id": "v2-4",
+        "concept": "context.body_weight",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "BMI 18"
+      },
+      {
+        "id": "v2-6",
+        "concept": "test.pregnancy_result",
+        "state": "NEGATIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "negative"
+      },
+      {
+        "id": "v2-7",
+        "concept": "lab.lh_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "classification": "LOW",
+          "reportedDetails": "low"
+        }
+      },
+      {
+        "id": "v2-8",
+        "concept": "lab.fsh_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "classification": "LOW",
+          "reportedDetails": "low"
+        }
+      },
+      {
+        "id": "v2-9",
+        "concept": "lab.estradiol_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "classification": "LOW",
+          "reportedDetails": "low"
+        }
+      },
+      {
+        "id": "v2-10",
+        "concept": "lab.prolactin_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "classification": "NORMAL",
+          "reportedDetails": "normal"
+        }
+      },
+      {
+        "id": "v2-11",
+        "concept": "lab.tsh_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "normal"
+      },
+      {
+        "id": "v2-androgen_assessment",
+        "concept": "investigation.androgen_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v2-ovarian_reserve_assessment",
+        "concept": "investigation.ovarian_reserve_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v2-ovulation_assessment",
+        "concept": "investigation.ovulation_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v2-pelvic_ultrasound",
+        "concept": "investigation.pelvic_ultrasound",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v2-tubal_patency_assessment",
+        "concept": "investigation.tubal_patency_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "v2-5",
+        "concept": "investigation.semen_analysis",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "normal"
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "v2-1",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "12 months"
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

@@ -10,9 +10,9 @@ The authoritative file is:
 
 `fertility-knowledge-graph/fertility-knowledge-graph.json`
 
-Its metadata identifies graph content version `2.0.0` and schema version `2.0.0`. The graph is the sole source of medical knowledge used by the reasoning engine. Application code may provide generic data loading, reference checking, traversal, condition handling and explanation, but must not independently introduce disease-specific medical knowledge or silently override graph content.
+Its metadata identifies graph content version `2.2.0` and schema version `2.0.0`. The graph is the sole source of medical knowledge used by the reasoning engine. Application code may provide generic data loading, reference checking, traversal, condition handling and explanation, but must not independently introduce disease-specific medical knowledge or silently override graph content.
 
-The current approved graph contains 50 nodes and 54 directed edges. Use the complete graph. Its 54 edges are an explicitly approved deviation from the assignment's upper limit of 50; no edge may be removed to satisfy that limit.
+The current approved graph contains 52 nodes and 57 directed edges. Use the complete graph. Its 57 edges are an explicitly approved deviation from the assignment's upper limit of 50; no edge may be removed to satisfy that limit.
 
 ## 2. Current graph structure
 
@@ -38,13 +38,13 @@ The current `metadata` object contains:
 | Field | Current value | Data form |
 |---|---|---|
 | `id` | `fertility-knowledge-graph` | String |
-| `version` | `2.0.0` | String |
+| `version` | `2.2.0` | String |
 | `title` | `Fertility Knowledge Graph` | String |
 | `description` | `Evidence-based graph for infertility-related clinical reasoning.` | String |
 | `created` | `2026-12-19` | Date-formatted string |
 | `schema_version` | `2.0.0` | String |
 
-The graph version and schema version are distinct fields, even though both currently have the same value.
+The graph version and schema version are distinct fields.
 
 ## 3. Node contract
 
@@ -57,13 +57,13 @@ Every current node is an object with these fields:
 | `type` | String | Node category. |
 | `description` | String | Graph-authored description of the concept and, where provided, important scope distinctions. |
 
-All four fields occur on all 50 nodes in the current graph. No other node field occurs in this graph version. Node identifiers are unique within the node collection.
+All four fields occur on all 52 nodes in the current graph. No other node field occurs in this graph version. Node identifiers are unique within the node collection.
 
 The seven node types present, with their current counts, are:
 
 | Type | Count |
 |---|---:|
-| `finding` | 12 |
+| `finding` | 14 |
 | `condition` | 10 |
 | `hormone` | 8 |
 | `investigation` | 8 |
@@ -71,7 +71,7 @@ The seven node types present, with their current counts, are:
 | `physiology` | 4 |
 | `diagnosis` | 4 |
 
-These are the values present in version `1.0.0`; this list does not imply a medical or software behavior for a type beyond its graph data. A changed or additional type requires an approved graph change and a corresponding schema/specification review.
+These are the values present in version `2.2.0`; this list does not imply a medical or software behavior for a type beyond its graph data. A changed or additional type requires an approved graph change and a corresponding schema/specification review.
 
 ## 4. Edge contract
 
@@ -85,9 +85,9 @@ Every current edge contains:
 | `type` | String | Relationship-type label. |
 | `description` | String | Graph-authored relationship qualification and explanation. |
 | `evidence` | Array of evidence objects | Sources and locators supporting the edge. |
-| `conditions` | Array, when present | Attached condition objects; present on E001, E052 and E053 in V2. |
-| `conditionOutcomePolicy` | Object, optional | Complete mapping from every condition outcome to a valid edge outcome; present for E001. |
-| `targetDerivation` | Object, optional | Explicit generic declaration of the edge outcome that permits deriving its target; present only for E001. |
+| `conditions` | Array, when present | Attached condition objects; present on E001, E011–E013, E015–E017, E022, E026, E052, E053 and E055–E057. |
+| `conditionOutcomePolicy` | Object, optional | Complete mapping from every condition outcome to a valid edge outcome; present for every edge with a `one_of` condition. |
+| `targetDerivation` | Object, optional | Explicit generic declaration of the edge outcome that permits deriving its target; present for E001 and E022. |
 
 The `source` and `target` values must resolve to node `id` values. Edges are directed from `source` to `target`; the JSON does not declare a reverse edge implicitly.
 
@@ -95,7 +95,7 @@ The nine relationship-type values currently present are:
 
 | Type | Count |
 |---|---:|
-| `supports` | 16 |
+| `supports` | 19 |
 | `assesses` | 14 |
 | `indicates` | 6 |
 | `involves` | 6 |
@@ -111,7 +111,7 @@ This contract records the stored type labels; it does not define how they are in
 
 ### Edge conditions
 
-Edges `E001`, `E052` and `E053` contain `conditions`. E052 and E053 each have one `present` condition. E001 has a `one_of` condition with a non-empty array of unique, non-empty string qualifying values. The graph owns those condition-specific qualifying values; the Clinical Input Model owns the general recognized categorical vocabulary.
+Fourteen edges contain `conditions`. E017, E052, E053, E056 and E057 each have one `present` condition. The others have `one_of` conditions, each with a non-empty array of unique, non-empty string qualifying values. The graph owns those condition-specific qualifying values; the Clinical Input Model owns the general recognized categorical vocabulary.
 
 Condition field mappings are edge-scoped and are identified by (`edgeId`, `conditionField`); they select an `inputKey` and may select a value using an RFC 6901 JSON Pointer `valuePath`. This association is stored in the mapping catalog, not inferred from condition prose.
 
@@ -183,7 +183,7 @@ Schema-valid constructs outside the approved reasoning semantics must not be sil
 
 ### Snapshot consistency checks
 
-The current approved V2 snapshot contains 50 unique node IDs, 54 unique edge IDs (`E001`–`E054`), one unique logical-group ID, and no dangling edge endpoints, group target or current edge-member references. The current values are `version: "2.0.0"` and `schema_version: "2.0.0"`. Validation should detect an unexpected mismatch from the approved snapshot rather than silently accepting a partial or altered graph.
+The current approved V2 snapshot contains 52 unique node IDs, 57 unique edge IDs (`E001`–`E057`), one unique logical-group ID, and no dangling edge endpoints, group target or current edge-member references. The current values are `version: "2.2.0"` and `schema_version: "2.0.0"`. Validation should detect an unexpected mismatch from the approved snapshot rather than silently accepting a partial or altered graph.
 
 The JSON metadata does not declare the collection counts or an integrity hash. Count and completeness comparison therefore requires an approved expected snapshot or other approved integrity reference; the application must not pretend those values are embedded in the metadata.
 
@@ -193,7 +193,7 @@ The formal JSON Schema is the structural authority for the graph format, while t
 
 ## 8. Versioning and change control
 
-The graph identifies its content version in `metadata.version` and its data format version in `metadata.schema_version`; both are `2.0.0` for this approved change, and they remain independent version fields. The mapping catalog is `clinical-input-to-graph-v2.json` at catalog version `2.0.0`; its schema is `clinical-input-to-graph-v2.schema.json` at schema version `2.0.0`. The Clinical Input Model vocabulary registry and its structural schema are each version `1.0.0` at their approved resource paths. The TASK-012 traversal-propagation-policy and structural schema are each version `1.0.0`. The legacy mapping catalog/schema v1 files remain unchanged for compatibility/history.
+The graph identifies its content version in `metadata.version` and its data format version in `metadata.schema_version`; they are `2.2.0` and `2.0.0`, and they remain independent version fields. The mapping catalog is `clinical-input-to-graph-v2.json` at catalog version `2.2.0`; its schema is `clinical-input-to-graph-v2.schema.json` at schema version `2.0.0`. The Clinical Input Model vocabulary registry is version `1.2.0` and its structural schema version `1.0.0`, at their approved resource paths. The TASK-012 traversal propagation policy is version `1.1.0` and its structural schema version `1.0.0`. The legacy mapping catalog/schema v1 files remain unchanged for compatibility/history.
 
 These artifacts use Semantic Versioning (`MAJOR.MINOR.PATCH`): MAJOR denotes incompatible semantic or structural changes, MINOR denotes backward-compatible additions, and PATCH denotes backward-compatible corrections that do not change the contract or interpretation. Graph content, graph schema, mapping catalog, mapping schema, vocabulary registry, vocabulary schema, and traversal propagation policy/schema are versioned independently using their existing metadata or resource-identifier conventions.
 
@@ -215,9 +215,9 @@ No graph node, edge, relationship type, condition, logical-group member, or evid
 | Graph data file and typed relationships | Assignment, Part 2 item 1; `REQ-007` |
 | Edge citations and conditions | Assignment, Part 2 item 1; `REQ-013` |
 | Generic graph use and no hardcoded disease-specific rules | Constitution, Articles II–III; `REQ-008` |
-| Graph as sole medical-knowledge authority, complete graph and approved 54-edge deviation | Constitution, Article II; approved project decision; `REQ-007` |
+| Graph as sole medical-knowledge authority, complete graph and approved deviation in edge count | Constitution, Article II; approved project decision; `REQ-007` |
 | Preserve graph traceability in explanations | Constitution, Articles II–III; `REQ-010` and `REQ-013` |
-| Actual metadata, nodes, edges, evidence, conditions and group | Current JSON at `fertility-knowledge-graph/fertility-knowledge-graph.json`, version `2.0.0` |
+| Actual metadata, nodes, edges, evidence, conditions and group | Current JSON at `fertility-knowledge-graph/fertility-knowledge-graph.json`, version `2.2.0` |
 
 The following remain unresolved for the relevant later specifications:
 

@@ -99,7 +99,7 @@ public final class ExplanationBuilder {
     }
 
     private InputTrace inputTrace(ClinicalInput input, List<TraversedEdge> traversedEdges) {
-        var lookup = mapping.lookupGraphNodes(input.concept());
+        var lookup = mapping.lookupGraphNodes(input);
         List<Limitation> limitations = new ArrayList<>();
         if (lookup.status() == MappingStatus.UNMAPPED) {
             limitations.add(Limitation.of(Code.INPUT_UNMAPPED, input.id()));
@@ -241,7 +241,7 @@ public final class ExplanationBuilder {
         ClinicalInput input = assessment.clinicalCase().allInputs().stream()
                 .filter(candidate -> candidate.id().equals(record.inputId())
                         && candidate.attribution().subject() == record.subject()
-                        && mapping.lookupGraphNodes(candidate.concept()).graphNodeTargets()
+                        && mapping.lookupGraphNodes(candidate).graphNodeTargets()
                                 .contains(record.mapping().investigationId()))
                 .findFirst().orElseThrow();
         InvestigationLifecycle lifecycle = input.investigationLifecycle();

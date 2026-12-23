@@ -195,7 +195,7 @@ public final class GraphTraversalEngine {
         for (ClinicalInput input : clinicalCase.allInputs()) {
             if (input.attribution().subject() == Subject.UNRESOLVED
                     || input.attribution().subject() == null) continue;
-            GraphNodeLookupResult lookup = mapping.lookupGraphNodes(input.concept());
+            GraphNodeLookupResult lookup = mapping.lookupGraphNodes(input);
             if (lookup.status() != MappingStatus.MAPPED) continue;
             for (String nodeId : lookup.graphNodeTargets()) {
                 inputsByNode.computeIfAbsent(input.attribution().subject(), key -> new LinkedHashMap<>())

@@ -1,0 +1,120 @@
+@let item = candidate();
+@let result = view();
+<article class="candidate">
+  <h5>{{ item.node.name }}</h5>
+  @if (policyListed()) {
+    <p>{{ m5 }}</p>
+  } @else if (contextual()) {
+    <p>
+      @switch (item.contextCategory) {
+        @case ('STRUCTURAL_OR_UNSUPPORTED') {
+          {{ m6 }}
+        }
+        @case ('NOT_EVALUABLE') {
+          Connected to recorded information that does not apply.
+        }
+        @default {
+          Connected to recorded information. No evaluated relationship supports it in this
+          assessment. This does not exclude it.
+        }
+      }
+    </p>
+  } @else if (elsewhere()) {
+    <p>
+      The assessment grouped this candidate by the other partner’s records, not by the records in
+      this section. It is shown here because records in this section are connected to it.
+    </p>
+  } @else {
+    <p class="hint">Provisional. Not a diagnosis.</p>
+  }
+
+  @for (basis of bases(); track $index) {
+    <div class="basis">
+      <p>Based on:</p>
+      <ul>
+        @for (record of basis.records; track record.id) {
+          <li>{{ result.brief(record) }}</li>
+        }
+      </ul>
+      @for (edge of basis.edges; track edge.id) {
+        <p>
+          {{ result.relationshipName(edge.id) }}:
+          <span class="outcome">{{ outcomes.SATISFIED }}</span>
+        </p>
+        <p class="graph-text">{{ edge.description }}</p>
+      }
+    </div>
+  } @empty {
+    @if (connected().length) {
+      <p>Connected records:</p>
+      <ul>
+        @for (record of connected(); track record.id) {
+          <li>{{ result.brief(record) }}</li>
+        }
+      </ul>
+    }
+  }
+
+  @if (!policyListed()) {
+    @for (relationship of otherOutcomes(); track relationship.traceId) {
+      <p>
+        {{ result.relationshipName(relationship.edgeId) }} ({{
+          result.subject(relationship.subject)
+        }}):
+        <span class="outcome">{{ outcomes[relationship.outcome] }}</span>
+      </p>
+    }
+  }
+  @for (target of open(); track target.subject) {
+    <p>
+      Still an open question for {{ result.subject(target.subject) }}. It is listed under
+      “Unresolved information”.
+      @if (result.opensOnlyForPartnerEvaluation(target)) {
+        {{ m10 }}
+      }
+    </p>
+  }
+  @if (unsupported() && !contextual()) {
+    <p class="hint">
+      Some connected relationships are outside what this version of the application can evaluate.
+      They are in the detail.
+    </p>
+  }
+
+  <details>
+    <summary>Detailed reasoning and evidence</summary>
+    @for (relationship of relationships(); track relationship.traceId) {
+      <app-relationship-detail [view]="result" [relationship]="relationship" />
+    }
+    @for (group of groups(); track group.logicalGroupTraceId) {
+      <div class="relationship">
+        <p>
+          <strong>Group of relationships for {{ group.target.name }}</strong>
+          <span class="ids">{{ group.groupId }}</span>
+        </p>
+        <p>
+          <span class="outcome">{{ outcomes[group.outcome] }}</span> for
+          {{ result.subject(group.subject) }}. This repeats the relationships listed here and is not
+          additional support.
+        </p>
+        <ul>
+          @for (member of group.members; track member.memberId) {
+            <li>
+              {{ result.relationshipName(member.memberId) }}:
+              {{ member.outcome ? outcomes[member.outcome] : 'Not reached' }}
+              <span class="ids">{{ member.memberId }}</span>
+            </li>
+          }
+        </ul>
+        <p class="graph-text">{{ group.description }}</p>
+        <app-limitation-list [limitations]="group.limitations" [showIds]="true" />
+        <details>
+          <summary>Evidence</summary>
+          <app-evidence-list [evidence]="group.evidence" />
+        </details>
+      </div>
+    }
+    <p class="hint">Limitations of this entry:</p>
+    <app-limitation-list [limitations]="item.limitations" [showIds]="true" />
+  </details>
+</article>

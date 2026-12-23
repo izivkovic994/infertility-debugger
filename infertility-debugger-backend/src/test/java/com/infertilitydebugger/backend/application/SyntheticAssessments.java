@@ -12,6 +12,7 @@ import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 
 /** Explanations that the V1 mappings cannot produce, for testing how they are presented. */
@@ -20,10 +21,10 @@ public final class SyntheticAssessments {
     private SyntheticAssessments() {
     }
 
-    /** LG001 for partner two with E014 reached and E015 unreached. */
+    /** LG001 for partner one with E014 reached and E015 unreached. */
     public static AssessmentExplanation logicalGroup(KnowledgeGraph graph, AssessmentService service,
             ExplanationBuilder builder) {
-        var input = dysmenorrhea("i1", InformationState.POSITIVE, TWO);
+        var input = dysmenorrhea("i1", InformationState.POSITIVE, ONE);
         return builder.build(service.evaluate(caseWith(input), traversal(
                 synthetic(graph, "E014", EvaluationOutcome.SATISFIED, input, List.of()))));
     }
@@ -40,11 +41,11 @@ public final class SyntheticAssessments {
     /** V1 has one investigation per target, so a tie needs a synthetic second mapping. */
     public static AssessmentExplanation tiedCoverage(KnowledgeGraph graph, MappingRegistry mapping,
             GraphTraversalEngine engine, LogicalGroupEvaluator groupEvaluator, CandidateAggregator aggregator,
-            ExplanationBuilder builder) {
+            RelationshipEligibilityPolicy policy, ExplanationBuilder builder) {
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 ExplanationBuilderTests.entry("E043", "PELVIC_ULTRASOUND"),
                 ExplanationBuilderTests.entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
-        return new AssessmentService(graph, mapping, engine, groupEvaluator, aggregator, catalog,
+        return new AssessmentService(graph, mapping, policy, engine, groupEvaluator, aggregator, catalog,
                 new InvestigationDiscoveryCoverageService(catalog, graph), builder).assess(caseWith(
                         dysmenorrhea("d1", InformationState.POSITIVE, ONE),
                         notPerformed("u1", "investigation.pelvic_ultrasound", ONE),

@@ -98,7 +98,7 @@ The graph currently contains nine relationship types:
 
 | Relationship type | Count | Evaluation boundary |
 |---|---:|---|
-| `supports` | 16 | Source supports consideration or a graph-defined feature or target; the edge description and evidence qualify the relationship. |
+| `supports` | 19 | Source supports consideration or a graph-defined feature or target; the edge description and evidence qualify the relationship. |
 | `assesses` | 14 | Source investigation assesses or evaluates the target concept or process. A performed investigation does not itself establish a result. |
 | `indicates` | 6 | Source may indicate the target according to the edge description. It does not confirm the target. |
 | `involves` | 6 | The source participates in or presents with the target concept. It does not by itself establish diagnosis or causation. |
@@ -203,7 +203,7 @@ Positive information shall not automatically establish a target diagnosis. For e
 
 ## 6. Conditions and conditional relationships
 
-E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`; E001 uses `menstrual_classification` with operator `one_of`.
+E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`; E001 uses `menstrual_classification` with operator `one_of`. The conditions added by D-032 and D-033 use the same two operators and are listed in the Knowledge Graph Contract. When an edge has several conditions, all must be satisfied by records of the same evaluated partner, and their order does not affect the outcome.
 
 Condition fields are generic condition fields, not node IDs. Their associations are defined in the mapping catalog and keyed by (`edgeId`, `conditionField`); graph descriptions are not used to infer mappings.
 
@@ -496,7 +496,7 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-001 | Clinical inputs shall be evaluated only through an approved mapping to graph node or nodes. | Established; `CIN-007`–`CIN-009` |
 | GES-002 | A mapping shall preserve the input subject, state, source context, and timing where provided. | Established; `CIN-003`, `CIN-013`; `PCC-004` |
 | GES-003 | Partner-specific and couple-level mappings shall remain distinguishable during graph evaluation. | Established; `PCC-003`, `PCC-011`; RER-005 |
-| GES-004 | The engine shall not infer subject attribution from partner position or graph node type. | Established; `PCC-005`, `PCC-007` |
+| GES-004 | The engine shall not infer subject attribution from partner position or graph node type. Which partner a relationship applies to is stated by the policy (GES-048). | Established; `PCC-005`, `PCC-007` |
 | GES-005 | Multiple inputs mapped to the same graph concept shall remain distinguishable and shall not be silently discarded or counted as separate support. | Established; `CIN-016`; `PCC-010` |
 | GES-006 | An unmapped or ambiguous input shall not create graph support or contradiction. | Established; `CIN-009`; RER-023 |
 | GES-007 | Direct observations, reported measurements, derived findings, investigations, mechanisms, and diagnoses shall remain distinct during mapping and evaluation. | Established; `CIN-008`; graph node descriptions |
@@ -540,6 +540,9 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-045 | Cross-artifact startup validation shall fail closed on missing, duplicate, dangling, ambiguous, or incompatible graph, mapping, vocabulary, evidence-identity, policy, or version configuration. | Knowledge Graph Contract §7 |
 | GES-046 | A derived-concept result shall be emitted only by explicit `targetDerivation` and only when edge eligibility, evaluated subject, every contributing input trace, mapping, applicability, attribution, and declared edge outcome satisfy TASK-011 policy. | TASK-011 eligibility policy and graph declaration |
 | GES-047 | A derived-concept result shall retain its source `EdgeEvaluationResult` and original clinical input/provenance, shall not be a `ClinicalInput`, and shall not create TASK-012 traversal availability. | RER-027; Explainability and Clinical Safety |
+| GES-048 | A relationship shall be evaluated for a partner only when the relationship eligibility policy lists that partner as eligible. For the other partner its outcome is Not evaluable. It shall then derive nothing, support or list no candidate, take part in no logical group, open no question and lead to no investigation suggestion. | Project Owner authorization of 2026-12-23 (TASK-037); `PCC-005` |
+| GES-049 | Partner eligibility shall be read from the policy for every relationship. The engine shall contain no rule for a named concept, condition or input. | Project Owner authorization of 2026-12-23 (TASK-037) |
+| GES-050 | A record under a partner to whom none of its relationships apply shall be kept with its state and attribution, and shall not be treated as negative, missing or as evidence for the other partner. | Project Owner authorization of 2026-12-23 (TASK-037); `CIN-003` |
 
 ## 14. Acceptance criteria
 
@@ -582,6 +585,10 @@ The graph-evaluation contract is acceptable when the following scenarios can be 
 35. A derived result is emitted only for an eligible E001 edge evaluation with the required mapped input trace and same-partner attribution; it retains the original input and `classificationProvenance` but does not become a ClinicalInput or traversal seed. **GES-046, GES-047**
 36. A valid derived result is not sufficient for downstream traversal; only an explicit traversal-propagation rule may authorize availability, and all unlisted relationships default to `UNRESOLVED`.
 37. E001-derived `OVULATORY_DYSFUNCTION` may make E016 available only for the same partner. E016 retains independent eligibility and evaluation and does not establish PCOS or seed PCOS traversal.
+38. A raised testosterone result of partner two (Male partner) gives no PCOS candidate, and a chlamydia history of partner two gives no tubal factor candidate. The same records of partner one give both. **GES-048**
+39. With all approved inputs recorded for partner two, only relationships eligible for him yield candidates, open questions or suggestions; a semen analysis recorded for partner one yields none. **GES-048, GES-049**
+40. A finding recorded under a partner it does not apply to is returned unchanged with Not evaluable relationships, and the results of the other partner stay the same. **GES-050**
+41. Startup fails when a relationship is eligible for a partner that one of its partner-specific concepts excludes, or when the partner roles of the policy and the case model differ. **GES-045, GES-048**
 
 An OR group containing only missing information about whether a member applies produces indeterminate, not not evaluable. It shall not derive inapplicability from missing applicability information.
 
@@ -593,7 +600,7 @@ An OR group containing only missing information about whether a member applies p
 - Evaluation outcomes distinguish satisfied, not satisfied, indeterminate, not evaluable, and unsupported or unresolved.
 - Missing and unknown inputs cannot become negative.
 - Explicit negative, positive, unknown, missing, not-assessed, and not-applicable states remain distinct.
-- The graph uses `present` on E052 and E053 and `one_of` on E001; E001 has a complete explicit condition-outcome policy.
+- The graph uses only `present` and `one_of`; every edge with `one_of` has a complete explicit condition-outcome policy.
 - The current logical group profile uses LG001 with OR, E014, and E015.
 - Special-casing of E052, E053, or LG001 is prohibited.
 - An explicit negative finding for an applicable `present` condition produces not satisfied for that condition.
@@ -618,7 +625,7 @@ An OR group containing only missing information about whether a member applies p
 
 ### Requires explicit user decision
 
-- The approved mapping catalog v2 supplies the E052/E053 `present` mappings and the E001 categorical mapping. Generic condition evaluation does not authorize any other mappings.
+- The approved mapping catalog v2 supplies one field mapping for every graph condition. Generic condition evaluation does not authorize any other mappings.
 - A new candidate-level contradiction or exclusion rule absent from the graph requires explicit clinical semantic approval before implementation.
 - A future graph change that introduces a new relationship type, condition operator, logical-group operator, or reference type requires explicit semantics and acceptance criteria before it may participate in evaluation.
 

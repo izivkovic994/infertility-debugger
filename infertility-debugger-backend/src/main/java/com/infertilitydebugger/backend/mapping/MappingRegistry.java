@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.infertilitydebugger.backend.casemodel.ClinicalInput;
+
 /** Immutable deterministic lookup over the validated catalog. */
 public final class MappingRegistry {
 
@@ -27,6 +29,24 @@ public final class MappingRegistry {
         GraphNodeMapping mapping = graphNodeMappings.get(inputKey);
         return mapping == null ? GraphNodeLookupResult.outOfContract(inputKey)
                 : GraphNodeLookupResult.from(mapping);
+    }
+
+    /** Looks up the graph nodes for one record, leaving out targets whose recorded-value condition is not met. */
+    public GraphNodeLookupResult lookupGraphNodes(ClinicalInput input) {
+        GraphNodeLookupResult lookup = lookupGraphNodes(input.concept());
+        GraphNodeMapping mapping = graphNodeMappings.get(input.concept());
+        if (mapping == null || mapping.targetConditions().isEmpty()) return lookup;
+        return new GraphNodeLookupResult(lookup.inputKey(), lookup.status(),
+                lookup.graphNodeTargets().stream().filter(target -> mapping.targetConditions().stream()
+                        .filter(condition -> condition.graphNodeTarget().equals(target))
+                        .allMatch(condition -> hasRecordedValue(input, condition))).toList(),
+                lookup.meaning(), lookup.subjectScope(), lookup.restrictions());
+    }
+
+    private static boolean hasRecordedValue(ClinicalInput input, GraphNodeMapping.TargetCondition condition) {
+        if (input.value() == null) return false;
+        var recorded = input.value().at(condition.valuePath());
+        return recorded.isString() && condition.oneOf().contains(recorded.asString());
     }
 
     /** Looks up condition-field metadata only; it does not evaluate information states or graph edges. */

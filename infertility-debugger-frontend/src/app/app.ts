@@ -1,0 +1,70 @@
+import { Component, computed, inject, signal } from '@angular/core';
+
+import { CaseInformation } from './case/case-information';
+import { CaseState } from './case/case-state';
+import { StartCase } from './case/start-case';
+import { Results } from './results/results';
+import { Prompt, Prompts } from './shared/prompts';
+
+type Screen = 'case' | 'results';
+
+@Component({
+  selector: 'app-root',
+  imports: [CaseInformation, Prompt, Results, StartCase],
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly state = inject(CaseState);
+  private readonly prompts = inject(Prompts);
+  protected readonly screen = signal<Screen>('case');
+  protected readonly starting = signal(false);
+  protected readonly failureText = computed(() => {
+    switch (this.state.failure()?.kind) {
+      case 'validation':
+        return 'The assessment did not accept some entries. They are listed under Case information. Nothing was changed.';
+      case 'application':
+        return 'The application had a technical problem and no assessment was made. This is not caused by the clinical information.';
+      case 'internal':
+        return 'The assessment could not be completed. The case is unchanged.';
+      case 'no-response':
+        return 'No assessment was received. The case is unchanged.';
+      default:
+        return '';
+    }
+  });
+
+  protected async show(screen: Screen): Promise<void> {
+    if (screen !== this.screen() && (await this.prompts.mayLeaveEdit())) this.screen.set(screen);
+  }
+
+  protected async startAnother(): Promise<void> {
+    if (await this.prompts.mayLeaveEdit()) this.starting.set(true);
+  }
+
+  protected started(): void {
+    this.starting.set(false);
+    this.screen.set('case');
+  }
+
+  protected async clear(): Promise<void> {
+    if (!(await this.prompts.mayLeaveEdit())) return;
+    if (
+      this.state.current()?.records.length &&
+      !(await this.prompts.ask(
+        'Remove this case and its result? They cannot be restored.',
+        'Clear the case',
+      ))
+    ) {
+      return;
+    }
+    this.state.clear();
+    this.started();
+  }
+
+  /** An unfinished edit is not part of the case, so the doctor decides about it first. */
+  protected async assess(): Promise<void> {
+    if (!(await this.prompts.mayLeaveEdit())) return;
+    this.state.assess();
+    this.screen.set('results');
+  }
+}

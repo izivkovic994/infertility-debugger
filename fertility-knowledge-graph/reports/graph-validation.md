@@ -1,6 +1,10 @@
 # Graph Validation Report
 
-## Result
+## Current state
+
+**Current state (graph 2.2.0, checked 2026-12-23): 52 nodes, 57 edges, one logical group and 76 evidence records, with no schema or reference errors.** The approved limits are 55 nodes and 60 edges (D-033). The counts in the sections below that describe 50 nodes and 54 edges record the original validation of graph 2.0.0.
+
+## Original result (graph 2.0.0)
 
 **PASS — the approved graph has been serialized and validated.** The canonical graph contains 50 nodes, 54 edges, and one logical group (LG001). The canonical content is based on the approved [node inventory](../specs/node-inventory.md) and [edge inventory](../specs/edge-inventory.md). The previous 50-edge maximum remains documented as superseded by D-031 in [decisions.md](../specs/decisions.md).
 
@@ -74,3 +78,14 @@ All six focus-area concept lists in the approved node inventory resolve to graph
 - Vignette checks confirm documented concept/reference coverage only; they do not prove that the graph reaches clinically correct conclusions.
 - Passage-level `VERIFIED` statuses are inherited from the approved inventories and are not an assertion of exhaustive source review.
 - The existing JSON Schema validates structure but does not itself enforce the node/edge count constraints.
+
+## Version 2.2.0 update (2026-12-23)
+
+Statements above describe version 2.0.0. Version 2.2.0 contains the retained part of D-032 and all of D-033; version 2.1.0 was an uncommitted intermediate state.
+
+- **Counts:** 52 nodes, 57 edges, one logical group and 76 evidence records (75 on edges, one on LG001), within the D-033 limits of 55 and 60.
+- **Schema:** the graph passes the unchanged JSON Schema 2.0.0.
+- **Integrity:** IDs are unique, all endpoints and evidence sources resolve, and `nodes.json` and `edges.json` match the complete graph.
+- **Evidence:** the passages behind the new evidence records were read in the local PDFs. No external source was used.
+
+These checks establish structure and traceability, not clinical validity.

@@ -41,15 +41,16 @@ class TraversalPolicyTests {
     }
 
     @Test
-    void loadsApprovedE001ToE016RuleOnly() {
+    void loadsOnlyTheE001ToE016AndE022ToE015Rules() {
         TraversalPropagationPolicy policy = loader.load(
                 new ClassPathResource("traversal/traversal-propagation-policy-v1.json"),
                 new ClassPathResource("traversal/traversal-propagation-policy-v1.schema.json"),
                 graph, eligibility);
 
-        assertEquals("1.0.0", policy.policyVersion());
+        assertEquals("1.1.0", policy.policyVersion());
         assertEquals("UNRESOLVED", policy.defaultDisposition());
-        assertEquals(1, policy.rules().size());
+        assertEquals(2, policy.rules().size());
+        assertNotNull(policy.rule("E022", "E015"));
         TraversalPropagationPolicy.Rule rule = policy.rule("E001", "E016");
         assertNotNull(rule);
         assertEquals("OVULATORY_DYSFUNCTION", rule.derivedNodeId());

@@ -28,7 +28,7 @@ The following conceptual categories are required:
 | Category | Examples present in assignment or graph | Input versus interpretation |
 |---|---|---|
 | Reported symptoms and complaints | Menstrual history; dysmenorrhea (`DYSMENORRHEA`); deep dyspareunia (`DEEP_DYSPAREUNIA`); galactorrhea (`GALACTORRHEA`); acne and excess hair growth in a vignette | The doctor records what was reported or observed. A graph feature or candidate is not inferred merely because a detail was entered. |
-| Reproductive and medical history | Trying duration, cycle pattern/duration, prior chlamydia treatment and ectopic pregnancy | Record as history with subject and time context where supplied. `E041` mentions chlamydia and ectopic history as assessment context, but there are no separate graph nodes for those histories. |
+| Reproductive and medical history | Trying duration, cycle pattern/duration, prior chlamydia treatment and ectopic pregnancy | Record as history with subject and time context where supplied. Chlamydia and ectopic history map to separate risk-history nodes (D-033); neither is proof of tubal damage or obstruction. |
 | Examination findings | The assignment explicitly includes examination information; the graph's `CLINICAL_HYPERANDROGENISM` description distinguishes hirsutism and acne details | Record examination observations separately from a derived/clinical feature. The exact feature mapping is unresolved. |
 | Laboratory measurements/results | LH, FSH, estradiol, AMH, prolactin, TSH and testosterone | Record the result as reported, with unit and laboratory reference range when available. A derived abnormality or diagnostic implication is not a raw measurement. |
 | Imaging and investigation results | Pelvic ultrasound, tubal-patency assessment, ovulation assessment and semen analysis | Record test/method and its reported result distinctly. The investigation node is not itself a result. |
@@ -54,7 +54,7 @@ The following table distinguishes graph-supported input associations from concep
 | Internal concepts | Anatomy nodes (`HYPOTHALAMUS`, `PITUITARY_GLAND`, `OVARY`, `FALLOPIAN_TUBES`); physiology nodes (`OVARIAN_FUNCTION`, `OVULATION`, `ENERGY_IMBALANCE`, `HPA_AXIS_ACTIVATION`); and mechanism/signalling concept `GNRH`. | Not established as direct doctor-entry concepts. They may appear as graph reasoning concepts only after approved interpretation. |
 | Candidate conditions/diagnoses | The graph's `condition` and `diagnosis` nodes, including `PCOS`, `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA` and `PREMATURE_OVARIAN_INSUFFICIENCY`. | Candidate outputs must not be presented as patient-entered facts. Whether documented pre-existing diagnoses can be separately entered is unresolved. |
 
-Some assignment information has no dedicated node: age, trying duration, pregnancy-test result, acne and hirsutism as separate details, prior chlamydia/ectopic history, progesterone, antral follicle count, and some test methods. BMI is covered by the broader `BODY_WEIGHT_CONTEXT` concept, but that node does not define a numeric input schema. The assignment requires its case details to be represented where supplied, but their exact graph mapping is not established by the presence of nearby concepts or prose.
+Some assignment information has no dedicated node: age, trying duration, pregnancy-test result, acne and hirsutism as separate details, progesterone, antral follicle count, and some test methods. BMI is covered by the broader `BODY_WEIGHT_CONTEXT` concept, but that node does not define a numeric input schema. The assignment requires its case details to be represented where supplied, but their exact graph mapping is not established by the presence of nearby concepts or prose.
 
 ## 4. Input-to-graph concept mapping
 
@@ -145,6 +145,14 @@ Collection date/time, cycle day, symptom duration, measurement context, assay, s
 ### 6.4 Vocabulary registry versioning
 
 The Clinical Input Model owns recognized input vocabularies through machine-readable field definitions keyed by (`inputKey`, `valuePath`), including the expected value type, vocabulary identifier and recognized values. The corresponding registry and structural schema are versioned independently using Semantic Versioning: MAJOR for incompatible semantic or structural changes, MINOR for backward-compatible additions, and PATCH for backward-compatible corrections that do not change the contract or interpretation. These recognized values do not replace condition-specific qualifying values authored by the graph.
+
+### 6.5 Recorded laboratory classification
+
+The LH, FSH, estradiol, AMH, prolactin and testosterone results accept an object value with the originally reported details and an optional string `classification`: `LOW`, `NORMAL` or `RAISED`. The registry owns this vocabulary (version `1.2.0`).
+
+The classification records how the laboratory or the doctor described the result. The application shall not derive it from a number, a unit, a reference range or free text. A result without a classification stays usable as a record, but a relationship that needs the classification remains `INDETERMINATE`. Any other string is preserved and reported as `UNSUPPORTED`. A classification is not a diagnosis.
+
+A prolactin result maps to `PROLACTIN`. It also maps to `ELEVATED_PROLACTIN` only when it is recorded as `RAISED` (mapping catalog, `targetConditions`), so a normal or unclassified result is never represented as elevated prolactin.
 
 ## 7. Provenance and context
 
@@ -275,16 +283,16 @@ This TASK-015 amendment is accepted by the Project Owner; the base specification
 - `LH`, `FSH`, `ESTRADIOL`, `AMH`, `PROLACTIN`, `TSH`, `TESTOSTERONE` and `GNRH` are `hormone` nodes; their descriptions distinguish reported analytes from signalling concepts and derived findings.
 - The eight `investigation` nodes represent assessment/test concepts. They are not themselves a patient's test result.
 - `CLINICAL_HYPERANDROGENISM`, `BIOCHEMICAL_HYPERANDROGENISM`, `ELEVATED_PROLACTIN` and `OVULATORY_DYSFUNCTION` are distinct finding nodes with descriptions that distinguish them from raw observations or analytes.
-- `E041` includes previous chlamydia and ectopic history as assessment context, but the graph contains no separate node for either history.
+- `CHLAMYDIA_INFECTION_HISTORY` and `ECTOPIC_PREGNANCY_HISTORY` are separate risk-history findings; `E041` also names them as assessment context.
 - Graph conditions `E052` and `E053` refer to fields `dysmenorrhea` and `deep_dyspareunia`; the graph contract does not define how those fields map to input records.
 
 ### Proposals requiring approval or further specification
 
 - A separate application-level input catalog may be necessary because graph node type does not establish doctor-entry eligibility. Its fields, entries and owner remain undecided.
 - Direct entry versus engine derivation for clinical hyperandrogenism, biochemical hyperandrogenism and elevated prolactin remains undecided. For ovulatory dysfunction, the only approved derivation in this scope is the explicitly gated E001 result; direct input mapping remains prohibited.
-- Exact mapping for age, trying duration, acne, hirsutism, pregnancy tests, previous history, progesterone, antral follicle count, and methods/results not represented by dedicated nodes remains undecided.
+- Exact mapping for age, trying duration, acne, hirsutism, pregnancy tests, progesterone, antral follicle count, and methods/results not represented by dedicated nodes remains undecided.
 - Whether a clinician may enter a previously established diagnosis or treatment history, and how that must be distinguished from a generated candidate, remains undecided.
-- Categorical value vocabularies other than the approved menstrual-history classification, reference-range representation, any unit conversion, and required laboratory context remain undecided.
+- Categorical value vocabularies other than the menstrual-history and laboratory-result classifications, reference-range representation, any unit conversion, and required laboratory context remain undecided.
 - Minimum provenance fields, free-text support, conflict presentation, and data retention for unmapped input remain undecided.
 - The assignment refers to a structured vignette file; it was not present in the inspected project tree. Source/availability of the structured input fixtures remains unresolved.
 

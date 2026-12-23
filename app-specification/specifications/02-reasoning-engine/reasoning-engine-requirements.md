@@ -100,10 +100,10 @@ The knowledge graph is the sole source of medical knowledge used by the engine.
 
 The engine shall use the complete graph snapshot identified by `knowledge-graph-contract.md`, including:
 
-- 50 typed nodes;
-- 54 directed edges;
+- 52 typed nodes;
+- 57 directed edges;
 - edge evidence references;
-- conditions on `E001`, `E052`, and `E053`, including E001's explicit condition-outcome and target-derivation declarations;
+- the conditions on 14 edges, including the explicit condition-outcome declarations of `one_of` conditions and the target-derivation declarations of `E001` and `E022`;
 - logical group `LG001`, with its `OR` operator and its edge references.
 
 The graph's node types currently include findings, hormones, investigations, diagnoses, conditions, physiology concepts, and anatomy concepts. The graph's relationship types are:
@@ -398,7 +398,7 @@ The reasoning engine requirements are acceptable when the following scenarios ca
 15. Changing a partner or couple finding updates the relevant engine result context without transferring that finding to the other partner. **RER-005, RER-022**
 16. The engine produces no patient-specific probability or arbitrary ranking score in a run. **RER-019, RER-028**
 17. The engine does not present a candidate or next action as confirmed disease or as replacing the doctor's decision. **RER-020, RER-021, RER-027**
-18. The complete 50-node, 54-edge graph is available to the engine without graph modification or pruning. **RER-007, RER-008**
+18. The complete 52-node, 57-edge graph is available to the engine without graph modification or pruning. **RER-007, RER-008**
 19. A derived-concept result is emitted only when the edge declares `targetDerivation`, TASK-011 eligibility and all contributing input traces permit evaluation, and the edge outcome matches the declared outcome. **RER-033**
 20. E001's derived result preserves the eligible partner, mapping/lookup, original input, information state, `classificationProvenance` and timing; it is not added to the ClinicalInput collection and does not seed traversal or authorize E016. **RER-034**
 
@@ -406,7 +406,7 @@ The reasoning engine requirements are acceptable when the following scenarios ca
 
 | Decision or dependency | Classification | Owner |
 |---|---|---|
-| Graph remains complete and unchanged at version 1.0.0, with 50 nodes and 54 edges. | Resolved by approved project decisions and this specification | This specification; graph contract |
+| The engine uses the complete approved graph, version 2.2.0, with 52 nodes and 57 edges. | Resolved by approved project decisions and this specification | This specification; graph contract |
 | Engine shall be generic and graph-driven, with no hardcoded disease rules or ordinary graph-ID behavior. | Resolved by this specification | This specification |
 | Partner one, partner two, couple attribution, and data-minimization boundaries. | Resolved at the conceptual case level; implementation mapping may depend on future input work | Patient and couple case model; unresolved role vocabulary identified there |
 | Six-state clinical information model. | Approved project safety principle; exact operational edge-state semantics deferred | Clinical input model; `graph-evaluation-semantics.md` |

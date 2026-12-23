@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["policyVersion", "authority", "defaultDisposition", "rules"],
   "properties": {
-    "policyVersion": { "const": "1.0.0" },
+    "policyVersion": { "const": "1.1.0" },
     "authority": { "const": "TASK-012" },
     "defaultDisposition": { "const": "UNRESOLVED" },
     "rules": {

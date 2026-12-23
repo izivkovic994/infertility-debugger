@@ -1,0 +1,842 @@
+{
+  "status": "PROPOSED - NOT APPROVED - NOT LOADED BY THE APPLICATION",
+  "baseGraphVersion": "2.1.0",
+  "proposedGraphVersion": "2.2.0",
+  "nodes": [
+    {
+      "id": "ANTRAL_FOLLICLE_COUNT",
+      "name": "Antral follicle count (AFC)",
+      "type": "finding",
+      "description": "Ultrasound count of antral follicles, kept distinct from AMH, from polycystic ovarian morphology and from any interpretation of ovarian reserve. The number alone carries no classification."
+    },
+    {
+      "id": "CHLAMYDIA_INFECTION_HISTORY",
+      "name": "History of chlamydia infection",
+      "type": "finding",
+      "description": "Reported past chlamydia infection. A risk history only; it does not establish current infection, tubal damage or tubal obstruction."
+    },
+    {
+      "id": "ECTOPIC_PREGNANCY_HISTORY",
+      "name": "History of ectopic pregnancy",
+      "type": "finding",
+      "description": "Reported previous ectopic pregnancy. A risk history only; it does not establish its location, how it was treated, tubal damage or tubal obstruction."
+    },
+    {
+      "id": "UTERINE_CAVITY_DISORDER",
+      "name": "Suspected uterine cavity disorder",
+      "type": "condition",
+      "description": "Provisional concept for a suspected abnormality affecting the uterine cavity. It does not state a lesion subtype, that infertility is caused by it, or that treatment is indicated."
+    },
+    {
+      "id": "UTERINE_CAVITY_ASSESSMENT",
+      "name": "Uterine cavity assessment",
+      "type": "investigation",
+      "description": "Dedicated assessment of the uterine cavity, such as saline infusion sonohysterography, three-dimensional ultrasound or hysteroscopy. Distinct from a general pelvic ultrasound; method choice remains with the doctor."
+    }
+  ],
+  "edges": [
+    {
+      "id": "E055",
+      "source": "AMH",
+      "target": "DIMINISHED_OVARIAN_RESERVE",
+      "type": "supports",
+      "description": "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents one reserve marker as provisional evidence for treatment planning.",
+      "conditions": [
+        {
+          "field": "amh_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF pp. 5–6, printed pp. 1031–1032; Ovarian Reserve",
+          "passage_summary": "AMH is a named biochemical ovarian-reserve test, reported superior to FSH and estradiol as an ovarian age marker. It must be interpreted with age, risk factors and prior treatment, and is a poor predictor of spontaneous pregnancy.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 26, printed p. 26; recommendations 1.18.3–1.18.4",
+          "passage_summary": "AMH may be used as a predictor of ovarian response in assisted conception, but not as a predictor of pregnancy through spontaneous conception.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF pp. 23 and 26–27, printed pp. 23 and 26–27; Ovarian reserve, AMH evidence and justification",
+          "passage_summary": "Cohort evidence treats low AMH as a low-reserve category. With regular cycles, conception over 6 to 12 months was similar across reserve categories, so decreased reserve per se is not regarded as a reason for infertility.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        }
+      ]
+    },
+    {
+      "id": "E056",
+      "source": "ANTRAL_FOLLICLE_COUNT",
+      "target": "DIMINISHED_OVARIAN_RESERVE",
+      "type": "supports",
+      "description": "Raises consideration of diminished ovarian reserve only when the count is recorded as low by the clinician; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a second, separately recorded reserve marker.",
+      "conditions": [
+        {
+          "field": "afc_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 5, printed p. 1031; Ovarian Reserve",
+          "passage_summary": "Follicular-phase antral follicle count by transvaginal ultrasound is a named ovarian-reserve test; all reserve tests are interpreted in the entire clinical picture.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 26, printed p. 26; recommendation 1.18.4",
+          "passage_summary": "AMH or AFC may be used as predictors of ovarian response in assisted conception.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        },
+        {
+          "source_id": "SRC-008",
+          "document": "ESHRE guideline: Endometriosis",
+          "year": 2022,
+          "source_version": "2022 ESHRE guideline",
+          "locator": "PDF p. 100, printed p. 100; surgery before ART, evidence discussion",
+          "passage_summary": "A reduced antral follicle count and a higher FSH dose requirement are described as suggesting a negative impact on ovarian reserve. The context is endometrioma surgery, so this supports only the direction of the marker.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/Guideline/Endometriosis"
+        }
+      ]
+    },
+    {
+      "id": "E057",
+      "source": "CHLAMYDIA_INFECTION_HISTORY",
+      "target": "TUBAL_FACTOR_INFERTILITY",
+      "type": "supports",
+      "description": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result exists.",
+      "conditions": [
+        {
+          "field": "chlamydia_history",
+          "operator": "present"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 34, printed p. 34; tubal-patency justification",
+          "passage_summary": "Past chlamydia infection is listed among histories placing a patient at high risk for tubal occlusion.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 8, printed p. 8; recommendation 9 (GPP)",
+          "passage_summary": "In patients at high risk for tubal abnormality, visual demonstration of tubal patency is necessary.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        }
+      ]
+    },
+    {
+      "id": "E058",
+      "source": "ECTOPIC_PREGNANCY_HISTORY",
+      "target": "TUBAL_FACTOR_INFERTILITY",
+      "type": "supports",
+      "description": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility, and the location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+      "conditions": [
+        {
+          "field": "ectopic_pregnancy_history",
+          "operator": "present"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 46, printed p. 46; Laparoscopy, justification",
+          "passage_summary": "Previous ectopic pregnancy is named among histories that place women at risk for tubo-peritoneal disease.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 28, printed p. 28; recommendations 1.18.13 and 1.18.15",
+          "passage_summary": "Previous ectopic pregnancy is an example of a comorbidity that changes tubal assessment: hysterosalpingography is for women not known to have such comorbidities, and laparoscopy and dye is offered to those thought to have them.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        }
+      ]
+    },
+    {
+      "id": "E059",
+      "source": "UTERINE_STRUCTURAL_FINDING",
+      "target": "UTERINE_CAVITY_DISORDER",
+      "type": "supports",
+      "description": "Raises consideration of a uterine cavity disorder only when the imaging report records that the finding involves the uterine cavity. Not every fibroid qualifies, size alone is not a criterion, and neither infertility causation nor a link to bleeding is asserted. Reasoning contribution: Lets a reported cavity finding be considered without calling it the cause.",
+      "conditions": [
+        {
+          "field": "uterine_cavity_relationship",
+          "operator": "one_of",
+          "value": [
+            "INVOLVES_CAVITY"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 6, printed p. 1032; Uterine Abnormalities",
+          "passage_summary": "Leiomyomas are among uterine pathologies visible on transvaginal ultrasound that may play a role in infertility; submucous myomas are among acquired cavity abnormalities that may impact reproduction. The wording is conditional.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-001",
+          "document": "WHO guideline for the prevention, diagnosis and treatment of infertility: summary of recommendations (2025)",
+          "year": 2025,
+          "source_version": "Summary of recommendations",
+          "locator": "PDF p. 8, printed p. 8; diagnosis of infertility due to uterine cavity disorder",
+          "passage_summary": "Suspected uterine cavity disorder is a recognized assessment context in females with infertility. The recommendations address how to assess it; they do not define it by fibroid type or size.",
+          "status": "VERIFIED",
+          "url": "https://www.who.int/publications/i/item/B09599"
+        }
+      ]
+    },
+    {
+      "id": "E060",
+      "source": "UTERINE_CAVITY_ASSESSMENT",
+      "target": "UTERINE_CAVITY_DISORDER",
+      "type": "assesses",
+      "description": "Assesses the cavity when a cavity disorder is suspected. Methods differ in accuracy, invasiveness and availability; this does not call for repeating a completed ultrasound and does not state that treatment is needed. Reasoning contribution: Separates dedicated cavity assessment from the general pelvic ultrasound.",
+      "evidence": [
+        {
+          "source_id": "SRC-001",
+          "document": "WHO guideline for the prevention, diagnosis and treatment of infertility: summary of recommendations (2025)",
+          "year": 2025,
+          "source_version": "Summary of recommendations",
+          "locator": "PDF p. 8, printed p. 8; diagnosis of infertility due to uterine cavity disorder",
+          "passage_summary": "For suspected uterine cavity disorder, suggests saline infusion sonohysterography rather than 2D ultrasound, 3D ultrasound or HSG; 3D ultrasound may be preferred where already available. Conditional recommendations, low to very low certainty.",
+          "status": "VERIFIED",
+          "url": "https://www.who.int/publications/i/item/B09599"
+        },
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 6, printed p. 1032; Uterine Abnormalities",
+          "passage_summary": "Sonohysterography better defines cavity size and shape and detects submucous myomas; further imaging most often characterizes findings of an initial study; hysteroscopy is the definitive method for intrauterine pathologies.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 28, printed p. 28; recommendation 1.18.16",
+          "passage_summary": "Hysteroscopy is not offered unless a uterine or endometrial abnormality is clinically suspected.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        }
+      ]
+    }
+  ],
+  "logicalGroups": [],
+  "graphNodeMappings": [
+    {
+      "inputKey": "assessment.antral_follicle_count",
+      "meaning": "Reported antral follicle count assessment or result.",
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "ANTRAL_FOLLICLE_COUNT"
+      ],
+      "subjectScope": "PERSON",
+      "restrictions": [
+        "Finding identity only; the number is not classified by the application and is not interchangeable with another reserve result."
+      ]
+    },
+    {
+      "inputKey": "history.chlamydia_treatment",
+      "meaning": "Reported history of chlamydia treatment.",
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "CHLAMYDIA_INFECTION_HISTORY"
+      ],
+      "subjectScope": "PERSON",
+      "restrictions": [
+        "Treatment is taken as a report of past infection; it does not establish obstruction or tubal-factor infertility."
+      ]
+    },
+    {
+      "inputKey": "history.ectopic_pregnancy",
+      "meaning": "Reported history of ectopic pregnancy.",
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "ECTOPIC_PREGNANCY_HISTORY"
+      ],
+      "subjectScope": "PERSON",
+      "restrictions": [
+        "History does not establish obstruction or tubal-factor infertility."
+      ]
+    },
+    {
+      "inputKey": "imaging.uterine_structural_report",
+      "meaning": "Broad reported uterine structural imaging findings.",
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "UTERINE_STRUCTURAL_FINDING"
+      ],
+      "subjectScope": "PERSON",
+      "restrictions": [
+        "Report identity only; it has effect only through a recorded cavity relationship. Do not infer subtype, significance or causation."
+      ]
+    },
+    {
+      "inputKey": "investigation.uterine_cavity_assessment",
+      "meaning": "Identity of a dedicated uterine cavity assessment.",
+      "status": "MAPPED",
+      "graphNodeTargets": [
+        "UTERINE_CAVITY_ASSESSMENT"
+      ],
+      "subjectScope": "PERSON",
+      "restrictions": [
+        "Investigation identity only; not a result, and not satisfied by a general pelvic ultrasound."
+      ]
+    }
+  ],
+  "conditionFieldMappings": [
+    {
+      "edgeId": "E055",
+      "conditionField": "amh_classification",
+      "inputKey": "lab.amh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the AMH result for the reported context."
+    },
+    {
+      "edgeId": "E056",
+      "conditionField": "afc_classification",
+      "inputKey": "assessment.antral_follicle_count",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded classification of the antral follicle count."
+    },
+    {
+      "edgeId": "E057",
+      "conditionField": "chlamydia_history",
+      "inputKey": "history.chlamydia_treatment",
+      "meaning": "The same reported chlamydia history used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E058",
+      "conditionField": "ectopic_pregnancy_history",
+      "inputKey": "history.ectopic_pregnancy",
+      "meaning": "The same reported ectopic pregnancy history used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E059",
+      "conditionField": "uterine_cavity_relationship",
+      "inputKey": "imaging.uterine_structural_report",
+      "valuePath": "/classification",
+      "meaning": "The cavity relationship recorded in the imaging report."
+    }
+  ],
+  "vocabularyFieldDefinitions": [
+    {
+      "inputKey": "lab.amh_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "LOW_NORMAL",
+        "NORMAL",
+        "RAISED",
+        "OTHER_OR_AMBIGUOUS"
+      ]
+    },
+    {
+      "inputKey": "assessment.antral_follicle_count",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "ANTRAL_FOLLICLE_COUNT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "LOW_NORMAL",
+        "NORMAL",
+        "RAISED",
+        "OTHER_OR_AMBIGUOUS"
+      ]
+    },
+    {
+      "inputKey": "imaging.uterine_structural_report",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "UTERINE_CAVITY_RELATIONSHIP_V1",
+      "recognizedValues": [
+        "INVOLVES_CAVITY",
+        "DOES_NOT_INVOLVE_CAVITY",
+        "OTHER_OR_AMBIGUOUS"
+      ]
+    }
+  ],
+  "investigationTargetMappings": [
+    {
+      "edgeId": "E060",
+      "investigationId": "UTERINE_CAVITY_ASSESSMENT",
+      "targetId": "UTERINE_CAVITY_DISORDER",
+      "sourceReferences": [
+        "SRC-001",
+        "SRC-003",
+        "SRC-002"
+      ],
+      "catalogueInclusion": "APPROVED",
+      "discoveryAuthorization": "APPROVED",
+      "subjectApplicabilityAuthorization": "APPROVED",
+      "resultInterpretationAuthorization": "BLOCKED"
+    }
+  ],
+  "relationshipEligibilityPolicyEdges": [
+    {
+      "sourceNodeId": "AMH",
+      "crossPartnerException": false,
+      "clinicalRole": "Patient-evidence",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E055",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents one reserve marker as provisional evidence for treatment planning.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF pp. 5–6, printed pp. 1031–1032; Ovarian Reserve",
+          "passage_summary": "AMH is a named biochemical ovarian-reserve test, reported superior to FSH and estradiol as an ovarian age marker. It must be interpreted with age, risk factors and prior treatment, and is a poor predictor of spontaneous pregnancy.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 26, printed p. 26; recommendations 1.18.3–1.18.4",
+          "passage_summary": "AMH may be used as a predictor of ovarian response in assisted conception, but not as a predictor of pregnancy through spontaneous conception.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF pp. 23 and 26–27, printed pp. 23 and 26–27; Ovarian reserve, AMH evidence and justification",
+          "passage_summary": "Cohort evidence treats low AMH as a low-reserve category. With regular cycles, conception over 6 to 12 months was similar across reserve categories, so decreased reserve per se is not regarded as a reason for infertility.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents one reserve marker as provisional evidence for treatment planning.",
+      "relationshipType": "supports",
+      "targetNodeId": "DIMINISHED_OVARIAN_RESERVE",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [
+        {
+          "field": "amh_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        }
+      ],
+      "evidenceInventoryReferences": [
+        "EV37"
+      ]
+    },
+    {
+      "sourceNodeId": "ANTRAL_FOLLICLE_COUNT",
+      "crossPartnerException": false,
+      "clinicalRole": "Patient-evidence",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E056",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Raises consideration of diminished ovarian reserve only when the count is recorded as low by the clinician; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a second, separately recorded reserve marker.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 5, printed p. 1031; Ovarian Reserve",
+          "passage_summary": "Follicular-phase antral follicle count by transvaginal ultrasound is a named ovarian-reserve test; all reserve tests are interpreted in the entire clinical picture.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 26, printed p. 26; recommendation 1.18.4",
+          "passage_summary": "AMH or AFC may be used as predictors of ovarian response in assisted conception.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        },
+        {
+          "source_id": "SRC-008",
+          "document": "ESHRE guideline: Endometriosis",
+          "year": 2022,
+          "source_version": "2022 ESHRE guideline",
+          "locator": "PDF p. 100, printed p. 100; surgery before ART, evidence discussion",
+          "passage_summary": "A reduced antral follicle count and a higher FSH dose requirement are described as suggesting a negative impact on ovarian reserve. The context is endometrioma surgery, so this supports only the direction of the marker.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/Guideline/Endometriosis"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Raises consideration of diminished ovarian reserve only when the count is recorded as low by the clinician; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a second, separately recorded reserve marker.",
+      "relationshipType": "supports",
+      "targetNodeId": "DIMINISHED_OVARIAN_RESERVE",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [
+        {
+          "field": "afc_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        }
+      ],
+      "evidenceInventoryReferences": [
+        "EV38"
+      ]
+    },
+    {
+      "sourceNodeId": "CHLAMYDIA_INFECTION_HISTORY",
+      "crossPartnerException": false,
+      "clinicalRole": "Patient-evidence",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E057",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result exists.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 34, printed p. 34; tubal-patency justification",
+          "passage_summary": "Past chlamydia infection is listed among histories placing a patient at high risk for tubal occlusion.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 8, printed p. 8; recommendation 9 (GPP)",
+          "passage_summary": "In patients at high risk for tubal abnormality, visual demonstration of tubal patency is necessary.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result exists.",
+      "relationshipType": "supports",
+      "targetNodeId": "TUBAL_FACTOR_INFERTILITY",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [
+        {
+          "field": "chlamydia_history",
+          "operator": "present"
+        }
+      ],
+      "evidenceInventoryReferences": [
+        "EV39"
+      ]
+    },
+    {
+      "sourceNodeId": "ECTOPIC_PREGNANCY_HISTORY",
+      "crossPartnerException": false,
+      "clinicalRole": "Patient-evidence",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E058",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility, and the location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 46, printed p. 46; Laparoscopy, justification",
+          "passage_summary": "Previous ectopic pregnancy is named among histories that place women at risk for tubo-peritoneal disease.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 28, printed p. 28; recommendations 1.18.13 and 1.18.15",
+          "passage_summary": "Previous ectopic pregnancy is an example of a comorbidity that changes tubal assessment: hysterosalpingography is for women not known to have such comorbidities, and laparoscopy and dye is offered to those thought to have them.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Raises consideration of a tubal factor that still requires assessment. Risk history only: it neither establishes tubal damage or obstruction nor identifies the cause of infertility, and the location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+      "relationshipType": "supports",
+      "targetNodeId": "TUBAL_FACTOR_INFERTILITY",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [
+        {
+          "field": "ectopic_pregnancy_history",
+          "operator": "present"
+        }
+      ],
+      "evidenceInventoryReferences": [
+        "EV40"
+      ]
+    },
+    {
+      "sourceNodeId": "UTERINE_STRUCTURAL_FINDING",
+      "crossPartnerException": false,
+      "clinicalRole": "Patient-evidence",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E059",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Raises consideration of a uterine cavity disorder only when the imaging report records that the finding involves the uterine cavity. Not every fibroid qualifies, size alone is not a criterion, and neither infertility causation nor a link to bleeding is asserted. Reasoning contribution: Lets a reported cavity finding be considered without calling it the cause.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 6, printed p. 1032; Uterine Abnormalities",
+          "passage_summary": "Leiomyomas are among uterine pathologies visible on transvaginal ultrasound that may play a role in infertility; submucous myomas are among acquired cavity abnormalities that may impact reproduction. The wording is conditional.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-001",
+          "document": "WHO guideline for the prevention, diagnosis and treatment of infertility: summary of recommendations (2025)",
+          "year": 2025,
+          "source_version": "Summary of recommendations",
+          "locator": "PDF p. 8, printed p. 8; diagnosis of infertility due to uterine cavity disorder",
+          "passage_summary": "Suspected uterine cavity disorder is a recognized assessment context in females with infertility. The recommendations address how to assess it; they do not define it by fibroid type or size.",
+          "status": "VERIFIED",
+          "url": "https://www.who.int/publications/i/item/B09599"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Raises consideration of a uterine cavity disorder only when the imaging report records that the finding involves the uterine cavity. Not every fibroid qualifies, size alone is not a criterion, and neither infertility causation nor a link to bleeding is asserted. Reasoning contribution: Lets a reported cavity finding be considered without calling it the cause.",
+      "relationshipType": "supports",
+      "targetNodeId": "UTERINE_CAVITY_DISORDER",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [
+        {
+          "field": "uterine_cavity_relationship",
+          "operator": "one_of",
+          "value": [
+            "INVOLVES_CAVITY"
+          ]
+        }
+      ],
+      "evidenceInventoryReferences": [
+        "EV41"
+      ]
+    },
+    {
+      "sourceNodeId": "UTERINE_CAVITY_ASSESSMENT",
+      "crossPartnerException": false,
+      "clinicalRole": "Investigation/assessment",
+      "eligibilityDisposition": "ELIGIBLE_PERSON",
+      "readiness": {
+        "summary": "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
+        "patientOutcomeNotImplied": true
+      },
+      "edgeId": "E060",
+      "eligibleAttributionCombinations": [
+        "PARTNER_ONE_TO_PARTNER_ONE",
+        "PARTNER_TWO_TO_PARTNER_TWO"
+      ],
+      "qualification": "Assesses the cavity when a cavity disorder is suspected. Methods differ in accuracy, invasiveness and availability; this does not call for repeating a completed ultrasound and does not state that treatment is needed. Reasoning contribution: Separates dedicated cavity assessment from the general pelvic ultrasound.",
+      "remainingLimitation": "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+      "evidence": [
+        {
+          "source_id": "SRC-001",
+          "document": "WHO guideline for the prevention, diagnosis and treatment of infertility: summary of recommendations (2025)",
+          "year": 2025,
+          "source_version": "Summary of recommendations",
+          "locator": "PDF p. 8, printed p. 8; diagnosis of infertility due to uterine cavity disorder",
+          "passage_summary": "For suspected uterine cavity disorder, suggests saline infusion sonohysterography rather than 2D ultrasound, 3D ultrasound or HSG; 3D ultrasound may be preferred where already available. Conditional recommendations, low to very low certainty.",
+          "status": "VERIFIED",
+          "url": "https://www.who.int/publications/i/item/B09599"
+        },
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 6, printed p. 1032; Uterine Abnormalities",
+          "passage_summary": "Sonohysterography better defines cavity size and shape and detects submucous myomas; further imaging most often characterizes findings of an initial study; hysteroscopy is the definitive method for intrauterine pathologies.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 28, printed p. 28; recommendation 1.18.16",
+          "passage_summary": "Hysteroscopy is not offered unless a uterine or endometrial abnormality is clinically suspected.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        }
+      ],
+      "scope": {
+        "target": "PERSON",
+        "evaluation": "PERSON",
+        "source": "PERSON"
+      },
+      "graphDescription": "Assesses the cavity when a cavity disorder is suspected. Methods differ in accuracy, invasiveness and availability; this does not call for repeating a completed ultrasound and does not state that treatment is needed. Reasoning contribution: Separates dedicated cavity assessment from the general pelvic ultrasound.",
+      "relationshipType": "assesses",
+      "targetNodeId": "UTERINE_CAVITY_DISORDER",
+      "assessmentRationale": "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+      "conditions": [],
+      "evidenceInventoryReferences": [
+        "EV42"
+      ]
+    }
+  ]
+}

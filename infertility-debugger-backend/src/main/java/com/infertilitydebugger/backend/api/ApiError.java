@@ -33,6 +33,7 @@ record ApiError(Code code, String message, List<Entry> errors) {
         DUPLICATE_INPUT_ID("Input identifier is already used in this case."),
         SUBJECT_ATTRIBUTION_MISMATCH("Subject does not match the container of the record."),
         PARTNER_LABEL_ON_COUPLE_INPUT("A partner label cannot be attached to a couple input."),
+        PARTNER_LABEL_ROLE_MISMATCH("The partner label contradicts the fixed role of the partner."),
         CONTRADICTORY_INVESTIGATION_LIFECYCLE("The investigation facts contradict each other."),
         VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE("valueAsRecorded requires a numeric value."),
         VALUE_AS_RECORDED_MISMATCH("valueAsRecorded and value are different quantities.");

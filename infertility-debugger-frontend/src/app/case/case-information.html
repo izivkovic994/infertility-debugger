@@ -1,0 +1,85 @@
+@if (rejected().length) {
+  <section class="failure" role="alert">
+    <h2>The assessment did not accept these entries</h2>
+    <p>Nothing was changed or removed.</p>
+    <ul>
+      @for (item of rejected(); track $index) {
+        <li>
+          @if (item.record; as record) {
+            <strong>{{ definitionName(record) }} ({{ label(record.subject) }}):</strong>
+            {{ item.text }}
+            <button type="button" (click)="correct(record)">Go to this record</button>
+          } @else {
+            <strong>The case as a whole:</strong> {{ item.text }}
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+@for (section of sections(); track section.subject) {
+  <section class="panel subject-section" [attr.aria-label]="section.label">
+    <div class="panel-heading">
+      <h2>{{ section.label }}</h2>
+      <button type="button" (click)="pick(section.subject)">Add information</button>
+    </div>
+    @let open = edit();
+    @if (open && open.subject === section.subject) {
+      @if (open.kind === 'pick') {
+        <div class="editor">
+          <h4>Add information ({{ section.label }})</h4>
+          <app-input-picker
+            [subject]="section.subject"
+            (chosen)="chosen(section.subject, $event)"
+          />
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
+      } @else if (open.kind === 'add') {
+        <app-record-editor
+          [heading]="heading(open)"
+          [definition]="open.definition"
+          [subject]="open.subject"
+          (confirmed)="confirmed($event)"
+          (cancelled)="cancel()"
+        />
+      }
+    }
+    @for (record of section.records; track record.id) {
+      <article class="record">
+        @if (open && open.kind === 'correct' && open.record.id === record.id) {
+          <app-record-editor
+            [heading]="heading(open)"
+            [definition]="open.definition"
+            [subject]="open.subject"
+            [record]="open.record"
+            [rejected]="rejectedMessages(open)"
+            (confirmed)="confirmed($event)"
+            (cancelled)="cancel()"
+          />
+        } @else {
+          <app-record-summary [record]="record" [subject]="section.label" />
+          @if (note(record)) {
+            <p class="hint">{{ note(record) }}</p>
+          }
+          <div class="actions">
+            <button type="button" (click)="correct(record)">Correct</button>
+            <button type="button" (click)="another(record)">Add another</button>
+            <button type="button" (click)="remove(record)">Remove</button>
+          </div>
+        }
+      </article>
+      @if (open && open.kind === 'another' && open.after === record.id) {
+        <app-record-editor
+          [heading]="heading(open)"
+          [definition]="open.definition"
+          [subject]="open.subject"
+          (confirmed)="confirmed($event)"
+          (cancelled)="cancel()"
+        />
+      }
+    } @empty {
+      <p class="hint">No records.</p>
+    }
+  </section>
+}

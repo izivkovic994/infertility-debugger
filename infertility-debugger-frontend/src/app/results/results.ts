@@ -1,0 +1,30 @@
+import { Component, computed, inject, output } from '@angular/core';
+
+import { CaseState } from '../case/case-state';
+import { SUBJECTS, subjectLabel } from '../model/case';
+import { EvidenceList } from './evidence-list';
+import { LimitationList } from './limitation-list';
+import { ResultPart } from './result-part';
+import { ResultView } from './result-view';
+import { SubjectResults } from './subject-results';
+import { M4, M8, PROVISIONAL, STALE } from './wording';
+
+/** Presents a returned assessment by subject (frontend specification, Section 30). */
+@Component({
+  selector: 'app-results',
+  imports: [EvidenceList, LimitationList, ResultPart, SubjectResults],
+  templateUrl: './results.html',
+})
+export class Results {
+  readonly showCase = output<void>();
+  protected readonly state = inject(CaseState);
+  protected readonly text = { M4, M8, PROVISIONAL, STALE };
+  protected readonly subjects = SUBJECTS.map((key) => ({
+    key,
+    heading: key === 'couple' ? 'Couple-level findings' : subjectLabel(key),
+  }));
+  protected readonly view = computed(() => {
+    const result = this.state.result();
+    return result && new ResultView(result);
+  });
+}

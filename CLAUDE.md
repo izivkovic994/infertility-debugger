@@ -20,14 +20,25 @@ Run everything from `infertility-debugger-backend/` (Java 21, Maven wrapper). Th
 .\mvnw.cmd package                                   # build the jar
 ```
 
-- No linter or formatter is configured.
+Frontend, from `infertility-debugger-frontend/`:
+
+```powershell
+npm start                                            # http://localhost:4200 (the only origin the API accepts)
+npm test -- --watch=false                            # all unit tests
+npx ng test --watch=false --include src/app/api/request.spec.ts   # one file
+npm run build
+npm run fixtures                                     # refresh stored API responses; needs the backend on port 8080
+npx prettier --write src                             # formatting
+```
+
+- The backend has no linter or formatter.
 - `Application run failed` errors in the test log are expected: `GraphStartupIntegrationTests` deliberately starts the application with invalid configuration. Trust the Surefire summary.
 
 ## Current state
 
 - `app-specification/tasks.md` holds the status of every task, the open blockers and the boundaries between tasks. Check it before assuming something is missing by accident.
-- The backend reasoning core and the stateless assessment API exist. `infertility-debugger-frontend/` is an empty placeholder.
-- `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The frontend naming mismatch is a recorded open decision, so do not rename the folder or create a duplicate.
+- The backend reasoning core, the stateless assessment API and an Angular 22 prototype in `infertility-debugger-frontend/` exist.
+- `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The Project Owner approved `infertility-debugger-frontend/` for the Angular application, so do not rename the folder or create a duplicate.
 
 ## Architecture
 
@@ -38,7 +49,7 @@ The backend is a generic interpreter. Medical knowledge and the authority to act
 | Artifact | Location | Role |
 |---|---|---|
 | Knowledge graph, schema, source registry | `fertility-knowledge-graph/` (paths set in `application.properties`; `INFERTILITY_DEBUGGER_GRAPH_PATH` overrides the graph path) | Nodes, directed edges, conditions, logical groups, evidence |
-| Relationship eligibility policy | `app-specification/task-011-v1-relationship-eligibility-policy.json` | Per edge: whether, and for which subject, it may be evaluated |
+| Relationship eligibility policy | `app-specification/task-011-v1-relationship-eligibility-policy.json` | Per edge: whether, and for which partner, it may be evaluated |
 | Investigation target mappings | `app-specification/investigation-target-mappings-v1.json` | Which investigations may be suggested for which targets |
 | Clinical input to graph mappings | backend `resources/mappings/` (v2 is loaded; v1 is preserved and used only by tests) | Input concepts to nodes, input fields to edge conditions |
 | Value vocabularies | backend `resources/clinical-inputs/` | Recognized categorical values |
@@ -59,6 +70,10 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 6. **`application`**: `AssessmentService` runs the whole pipeline (logical groups per partner, unresolved targets, discovery), and `ExplanationBuilder` wraps the unchanged results in an `AssessmentExplanation` with limitation codes. The builder never evaluates or changes an outcome.
 7. **`api`**: `POST /api/assessments/evaluate`, the only application operation, defined by `app-specification/specifications/03-backend/rest-api-contract.md`. `AssessmentRequestReader` checks structure and `AssessmentRequestValidator` contradictions, each reporting all its errors together; `AssessmentResponseMapper` only rearranges the explanation.
 
+### Frontend
+
+`case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts` and `model/vignettes.ts` mirror Sections 16 and 26 of the frontend specification. After an approved graph, mapping or API change, refresh the fixtures.
+
 ### API constraints that are easy to break
 
 - The controller takes and returns raw JSON through `ApiJson.MAPPER`, which keeps decimals exact (`5.20`) and rejects duplicate names. It is deliberately not a Spring bean, so do not replace it with data binding or the shared mapper.
@@ -70,6 +85,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 
 - Mapping status, eligibility disposition, processing status and `EvaluationOutcome` (`SATISFIED`, `NOT_SATISFIED`, `INDETERMINATE`, `NOT_EVALUABLE`, `UNSUPPORTED`) are separate dimensions. Do not collapse one into another.
 - Anything without approved semantics fails closed as `UNSUPPORTED` with a reason. This is why unconditioned edges and couple-level aggregation (E045–E049) return `UNSUPPORTED`; it is not an unfinished stub.
+- `PARTNER_ONE` is always the Female partner and `PARTNER_TWO` the Male partner. The policy lists `eligiblePartners` for every edge; for the other partner the edge is `NOT_EVALUABLE` and yields no candidate, group, open question or suggestion (GES-048). Change the policy, never add such a rule in Java.
 - Results retain original input IDs, subject, path and graph evidence. Paths sharing the same inputs are not independent support, and one partner's evidence never satisfies an edge for the other.
 
 Jackson 3 is in use: import from `tools.jackson.*`, and use `asString()` rather than `asText()`.

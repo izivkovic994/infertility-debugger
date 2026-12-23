@@ -139,6 +139,7 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E042",
+                        "partnerEvaluationRule":  { "requiredCoupleInput":  "couple.trying_duration" },
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "SEMEN_ANALYSIS",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -174,7 +175,7 @@
                         "catalogueInclusion":  "APPROVED"
                     }
                 ],
-    "graphVersion":  "2.0.0",
+    "graphVersion":  "2.2.0",
     "artifactId":  "investigation-target-mappings",
-    "version":  "1.0.0"
+    "version":  "1.1.0"
 }

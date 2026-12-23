@@ -1,0 +1,89 @@
+import mappingCatalog from '../../../../infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v2.json';
+import { permitsSubject } from './case';
+import { isInvestigation, INPUTS, MAPPING_CATALOG_VERSION, searchInputs } from './input-catalog';
+import { inputDefinition } from './input-catalog';
+import { VIGNETTES } from './vignettes';
+
+const COUNT = 32;
+
+describe('input catalog', () => {
+  it('matches the backend mapping catalog exactly (CI-2)', () => {
+    const catalog = mappingCatalog as unknown as {
+      catalogVersion: string;
+      graphNodeMappings: { inputKey: string; status: string; subjectScope: string }[];
+    };
+    const expected = catalog.graphNodeMappings
+      .map(({ inputKey, status, subjectScope }) => [inputKey, status === 'MAPPED', subjectScope])
+      .sort();
+    expect(MAPPING_CATALOG_VERSION).toBe(catalog.catalogVersion);
+    expect(INPUTS.map((input) => [input.key, input.mapped, input.scope]).sort()).toEqual(expected);
+    expect(INPUTS).toHaveLength(COUNT);
+  });
+
+  it('finds every input by name and by each search term, always in the same order (CI-1, CI-3)', () => {
+    for (const input of INPUTS) {
+      for (const text of [input.name, ...input.searchTerms])
+        expect(searchInputs(text)).toContain(input);
+    }
+    expect(searchInputs('')).toEqual(INPUTS);
+    expect(searchInputs('no such thing')).toEqual([]);
+  });
+
+  it('offers the restricted answers only where approved (CI-8, CI-18, CI-29)', () => {
+    expect(INPUTS.filter((input) => input.allowsNegative)).toHaveLength(9);
+    expect(INPUTS.filter(isInvestigation)).toHaveLength(8);
+    expect(INPUTS.filter((input) => input.classifiable).map((input) => input.key)).toEqual([
+      'lab.lh_result',
+      'lab.fsh_result',
+      'lab.estradiol_result',
+      'lab.amh_result',
+      'lab.prolactin_result',
+      'lab.testosterone_result',
+    ]);
+  });
+
+  it('assigns every input to its sections, and every vignette record fits (CI-6, FCI-023)', () => {
+    const keys = (section: string) =>
+      INPUTS.filter((input) => input.section === section).map((input) => input.key);
+    expect(keys('FEMALE')).toEqual([
+      'history.menstrual_pattern',
+      'history.ectopic_pregnancy',
+      'symptom.dysmenorrhea',
+      'symptom.deep_dyspareunia',
+      'symptom.hirsutism',
+      'lab.amh_result',
+      'lab.progesterone_result',
+      'test.pregnancy_result',
+      'assessment.antral_follicle_count',
+      'imaging.pcom_report',
+      'imaging.uterine_structural_report',
+      'investigation.ovarian_reserve_assessment',
+      'investigation.ovulation_assessment',
+      'investigation.pelvic_ultrasound',
+      'investigation.tubal_patency_assessment',
+    ]);
+    expect(keys('MALE')).toEqual(['investigation.semen_analysis']);
+    expect(keys('COUPLE')).toEqual(['couple.trying_duration']);
+    expect(keys('EITHER_PERSON')).toEqual([
+      'history.chlamydia_treatment',
+      'symptom.galactorrhea',
+      'symptom.acne',
+      'person.age',
+      'context.body_weight',
+      'context.reported_diet_exercise_training',
+      'lab.lh_result',
+      'lab.fsh_result',
+      'lab.estradiol_result',
+      'lab.prolactin_result',
+      'lab.tsh_result',
+      'lab.testosterone_result',
+      'investigation.androgen_assessment',
+      'investigation.prolactin_measurement',
+      'investigation.thyroid_function_assessment',
+    ]);
+    expect(INPUTS.filter((input) => input.section !== 'ANY')).toHaveLength(32);
+    for (const fact of VIGNETTES.flat()) {
+      expect(permitsSubject(inputDefinition(fact.concept), fact.subject)).toBe(true);
+    }
+  });
+});

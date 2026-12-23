@@ -298,5 +298,17 @@
     "name": "Semen analysis",
     "type": "investigation",
     "description": "Male-factor assessment concept; an untested partner remains unassessed."
+  },
+  {
+    "id": "CHLAMYDIA_INFECTION_HISTORY",
+    "name": "History of chlamydia infection",
+    "type": "finding",
+    "description": "Reported past chlamydia infection. A risk history only; it does not establish current infection, tubal damage or tubal obstruction."
+  },
+  {
+    "id": "ECTOPIC_PREGNANCY_HISTORY",
+    "name": "History of ectopic pregnancy",
+    "type": "finding",
+    "description": "Reported previous ectopic pregnancy. A risk history only; it does not establish its location, how it was treated, tubal damage or tubal obstruction."
   }
 ]

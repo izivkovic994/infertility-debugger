@@ -3,7 +3,7 @@
 **Version:** 0.4.0  
 **Status:** Approved canonical node inventory for serialization  
 **Scope:** Nodes only; no edges, logical groups, or patient records  
-**Approved count:** 50 (maximum: 50)
+**Approved count:** 52 (maximum: 55, D-033)
 
 ## 1. Purpose and status
 
@@ -103,7 +103,14 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `TUBAL_PATENCY_ASSESSMENT` | Tubal patency assessment | `investigation` | Investigation concept covering methods such as those named in the vignettes; method and result remain patient-data details. | V5, V6, V7 | SRC-002, SRC-003 |
 | `SEMEN_ANALYSIS` | Semen analysis | `investigation` | Male-factor assessment concept; an untested partner remains unassessed. | V1, V2, V3, V4, V5, V6, V7 | SRC-004, SRC-005, SRC-006, SRC-002, SRC-003 |
 
-**Total: 50 approved nodes** (4 anatomy, 4 physiology, 8 hormones, 12 findings, 14 conditions/diagnoses, 8 investigations). This is the maximum, not a target. The source column above is not evidence; see the verified passage references below.
+**Total: 52 approved nodes** (4 anatomy, 4 physiology, 8 hormones, 14 findings, 14 conditions/diagnoses, 8 investigations), including the two in Section 3.7. The maximum is 55, not a target. The source column above is not evidence; see the verified passage references below.
+
+### 3.7. Added by D-033 (2 findings)
+
+| Node ID | Canonical name | Type | Definition and purpose | Vignettes | Evidence |
+|---|---|---|---|---|---|
+| `CHLAMYDIA_INFECTION_HISTORY` | History of chlamydia infection | `finding` | Reported past chlamydia infection. A risk history only; it does not establish current infection, tubal damage or tubal obstruction. | V5 | SRC-006 p. 34 |
+| `ECTOPIC_PREGNANCY_HISTORY` | History of ectopic pregnancy | `finding` | Reported previous ectopic pregnancy. A risk history only; it does not establish its location, how it was treated, tubal damage or tubal obstruction. | V5 | SRC-002 p. 28; SRC-006 p. 46 |
 
 ## 4. Node-by-node passage review
 
@@ -111,11 +118,12 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 
 ### 4.1. Reconciliation summary
 
-- **Active approved inventory:** 50 nodes, at the maximum; this is not a quota.
+- **Active approved inventory:** 52 nodes, below the maximum of 55.
 - **Retained and connected:** `OVARY` and `FALLOPIAN_TUBES`.
 - **Removed by decision D-030:** `PREGNANCY_TEST`, `THYROID_GLAND`, and `UTERUS`. Pregnancy status remains a patient-input fact; thyroid dysfunction/assessment and uterine structural findings/pelvic ultrasound retain the relevant reasoning concepts.
 - **Added and passage-verified:** `DYSMENORRHEA`, `DEEP_DYSPAREUNIA`, and the narrowly scoped `HPA_AXIS_ACTIVATION`. The symptoms are distinct findings and are not diagnostic. The HPA concept represents only the SRC-010 relationship in FHA.
-- **Retained as patient inputs, not nodes:** previous chlamydia infection, previous ectopic pregnancy, pregnancy status, hormonal-therapy use, and symptom values. Unknown or unavailable values are not explicit negatives.
+- **Added by D-033:** `CHLAMYDIA_INFECTION_HISTORY` and `ECTOPIC_PREGNANCY_HISTORY`, as separate risk-history findings. The combined `TUBAL_RISK_HISTORY` stays removed.
+- **Retained as patient inputs, not nodes:** pregnancy status, hormonal-therapy use, and symptom values. Unknown or unavailable values are not explicit negatives.
 - Existing node statuses do not verify edges or logical groups. The node-specific source passages and evidence limitations are recorded below.
 
 ### 4.2. Node statuses
@@ -177,7 +185,7 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 |---|---|---|---|
 | `ADRENAL_GLANDS` | REMOVED | NVE-04 | Generic anatomy label removed; the supported differential condition is represented by `CONGENITAL_ADRENAL_HYPERPLASIA`, with testing kept under `ANDROGEN_ASSESSMENT`. |
 | `ACNE` | REMOVED | NVE-12 | Retain acne as a patient-data value under the clinical-feature assessment; a separate node adds no necessary distinction beyond the guideline's acne-in-isolation qualification. |
-| `TUBAL_RISK_HISTORY` | REMOVED | NVE-20, NVE-31 | Keep previous chlamydia infection and ectopic pregnancy as separate patient-input facts. SRC-006 identifies past chlamydia infection among high-risk tubal-occlusion histories; neither history proves obstruction. |
+| `TUBAL_RISK_HISTORY` | REMOVED | NVE-20, NVE-31 | Keep previous chlamydia infection and ectopic pregnancy as separate facts; since D-033 each has its own risk-history node. SRC-006 identifies past chlamydia infection among high-risk tubal-occlusion histories; neither history proves obstruction. |
 | `PREGNANCY_TEST` | REMOVED | NVE-26 | Pregnancy status (positive, negative, unknown, or unavailable) is patient data. Test recommendation is future reasoning-engine behavior; no pregnancy-result node is introduced. |
 | `THYROID_GLAND` | REMOVED | NVE-03 | Thyroid dysfunction, TSH, and thyroid-function assessment already represent the relevant clinical distinctions; the anatomy node adds no independent graph role. |
 | `UTERUS` | REMOVED | NVE-06 | Uterine structural findings and pelvic ultrasound preserve the relevant V6 information without a standalone anatomy node. |
@@ -314,17 +322,17 @@ All six focus areas have source-supported, scope-limited concept coverage. Adren
 
 ## 8. Structural and sufficiency assessment
 
-- **Count:** 50 active approved nodes, at the maximum; it is not a quota.
+- **Count:** 52 active approved nodes; the maximum is 55 and not a quota.
 - **Schema:** All proposed IDs use the schema's uppercase underscore convention. Node types are restricted to `anatomy`, `physiology`, `hormone`, `finding`, `investigation`, `condition`, and `diagnosis`.
 - **Patient details versus graph concepts:** Exact cycle pattern/duration, pregnancy status, previous chlamydia/ectopic histories, hormonal-therapy use, hirsutism, BMI values, weight changes, diet/exercise details, AFC value, tubal test method/result, fibroid location, dysmenorrhea, and deep dyspareunia remain patient-data facts. The two pain concepts additionally have distinct graph finding nodes.
 - **Test suggestion capacity:** Distinct investigation nodes are retained where they address different assessment domains. Individual analytes/results are represented as patient data and/or existing hormone/finding concepts rather than multiplying test nodes.
-- **Edge capacity:** The 50 concepts provide endpoints for the approved 54 evidence-supported relationships. The edge maximum is 54, not a quota; each edge is independently recorded in [edge-inventory.md](./edge-inventory.md).
-- **Node evidence:** All 50 active nodes are `VERIFIED`; removed candidates and their reasons are recorded in Section 4. Exact source passages are listed in the evidence register. Node verification does not verify edges or logical-group rules.
+- **Edge capacity:** The 52 concepts provide endpoints for the approved 57 evidence-supported relationships. The edge maximum is 60, not a quota; each edge is independently recorded in [edge-inventory.md](./edge-inventory.md).
+- **Node evidence:** All 52 active nodes are `VERIFIED`; removed candidates and their reasons are recorded in Section 4. Exact source passages are listed in the evidence register. Node verification does not verify edges or logical-group rules.
 - **PDF review limitations:** The PCOS guideline Table 4 pages used for node definitions (SRC-007 PDF pp. 5–6) and the relevant multi-column passages in SRC-003 (PDF pp. 2, 5–7) and SRC-010 (PDF pp. 8–9) were visually checked against the originals. In SRC-005, PDF pp. 2 and 291 have no extractable text and p. 292 contains only a small image; none is cited here. No outstanding manual layout review is needed for the passages cited in this inventory. Other complex tables or algorithms not cited here must be visually checked before they are used as evidence in a later phase.
 
 ## 9. Serialization status
 
-1. The approved node set contains 50 unique nodes, exactly at the maximum.
+1. The approved node set contains 52 unique nodes, below the maximum of 55.
 2. The source-supported chlamydia/ectopic history is relevant to assessment, not proof of obstruction; minimal field mapping is in [edge-inventory.md](./edge-inventory.md).
 3. Node passage verification is recorded in Section 4; it does not replace edge-level evidence verification.
 4. Serialize the approved IDs, names, types, and definitions without changing their meaning.

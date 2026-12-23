@@ -20,6 +20,7 @@ import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.CycleBoundary;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,8 @@ class AssessmentResponseTests {
     private LogicalGroupEvaluator groupEvaluator;
     @Autowired
     private CandidateAggregator aggregator;
+    @Autowired
+    private RelationshipEligibilityPolicy policy;
 
     @Test
     void contractExampleProducesTheDocumentedResponse() throws IOException {
@@ -82,7 +85,7 @@ class AssessmentResponseTests {
                 menstrual("m", "REGULAR", ONE), lab("t", "2.1")));
 
         assertConsistent(response);
-        assertEquals(List.of("EVALUATED SATISFIED", "EVALUATED INDETERMINATE"),
+        assertEquals(List.of("EVALUATED SATISFIED", "EVALUATED NOT_EVALUABLE"),
                 response.at("/relationships/reached").valueStream()
                         .filter(trace -> trace.get("edgeId").asString().equals("E052"))
                         .map(trace -> trace.get("processingStatus").asString() + " "
@@ -90,6 +93,8 @@ class AssessmentResponseTests {
         assertTrue(response.at("/relationships/reached").valueStream()
                 .anyMatch(trace -> trace.get("processingStatus").asString().equals("RELEVANT_BUT_UNRESOLVED")
                         && trace.get("outcome").asString().equals("UNSUPPORTED")));
+        assertTrue(response.at("/relationships/reached").valueStream()
+                .anyMatch(trace -> trace.get("outcome").asString().equals("INDETERMINATE")));
         assertTrue(response.at("/relationships/notReached/2/edgeIds").valueStream()
                 .anyMatch(edge -> edge.asString().equals("E052")));
     }
@@ -105,11 +110,11 @@ class AssessmentResponseTests {
         assertEquals(explanation.groupTraces().getFirst().group().result().outcome().name(),
                 response.at("/logicalGroups/0/outcome").asString());
         assertEquals(List.of("E014"), texts(response.at("/relationships/reached"), "edgeId"));
-        assertTrue(response.at("/relationships/notReached/1/edgeIds").valueStream()
+        assertTrue(response.at("/relationships/notReached/0/edgeIds").valueStream()
                 .anyMatch(edge -> edge.asString().equals("E015")));
         JsonNode group = response.at("/logicalGroups/0");
         assertEquals("LG001", group.get("groupId").asString());
-        assertEquals("PARTNER_TWO", group.get("subject").asString());
+        assertEquals("PARTNER_ONE", group.get("subject").asString());
         assertEquals("PCOS", group.at("/target/id").asString());
         assertEquals("T1", group.at("/members/0/traceId").asString());
         assertEquals("E015", group.at("/members/1/memberId").asString());
@@ -151,7 +156,7 @@ class AssessmentResponseTests {
     @Test
     void equallySmallCoverageAlternativesAreAllTied() {
         JsonNode response = map(SyntheticAssessments.tiedCoverage(graph, mapping, engine, groupEvaluator,
-                aggregator, builder));
+                aggregator, policy, builder));
 
         assertConsistent(response);
         assertEquals(List.of("[\"PELVIC_ULTRASOUND\"]", "[\"TUBAL_PATENCY_ASSESSMENT\"]"),

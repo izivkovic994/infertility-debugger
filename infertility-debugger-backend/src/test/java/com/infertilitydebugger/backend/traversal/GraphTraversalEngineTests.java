@@ -83,7 +83,7 @@ class GraphTraversalEngineTests {
         assertTrue(result.evaluatedEdges().stream()
                 .anyMatch(edge -> edge.edgeId().equals("E016")
                         && edge.evaluatedSubject() == SubjectAttribution.Subject.PARTNER_ONE));
-        assertSame(EdgeEvaluationResult.ProcessingStatus.RELEVANT_BUT_UNRESOLVED,
+        assertSame(EdgeEvaluationResult.ProcessingStatus.EVALUATED,
                 result.evaluatedEdges().stream()
                         .filter(edge -> edge.edgeId().equals("E016"))
                         .findFirst().orElseThrow().processingStatus());
@@ -104,8 +104,8 @@ class GraphTraversalEngineTests {
         assertEquals("PCOS", e016.graphEdge().target());
         assertNull(e016.graphEdge().targetDerivation());
         assertNull(e016.derivedConceptResult());
-        assertNotSame(EvaluationOutcome.SATISFIED, e016.outcome());
-        assertEquals(EdgeEvaluationResult.ProcessingStatus.RELEVANT_BUT_UNRESOLVED,
+        assertSame(EvaluationOutcome.SATISFIED, e016.outcome());
+        assertEquals(EdgeEvaluationResult.ProcessingStatus.EVALUATED,
                 e016.processingStatus());
         assertFalse(result.workItems().stream()
                 .anyMatch(item -> item.currentNodeId().equals("PCOS")));
@@ -128,15 +128,16 @@ class GraphTraversalEngineTests {
     }
 
     @Test
-    void partnerTwoDerivedResultCannotEnterPartnerOnePaths() {
+    void aFindingThatDoesNotApplyToThePartnerDerivesNothingForAnyone() {
         TraversalResult result = engine.traverse(caseWith(menstrual("m2", "AMENORRHEA",
                 SubjectAttribution.partnerTwo())));
+        assertFalse(result.evaluatedEdges().isEmpty());
         assertTrue(result.evaluatedEdges().stream()
-                .anyMatch(edge -> edge.edgeId().equals("E001")
-                        && edge.evaluatedSubject() == SubjectAttribution.Subject.PARTNER_TWO));
-        assertTrue(result.workItems().stream()
-                .anyMatch(item -> item.subject() == SubjectAttribution.Subject.PARTNER_TWO
-                        && item.currentNodeId().equals("OVULATORY_DYSFUNCTION")));
+                .allMatch(edge -> edge.evaluatedSubject() == SubjectAttribution.Subject.PARTNER_TWO
+                        && edge.outcome() == EvaluationOutcome.NOT_EVALUABLE
+                        && edge.derivedConceptResult() == null));
+        assertFalse(result.workItems().stream()
+                .anyMatch(item -> item.currentNodeId().equals("OVULATORY_DYSFUNCTION")));
         assertFalse(result.workItems().stream()
                 .anyMatch(item -> item.subject() == SubjectAttribution.Subject.PARTNER_ONE));
     }
@@ -212,7 +213,7 @@ class GraphTraversalEngineTests {
                 dysmenorrhea("d2", InformationState.NEGATIVE, SubjectAttribution.partnerTwo())));
 
         List<EdgeEvaluationResult> e052 = results(result, "E052");
-        assertEquals(List.of(EvaluationOutcome.SATISFIED, EvaluationOutcome.NOT_SATISFIED),
+        assertEquals(List.of(EvaluationOutcome.SATISFIED, EvaluationOutcome.NOT_EVALUABLE),
                 e052.stream().map(EdgeEvaluationResult::outcome).toList());
         assertEquals(List.of(List.of("d1"), List.of("d2")), e052.stream()
                 .map(edge -> edge.inputTraces().stream().map(trace -> trace.input().id()).toList()).toList());

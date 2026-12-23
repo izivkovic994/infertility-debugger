@@ -3,6 +3,7 @@ package com.infertilitydebugger.backend.reasoning;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -12,13 +13,14 @@ import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 public final class RelationshipEligibilityPolicy {
     public record EdgePolicy(String edgeId, String sourceNodeId, String targetNodeId,
             String evaluationScope, EdgeEligibilityDisposition disposition,
-            List<String> eligibleAttributionCombinations, String coupleTargetStatus) {
+            Set<Subject> eligiblePartners, List<String> eligibleAttributionCombinations, String coupleTargetStatus) {
         public EdgePolicy {
             Objects.requireNonNull(edgeId);
             Objects.requireNonNull(sourceNodeId);
             Objects.requireNonNull(targetNodeId);
             Objects.requireNonNull(evaluationScope);
             Objects.requireNonNull(disposition);
+            eligiblePartners = Set.copyOf(eligiblePartners);
             eligibleAttributionCombinations = List.copyOf(eligibleAttributionCombinations);
         }
     }
@@ -34,11 +36,22 @@ public final class RelationshipEligibilityPolicy {
         return edges.get(Objects.requireNonNull(edgeId));
     }
 
+    /**
+     * Whether the relationship may concern this subject at all. Only a partner can be excluded; couple
+     * and unresolved subjects are handled by the evaluation scope. An unknown edge concerns nobody.
+     */
+    public boolean appliesTo(String edgeId, Subject subject) {
+        EdgePolicy policy = edges.get(edgeId);
+        if (policy == null) return false;
+        return subject != Subject.PARTNER_ONE && subject != Subject.PARTNER_TWO
+                || policy.eligiblePartners().contains(subject);
+    }
+
     public boolean permits(EdgePolicy policy, Subject subject) {
         if (policy == null || subject == null) return false;
         return switch (policy.disposition()) {
             case ELIGIBLE_PERSON -> policy.evaluationScope().equals("PERSON")
-                    && (subject == Subject.PARTNER_ONE || subject == Subject.PARTNER_TWO);
+                    && policy.eligiblePartners().contains(subject);
             case ELIGIBLE_COUPLE -> policy.evaluationScope().equals("COUPLE") && subject == Subject.COUPLE;
             case STRUCTURAL_ONLY, UNRESOLVED -> false;
         };

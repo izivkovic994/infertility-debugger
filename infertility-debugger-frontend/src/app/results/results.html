@@ -1,0 +1,90 @@
+@if (view(); as result) {
+  @let stale = state.stale();
+  <p class="provisional">
+    <strong>{{ text.PROVISIONAL }}</strong>
+    @if (stale) {
+      <span class="stale">{{ text.STALE }}</span>
+    }
+  </p>
+  @if (!result.hasSupport) {
+    <p>{{ text.M4 }}</p>
+  }
+  <p class="hint">{{ text.M8 }}</p>
+
+  @for (subject of subjects; track subject.key) {
+    <section class="subject-section" [attr.aria-label]="subject.heading">
+      <h2>{{ subject.heading }}</h2>
+      <app-subject-results
+        [view]="result"
+        [subject]="subject.key"
+        [stale]="stale"
+        (showCase)="showCase.emit()"
+      />
+    </section>
+  }
+
+  <section class="subject-section" aria-label="Whole assessment">
+    <h2>Whole assessment</h2>
+    <app-result-part heading="Graph coverage" [stale]="stale">
+      @for (alternative of result.response.coverage.alternatives; track $index) {
+        <div class="record">
+          <p>
+            {{ alternative.tied ? 'Combination, tied with the others listed:' : 'Combination:' }}
+          </p>
+          <ul>
+            @for (line of result.covering(alternative); track line) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+          @if (result.notCovered(alternative); as open) {
+            <p>Open questions it does not cover: {{ open.length ? open.join('; ') : 'none' }}.</p>
+          }
+        </div>
+      }
+      <app-limitation-list [limitations]="result.coverageLimitations" />
+    </app-result-part>
+
+    <app-result-part heading="Limitations and evidence" [stale]="stale">
+      <app-limitation-list [limitations]="result.response.limitations" />
+      <ul class="limitations">
+        <li>
+          This version shows conditions that were not met. It does not provide comprehensive
+          findings against each candidate.
+        </li>
+        <li>This version does not compare numeric laboratory results with reference ranges.</li>
+        <li>
+          A menstrual pattern classified as Regular does not settle whether ovulatory dysfunction is
+          present: the approved rule leaves it undetermined. A progesterone result has no approved
+          graph mapping and is not used.
+        </li>
+      </ul>
+      <details>
+        <summary>All relationships in this result, with their evidence</summary>
+        @for (edge of result.response.graphEdges; track edge.id) {
+          <div class="relationship">
+            <p>
+              <strong>{{ result.relationshipName(edge.id) }}</strong>
+              <span class="ids">{{ edge.id }}</span>
+            </p>
+            <p class="graph-text">{{ edge.description }}</p>
+            <app-evidence-list [evidence]="edge.evidence" />
+          </div>
+        }
+      </details>
+      <details>
+        <summary>Relationships that were not reached</summary>
+        <p class="hint">No recorded information leads to them. This is not missing information.</p>
+        @for (item of result.response.relationships.notReached; track item.subject) {
+          <p>
+            {{ result.subject(item.subject) }}:
+            <span class="ids">{{ item.edgeIds.join(', ') || 'none' }}</span>
+          </p>
+        }
+      </details>
+    </app-result-part>
+  </section>
+} @else {
+  <section class="panel">
+    <p>There is no result for this case yet.</p>
+  </section>
+}

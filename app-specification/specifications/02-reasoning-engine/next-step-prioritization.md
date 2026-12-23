@@ -70,8 +70,20 @@ The application shall not present an investigation solely because:
 - an `assesses` edge exists;
 - a candidate node exists;
 - a finding is missing;
-- an investigation has not been performed;
+- an investigation has not been performed, except under Section 3.0;
 - a candidate is in the graph-supported provisional group.
+
+### 3.0 Partner evaluation rule (approved 2026-12-23)
+
+One approved exception opens a target that no finding made relevant. It is stored on edge E042 in `investigation-target-mappings-v1.json` (version 1.1.0) and applies only when all of these hold:
+
+1. The case contains a semen analysis record attributed to the Male partner (partner two), the only partner E042 applies to (GES-048; amended 2026-12-23, TASK-037).
+2. No record for that partner states that a semen analysis was performed, reported or has a result, or that it does not apply.
+3. The couple's time trying to conceive is recorded, which places the case in an infertility evaluation.
+
+`MALE_FACTOR_INFERTILITY` then becomes an open question for that partner with the basis `PARTNER_EVALUATION`. Section 4 still governs the suggestion: unanswered applicability gives none, and unknown applicability requires clarification. The rule does not make male-factor infertility a candidate and says nothing about its likelihood. It applies to no other investigation.
+
+Source support: SRC-004 PDF p. 2, statements 1 and 2 (concurrent assessment of both partners; one or more semen analyses in the initial evaluation), as cited on E042; also SRC-003 printed p. 1027 and SRC-006 p. 13.
 
 ### 3.1 Relevance classes
 
@@ -384,11 +396,12 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 | NSP-028 | An already performed investigation shall count as coverage only when applicable and its approved result mapping establishes usable information for the target. | Resolved lightweight graph-coverage rule |
 | NSP-029 | Investigation positive or negative result states shall affect a target only through an approved clinical-input mapping and graph-evaluation semantics. | Established; graph-evaluation semantics |
 | NSP-030 | Known not applicable investigations shall remain contextual and shall not be Potentially relevant or Applicability clarification required. | Resolved by this update |
+| NSP-031 | A semen analysis not yet done for the partner named as its provider shall be suggested only under Section 3.0, attributed to that partner, and without implying male-factor infertility. | Project Owner decision, 2026-12-23; SRC-004 through E042 |
 
 ## 12. Acceptance criteria
 
 1. A relevant indeterminate `OVULATION` concept discovers `OVULATION_ASSESSMENT` through reverse lookup from E002 and preserves the original edge direction. **NSP-001, NSP-002**
-2. `SEMEN_ANALYSIS` may be discovered for male-factor evaluation through E042, but not automatically for an unassessed partner without approved subject applicability. **NSP-003, NSP-004, NSP-010**
+2. `SEMEN_ANALYSIS` may be discovered for male-factor evaluation through E042, but for an unassessed partner only under Section 3.0. **NSP-003, NSP-004, NSP-010, NSP-031**
 3. An investigation node without an incoming `assesses` relationship to the relevant unresolved concept is not suggested. **NSP-001, NSP-003**
 4. An unsupported or unmapped `assesses` relationship remains traceable but does not produce a relevant suggestion. **NSP-017**
 5. A missing `OVULATION_ASSESSMENT` result for an indeterminate ovulation concept may be Potentially relevant only when the graph and mapping establish applicability. **NSP-004, NSP-005**
@@ -426,6 +439,7 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 37. Unknown performance with no established result availability retains Unknown performance and unknown/indeterminate availability, not a negative result. **NSP-006, NSP-027**
 38. An unresolved timing or method issue remains separate from applicability; only genuinely unknown applicability becomes Applicability clarification required. **NSP-004, NSP-005, NSP-009**
 39. Graph prose about timing or validity is displayed as context and is never executed as an eligibility or repeat rule. **NSP-018, NSP-009**
+40. With trying duration recorded and a semen analysis record "not performed, applicable" for the Male partner, one suggestion names him, and male-factor infertility is not a candidate. Without the record, with it only under the Female partner, without the trying duration, or with a performed, reported or not applicable semen analysis for that partner, there is none. **NSP-031**
 
 ## 13. Prioritization and sequencing
 

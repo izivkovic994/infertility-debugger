@@ -1,0 +1,275 @@
+@let item = draft();
+@let message = messages();
+<form class="editor" novalidate (submit)="$event.preventDefault(); confirm()">
+  <h4>{{ heading() }}</h4>
+  <p class="hint">{{ definition().description }}</p>
+  @if (other()) {
+    <p class="notice">
+      Do not enter patient names or contact details. This text is kept and shown, but it is not used
+      in the graph-based assessment.
+    </p>
+  } @else if (!definition().mapped) {
+    <p class="hint">
+      This input has no approved graph mapping. It is recorded and submitted in full.
+    </p>
+  }
+  @if (message.record) {
+    <p class="problem" role="alert">{{ message.record }}</p>
+  }
+
+  @if (provider(); as person) {
+    <p class="notice">
+      By confirming this record you state that the {{ person }} provides the specimen.
+    </p>
+  }
+
+  <fieldset>
+    <legend>State</legend>
+    @for (option of states(); track option[0]) {
+      <label class="choice">
+        <input
+          type="radio"
+          name="state"
+          [value]="option[0]"
+          [checked]="item.state === option[0]"
+          (change)="choose('state', option[0])"
+        />
+        {{ option[1] }}
+      </label>
+    }
+    @if (message.state) {
+      <p class="problem" role="alert">{{ message.state }}</p>
+    }
+    @if (
+      investigation() &&
+      item.state === 'NOT_APPLICABLE' &&
+      item.applicability !== 'KNOWN_NOT_APPLICABLE'
+    ) {
+      <p class="hint">This state also needs the answer “Not applicable” to “Does it apply?”.</p>
+    }
+  </fieldset>
+
+  @if (investigation()) {
+    <fieldset>
+      <legend>Investigation</legend>
+      <div class="row">
+        <label class="field">
+          <span>Does it apply?</span>
+          <select name="applicability" (change)="choose('applicability', selected($event))">
+            <option value="" [selected]="!item.applicability">Unanswered</option>
+            @for (option of applicability; track option[0]) {
+              <option [value]="option[0]" [selected]="item.applicability === option[0]">
+                {{ option[1] }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Was it performed?</span>
+          <select name="performance" (change)="choose('performance', selected($event))">
+            <option value="" [selected]="!item.performance">Unanswered</option>
+            @for (option of performance; track option[0]) {
+              <option [value]="option[0]" [selected]="item.performance === option[0]">
+                {{ option[1] }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Is there a report?</span>
+          <select name="availability" (change)="choose('availability', selected($event))">
+            <option value="" [selected]="!item.availability">Unanswered</option>
+            @for (option of availability; track option[0]) {
+              <option [value]="option[0]" [selected]="item.availability === option[0]">
+                {{ option[1] }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (item.availability === 'AVAILABLE' && !item.entry) {
+        <p class="hint">“Report available” also needs the result as reported.</p>
+      }
+      @if (message.investigation) {
+        <p class="problem" role="alert">{{ message.investigation }}</p>
+      }
+    </fieldset>
+  }
+
+  <label class="field">
+    <span>{{ entryLabel() }}</span>
+    @if (definition().entry === 'number') {
+      <input type="text" name="entry" [value]="item.entry" (input)="write('entry', $event)" />
+    } @else {
+      <textarea
+        name="entry"
+        rows="2"
+        [value]="item.entry"
+        (input)="write('entry', $event)"
+      ></textarea>
+    }
+  </label>
+  @if (noResult()) {
+    <p class="hint">No result has been entered. The record can still be confirmed.</p>
+  }
+  @if (message.entry) {
+    <p class="problem" role="alert">{{ message.entry }}</p>
+  }
+
+  @if (definition().entry === 'number') {
+    <div class="row">
+      <label class="field">
+        <span>Unit (optional)</span>
+        <input type="text" name="unit" [value]="item.unit" (input)="write('unit', $event)" />
+      </label>
+    </div>
+    <fieldset>
+      <legend>Reference range as reported (optional)</legend>
+      <div class="row">
+        <label class="field">
+          <span>Lower limit</span>
+          <input
+            type="text"
+            name="rangeLow"
+            [value]="item.rangeLow"
+            (input)="write('rangeLow', $event)"
+          />
+        </label>
+        <label class="field">
+          <span>Upper limit</span>
+          <input
+            type="text"
+            name="rangeHigh"
+            [value]="item.rangeHigh"
+            (input)="write('rangeHigh', $event)"
+          />
+        </label>
+        <label class="field">
+          <span>Unit of the range</span>
+          <input
+            type="text"
+            name="rangeUnit"
+            [value]="item.rangeUnit"
+            (input)="write('rangeUnit', $event)"
+          />
+        </label>
+        <label class="field">
+          <span>Range as text</span>
+          <input
+            type="text"
+            name="rangeText"
+            [value]="item.rangeText"
+            (input)="write('rangeText', $event)"
+          />
+        </label>
+      </div>
+      @if (
+        message.unit ||
+          message.rangeLow ||
+          message.rangeHigh ||
+          message.rangeUnit ||
+          message.rangeText;
+        as text
+      ) {
+        <p class="problem" role="alert">{{ text }}</p>
+      }
+    </fieldset>
+  }
+
+  @if (classes().length) {
+    <fieldset>
+      <legend>
+        {{ definition().classifiable ? 'How was this result described?' : 'Classification' }}
+      </legend>
+      <p class="hint">
+        @if (definition().classifiable) {
+          Choose what the laboratory or clinician reported. The application does not compare the
+          value with the reference range, and this choice is not a diagnosis.
+        } @else {
+          Only you select a classification. The details never set it.
+        }
+      </p>
+      <label class="choice">
+        <input
+          type="radio"
+          name="classification"
+          value=""
+          [checked]="!item.classification"
+          (change)="choose('classification', '')"
+        />
+        Not classified
+      </label>
+      @for (option of classes(); track option[0]) {
+        <label class="choice">
+          <input
+            type="radio"
+            name="classification"
+            [value]="option[0]"
+            [checked]="item.classification === option[0]"
+            (change)="choose('classification', option[0])"
+          />
+          {{ option[1] }}
+        </label>
+      }
+      @if (item.classification) {
+        <label class="field">
+          <span>Origin of the classification, if different</span>
+          <select
+            name="classificationOrigin"
+            (change)="choose('classificationOrigin', selected($event))"
+          >
+            <option value="" [selected]="!item.classificationOrigin">
+              Not recorded separately
+            </option>
+            @for (option of origins; track option[0]) {
+              <option [value]="option[0]" [selected]="item.classificationOrigin === option[0]">
+                {{ option[1] }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      @if (message.classification) {
+        <p class="problem" role="alert">{{ message.classification }}</p>
+      }
+    </fieldset>
+  }
+
+  <div class="row">
+    <label class="field">
+      <span>Origin</span>
+      <select name="origin" (change)="choose('origin', selected($event))">
+        <option value="" [selected]="!item.origin">Choose an origin</option>
+        @for (option of origins; track option[0]) {
+          <option [value]="option[0]" [selected]="item.origin === option[0]">
+            {{ option[1] }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span>Source description (optional)</span>
+      <input
+        type="text"
+        name="sourceDescription"
+        [value]="item.sourceDescription"
+        (input)="write('sourceDescription', $event)"
+      />
+    </label>
+    <label class="field">
+      <span>Method, timing or other context (optional)</span>
+      <input type="text" name="context" [value]="item.context" (input)="write('context', $event)" />
+    </label>
+  </div>
+  @if (message.origin) {
+    <p class="problem" role="alert">{{ message.origin }}</p>
+  }
+
+  <div class="actions">
+    <button type="submit" class="primary">Confirm</button>
+    <button type="button" (click)="cancelled.emit()">Cancel</button>
+    @if (blocked()) {
+      <span class="problem">Not confirmed yet. See the messages above.</span>
+    }
+  </div>
+</form>

@@ -1,0 +1,175 @@
+{
+  "caseId": "vignette-6",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "v6-0",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": 34,
+        "valueAsRecorded": "34"
+      },
+      {
+        "id": "v6-2",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": {
+          "reportedDetails": "Regular 28-day cycles; heavy periods for 2 years",
+          "classification": "REGULAR"
+        }
+      },
+      {
+        "id": "v6-4",
+        "concept": "lab.progesterone_result",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Mid-luteal"
+        },
+        "value": "confirms ovulation"
+      },
+      {
+        "id": "v6-5",
+        "concept": "investigation.tubal_patency_assessment",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Hysterosalpingography"
+        },
+        "value": "tubes open"
+      },
+      {
+        "id": "v6-6",
+        "concept": "imaging.uterine_structural_report",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Transvaginal ultrasound"
+        },
+        "value": "a 3 cm fibroid bulging into the uterine cavity"
+      },
+      {
+        "id": "v6-thyroid_function_assessment",
+        "concept": "investigation.thyroid_function_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v6-prolactin_measurement",
+        "concept": "investigation.prolactin_measurement",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v6-androgen_assessment",
+        "concept": "investigation.androgen_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      },
+      {
+        "id": "v6-ovarian_reserve_assessment",
+        "concept": "investigation.ovarian_reserve_assessment",
+        "state": "UNKNOWN",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "The vignette does not mention this investigation."
+        },
+        "investigationLifecycle": {
+          "applicability": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "resultAvailability": "NO_RESULT_RECORD"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "v6-3",
+        "concept": "investigation.semen_analysis",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "normal"
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "v6-1",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "value": "15 months"
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

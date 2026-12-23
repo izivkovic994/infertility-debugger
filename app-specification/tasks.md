@@ -589,7 +589,7 @@ Acceptance was given on condition that a limited close-out review passed. The re
 
 ### TASK-019 — Specifying consolidated frontend workflows
 
-- **Readiness:** Complete. The TASK-019 contribution was approved by the Project Owner on 2026-12-23. The consolidated specification remains In Review pending TASK-020 and TASK-021.
+- **Readiness:** Complete. The TASK-019 contribution was approved by the Project Owner on 2026-12-23. The consolidated specification was approved with TASK-021 on the same day.
 - **Objective:** Define approved user workflows before implementing user-facing behavior.
 - **Deferred from TASK-017:** Define how the doctor is asked about investigation applicability. The workflow must not fill in applicability or present an unresolved target as a suggestion.
 - **Description:** Specify the doctor workflow, case selection/loading, reassessment, navigation, errors, and provisional/safety messaging using the approved case and API lifecycles. TASK-020 and TASK-021 add input/search and results requirements to this same consolidated specification.
@@ -625,13 +625,13 @@ Acceptance was given on condition that a limited close-out review passed. The re
 
 - The TASK-019 contribution is approved with all 70 requirements (FWF-001 to FWF-091, not numbered consecutively) and 31 acceptance criteria, including FWF-045 and FWF-046.
 - The approval covers this contribution only. It does not approve the consolidated specification or authorize TASK-020, TASK-021 or frontend implementation.
-- Open points are listed in Section 13 of the specification. The TASK-025 identifier wording (Section 14) needs clarification before that task starts, and the frontend directory discrepancy remains a prerequisite for TASK-022.
+- Open points are listed in Section 13 of the specification. The TASK-025 identifier wording was clarified on 2026-12-23. The frontend directory discrepancy remains a prerequisite for TASK-022.
 
 No approved domain model, API contract, mapping or reasoning behavior changes. The requirements and their sources are in the [consolidated frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md).
 
 ### TASK-020 — Specifying clinical search and input
 
-- **Readiness:** Deferred until frontend input implementation approaches and mapping catalog decisions are available.
+- **Readiness:** Complete. The TASK-020 contribution was approved by the Project Owner on 2026-12-23. The consolidated specification was approved with TASK-021 on the same day.
 - **Objective:** Define searchable input and editing behavior using approved concepts only.
 - **Description:** Specify the clinical-input portion of the consolidated frontend interaction specification: approved catalog contents, partner/couple attribution, all information states, value/unit entry, editing, validation, and unsupported/unmapped concept behavior.
 - **Dependencies:** TASK-009, TASK-010 approval, TASK-019.
@@ -646,9 +646,64 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 - **Completion conditions:** Specification and mapping dependencies are approved before implementation.
 - **Complexity:** Medium.
 
+#### TASK-020 decision record
+
+**Project Owner decisions, 2026-12-23**
+
+- **I1:** The specification contains a presentation table for all 32 approved inputs, with doctor-facing names, descriptions and search terms. It stays separate from the input catalog and the knowledge graph, which are not modified for presentation needs.
+- **I2:** One free-text field, "Other information", for information without an approved input. It is reported as `OUT_OF_CONTRACT`, preserved, excluded from graph-based assessment, and carries a warning against entering patient names or contact details.
+- **I3, with clarification:** The doctor-facing choice "Result reported" is submitted as `POSITIVE`. In this context `POSITIVE` means exclusively that an investigation result was explicitly reported. It is never interpreted or displayed as an abnormal result, a positive clinical finding or a clinically significant outcome. The reported result is preserved separately and unchanged. This is a representation convention only: no clinical interpretation, result mapping, graph support or change to backend evaluation.
+- **I4:** Every recorded item has an explicitly selected origin, with nothing preselected or inferred. "Not established" is submitted as `UNRESOLVED`.
+
+**Additional Project Owner requirements, 2026-12-23**
+
+- **A1:** Cycle details do not determine the menstrual classification; the doctor selects it.
+- **A2:** Numbers are recordable without a unit or reference range and are not interpreted.
+- **A3:** Dates without times stay dates; no timestamps are invented.
+- **A4:** Changing a state does not silently erase the value.
+- **A5:** Recording a result does not create an investigation record, or the reverse.
+- **A6:** Input discovery and recommendations do not depend on partner labels, earlier findings or previous results.
+- **A7:** Permitted subject scopes are defined: individual person, couple and specimen provider.
+- **A8:** Correcting, duplicating and removing records is defined.
+- **A9:** Missing, unsupported and unmapped information is handled without inventing clinical meaning.
+- **A10:** All seven vignettes are represented by their stated facts only.
+
+**Final Project Owner decisions, 2026-12-23**
+
+- **C1:** Records the doctor creates start without an origin. Built-in vignette records may carry `UNRESOLVED`, because their source is unknown.
+- **C2:** `NEGATIVE` is offered for exactly nine inputs: eight findings (Reported absent) and the pregnancy test (Negative). The six backend states are unchanged. Contradictory states and values are handled by explicit validation, never by erasing a value, and missing answers the API needs are communicated.
+- **C3:** Pregnancy test result and polycystic ovarian morphology are intentional exceptions to "Result reported".
+- **C4:** Duplication in A8 means Add another, which creates an empty independent record. V1 does not copy records.
+- **C5:** The age in vignette 1 is recorded as 29.
+- **C6:** "Information reported" is approved for non-investigation information. Its difference from the Clinical Input Model is recorded as a V1 representation limitation; the model is unchanged.
+- **C7:** FCI-003, FCI-005, FCI-022, FCI-037, FCI-064, FCI-071 and FCI-092 are included. FCI-064 is a V1 limitation. Backend validation constraints are preserved.
+- **C8:** The field name `reportedDetails` is approved.
+- **C9:** The vignette representation choices in Section 26.1 are approved.
+- **C10:** The names, descriptions and search terms are approved, with the state labels as corrected by C2.
+
+**Unresolved matters kept open**
+
+
+- The Clinical Input Model, the REST API contract example and Next-Step Prioritization Section 4.4 do not agree on the meaning of `POSITIVE` for a reported result. Decision I3 does not resolve this. The conflict is recorded in Section 19.4 of the [consolidated frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md) and must be resolved before any investigation result mapping is approved.
+- Previously established diagnoses and treatments have no approved input concept.
+
+**Verification, 2026-12-23**
+
+- The 32 input keys, scopes and mapping flags match the approved mapping catalog, version 2.0.0. `NEGATIVE` is offered for exactly the nine approved inputs.
+- The 62 vignette records match the assignment text, with no stated fact missing. The unmodified backend accepted all seven cases for either partner association and returned every state and value unchanged.
+- The unmodified backend confirmed rules L4 and L8 as described in FCI-039.
+- All 60 requirements have a source and an acceptance criterion. The approved TASK-019 requirements are unchanged.
+- Specification work only: no build or automated test was run, and no code, API, graph or catalog was changed.
+
+#### TASK-020 amendment: laboratory classification
+
+Approved by the Project Owner on 2026-12-23. A doctor can record the LH, FSH, estradiol, AMH, prolactin and testosterone results as Low, Normal or Raised. The reported result is kept separately, and nothing is derived from a number or range. TASK-020 stays Complete.
+
+Coordinated changes: Sections 16, 20.1, 26, 27 and 28.1 of the frontend specification; Clinical Input Model Section 6.5; REST API Contract Section 5.6; vocabulary registry 1.2.0; graph conditions of E011 and E013; and the mapping catalog, which represents a prolactin result as elevated only when it is recorded as raised.
+
 ### TASK-021 — Specifying assessment results interface
 
-- **Readiness:** Deferred until result semantics and frontend implementation approach are ready.
+- **Readiness:** Complete. Approved by the Project Owner on 2026-12-23, including every requirement, message, label and acceptance criterion in Section 41.2.
 - **Objective:** Define how the complete assessment and its limitations are presented.
 - **Description:** Specify the assessment-results portion of the consolidated frontend interaction specification: provisional candidate groups, contextual categories, investigations, coverage, paths, evidence, missing information, uncertainty, and evidence-incomplete/out-of-depth states.
 - **Dependencies:** TASK-016, TASK-017, TASK-019.
@@ -663,18 +718,34 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 - **Completion conditions:** Specification is approved before results-interface implementation.
 - **Complexity:** Medium.
 
+#### TASK-021 drafting record
+
+**Project Owner directions, 2026-12-23**
+
+- **B1:** The absence of a suggestion is not presented as proof that no investigation is needed.
+- **B2:** Provisional findings, unresolved information, missing information and available investigation suggestions are distinguished.
+- **B3:** No clinical interpretations, ranking scores or investigation recommendations are invented.
+
+The contribution is in Sections 29–41 of the [consolidated frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md). The decided wording is in its Section 41.2.
+
+**Project Owner approval, 2026-12-23**
+
+- Section 41.2 and criteria RS-1 to RS-32 are approved.
+- Two limitations are accepted for V1 and stay visible in Section 41.1: no comprehensive structured findings against every candidate, and no comparison of numeric results with reference ranges.
+- Added safeguard: Unexplained infertility stays contextual and explicitly unresolved (FAR-049).
+
 > **Frontend-scope reconciliation recorded:** On 2026-12-21, the user approved consolidating the previously planned workflow, search/input, and results specifications into `frontend-workflows-input-and-results.md`. `implementation-plan.md` §16.4, the Draft index, and cross-references in approved domain/reasoning specifications reflect this choice. TASK-019–TASK-021 remain separate documentation work items for sections of that one specification; task statuses and implementation authorization are unchanged.
 
 ### TASK-022 — Initializing Angular in the existing frontend
 
-- **Readiness:** Blocked until the frontend-root discrepancy is resolved and the selected path is approved.
+- **Readiness:** Complete, 2026-12-23. Authorized by the Project Owner on that date, together with the first working prototype described below.
 - **Objective:** Create the Angular application only in the owner-approved existing frontend directory.
 - **Description:** Initialize the approved Angular 22 application in the owner-approved existing frontend directory, retain repository folder boundaries, and establish documented package scripts and baseline unit/build commands. Do not create a duplicate frontend directory or rename an existing folder to resolve the current plan/repository mismatch without approval.
-- **Dependencies:** TASK-017, TASK-019–TASK-021, approval of frontend scaffold/tooling details, and explicit resolution of the directory mismatch between the approved plan's `frontend/` and the repository's existing `infertility-debugger-frontend/`.
+- **Dependencies:** TASK-017, TASK-019–TASK-021. The scaffold, tooling and directory were approved on 2026-12-23.
 - **Specification references:** [Constitution](constitution.md); approved API contract.
 - **Implementation-plan references:** Sections 2, 8, 12, and 17.
 - **Components:** Frontend scaffold.
-- **Affected/expected files:** The owner-approved frontend directory, currently unresolved: the approved plan names `frontend/`, while the repository contains `infertility-debugger-frontend/.gitkeep`. Generated Angular configuration and tests belong only in the approved location; no duplicate directory.
+- **Affected/expected files:** Generated Angular configuration and tests in `infertility-debugger-frontend/` only.
 - **Expected outcome:** Buildable Angular 22 scaffold with repeatable test/build commands.
 - **Acceptance criteria:** The scaffold is created only in the explicitly approved directory; no existing folder is renamed and no duplicate frontend is created; no application UX or clinical behavior is implemented prematurely.
 - **Tests and verification commands:** From the approved frontend directory, run the scaffold's documented `npm test` and `npm run build`; both must pass.
@@ -682,12 +753,29 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 - **Completion conditions:** Baseline Angular tests/build pass and commands are documented.
 - **Complexity:** Medium.
 
+#### TASK-022 readiness record (2026-12-23)
+
+Nothing was created or installed. Checked: `infertility-debugger-frontend/` contains only `.gitkeep`. The local Node 24.18.0 and npm 11.16.0 meet the published requirement of Angular CLI 22.3.2 (Node 24.15 or later in the 24 line).
+
+**Project Owner decisions, 2026-12-23**
+
+- **Directory:** the existing `infertility-debugger-frontend/`. No differently named directory is created.
+- **Tooling:** Angular 22 with npm, and no additional libraries for now.
+- **First prototype (TASK-022 to TASK-024):** create a patient and couple case, enter the approved clinical information, record laboratory classifications, submit to the existing API, and show provisional findings, evidence, missing information and investigation suggestions.
+- **Not in V1:** authentication, a database, case history, persistence, or unnecessary infrastructure.
+
+#### TASK-022 completion evidence (2026-12-23)
+
+- Angular 22.3 was generated in the existing `infertility-debugger-frontend/`. No other folder was created or renamed. The generated test and `npm run build` passed before any feature was added.
+- `@angular/router` and `@angular/forms` were removed as unused. No library was added.
+- Commands and local start are documented in `infertility-debugger-frontend/README.md`.
+
 ### TASK-023 — Implementing case and clinical-input workflows
 
-- **Readiness:** Deferred.
+- **Readiness:** Complete on 2026-12-24. The acceptance criteria are met with the evidence in the verification record below, under the Project Owner's final authorization of the same date.
 - **Objective:** Implement approved case setup, subject-attributed input, search, and editing workflows.
 - **Description:** Build the UI only from TASK-019 and TASK-020 requirements and the approved mapping/catalog. Preserve complete case state and submit updates without local medical reasoning.
-- **Dependencies:** TASK-009, TASK-010, TASK-019, TASK-020, TASK-022.
+- **Dependencies:** TASK-009, TASK-010, TASK-019, TASK-020, TASK-022, TASK-037.
 - **Specification references:** Approved consolidated frontend workflow/input/results specification.
 - **Implementation-plan references:** Sections 8 and 17.
 - **Components:** Angular case, partner/couple, search, and input workflows.
@@ -701,16 +789,16 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 
 ### TASK-024 — Implementing assessment results interface
 
-- **Readiness:** Deferred.
+- **Readiness:** Complete on 2026-12-24. The acceptance criteria are met with the evidence in the verification record below, under the Project Owner's final authorization of the same date.
 - **Objective:** Render the complete assessment in accordance with approved safety and results requirements.
-- **Description:** Display candidates, investigation suggestions, coverage, explanations, graph/evidence traceability, uncertainty, and limitations from the API response without recomputing clinical conclusions. For review sources, show the edge/source IDs, bibliographic metadata, evidence locator, and recorded external URL; support opening the URL and report access failures without losing citation details.
-- **Dependencies:** TASK-018, TASK-021, TASK-022.
+- **Description:** Display candidates, investigation suggestions, coverage, explanations, graph/evidence traceability, uncertainty, and limitations from the API response without recomputing clinical conclusions. For review sources, show the edge/source IDs, bibliographic metadata, evidence locator, and recorded external URL; support opening the URL without losing citation details. In V1 a source that cannot be reached fails in its own browser tab; the application does not monitor access (Project Owner, 2026-12-23).
+- **Dependencies:** TASK-018, TASK-021, TASK-022, TASK-037.
 - **Specification references:** Approved consolidated frontend workflow/input/results specification.
 - **Implementation-plan references:** Sections 8–9 and 17.
 - **Components:** Angular assessment/results interface.
 - **Affected/expected files:** Angular results, evidence, investigations, coverage, and component tests under the frontend directory approved in TASK-022.
 - **Expected outcome:** Complete, traceable assessment presentation.
-- **Acceptance criteria:** Provisional language and limitation states are visible; no client-side duplicate medical reasoning or fabricated evidence is used. For the three selected review edges, source links open the recorded external URL; failures remain visible with citation metadata preserved. A local PDF fallback is allowed only after availability and rights are confirmed; PDFs are not bundled by implication.
+- **Acceptance criteria:** Provisional language and limitation states are visible; no client-side duplicate medical reasoning or fabricated evidence is used. For the three selected review edges (E052, E055 and E056), source links open the recorded external URL; the citation stays visible if the source cannot be accessed. A local PDF fallback is allowed only after availability and rights are confirmed; PDFs are not bundled by implication.
 - **Tests and verification commands:** Run frontend component tests and `npm run build` from the directory approved in TASK-022.
 - **Out of scope:** Changing API or reasoning semantics and implementing report formats.
 - **Completion conditions:** UI tests cover approved result states and build passes.
@@ -720,10 +808,10 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 
 ### TASK-025 — Integrating frontend with stateless assessment API
 
-- **Readiness:** Blocked until API and frontend specifications are approved.
+- **Readiness:** Complete on 2026-12-24. The acceptance criteria are met with the evidence in the verification record below, under the Project Owner's final authorization of the same date.
 - **Objective:** Connect the complete current case to backend evaluation and retain the returned assessment in Angular state.
-- **Description:** Submit the complete subject-attributed case, retain the full response, and reassess by resubmitting the updated case. Do not add browser/backend IDs or server-side retrieval assumptions.
-- **Dependencies:** TASK-018, TASK-023, TASK-024.
+- **Description:** Submit the complete subject-attributed case, retain the full response, and reassess by resubmitting the updated case. Send the `caseId` and record identifiers the API contract requires (FWF-014), and add no other identifiers or server-side retrieval assumptions.
+- **Dependencies:** TASK-018, TASK-023, TASK-024, TASK-037.
 - **Specification references:** Approved REST API contract and consolidated frontend interaction specification.
 - **Implementation-plan references:** Sections 4, 8–10, and 17.
 - **Components:** Angular API service and end-to-end assessment flow.
@@ -734,6 +822,43 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 - **Out of scope:** Persistent history, accounts, databases, and unapproved report/export behavior.
 - **Completion conditions:** Contract-driven integration tests and local smoke test pass.
 - **Complexity:** Large.
+
+#### Project Owner directive on partner representation, TASK-023 to TASK-025 (2026-12-23)
+
+- **P1:** The subjects of a case are fixed as Female partner, Male partner and Couple. The partner-identification step, the label choices, Correct labels and "Person not established" are removed.
+- **P2:** Inputs are separated by section (frontend specification, Section 18). The section determines the subject.
+- **P3:** Results and suggestions are shown under the subject the backend returned.
+- **P4:** This change is frontend only. The later backend change is TASK-037. Female partner is always `PARTNER_ONE` and Male partner always `PARTNER_TWO`.
+- **P5:** Unexplained infertility comes after all other candidates, and its safeguard no longer depends on the returned group or marker (FAR-049).
+- **P6:** The review edges are E052, E055 and E056. Opening their sources is not verified until the Project Owner has done it.
+- **Regular menstrual pattern:** the approved rule stays, and no progesterone mapping is added.
+
+The definitions in this file are authoritative: TASK-023 is case and clinical input, TASK-024 is the results interface, and TASK-025 is the API integration.
+
+#### Verification record, TASK-023 to TASK-025 (2026-12-23)
+
+- **Unit tests:** cover the case state, request, input sections, entry and results against real backend responses of the seven vignettes and 14 further cases (`src/testing/scenarios.ts`).
+- **Unchanged requests:** after the change, the backend returned byte-identical responses for every earlier scenario that still exists.
+- **Browser check:** headless Chrome against the running backend. An empty case and all seven vignettes opened directly with three sections and were assessed. Records, suggestions and requests kept their subject. A stopped backend left the case intact. The script is not part of the repository.
+- **Corrected on the way:** a candidate supported through a logical group now names the satisfied relationships and records of that group (FAR-015, FAR-020).
+- **Replaced tests:** the tests of label choices, label correction, label suffixes and exchanged internal identifiers were removed with that behavior.
+- **Missing information:** the backend does not mark a record with the state Not applicable as `INFORMATION_NOT_ESTABLISHED`. The frontend lists it by its recorded state, as RS-24 requires.
+
+**Project Owner decisions of 2026-12-23 on the open points**
+
+- Conditions of one partner must not be returned for the other: TASK-037, on which TASK-023 to TASK-025 now depend.
+- The input placements are confirmed. Excess hair growth moves to the Female partner. Androgen assessment stays under both, because its catalog definition is general.
+- The user-facing texts of the review package and of the partner representation are approved.
+
+**Final Project Owner authorization of 2026-12-24**
+
+- E003, E007, E008, E018, E021, E022, E032, E034 and E054 stay limited to the Female partner in this version, because their cited sources discuss women. This does not say that men cannot have these conditions.
+- The text "Recorded. The approved graph relationships of this input do not apply to this partner, so not used." is approved.
+
+**Follow-up items, which do not block these tasks**
+
+- **Owner review of sources:** the Project Owner opens and reviews the sources of E052, E055 and E056. The application shows their titles and links; the pages and their contents are not verified.
+- **Later task:** revisit the nine relationships above when evidence that covers men is available.
 
 ### TASK-026 — Specifying report content and layout
 
@@ -908,6 +1033,36 @@ No approved domain model, API contract, mapping or reasoning behavior changes. T
 - **Completion conditions:** Controlled artifacts are approved, separate implementation authorization is granted, all focused acceptance tests pass, and no TASK-012 work or authority is added.
 - **Complexity:** Large.
 
+### TASK-036 — Completing the reasoning for the seven vignettes
+
+- **Readiness:** Complete. Implemented under the Project Owner authorizations of 2026-12-23, including the later decisions on laboratory classification, the prolactin mapping and the semen analysis rule.
+- **Objective:** Produce seven complete, traceable assessment reports from the one generic reasoning engine.
+- **Record:** Results and remaining limitations are in [Vignette assessments](vignette-assessments/README.md). Every graph and mapping change, with its evidence and authority, is in the [graph change review](vignette-assessments/graph-change-review.md). The graph decisions are D-032 (retained in part) and D-033.
+- **Versions:** Graph 2.2.0 (52 nodes, 57 edges, 76 evidence records), mapping catalog 2.2.0, vocabulary registry 1.2.0, propagation policy 1.1.0 and investigation links 1.1.0. The graph schema stays at 2.0.0.
+- **Approved documents updated:** Only versions, counts, mappings and condition lists were brought in line: Knowledge Graph Contract, Clinical Input Model (with the new Section 6.5), Graph Evaluation Semantics, Reasoning Engine Requirements, Project Requirements, Graph Loading and Validation, REST API Contract (one count), Implementation Plan, TASK-011 policy, and Section 16 of the frontend specification.
+- **Constitution:** Article II now says 57 edges, by Project Owner authorization. Next-Step Prioritization gained Section 3.0 and NSP-031.
+
+### TASK-037 — Enforcing partner eligibility of relationships in the backend
+
+- **Readiness:** Complete on 2026-12-24. Implemented under the Project Owner authorization of 2026-12-23; the nine relationships limited by their evidence were approved on 2026-12-24.
+- **Objective:** Ensure that conditions and investigations of one partner are never evaluated or returned for the other, also for direct API requests.
+- **Dependencies:** TASK-011 (policy), TASK-012 (traversal), TASK-013 and TASK-014 (groups and candidates), TASK-015 (investigations), TASK-018 (API) and TASK-036 (graph 2.2.0). TASK-023 to TASK-025 depend on this task.
+- **Specification references:** PCC-005; GES-048 to GES-050; DR-037; NSP-031; API-014 and API-061; [relationship eligibility policy](task-011-v1-relationship-eligibility-policy.md) 1.1.0; frontend specification Section 18 and RS-36.
+- **Implementation:** The policy states the eligible partners of each of the 57 relationships, with the basis. The evaluator returns `NOT_EVALUABLE` for the other partner. Traversal therefore derives nothing, and candidates, logical groups, open questions and suggestions skip such relationships. The Java code names no condition or input.
+- **Contract change:** The request format is unchanged. `PARTNER_ONE` and `PARTNER_TWO` have fixed roles, and a `reportedPartnerLabel` that contradicts them is rejected with the new code `PARTNER_LABEL_ROLE_MISMATCH`.
+- **Out of scope:** Graph, graph schema, source pack, input mappings, new medical relationships.
+- **Acceptance criteria:**
+  1. No condition of the Female partner is a candidate, open question or suggestion for the Male partner, whatever is recorded for him.
+  2. Male-factor infertility and semen analysis are never a candidate, open question or suggestion for the Female partner.
+  3. Correctly attributed findings of both partners give the same results as before; the seven vignette responses are unchanged.
+  4. Shared findings stay available to both partners and lead only to eligible relationships.
+  5. Unexplained infertility stays an unresolved couple-level candidate.
+  6. A record under the wrong partner is kept, is never negative evidence, and does not change the other partner's result.
+  7. The policy does not load when its partner rules contradict each other or the case model.
+- **Verification:** `PartnerEligibilityTests`, `VignetteAssessmentTests` (vignettes with exchanged partners sent to the API), `AssessmentRequestValidationTests` and the complete backend suite.
+- **Replaced expectations:** Tests that expected symmetric partners now expect the approved roles, for example a semen analysis suggestion for either partner.
+- **Complexity:** Medium.
+
 ## Unresolved dependencies and decisions
 
 The following are explicit blockers and do not block Milestone 1's baseline, graph-model, path-loading, or snapshot work:
@@ -923,7 +1078,7 @@ The following are explicit blockers and do not block Milestone 1's baseline, gra
 - **Structured vignette fixture:** The original structured file is unavailable in the repository. The limited alternative using assignment HTML and `vignettes.md` was approved; it does not provide missing numeric laboratory data or full quantitative validation.
 - **PDF distribution rights:** URL-first source opening is approved. Rights approval remains required before local PDF fallback where rights are uncertain or any PDF bundling/distribution.
 - **Security/privacy specification:** The Draft index lists a planned standalone document, while the implementation plan defines baseline privacy constraints. The Project Owner decided on 2026-12-23 to bound those requirements within the API contract (TASK-031). That contract is approved, and TASK-031 is complete.
-- **Frontend root:** The approved implementation plan names `frontend/`, but the current repository contains `infertility-debugger-frontend/.gitkeep`. Resolve this mismatch by explicit owner approval/change control before TASK-022 or any downstream frontend task; do not rename the folder or create a duplicate.
+- **Frontend root:** Resolved on 2026-12-23. The Project Owner approved the existing `infertility-debugger-frontend/`, and the implementation plan now names it.
 - **Quality specifications:** The index still lists separate testing/verification, vignette-validation, and consolidated-acceptance specifications. TASK-032–TASK-034 make these prerequisites explicit; TASK-029/TASK-030 remain blocked until the relevant specifications are approved.
 - **Specification index governance:** The existing Draft index is temporarily retained under user instruction. Its conflict with the no-permanent-index rule in `AGENTS.md` and existing plan/task references still requires a transition plan; do not create a replacement index or promote the current one.
 

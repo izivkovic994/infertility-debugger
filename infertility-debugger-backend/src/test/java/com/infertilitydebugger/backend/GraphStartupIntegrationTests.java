@@ -40,8 +40,8 @@ class GraphStartupIntegrationTests {
     void startsWithValidatedAuthoritativeGraphAndPublishesGraphBean() {
         try (ConfigurableApplicationContext context = start()) {
             KnowledgeGraph graph = context.getBean(KnowledgeGraph.class);
-            assertEquals(50, graph.nodes().size());
-            assertEquals(54, graph.edges().size());
+            assertEquals(52, graph.nodes().size());
+            assertEquals(57, graph.edges().size());
             assertEquals(1, graph.logicalGroups().size());
         }
     }

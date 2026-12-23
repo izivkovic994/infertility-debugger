@@ -47,6 +47,12 @@ final class AssessmentRequestValidator {
                         input.id()));
             }
             if (input.attribution().reportedPartnerLabel() != null
+                    && (expected == Subject.PARTNER_ONE || expected == Subject.PARTNER_TWO)
+                    && input.attribution().reportedPartnerLabel().label().subject() != expected) {
+                errors.add(Entry.of(EntryCode.PARTNER_LABEL_ROLE_MISMATCH,
+                        path + "/attribution/reportedPartnerLabel/label", input.id()));
+            }
+            if (input.attribution().reportedPartnerLabel() != null
                     && (expected == Subject.COUPLE || input.attribution().subject() == Subject.COUPLE)) {
                 errors.add(Entry.of(EntryCode.PARTNER_LABEL_ON_COUPLE_INPUT,
                         path + "/attribution/reportedPartnerLabel", input.id()));

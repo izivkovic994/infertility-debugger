@@ -68,7 +68,7 @@ public final class TraversalPropagationPolicyLoader {
         }
 
         try {
-            if (!"1.0.0".equals(document.path("policyVersion").asString())
+            if (!"1.1.0".equals(document.path("policyVersion").asString())
                     || !"TASK-012".equals(document.path("authority").asString())
                     || !"UNRESOLVED".equals(document.path("defaultDisposition").asString())) {
                 throw new TraversalPolicyException(

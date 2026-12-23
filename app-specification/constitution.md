@@ -14,7 +14,7 @@ This Constitution establishes mandatory principles for the Infertility Debugger 
 
 1. `fertility-knowledge-graph/fertility-knowledge-graph.json` is the authoritative and sole source of medical knowledge used by the reasoning engine.
 2. The complete approved graph shall be used. No node or edge may be pruned or changed without explicit user approval.
-3. The project intentionally accepts the complete graph, including its 54 edges, as an approved deviation from the assignment’s numerical maximum of 50 edges. The graph shall not be reduced to meet that limit.
+3. The project intentionally accepts the complete graph, including its 57 edges, as an approved deviation from the assignment’s numerical maximum of 50 edges. The graph shall not be reduced to meet that limit.
 4. The reasoning engine shall interpret graph knowledge using generic application logic. Application code shall not invent, independently introduce, or hardcode disease-specific medical rules absent from the graph.
 5. Clinical conclusions and recommendations shall remain traceable to the graph relationships and their evidence. Application logic shall not silently change the meaning or scope of graph knowledge.
 

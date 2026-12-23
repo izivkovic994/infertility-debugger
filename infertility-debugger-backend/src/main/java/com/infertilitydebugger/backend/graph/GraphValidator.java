@@ -21,12 +21,13 @@ import tools.jackson.databind.node.ArrayNode;
 /** Validates graph JSON against the local approved schema and graph-reference contract. */
 public final class GraphValidator {
 
-    private static final String EXPECTED_VERSION = "2.0.0";
+    private static final String EXPECTED_VERSION = "2.2.0";
+    private static final String EXPECTED_SCHEMA_VERSION = "2.0.0";
     private static final String EXPECTED_DIALECT = "https://json-schema.org/draft/2020-12/schema";
-    private static final int EXPECTED_NODES = 50;
-    private static final int EXPECTED_EDGES = 54;
+    private static final int EXPECTED_NODES = 52;
+    private static final int EXPECTED_EDGES = 57;
     private static final int EXPECTED_GROUPS = 1;
-    private static final int EXPECTED_EVIDENCE = 69;
+    private static final int EXPECTED_EVIDENCE = 76;
 
     private final ObjectMapper mapper;
     private final Path schemaPath;
@@ -124,11 +125,11 @@ public final class GraphValidator {
 
         JsonNode metadata = graph.path("metadata");
         if (!EXPECTED_VERSION.equals(metadata.path("version").asString())
-                || !EXPECTED_VERSION.equals(metadata.path("schema_version").asString())
+                || !EXPECTED_SCHEMA_VERSION.equals(metadata.path("schema_version").asString())
                 || nodes.size() != EXPECTED_NODES || edges.size() != EXPECTED_EDGES
                 || groups.size() != EXPECTED_GROUPS || evidenceCount != EXPECTED_EVIDENCE) {
-            errors.add("approved snapshot mismatch: expected versions 2.0.0/2.0.0 and counts "
-                    + "50 nodes, 54 edges, 1 logical group, 69 evidence records; got versions "
+            errors.add("approved snapshot mismatch: expected versions 2.2.0/2.0.0 and counts "
+                    + "52 nodes, 57 edges, 1 logical group, 76 evidence records; got versions "
                     + metadata.path("version").asString() + "/" + metadata.path("schema_version").asString()
                     + " and counts " + nodes.size() + "/" + edges.size() + "/" + groups.size()
                     + "/" + evidenceCount);

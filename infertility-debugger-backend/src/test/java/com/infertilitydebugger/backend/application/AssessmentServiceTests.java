@@ -44,6 +44,7 @@ import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePresentation;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 
 @SpringBootTest
@@ -56,6 +57,8 @@ class AssessmentServiceTests {
     private LogicalGroupEvaluator groupEvaluator;
     @Autowired
     private CandidateAggregator aggregator;
+    @Autowired
+    private RelationshipEligibilityPolicy policy;
     @Autowired
     private InvestigationTargetMappingCatalog investigationCatalog;
     @Autowired
@@ -77,32 +80,27 @@ class AssessmentServiceTests {
         AssessmentResult result = service.evaluate(caseWith(menstrual("m1", "OLIGOMENORRHEA", ONE)));
 
         assertTrue(result.groupResults().isEmpty());
-        assertTrue(ids(result.differential().contextual()).contains("PCOS"));
+        assertTrue(ids(result.differential().group1()).contains("PCOS"));
     }
 
     @Test
-    void lg001IsEvaluatedSeparatelyForEachPartnerWithAReachedMember() {
+    void lg001IsEvaluatedOnlyForThePartnerItsMembersApplyTo() {
         var one = dysmenorrhea("i1", InformationState.POSITIVE, ONE);
-        var two = dysmenorrhea("i2", InformationState.NEGATIVE, TWO);
+        var two = dysmenorrhea("i2", InformationState.POSITIVE, TWO);
         AssessmentResult both = service.evaluate(caseWith(one, two), traversal(
-                synthetic(graph, "E014", EvaluationOutcome.SATISFIED, one, List.of()),
-                synthetic(graph, "E014", EvaluationOutcome.NOT_SATISFIED, two, List.of()),
-                synthetic(graph, "E015", EvaluationOutcome.NOT_SATISFIED, two, List.of())));
+                synthetic(graph, "E014", EvaluationOutcome.NOT_SATISFIED, one, List.of()),
+                synthetic(graph, "E015", EvaluationOutcome.NOT_SATISFIED, one, List.of()),
+                synthetic(graph, "E014", EvaluationOutcome.SATISFIED, two, List.of())));
 
-        assertEquals(List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO),
+        assertEquals(List.of(Subject.PARTNER_ONE),
                 both.groupResults().stream().map(AssessmentResult.PartnerGroupResult::subject).toList());
-        assertEquals(List.of(EvaluationOutcome.SATISFIED, EvaluationOutcome.NOT_SATISFIED),
-                both.groupResults().stream().map(group -> group.result().outcome()).toList());
-        assertEquals(List.of("PCOS"), ids(both.differential().group1()));
-        assertEquals(Set.of(Subject.PARTNER_ONE), Set.copyOf(both.unresolvedTargets().stream()
-                .map(target -> target.target().subject()).toList()));
-        assertEquals(List.of("E014"), both.unresolvedTargets().getFirst().target().upstreamEdgeIds());
+        assertEquals(EvaluationOutcome.NOT_SATISFIED, both.groupResults().getFirst().result().outcome());
+        assertTrue(both.differential().group1().isEmpty());
 
-        AssessmentResult onlyTwo = service.evaluate(caseWith(two), traversal(
-                synthetic(graph, "E014", EvaluationOutcome.NOT_SATISFIED, two, List.of())));
-        assertEquals(List.of(Subject.PARTNER_TWO),
-                onlyTwo.groupResults().stream().map(AssessmentResult.PartnerGroupResult::subject).toList());
-        assertEquals(EvaluationOutcome.INDETERMINATE, onlyTwo.groupResults().getFirst().result().outcome());
+        AssessmentResult onlyOne = service.evaluate(caseWith(one), traversal(
+                synthetic(graph, "E014", EvaluationOutcome.SATISFIED, one, List.of())));
+        assertEquals(List.of("PCOS"), ids(onlyOne.differential().group1()));
+        assertEquals(List.of("E014"), onlyOne.unresolvedTargets().getFirst().target().upstreamEdgeIds());
     }
 
     @Test
@@ -203,7 +201,7 @@ class AssessmentServiceTests {
         InvestigationDiscoveryCoverageService untouchedDiscovery =
                 mock(InvestigationDiscoveryCoverageService.class);
         MappingRegistry untouchedMapping = mock(MappingRegistry.class);
-        var isolated = new AssessmentService(graph, untouchedMapping, untouchedEngine, groupEvaluator, aggregator,
+        var isolated = new AssessmentService(graph, untouchedMapping, policy, untouchedEngine, groupEvaluator, aggregator,
                 investigationCatalog, untouchedDiscovery, explanationBuilder);
 
         assertThrows(IllegalArgumentException.class, () -> isolated.evaluate(
@@ -233,7 +231,8 @@ class AssessmentServiceTests {
         AssessmentResult result = service.evaluate(caseWith(menstrual("m1", "OLIGOMENORRHEA", ONE)));
 
         assertTrue(ids(result.differential().group2()).contains("UNEXPLAINED_INFERTILITY"));
-        assertTrue(result.unresolvedTargets().isEmpty());
+        assertEquals(List.of("PCOS"), result.unresolvedTargets().stream()
+                .map(target -> target.target().targetId()).toList());
     }
 
     @Test

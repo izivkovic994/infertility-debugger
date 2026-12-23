@@ -37,7 +37,7 @@ Validation shall distinguish the following independent checks:
 - Require each edge `source` and `target`, and each logical-group `target_node`, to resolve to a node ID.
 - Resolve each logical-group member according to its declared `ref_type`; edge references must resolve to edge IDs and logical-group references must resolve to logical-group IDs. Do not reinterpret one reference type as another.
 - Permit directed graph cycles; cycle handling during clinical traversal belongs to the approved reasoning specification and is not a graph-structure error.
-- Verify the approved snapshot recorded by the implementation plan and `tasks.md`: graph version `1.0.0`, schema version `1.0.0`, 50 nodes, 54 edges, one logical group, and 69 embedded evidence records. A mismatch shall be reported rather than silently accepted as the approved snapshot.
+- Verify the approved snapshot recorded by the implementation plan and `tasks.md`: graph version `2.2.0`, schema version `2.0.0`, 52 nodes, 57 edges, one logical group, and 76 embedded evidence records. A mismatch shall be reported rather than silently accepted as the approved snapshot.
 
 ### 3.3 Evidence and registry references
 

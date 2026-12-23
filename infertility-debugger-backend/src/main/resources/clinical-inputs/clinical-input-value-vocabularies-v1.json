@@ -1,5 +1,5 @@
 {
-  "registryVersion": "1.0.0",
+  "registryVersion": "1.2.0",
   "authority": "Clinical Input Model",
   "fieldDefinitions": [
     {
@@ -12,6 +12,72 @@
         "AMENORRHEA",
         "REGULAR",
         "OTHER_OR_AMBIGUOUS"
+      ]
+    },
+    {
+      "inputKey": "lab.lh_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.fsh_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.estradiol_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.testosterone_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.prolactin_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.amh_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
       ]
     }
   ]

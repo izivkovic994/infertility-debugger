@@ -25,11 +25,12 @@ import tools.jackson.databind.ObjectMapper;
 /** Loads and validates the local, owner-approved mapping catalog. */
 public final class MappingCatalogLoader {
 
-    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "2.0.0");
-    private static final int EXPECTED_MAPPED_NODE_ENTRIES = 22;
-    private static final int EXPECTED_UNMAPPED_NODE_ENTRIES = 10;
+    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "2.2.0");
+    private static final int EXPECTED_NODE_ENTRIES = 32;
+    private static final int EXPECTED_V1_MAPPED_NODE_ENTRIES = 22;
+    private static final int EXPECTED_V2_MAPPED_NODE_ENTRIES = 25;
     private static final int EXPECTED_V1_CONDITION_FIELD_ENTRIES = 2;
-    private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 3;
+    private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 19;
 
     private final ObjectMapper mapper;
 
@@ -106,6 +107,7 @@ public final class MappingCatalogLoader {
                     entry.path("meaning").asString(),
                     MappingStatus.valueOf(entry.path("status").asString()),
                     targets,
+                    targetConditions(entry.path("targetConditions")),
                     entry.path("subjectScope").asString(),
                     strings(entry.path("restrictions"))));
         }
@@ -125,6 +127,15 @@ public final class MappingCatalogLoader {
                 document.path("description").asString(), graphMappings, conditionMappings);
     }
 
+    private List<GraphNodeMapping.TargetCondition> targetConditions(JsonNode array) {
+        List<GraphNodeMapping.TargetCondition> conditions = new ArrayList<>();
+        for (JsonNode item : array) {
+            conditions.add(new GraphNodeMapping.TargetCondition(item.path("graphNodeTarget").asString(),
+                    item.path("valuePath").asString(), strings(item.path("oneOf"))));
+        }
+        return conditions;
+    }
+
     private List<String> strings(JsonNode array) {
         List<String> values = new ArrayList<>();
         for (JsonNode item : array) {
@@ -137,16 +148,18 @@ public final class MappingCatalogLoader {
         if (!SUPPORTED_VERSIONS.contains(catalog.catalogVersion())) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unsupported mapping catalog version '" + catalog.catalogVersion()
-                            + "'; supported catalog versions are 1.0.0 and 2.0.0");
+                            + "'; supported catalog versions are 1.0.0 and 2.2.0");
         }
-        int expectedConditions = "1.0.0".equals(catalog.catalogVersion())
+        boolean versionOne = "1.0.0".equals(catalog.catalogVersion());
+        int expectedMapped = versionOne ? EXPECTED_V1_MAPPED_NODE_ENTRIES : EXPECTED_V2_MAPPED_NODE_ENTRIES;
+        int expectedUnmapped = EXPECTED_NODE_ENTRIES - expectedMapped;
+        int expectedConditions = versionOne
                 ? EXPECTED_V1_CONDITION_FIELD_ENTRIES : EXPECTED_V2_CONDITION_FIELD_ENTRIES;
-        if (catalog.graphNodeMappings().size() != EXPECTED_MAPPED_NODE_ENTRIES
-                + EXPECTED_UNMAPPED_NODE_ENTRIES
+        if (catalog.graphNodeMappings().size() != EXPECTED_NODE_ENTRIES
                 || catalog.conditionFieldMappings().size() != expectedConditions) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
-                    "Unexpected mapping catalog entry counts: expected 22 mapped plus 10 unmapped graph-node "
-                            + "entries and " + expectedConditions + " condition-field entries; got "
+                    "Unexpected mapping catalog entry counts: expected " + expectedMapped + " mapped plus "
+                            + expectedUnmapped + " unmapped graph-node entries and " + expectedConditions + " condition-field entries; got "
                             + catalog.graphNodeMappings().size() + " graph-node entries and "
                             + catalog.conditionFieldMappings().size() + " condition-field entries");
         }
@@ -180,6 +193,13 @@ public final class MappingCatalogLoader {
                         "OUT_OF_CONTRACT is a lookup result and cannot be a catalog entry: '"
                                 + mapping.inputKey() + "'");
             }
+            for (GraphNodeMapping.TargetCondition condition : mapping.targetConditions()) {
+                if (!mapping.graphNodeTargets().contains(condition.graphNodeTarget())) {
+                    throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
+                            "Input '" + mapping.inputKey() + "' has a condition for '"
+                                    + condition.graphNodeTarget() + "', which is not one of its targets");
+                }
+            }
             for (String target : mapping.graphNodeTargets()) {
                 if (!graphNodeIds.contains(target)) {
                     throw new MappingCatalogException(MappingCatalogException.Category.GRAPH_REFERENCE,
@@ -187,9 +207,10 @@ public final class MappingCatalogLoader {
                 }
             }
         }
-        if (mappedCount != EXPECTED_MAPPED_NODE_ENTRIES || unmappedCount != EXPECTED_UNMAPPED_NODE_ENTRIES) {
+        if (mappedCount != expectedMapped || unmappedCount != expectedUnmapped) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
-                    "Unexpected mapping statuses: expected 22 MAPPED and 10 UNMAPPED; got "
+                    "Unexpected mapping statuses: expected " + expectedMapped + " MAPPED and "
+                            + expectedUnmapped + " UNMAPPED; got "
                             + mappedCount + " MAPPED and " + unmappedCount + " UNMAPPED");
         }
 
@@ -233,8 +254,10 @@ public final class MappingCatalogLoader {
         if (mapping.operator() != null) {
             return mapping.operator().equals(condition.operator().jsonValue());
         }
-        // V2 mappings omit the graph-owned operator; only categorical conditions select a value.
-        boolean categorical = condition.operator() == KnowledgeGraph.ConditionOperator.ONE_OF;
-        return categorical == (mapping.valuePath() != null);
+        // V2 mappings omit the graph-owned operator. Only categorical conditions select a value.
+        return switch (condition.operator()) {
+            case ONE_OF -> mapping.valuePath() != null;
+            default -> mapping.valuePath() == null;
+        };
     }
 }

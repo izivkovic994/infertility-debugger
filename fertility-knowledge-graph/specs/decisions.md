@@ -384,13 +384,55 @@ Retain LG001 as a feature-level PCOS subcriterion. Exclude LG002 and LG005 as co
 
 Affected documents: `node-inventory.md`, `edge-inventory.md`, `graph-specification.md`, and `data/sources.json`.
 
+**Limited reversal, 2026-12-23:** D-033 replaces this decision only for previous chlamydia infection and previous ectopic pregnancy. Everything else in D-030 stands.
+
 ### D-031 — Approved 54-edge graph maximum
 
-**Status:** APPROVED
+**Status:** SUPERSEDED by D-033 for the size limits
 
 D-031 supersedes the 50-edge maximum in D-029. The approved graph may contain no more than 50 nodes and must contain 25–54 meaningful, evidence-supported edges. There is no fixed node-count target and no requirement to reach the edge maximum. The approved canonical inventories for this graph contain 50 nodes, 54 edges, and one retained logical group, LG001. This decision authorizes the approved 54-edge inventory without changing its clinical content or the existing JSON Schema.
 
 Affected documents: `AGENTS.md`, `graph-specification.md`, `node-inventory.md`, `edge-inventory.md`, and the graph validation report.
+
+### D-032 — Structured conditions on eight existing edges
+
+**Status:** APPROVED IN PART by the Project Owner on 2026-12-23. The two withdrawn items stay withdrawn.
+
+D-032 was first implemented as graph version 2.1.0, which was never committed. Each condition encodes a qualification the edge already stated in prose. Conditions use only recorded findings and recorded classifications; no number is compared.
+
+**Retained**
+
+- E011 requires LH recorded as low, in recorded amenorrhea.
+- E012 requires FSH recorded as normal, as its approved text says, with low estradiol in recorded amenorrhea.
+- E013 requires estradiol recorded as low, FSH not recorded as raised, and recorded amenorrhea. SRC-003 p. 1030 is added as evidence for the FSH restriction.
+- E015 and E022 require testosterone recorded as raised. E022 may derive `BIOCHEMICAL_HYPERANDROGENISM` for E015.
+- E016 requires recorded oligomenorrhea or amenorrhea. E017 requires recorded PCOM. E026 requires prolactin recorded as raised.
+
+A recorded classification is low, normal or raised, as the Project Owner decided. "Low-normal" is kept as reported text and does not satisfy a condition.
+
+**Withdrawn by Project Owner decision**
+
+- Hirsutism as `CLINICAL_HYPERANDROGENISM`, with the condition on E014. The approved mapping catalog explicitly excluded this link.
+- Low or low-normal FSH satisfying E012, with its added evidence. The approved text of E012 names only normal FSH.
+
+E036 and E037 are unchanged: their FSH and age limits would need automatic threshold logic, which the approved eligibility policy does not authorize.
+
+Affected documents: `edge-inventory.md`, `data/edges.json`, `fertility-knowledge-graph.json` and `reports/graph-validation.md`.
+
+### D-033 — Ovarian reserve and tubal risk history; new size limits
+
+**Status:** APPROVED by the Project Owner on 2026-12-23 (TASK-036 authorization)
+
+Graph content version 2.2.0. The schema stays at 2.0.0 and the source pack is unchanged.
+
+- **Size limits:** at most 55 nodes and 60 edges. These are ceilings, not targets, and replace the limits in D-031. The graph now has 52 nodes, 57 edges and one logical group.
+- **E055:** `AMH` supports `DIMINISHED_OVARIAN_RESERVE` when AMH is recorded as low. Evidence: SRC-003 pp. 1031–1032. It does not establish POI, predict natural conception, or interpret FSH.
+- **Limited reversal of D-030:** `CHLAMYDIA_INFECTION_HISTORY` and `ECTOPIC_PREGNANCY_HISTORY` become separate finding nodes. E056 and E057 let each support consideration of `TUBAL_FACTOR_INFERTILITY` as risk history only, never as demonstrated obstruction. Evidence: SRC-006 pp. 8, 34 and 46; SRC-002 p. 28.
+- **E040:** the evidence summary now states the conditional wording of SRC-003 p. 1032. No node or edge is added for the uterine finding; the existing `UTERINE_STRUCTURAL_FINDING` is used.
+
+Not included: a uterine cavity assessment suggestion. The Project Owner decided that a recorded fibroid does not lead to one; a future rule needs its own source support and approval. The suggestion of an unperformed semen analysis is a prioritization rule (Next-Step Prioritization Section 3.0) and changes nothing in the graph.
+
+Affected documents: `AGENTS.md`, `graph-specification.md`, `node-inventory.md`, `edge-inventory.md`, `clinical-constraints.md`, `data/nodes.json`, `data/edges.json`, `fertility-knowledge-graph.json` and `reports/graph-validation.md`.
 
 ## 9. Resolved provisional proposals
 

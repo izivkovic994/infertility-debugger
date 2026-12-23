@@ -1,0 +1,56 @@
+<header class="app-header">
+  <h1>Infertility Debugger</h1>
+  <p>Provisional support for the doctor’s evaluation of a couple. It does not make a diagnosis.</p>
+</header>
+
+<main>
+  <p class="notice">
+    This case is not saved. It is lost when the page is reloaded or closed. Do not enter patient
+    names or contact details.
+  </p>
+
+  @if (!state.current() || starting()) {
+    <app-start-case (closed)="started()" />
+  } @else if (state.current(); as current) {
+    <nav class="toolbar" aria-label="Case">
+      <button type="button" [attr.aria-pressed]="screen() === 'case'" (click)="show('case')">
+        Case information
+      </button>
+      <button type="button" [attr.aria-pressed]="screen() === 'results'" (click)="show('results')">
+        Results
+      </button>
+      <span class="spacer"></span>
+      <button type="button" (click)="startAnother()">Start or load another case</button>
+      <button type="button" (click)="clear()">Clear case</button>
+    </nav>
+
+    <div class="status" role="status">
+      @if (state.inProgress()) {
+        <p>An assessment is in progress. You can continue working on the case.</p>
+      }
+      @if (failureText()) {
+        <p class="failure">
+          {{ failureText() }}
+          <button type="button" (click)="state.assess()">Try again</button>
+        </p>
+      }
+      @if (state.stale() && screen() === 'case') {
+        <p class="stale-line">The result shown under Results does not reflect the current case.</p>
+      }
+    </div>
+
+    @if (!state.result() && !state.inProgress() && !state.failure()) {
+      <p>
+        <button type="button" class="primary" (click)="assess()">Assess this case</button>
+        An incomplete case can be assessed. After that, every confirmed change is reassessed.
+      </p>
+    }
+
+    @if (screen() === 'case') {
+      <app-case-information [current]="current" />
+    } @else {
+      <app-results (showCase)="show('case')" />
+    }
+  }
+</main>
+<app-prompt />

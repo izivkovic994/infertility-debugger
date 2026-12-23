@@ -39,7 +39,7 @@ public record SubjectAttribution(Subject subject, ExplicitlyReportedPartnerLabel
         }
     }
 
-    /** Source wording is retained verbatim and is never used to infer a partner slot. */
+    /** Source wording is retained verbatim. It never moves a record to another partner. */
     public record ExplicitlyReportedPartnerLabel(ReportedPartnerLabel label, String sourceText) {
         public ExplicitlyReportedPartnerLabel {
             Objects.requireNonNull(label, "label");
@@ -47,8 +47,19 @@ public record SubjectAttribution(Subject subject, ExplicitlyReportedPartnerLabel
         }
     }
 
+    /** The fixed V1 roles of the two partners. */
     public enum ReportedPartnerLabel {
-        FEMALE_PARTNER,
-        MALE_PARTNER
+        FEMALE_PARTNER(Subject.PARTNER_ONE),
+        MALE_PARTNER(Subject.PARTNER_TWO);
+
+        private final Subject subject;
+
+        ReportedPartnerLabel(Subject subject) {
+            this.subject = subject;
+        }
+
+        public Subject subject() {
+            return subject;
+        }
     }
 }

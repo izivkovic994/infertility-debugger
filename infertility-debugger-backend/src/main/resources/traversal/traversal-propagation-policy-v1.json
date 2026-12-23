@@ -1,5 +1,5 @@
 {
-  "policyVersion": "1.0.0",
+  "policyVersion": "1.1.0",
   "authority": "TASK-012",
   "defaultDisposition": "UNRESOLVED",
   "rules": [
@@ -7,6 +7,13 @@
       "upstreamEdgeId": "E001",
       "derivedNodeId": "OVULATORY_DYSFUNCTION",
       "downstreamEdgeId": "E016",
+      "disposition": "ESTABLISHES_INTERMEDIATE",
+      "requiredUpstreamOutcome": "SATISFIED"
+    },
+    {
+      "upstreamEdgeId": "E022",
+      "derivedNodeId": "BIOCHEMICAL_HYPERANDROGENISM",
+      "downstreamEdgeId": "E015",
       "disposition": "ESTABLISHES_INTERMEDIATE",
       "requiredUpstreamOutcome": "SATISFIED"
     }

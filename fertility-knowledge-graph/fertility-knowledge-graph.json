@@ -1,7 +1,7 @@
 {
   "metadata": {
     "id": "fertility-knowledge-graph",
-    "version": "2.0.0",
+    "version": "2.2.0",
     "title": "Fertility Knowledge Graph",
     "description": "Evidence-based graph for infertility-related clinical reasoning.",
     "created": "2026-12-19",
@@ -307,6 +307,18 @@
       "name": "Semen analysis",
       "type": "investigation",
       "description": "Male-factor assessment concept; an untested partner remains unassessed."
+    },
+    {
+      "id": "CHLAMYDIA_INFECTION_HISTORY",
+      "name": "History of chlamydia infection",
+      "type": "finding",
+      "description": "Reported past chlamydia infection. A risk history only; it does not establish current infection, tubal damage or tubal obstruction."
+    },
+    {
+      "id": "ECTOPIC_PREGNANCY_HISTORY",
+      "name": "History of ectopic pregnancy",
+      "type": "finding",
+      "description": "Reported previous ectopic pregnancy. A risk history only; it does not establish its location, how it was treated, tubal damage or tubal obstruction."
     }
   ],
   "edges": [
@@ -557,7 +569,30 @@
       "source": "LH",
       "target": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
       "type": "supports",
-      "description": "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic.",
+      "description": "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone. Reasoning contribution: Makes the reported low LH relevant without treating it as diagnostic. Structured condition: LH recorded as low, in recorded amenorrhea.",
+      "conditions": [
+        {
+          "field": "lh_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        },
+        {
+          "field": "menstrual_classification",
+          "operator": "one_of",
+          "value": [
+            "AMENORRHEA"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-010",
@@ -577,7 +612,37 @@
       "source": "FSH",
       "target": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
       "type": "supports",
-      "description": "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty.",
+      "description": "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
+      "conditions": [
+        {
+          "field": "fsh_classification",
+          "operator": "one_of",
+          "value": [
+            "NORMAL"
+          ]
+        },
+        {
+          "field": "estradiol_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        },
+        {
+          "field": "menstrual_classification",
+          "operator": "one_of",
+          "value": [
+            "AMENORRHEA"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-010",
@@ -597,7 +662,38 @@
       "source": "ESTRADIOL",
       "target": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
       "type": "supports",
-      "description": "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only.",
+      "description": "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA. Reasoning contribution: Preserves a relevant low result as supporting evidence only. Structured condition: estradiol recorded as low together with FSH that is not recorded as raised, in recorded amenorrhea.",
+      "conditions": [
+        {
+          "field": "estradiol_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        },
+        {
+          "field": "fsh_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW",
+            "NORMAL"
+          ]
+        },
+        {
+          "field": "menstrual_classification",
+          "operator": "one_of",
+          "value": [
+            "AMENORRHEA"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-010",
@@ -609,6 +705,17 @@
           "status": "VERIFIED",
           "doi": "10.1210/jc.2017-00131",
           "url": "https://doi.org/10.1210/jc.2017-00131"
+        },
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 4, printed p. 1030; hormonal testing",
+          "passage_summary": "In amenorrhea, serum FSH and estradiol can distinguish premature ovarian insufficiency (FSH above 25 IU/L) from hypothalamic amenorrhea (low or normal FSH and low estradiol).",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
         }
       ]
     },
@@ -648,7 +755,23 @@
       "source": "BIOCHEMICAL_HYPERANDROGENISM",
       "target": "PCOS",
       "type": "supports",
-      "description": "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold.",
+      "description": "Adult pathway; assess with source-recommended methods and assay-specific reference ranges. Reasoning contribution: Represents the biochemical criterion without inventing a threshold. Structured condition: the testosterone result behind the biochemical finding is recorded as raised against its own laboratory range.",
+      "conditions": [
+        {
+          "field": "testosterone_classification",
+          "operator": "one_of",
+          "value": [
+            "RAISED"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-007",
@@ -679,7 +802,24 @@
       "source": "OVULATORY_DYSFUNCTION",
       "target": "PCOS",
       "type": "supports",
-      "description": "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework.",
+      "description": "One possible PCOS feature; it is not sufficient by itself. Reasoning contribution: Connects the cycle-related finding to one criterion in the PCOS framework. Structured condition: the menstrual classification behind the ovulatory finding is recorded as oligomenorrhea or amenorrhea.",
+      "conditions": [
+        {
+          "field": "menstrual_classification",
+          "operator": "one_of",
+          "value": [
+            "OLIGOMENORRHEA",
+            "AMENORRHEA"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-007",
@@ -699,7 +839,13 @@
       "source": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
       "target": "PCOS",
       "type": "supports",
-      "description": "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome.",
+      "description": "PCOM is one criterion only; PCOM alone must not establish PCOS. Reasoning contribution: Preserves the distinction between morphology and syndrome. Structured condition: polycystic ovarian morphology recorded as present.",
+      "conditions": [
+        {
+          "field": "polycystic_ovarian_morphology",
+          "operator": "present"
+        }
+      ],
       "evidence": [
         {
           "source_id": "SRC-007",
@@ -810,7 +956,26 @@
       "source": "TESTOSTERONE",
       "target": "BIOCHEMICAL_HYPERANDROGENISM",
       "type": "indicates",
-      "description": "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding.",
+      "description": "Only an appropriately elevated result interpreted using assay-specific ranges supports the finding; no universal numeric threshold is added. Reasoning contribution: Links the reported analyte to its distinct biochemical finding. Structured condition: testosterone recorded as raised against its own laboratory range.",
+      "conditions": [
+        {
+          "field": "testosterone_classification",
+          "operator": "one_of",
+          "value": [
+            "RAISED"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "targetDerivation": {
+        "onEdgeOutcome": "SATISFIED"
+      },
       "evidence": [
         {
           "source_id": "SRC-007",
@@ -900,7 +1065,23 @@
       "source": "ELEVATED_PROLACTIN",
       "target": "HYPERPROLACTINEMIA",
       "type": "indicates",
-      "description": "Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition's etiology.",
+      "description": "Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition's etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
+      "conditions": [
+        {
+          "field": "prolactin_classification",
+          "operator": "one_of",
+          "value": [
+            "RAISED"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
       "evidence": [
         {
           "source_id": "SRC-011",
@@ -1186,7 +1367,7 @@
           "year": 2026,
           "source_version": "2026 committee opinion",
           "locator": "PDF p. 6, printed p. 1032; Uterine abnormalities",
-          "passage_summary": "Describes uterine ultrasound as an imaging method for assessing uterine anatomy and abnormalities.",
+          "passage_summary": "Describes ultrasound as the best available imaging for assessing uterine anatomy. Transvaginal ultrasound allows visualization of most uterine pathologies, such as leiomyomas (fibroids), polyps and adenomyosis, \"which may play a role in infertility\". The wording is conditional and does not establish a cause.",
           "status": "VERIFIED",
           "doi": "10.1016/j.fertnstert.2026.08.686",
           "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
@@ -1555,6 +1736,123 @@
           "status": "VERIFIED",
           "doi": "10.1210/jc.2017-00131",
           "url": "https://doi.org/10.1210/jc.2017-00131"
+        }
+      ]
+    },
+    {
+      "id": "E055",
+      "source": "AMH",
+      "target": "DIMINISHED_OVARIAN_RESERVE",
+      "type": "supports",
+      "description": "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility. Reasoning contribution: Represents a recorded reserve marker as provisional evidence.",
+      "conditions": [
+        {
+          "field": "amh_classification",
+          "operator": "one_of",
+          "value": [
+            "LOW"
+          ]
+        }
+      ],
+      "conditionOutcomePolicy": {
+        "SATISFIED": "SATISFIED",
+        "NOT_SATISFIED": "NOT_SATISFIED",
+        "INDETERMINATE": "INDETERMINATE",
+        "NOT_EVALUABLE": "NOT_EVALUABLE",
+        "UNSUPPORTED": "UNSUPPORTED"
+      },
+      "evidence": [
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 5, printed p. 1031; Ovarian Reserve",
+          "passage_summary": "AMH is a named biochemical test of ovarian reserve. Diminished ovarian reserve describes a reduced response to ovarian stimulation compared with women of comparable age, in women with regular menses. All reserve tests must be interpreted with age, risk factors and prior treatment.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        },
+        {
+          "source_id": "SRC-003",
+          "document": "Fertility evaluation of infertile women: a committee opinion",
+          "year": 2026,
+          "source_version": "2026 committee opinion",
+          "locator": "PDF p. 6, printed p. 1032; Ovarian Reserve, continued",
+          "passage_summary": "AMH reflects oocyte quantity, not quality. Studies of low AMH and natural pregnancy conflict, and AMH was a poor predictor of spontaneous pregnancy. A single AMH interpreted with age, risk factors and treatment history is the standard approach.",
+          "status": "VERIFIED",
+          "doi": "10.1016/j.fertnstert.2026.08.686",
+          "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+        }
+      ]
+    },
+    {
+      "id": "E056",
+      "source": "CHLAMYDIA_INFECTION_HISTORY",
+      "target": "TUBAL_FACTOR_INFERTILITY",
+      "type": "supports",
+      "description": "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. Reasoning contribution: Makes the tubal question visible and traceable while no patency result is recorded.",
+      "conditions": [
+        {
+          "field": "chlamydia_history",
+          "operator": "present"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 34, printed p. 34; tubal-patency justification",
+          "passage_summary": "Past chlamydia infection is listed among histories placing a patient at high risk for tubal occlusion.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 8, printed p. 8; recommendation 9 (GPP)",
+          "passage_summary": "In patients at high risk for tubal abnormality, visual demonstration of tubal patency is necessary.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
+        }
+      ]
+    },
+    {
+      "id": "E057",
+      "source": "ECTOPIC_PREGNANCY_HISTORY",
+      "target": "TUBAL_FACTOR_INFERTILITY",
+      "type": "supports",
+      "description": "Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. The location and treatment of the ectopic pregnancy are not inferred. Reasoning contribution: Keeps this history separate from chlamydia history as its own recorded fact.",
+      "conditions": [
+        {
+          "field": "ectopic_pregnancy_history",
+          "operator": "present"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "SRC-002",
+          "document": "Fertility problems: assessment and treatment",
+          "year": 2026,
+          "source_version": "Guideline NG257",
+          "locator": "PDF p. 28, printed p. 28; recommendations 1.18.13 and 1.18.15",
+          "passage_summary": "Previous ectopic pregnancy is an example of a comorbidity that changes tubal assessment: hysterosalpingography is for women not known to have such comorbidities, and laparoscopy and dye is offered to those thought to have them.",
+          "status": "VERIFIED",
+          "url": "https://www.nice.org.uk/guidance/NG257"
+        },
+        {
+          "source_id": "SRC-006",
+          "document": "ESHRE evidence-based guideline on unexplained infertility",
+          "year": 2023,
+          "source_version": "2023 ESHRE guideline",
+          "locator": "PDF p. 46, printed p. 46; Laparoscopy, justification",
+          "passage_summary": "Previous ectopic pregnancy is named among histories that place women at risk for tubo-peritoneal disease.",
+          "status": "VERIFIED",
+          "url": "https://www.eshre.eu/guideline/UI"
         }
       ]
     }

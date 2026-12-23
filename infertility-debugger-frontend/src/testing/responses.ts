@@ -1,0 +1,47 @@
+import type { AssessmentResponse } from '../app/api/contract';
+import bothPartners from './responses/both-partners.json';
+import empty from './responses/empty.json';
+import painAbsent from './responses/pain-absent.json';
+import painConflicting from './responses/pain-conflicting.json';
+import prolactinWithRange from './responses/prolactin-with-range.json';
+import statesWithoutFinding from './responses/states-without-finding.json';
+import vignette1 from './responses/vignette-1.json';
+import vignette1Oligomenorrhea from './responses/vignette-1-oligomenorrhea.json';
+import vignette1TestosteroneUnclassified from './responses/vignette-1-testosterone-unclassified.json';
+import vignette2 from './responses/vignette-2.json';
+import vignette2Amenorrhea from './responses/vignette-2-amenorrhea.json';
+import vignette3 from './responses/vignette-3.json';
+import vignette4 from './responses/vignette-4.json';
+import vignette4SemenApplicable from './responses/vignette-4-semen-applicable.json';
+import vignette5 from './responses/vignette-5.json';
+import vignette5TubalApplicable from './responses/vignette-5-tubal-applicable.json';
+import vignette6 from './responses/vignette-6.json';
+import vignette7 from './responses/vignette-7.json';
+import vignette7BothApplicable from './responses/vignette-7-both-applicable.json';
+import vignette7UltrasoundApplicable from './responses/vignette-7-ultrasound-applicable.json';
+import vignette7UltrasoundUnknown from './responses/vignette-7-ultrasound-unknown.json';
+
+/** Real backend responses, by scenario name. */
+export const RESPONSES = {
+  'both-partners': bothPartners,
+  empty: empty,
+  'pain-absent': painAbsent,
+  'pain-conflicting': painConflicting,
+  'prolactin-with-range': prolactinWithRange,
+  'states-without-finding': statesWithoutFinding,
+  'vignette-1': vignette1,
+  'vignette-1-oligomenorrhea': vignette1Oligomenorrhea,
+  'vignette-1-testosterone-unclassified': vignette1TestosteroneUnclassified,
+  'vignette-2': vignette2,
+  'vignette-2-amenorrhea': vignette2Amenorrhea,
+  'vignette-3': vignette3,
+  'vignette-4': vignette4,
+  'vignette-4-semen-applicable': vignette4SemenApplicable,
+  'vignette-5': vignette5,
+  'vignette-5-tubal-applicable': vignette5TubalApplicable,
+  'vignette-6': vignette6,
+  'vignette-7': vignette7,
+  'vignette-7-both-applicable': vignette7BothApplicable,
+  'vignette-7-ultrasound-applicable': vignette7UltrasoundApplicable,
+  'vignette-7-ultrasound-unknown': vignette7UltrasoundUnknown,
+} as unknown as Readonly<Record<string, AssessmentResponse>>;

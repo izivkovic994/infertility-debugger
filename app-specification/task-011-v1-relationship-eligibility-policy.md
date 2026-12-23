@@ -1,8 +1,8 @@
 # TASK-011 V1 Relationship Eligibility Policy
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Status:** Approved
-**Project Owner approval:** 2026-12-22
+**Project Owner approval:** 2026-12-22; partner eligibility authorized 2026-12-23 (TASK-037)
 
 ## Authority and boundary
 
@@ -20,20 +20,42 @@ The machine-readable entries and schema are in `task-011-v1-relationship-eligibi
 
 ## V1 rules
 
-- PERSON: use only explicitly attributed evidence for the same identified partner. No implicit cross-partner use. E042 is attributed to the actual semen specimen provider; neither partner identity nor reproductive role is inferred from graph labels.
+- PERSON: use only explicitly attributed evidence for the same identified partner. No implicit cross-partner use. E042 is attributed to the semen specimen provider, the Male partner.
 - COUPLE: couple facts remain couple-attributed. Under D7, separately evaluated partner results may contribute to a couple assessment with every record's attribution, state, provenance, timing, and identity preserved. No transfer, merge, duplication, or re-attribution is allowed.
 - STRUCTURAL_ONLY: retain directed relationship and evidence as explanatory graph context; do not emit a patient-specific relationship outcome from that edge alone.
 - UNRESOLVED: retain the relationship and limitation; do not convert uncertainty or unsupported semantics into Not satisfied.
 - CROSS_PARTNER: no current edge is classified CROSS_PARTNER and no exception is authorized.
 - Investigation identity, consideration/performance, result availability, and a recorded result are distinct. For an `assesses` edge, investigation identity, consideration or performance alone supplies no result. Only a recorded, applicable result meeting the graph-authored qualification may inform target evaluation.
+- Extension of 2026-12-23 (graph 2.2.0, D-033): E055, E056 and E057 are `PERSON`-scoped and `ELIGIBLE_PERSON`. The policy snapshot covers all 57 edges; no rule in this document changes.
 - E052/E053 retain their approved generic `present` condition mappings. Eligibility is separate from condition evaluation and outcome.
 - Preserve repeated/conflicting records. Do not deduplicate, select latest, infer precedence, or count repetition as independent support. Same-subject conflict follows generic state semantics; different partners' records are not a same-person conflict.
+
+## Partner eligibility (version 1.1.0)
+
+`PARTNER_ONE` is the Female partner and `PARTNER_TWO` the Male partner (`partnerRoles`). Every edge lists its `eligiblePartners` with a `partnerEligibilityBasis`. For the other partner the outcome is Not evaluable.
+
+A relationship is limited to one partner when either applies:
+
+1. **Partner-specific concept.** Its source or target is listed in `partnerSpecificConcepts`: 22 concepts of the Female partner and 2 of the Male partner. The basis is the definition in the approved graph, or for AMH and deep dyspareunia the Project Owner's placement of 2026-12-23.
+2. **Evidence limited to one partner.** Neither concept is partner-specific, but the cited passages concern women only. These are E003, E007, E008, E021, E034 and E054 (functional hypothalamic amenorrhea guideline), E018 and E022 (PCOS guideline) and E032 (thyroid testing of women).
+
+| Eligible for | Edges |
+|---|---|
+| Female and Male partner | E023–E027, E029–E031, E033 |
+| Male partner only | E042, E049 |
+| Female partner only | the other 46 |
+
+The Project Owner approved the nine relationships of rule 2 as Female only on 2026-12-24, because their cited sources discuss women. They will be revisited in a later task.
+
+Rule 2 does not claim that these conditions cannot occur in men, for example congenital adrenal hyperplasia or thyroid dysfunction. It says that the approved evidence does not cover them. Extending an edge to the Male partner needs evidence from the approved source pack and Project Owner approval.
+
+The attribution combinations of each edge follow from its eligible partners. Startup fails when they differ, or when an edge contradicts a partner-specific concept.
 
 ## Couple-level unexplained-infertility pathway
 
 Graph descriptions and qualification prose do not create executable thresholds, cut-offs or algorithms unless separately approved semantics explicitly establish them.
 
-E045–E049 have person-scoped source concepts and a couple-level target/evaluation context. Their eligible attribution combinations are only partner-one result retained in the couple assessment or partner-two result retained in the couple assessment. No couple-attributed source input is allowed because no approved couple mapping exists for these person-scoped source concepts. This implements D7.1 without transferring or merging individual records. E042 separately requires attribution to the actual semen specimen provider.
+E045–E049 have person-scoped source concepts and a couple-level target/evaluation context. Their eligible attribution combinations are the partner-one result retained in the couple assessment (E045–E048) or the partner-two result retained in the couple assessment (E049). No couple-attributed source input is allowed because no approved couple mapping exists for these person-scoped source concepts. This implements D7.1 without transferring or merging individual records. E042 separately requires attribution to the actual semen specimen provider.
 
 Their eligibility disposition is `ELIGIBLE_COUPLE`; their subject scopes remain separately represented. Separately evaluated individual results may contribute to couple assessment, but the policy does not aggregate or establish `UNEXPLAINED_INFERTILITY`.
 

@@ -15,7 +15,7 @@ import com.infertilitydebugger.backend.mapping.VocabularyRegistry;
 import com.infertilitydebugger.backend.mapping.ConditionFieldMapping;
 import tools.jackson.databind.JsonNode;
 
-/** Implements approved graph-driven `present` and `one_of` conditions. */
+/** Implements the graph-driven `present` and `one_of` conditions; all must hold. */
 public final class ConditionEvaluator {
     private final MappingRegistry registry;
     private final VocabularyRegistry vocabulary;
@@ -33,7 +33,7 @@ public final class ConditionEvaluator {
     public EvaluationOutcome evaluate(KnowledgeGraph.GraphEdge edge, Subject subject,
             List<ClinicalInput> inputs, List<ClinicalInput> contributing, List<ClinicalInput> excluded) {
         if (edge.conditions() == null || edge.conditions().isEmpty()) return EvaluationOutcome.UNSUPPORTED;
-        EvaluationOutcome aggregate = EvaluationOutcome.SATISFIED;
+        List<EvaluationOutcome> outcomes = new ArrayList<>();
         for (KnowledgeGraph.Condition condition : edge.conditions()) {
             List<ClinicalInput> matching = new ArrayList<>();
             for (ClinicalInput input : inputs) {
@@ -56,10 +56,20 @@ public final class ConditionEvaluator {
             } else {
                 current = EvaluationOutcome.UNSUPPORTED;
             }
-            if (current != EvaluationOutcome.SATISFIED) aggregate = current;
+            outcomes.add(current);
         }
-        return aggregate;
+        return combine(outcomes);
     }
+
+    /** One condition known to fail decides the conjunction; otherwise the least established outcome remains. */
+    private static EvaluationOutcome combine(List<EvaluationOutcome> outcomes) {
+        for (EvaluationOutcome outcome : List.of(EvaluationOutcome.NOT_SATISFIED, EvaluationOutcome.UNSUPPORTED,
+                EvaluationOutcome.NOT_EVALUABLE, EvaluationOutcome.INDETERMINATE)) {
+            if (outcomes.contains(outcome)) return outcome;
+        }
+        return EvaluationOutcome.SATISFIED;
+    }
+
 
     private EvaluationOutcome evaluatePresent(List<ClinicalInput> matching) {
         if (matching.isEmpty()) return EvaluationOutcome.INDETERMINATE;

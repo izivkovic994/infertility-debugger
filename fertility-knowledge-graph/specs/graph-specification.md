@@ -3,7 +3,7 @@
 **Project:** Fertility Knowledge Graph  
 **Version:** 0.1.0  
 **Status:** Finalized graph specification
-**Size constraints:** Maximum 50 nodes; 25–54 meaningful, evidence-supported typed edges; no fixed node-count target
+**Size constraints:** Maximum 55 nodes; 25–60 meaningful, evidence-supported typed edges; no fixed node-count target
 
 ## 1. Purpose
 
@@ -115,7 +115,7 @@ The graph should include only concepts that are necessary to represent a relevan
 
 A node must not be added simply because it is mentioned in a source.
 
-The graph may contain no more than 50 nodes. There is no fixed target node count; the maximum is a limit, not a quota. Prefer the smallest concept set that adequately represents the required scope and all seven vignettes.
+The graph may contain no more than 55 nodes. There is no fixed target node count; the maximum is a limit, not a quota. Prefer the smallest concept set that adequately represents the required scope and all seven vignettes.
 
 ### 4.2. Node-first construction
 
@@ -249,13 +249,13 @@ The graph size constraints are:
 
 | Element    | Requirement |
 | ---------- | ----------- |
-| Nodes      | Maximum 50; no fixed target |
-| Edges      | 25–54 meaningful, evidence-supported relationships |
+| Nodes      | Maximum 55; no fixed target |
+| Edges      | 25–60 meaningful, evidence-supported relationships |
 | Edge types | A small, explicitly defined set |
 | Evidence   | Required for every edge and every clinical criteria-combination rule |
 | Vignettes  | 7 |
 
-The graph must not be expanded just to reach the 50-node maximum or 54-edge upper bound. There is no requirement to reach the edge maximum. If fewer than 25 non-redundant, supported edges can be established, report the shortfall rather than inventing relationships.
+The graph must not be expanded just to reach the 55-node maximum or 60-edge upper bound. There is no requirement to reach the edge maximum. If fewer than 25 non-redundant, supported edges can be established, report the shortfall rather than inventing relationships.
 
 A node or edge should be included only when it adds meaningful reasoning capability.
 
