@@ -31,6 +31,7 @@ public record AssessmentExplanation(
         List<InvestigationExplanation> investigations,
         CoverageExplanation coverage,
         List<EdgeTrace> edgeTraces,
+        List<GroupTrace> groupTraces,
         List<CycleBoundary> cycleBoundaries,
         List<Limitation> limitations) {
 
@@ -42,6 +43,7 @@ public record AssessmentExplanation(
         investigations = List.copyOf(investigations);
         Objects.requireNonNull(coverage);
         edgeTraces = List.copyOf(edgeTraces);
+        groupTraces = List.copyOf(groupTraces);
         cycleBoundaries = List.copyOf(cycleBoundaries);
         limitations = List.copyOf(limitations);
     }

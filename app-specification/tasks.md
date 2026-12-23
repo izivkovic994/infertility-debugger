@@ -464,7 +464,7 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 - `referenceRange` is an optional object with `low`, `high`, `unit` and `text`. Differing unit texts are reported without deciding equivalence.
 - The remaining `CIN-015` and `REQ-006` limitations are accepted for V1.
 
-**Differences TASK-018 must close (backend unchanged by TASK-017)**
+**Differences TASK-018 must close (backend unchanged by TASK-017)** — all closed by TASK-018 on 2026-12-23
 
 - The lifecycle validator enforces L1–L7, and L8 only when a lifecycle is supplied. It accepts 420 of the 1,632 invalid combinations (rules L9–L14).
 - `ExplanationBuilderTests.notApplicableInvestigationMayOmitLifecycleDetails` accepts a record without any lifecycle, which L8 rejects. Its second record, with `KNOWN_NOT_APPLICABLE` only, stays valid.
@@ -492,7 +492,8 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 
 ### TASK-018 — Implementing stateless assessment API
 
-- **Readiness:** Dependencies complete (TASK-016, TASK-017, TASK-031). Not started; awaiting Project Owner authorization. The known backend differences are listed in the TASK-017 record.
+- **Status:** Complete. Accepted by the Project Owner on 2026-12-23. See the completion record below.
+- **Readiness:** Dependencies complete (TASK-016, TASK-017, TASK-031). Implementation plan approved by the Project Owner on 2026-12-23.
 - **Objective:** Expose the approved evaluation operation through Spring MVC.
 - **Description:** Implement explicit request/response DTOs and API handling exactly as specified. Validate complete requests, invoke the assessment service, return complete results and field-level errors, and avoid logging clinical inputs.
 - **Dependencies:** TASK-016, TASK-017, TASK-031.
@@ -506,6 +507,85 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 - **Out of scope:** Frontend integration, report formats, databases, and unapproved API fields.
 - **Completion conditions:** Contract tests and full Maven tests pass.
 - **Complexity:** Large.
+
+#### TASK-018 completion record
+
+**Implemented**
+
+- `POST /api/assessments/evaluate` in the backend `api` package, with explicit request and response DTOs. It reads raw JSON strictly, validates in the two contract stages, and calls the existing `AssessmentService` once.
+- The domain lifecycle validator enforces L1–L14, so `AssessmentService` also rejects invalid records when it is called without the API. A `NOT_APPLICABLE` record without a lifecycle is recognized as an investigation by its approved mapping.
+- `ClinicalInput` carries `valueAsRecorded`. Blank units, empty ranges and differing unit texts are reported as validation issues.
+- `AssessmentExplanation` also exposes its existing logical-group traces, so that every evaluated group is returned.
+- Structured errors apply only to paths under `/api`. They are logged with status and code only; an unexpected failure also logs the exception type and code locations, never its message.
+- The server binds to `127.0.0.1`. Startup fails for a non-loopback address, for a separate management port, and for an allowed origin that is not one exact origin. `/actuator/health` returns only its status, and no other Actuator endpoint is available.
+
+**Project Owner conditions, 2026-12-23**
+
+- `ExplanationBuilderTests` was updated as approved: an investigation marked `NOT_APPLICABLE` must state `KNOWN_NOT_APPLICABLE`.
+- Non-API routes keep the framework's own error handling and are outside the contract.
+- The knowledge graph, clinical mappings and reasoning semantics are unchanged, and no dependency was added. The only specification change is the example correction below.
+
+**Project Owner acceptance, 2026-12-23**
+
+Acceptance was given on condition that a limited close-out review passed. The review found:
+
+- Contract Section 11.2 was corrected as authorized: the outdated remark about `valueAsRecorded` was removed and the `p1-tsh` record was added to the example. No requirement changed, and all nine JSON examples parse.
+- Explicit `null` and omission behave as API-007 requires. One discrepancy was corrected: an `evaluationContext` supplied as `{}` was returned as `null` instead of the request value (contract Section 7.1).
+- Logical-group results are required by contract Sections 7.1 and 7.8. The response contains exactly the groups that were evaluated.
+
+**Verification**
+
+- `./mvnw.cmd test -DforkCount=2 -DreuseForks=true`: 251 tests, 0 failures, 0 errors, 0 skipped (171 before this task).
+- The rule list of all 1,920 lifecycle combinations was compared with an independent implementation of the contract rules: no difference.
+- The application was started with development tooling active and checked over HTTP: one listener on `127.0.0.1`, no access through an external address, and no submitted value in the log.
+
+**Acceptance evidence** (contract Section 12)
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | Complete case returns every section | `AssessmentApiTests.completeCaseReturnsEverySection` |
+| 2 | `caseId` unchanged, required, not used for lookup | `completeCaseReturnsEverySection`, `structuralErrorsAreReportedTogetherWithTheirPaths`, `protocolErrorsAreStructuredForEveryApiPath` |
+| 3 | Independent and repeatable requests | `requestsAreIndependentAndRepeatable`, `repeatedAssessmentsAreWrittenIdentically` |
+| 4 | Six states echoed, none invented | `everyInformationStateIsEchoedAndNoneIsInvented` |
+| 5 | Exact decimals, unit, range, provenance | `decimalsAndRangesAreReturnedExactlyAsReceived`, `completeCaseIsReadWithoutLoss` |
+| 6 | Missing unit or range returns 200 with issues | `missingUnitsAndDifferingUnitTextsAreReportedWithoutInterpretation` |
+| 7 | Duplicate identifiers | `duplicateIdentifiersAreRejectedAcrossTheWholeCase`, `duplicateIdentifiersAndAttributionErrorsReturnTheirPaths` |
+| 8 | Attribution errors | `contradictoryAttributionIsRejectedAndNotReassigned` |
+| 9 | Complete lifecycle matrix, three mapping statuses | `InvestigationLifecycleMatrixTests`, `lifecycleMatrixIsEnforcedOverHttp`, `everyLifecycleCombinationGetsTheApprovedVerdict`, `serviceEnforcesTheCompleteLifecycleMatrixWhateverTheMappingStatus` |
+| 10 | Errors reported together, nothing evaluated | `contradictionsAreReportedTogetherButOnlyAfterTheStructureIsValid`, `rejectedRequestsAreNeverEvaluated` |
+| 11 | Unknown and duplicate properties; null equals omission | `malformedJsonAndDuplicatePropertiesAreRejected`, `explicitNullGivesTheSameAssessmentAsOmission`, `explicitNullMeansNotSuppliedOnlyForPropertiesAndIsKeptInsideAValue` |
+| 12 | Unmapped and out-of-catalog inputs | `unmappedInputsAreKeptWithTheirStatus` |
+| 13 | Unresolved outcomes are not errors | `unresolvedOutcomesAreResultsAndNotErrors` |
+| 14 | 54 edges per subject, statuses distinguishable | `ResponseAssertions.assertConsistent`, `actualOutcomesStayDistinguishable` |
+| 15 | All references resolve, edges carry evidence | `ResponseAssertions.assertConsistent`, `logicalGroupKeepsItsUnreachedMemberWithoutATrace` |
+| 16 | Empty case; unexplained infertility | `emptyCaseIsAssessedWithoutCandidates`, `unexplainedInfertilityAppearsOnlyWhenOneOfItsRelationshipsWasReached` |
+| 17 | Tied coverage; no score | `equallySmallCoverageAlternativesAreAllTied`, `responsesContainNoScoreOrInterpretationProperty` |
+| 18 | Suggestions only when recorded | `investigationsAreSuggestedOnlyWhenRecordedAsNotPerformed` |
+| 19 | Error responses reveal nothing | `ApiFailureTests`, `nothingSubmittedIsLoggedOrRepeatedInErrors`, live run with devtools |
+| 20 | Logs contain nothing submitted | `nothingSubmittedIsLoggedOrRepeatedInErrors`, `unexpectedFailuresRevealNothing`, live run with devtools |
+| 21 | Loopback only; nothing stored | `defaultServerIsReachableOnlyThroughLoopback`, `evaluationUsesNoSocketAndWritesNoFile`, `noSessionOrCookieIsCreated`; no database dependency |
+| 22 | CORS | `corsAllowsOnlyTheConfiguredOrigin`, `wildcardOriginStopsTheApplication`, `inexactOriginsPreventStartup` |
+| 23 | Timestamps | `timingIsReturnedButNeverChangesTheEvaluation` |
+| 24 | Assessment-level codes; evidence limitation changes nothing | `ResponseAssertions.assertConsistent`, `unregisteredEvidenceIsReportedWithoutChangingTheAssessment` |
+| 25 | No outbound connection | `evaluationUsesNoSocketAndWritesNoFile` (JVM socket events) |
+| 26 | Names, single operation, no excluded fields or wording | `evaluationIsTheOnlyApplicationOperation`, `contractExampleProducesTheDocumentedResponse`, `responsesContainNoScoreOrInterpretationProperty`, and review of the DTOs |
+| 27 | `NOT_APPLICABLE` investigations | `documentedLifecycleExamplesBehaveAsDescribed`, `notApplicableInvestigationMustStateItsApplicability` |
+| 28 | `valueAsRecorded` accepted and rejected forms | `originalDecimalTextMustBeUnambiguousAndEqualToTheValue`, `originalDecimalTextChangesNothingButItsEcho` |
+| 29 | `valueAsRecorded` changes only its echo | `originalDecimalTextChangesNothingButItsEcho` |
+| 30 | Timing changes no evaluation | `timingIsReturnedButNeverChangesTheEvaluation` |
+| 31 | Unit and range reporting without interpretation | `missingUnitsAndDifferingUnitTextsAreReportedWithoutInterpretation`, `ReferenceRangeIssueTests` |
+| 32 | Decimal comma and thousands separators | `originalDecimalTextMustBeUnambiguousAndEqualToTheValue` |
+| 33 | Any subset of a range | `anySubsetOfAReferenceRangeIsReturnedWithNothingAdded` |
+| 34 | Empty or unit-only range | `anySubsetOfAReferenceRangeIsReturnedWithNothingAdded`, `ReferenceRangeIssueTests` |
+| 35 | Differing unit texts | `missingUnitsAndDifferingUnitTextsAreReportedWithoutInterpretation`, `ReferenceRangeIssueTests` |
+| 36 | `UNKNOWN` performance with omitted availability | `documentedLifecycleExamplesBehaveAsDescribed` |
+
+**Remaining limitations**
+
+- The accepted V1 limitations in contract Section 14 still apply.
+- Logical groups, tied coverage and cycle boundaries cannot be produced by the V1 mappings or catalog through a request, so their response form is tested with synthetic results.
+- Requests rejected by the web server before they reach the application, such as an invalid HTTP request line, receive the web server's own error page.
+- The API has not been used from a browser client; that belongs to TASK-025.
 
 ### TASK-019 — Specifying consolidated frontend workflows
 

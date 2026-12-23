@@ -1,0 +1,53 @@
+package com.infertilitydebugger.backend.application;
+
+import static com.infertilitydebugger.backend.application.AssessmentFixtures.*;
+
+import java.util.List;
+
+import com.infertilitydebugger.backend.casemodel.InformationState;
+import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
+import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
+import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
+
+/** Explanations that the V1 mappings cannot produce, for testing how they are presented. */
+public final class SyntheticAssessments {
+
+    private SyntheticAssessments() {
+    }
+
+    /** LG001 for partner two with E014 reached and E015 unreached. */
+    public static AssessmentExplanation logicalGroup(KnowledgeGraph graph, AssessmentService service,
+            ExplanationBuilder builder) {
+        var input = dysmenorrhea("i1", InformationState.POSITIVE, TWO);
+        return builder.build(service.evaluate(caseWith(input), traversal(
+                synthetic(graph, "E014", EvaluationOutcome.SATISFIED, input, List.of()))));
+    }
+
+    /** Two equal results for one edge that were reached by different paths. */
+    public static AssessmentExplanation equalResults(KnowledgeGraph graph, AssessmentService service,
+            ExplanationBuilder builder) {
+        var input = dysmenorrhea("d1", InformationState.POSITIVE, ONE);
+        return builder.build(service.evaluate(caseWith(input), traversal(
+                synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E006", "E007")),
+                synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E034", "E007")))));
+    }
+
+    /** V1 has one investigation per target, so a tie needs a synthetic second mapping. */
+    public static AssessmentExplanation tiedCoverage(KnowledgeGraph graph, MappingRegistry mapping,
+            GraphTraversalEngine engine, LogicalGroupEvaluator groupEvaluator, CandidateAggregator aggregator,
+            ExplanationBuilder builder) {
+        var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
+                ExplanationBuilderTests.entry("E043", "PELVIC_ULTRASOUND"),
+                ExplanationBuilderTests.entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
+        return new AssessmentService(graph, mapping, engine, groupEvaluator, aggregator, catalog,
+                new InvestigationDiscoveryCoverageService(catalog, graph), builder).assess(caseWith(
+                        dysmenorrhea("d1", InformationState.POSITIVE, ONE),
+                        notPerformed("u1", "investigation.pelvic_ultrasound", ONE),
+                        notPerformed("t1", "investigation.tubal_patency_assessment", ONE)));
+    }
+}

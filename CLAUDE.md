@@ -26,7 +26,7 @@ Run everything from `infertility-debugger-backend/` (Java 21, Maven wrapper). Th
 ## Current state
 
 - `app-specification/tasks.md` holds the status of every task, the open blockers and the boundaries between tasks. Check it before assuming something is missing by accident.
-- Only the backend reasoning core exists so far. There are no REST controllers, and `infertility-debugger-frontend/` is an empty placeholder.
+- The backend reasoning core and the stateless assessment API exist. `infertility-debugger-frontend/` is an empty placeholder.
 - `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The frontend naming mismatch is a recorded open decision, so do not rename the folder or create a duplicate.
 
 ## Architecture
@@ -57,6 +57,14 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 5. **`investigation`**: `InvestigationDiscoveryCoverageService` suggests investigations for unresolved targets and enumerates the smallest covering combinations, preserving ties.
 
 6. **`application`**: `AssessmentService` runs the whole pipeline (logical groups per partner, unresolved targets, discovery), and `ExplanationBuilder` wraps the unchanged results in an `AssessmentExplanation` with limitation codes. The builder never evaluates or changes an outcome.
+7. **`api`**: `POST /api/assessments/evaluate`, the only application operation, defined by `app-specification/specifications/03-backend/rest-api-contract.md`. `AssessmentRequestReader` checks structure and `AssessmentRequestValidator` contradictions, each reporting all its errors together; `AssessmentResponseMapper` only rearranges the explanation.
+
+### API constraints that are easy to break
+
+- The controller takes and returns raw JSON through `ApiJson.MAPPER`, which keeps decimals exact (`5.20`) and rejects duplicate names. It is deliberately not a Spring bean, so do not replace it with data binding or the shared mapper.
+- Never log or return exception messages, paths, or submitted values. `ApiExceptionResolver` handles every error under `/api`.
+- Startup fails for a non-loopback `server.address`, a separate management port, or an inexact `app.api.allowed-origin`.
+- Investigation lifecycle rules (L1–L14) live in `InvestigationLifecycleValidator`, not in the API. `InvestigationLifecycleMatrixTests` holds the approved table of all 1,920 combinations.
 
 ### Semantics that span the code
 

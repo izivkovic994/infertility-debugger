@@ -9,6 +9,7 @@ import java.util.Set;
 
 import com.infertilitydebugger.backend.casemodel.InputValidationIssue.Code;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
+import tools.jackson.databind.JsonNode;
 
 /** Performs deterministic, non-mutating technical validation of a case's clinical inputs. */
 public final class ClinicalInputValidator {
@@ -41,6 +42,7 @@ public final class ClinicalInputValidator {
                         "Input attribution does not match its case subject container; attribution was not changed."));
             }
             validateNumericValue(input, issues);
+            validateRangeUnit(input, issues);
         }
     }
 
@@ -58,14 +60,45 @@ public final class ClinicalInputValidator {
             return;
         }
 
-        if (input.unit() == null) {
+        if (isBlank(input.unit())) {
             issues.add(issue(input, "unit", Code.NUMERIC_UNIT_NOT_SUPPLIED,
                     "No unit was supplied. The generic input model does not determine whether this value requires one."));
         }
-        if (input.referenceRange() == null) {
+        if (!hasReferenceRange(input.referenceRange())) {
             issues.add(issue(input, "referenceRange", Code.NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED,
                     "No reference range was supplied; no normality or abnormality is inferred."));
         }
+    }
+
+    /** Compares text only; it does not decide whether the units are equivalent. */
+    private void validateRangeUnit(ClinicalInput input, List<InputValidationIssue> issues) {
+        JsonNode range = input.referenceRange();
+        if (range == null || isBlank(input.unit())) {
+            return;
+        }
+        String rangeUnit = range.path("unit").isString() ? range.path("unit").asString() : null;
+        if (!isBlank(rangeUnit) && !rangeUnit.equals(input.unit())) {
+            issues.add(issue(input, "referenceRange.unit", Code.REFERENCE_RANGE_UNIT_DIFFERS,
+                    "The unit texts of the value and the reference range differ; "
+                            + "their equivalence was not determined."));
+        }
+    }
+
+    /** A structured range without a limit or text supplies no range. */
+    private static boolean hasReferenceRange(JsonNode range) {
+        if (range == null || range.isNull()) {
+            return false;
+        }
+        if (!range.isObject()) {
+            return true;
+        }
+        JsonNode text = range.path("text");
+        return range.hasNonNull("low") || range.hasNonNull("high")
+                || text.isString() && !text.asString().isBlank();
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private InputValidationIssue issue(ClinicalInput input, String field, Code code, String message) {

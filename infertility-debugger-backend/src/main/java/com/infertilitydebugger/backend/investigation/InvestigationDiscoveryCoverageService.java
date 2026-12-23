@@ -54,8 +54,9 @@ public final class InvestigationDiscoveryCoverageService {
         List<Discovered> records = new ArrayList<>();
         for (ClinicalInput input : inputs) {
             if (input.investigationLifecycle() == null) continue;
-            List<String> invalid = lifecycleValidator.validate(input);
-            if (!invalid.isEmpty()) throw new IllegalArgumentException(String.join("; ", invalid));
+            List<InvestigationLifecycleValidator.Violation> invalid = lifecycleValidator.validate(input);
+            if (!invalid.isEmpty()) throw new IllegalArgumentException(invalid.stream()
+                    .map(InvestigationLifecycleValidator.Violation::message).collect(Collectors.joining("; ")));
             var identity = graph.nodes().stream().filter(n -> n.id().equals(input.concept()))
                     .findFirst().orElse(null);
             if (identity == null || identity.type() != KnowledgeGraph.NodeType.INVESTIGATION) continue;

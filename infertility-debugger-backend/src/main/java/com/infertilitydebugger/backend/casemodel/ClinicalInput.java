@@ -17,7 +17,8 @@ public record ClinicalInput(
         String unit,
         JsonNode referenceRange,
         InputProvenance classificationProvenance,
-        InvestigationLifecycle investigationLifecycle) {
+        InvestigationLifecycle investigationLifecycle,
+        String valueAsRecorded) {
 
     public ClinicalInput {
         id = ClinicalCase.requireText(id, "id");
@@ -45,6 +46,14 @@ public record ClinicalInput(
             SubjectAttribution attribution, InputProvenance provenance, String unit,
             JsonNode referenceRange) {
         this(id, concept, state, value, attribution, provenance, unit, referenceRange, null, null);
+    }
+
+    public ClinicalInput(String id, String concept, InformationState state, JsonNode value,
+            SubjectAttribution attribution, InputProvenance provenance, String unit,
+            JsonNode referenceRange, InputProvenance classificationProvenance,
+            InvestigationLifecycle investigationLifecycle) {
+        this(id, concept, state, value, attribution, provenance, unit, referenceRange,
+                classificationProvenance, investigationLifecycle, null);
     }
 
     /** Constructs a JSON number from an arbitrary-precision decimal without a float/double conversion. */

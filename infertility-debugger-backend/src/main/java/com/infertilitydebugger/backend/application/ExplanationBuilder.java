@@ -92,7 +92,7 @@ public final class ExplanationBuilder {
                 assessment.clinicalCase().allInputs().stream()
                         .map(input -> inputTrace(input, assessment.traversal().traversedEdges())).toList(),
                 assessment.validation().issues(), candidates, investigations(assessment),
-                coverage(assessment), edgeTraces, assessment.traversal().cycleBoundaries(),
+                coverage(assessment), edgeTraces, groups, assessment.traversal().cycleBoundaries(),
                 List.of(Limitation.of(Code.PROVISIONAL_DECISION_SUPPORT_ONLY),
                         Limitation.of(Code.EVIDENCE_SOURCES_NOT_OPENED),
                         Limitation.of(Code.NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION)));

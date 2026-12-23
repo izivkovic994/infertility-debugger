@@ -1,0 +1,58 @@
+package com.infertilitydebugger.backend.api;
+
+import java.util.List;
+
+import com.infertilitydebugger.backend.casemodel.InvestigationLifecycleValidator.Rule;
+
+/** Error body (contract section 9). Messages are fixed texts and never contain submitted values. */
+record ApiError(Code code, String message, List<Entry> errors) {
+
+    enum Code {
+        MALFORMED_REQUEST(400, "The request body is missing or is not acceptable JSON."),
+        VALIDATION_FAILED(400, "The request contains invalid or contradictory data."),
+        NOT_FOUND(404, "The requested path does not exist."),
+        METHOD_NOT_ALLOWED(405, "The method is not supported for this path."),
+        NOT_ACCEPTABLE(406, "The response is only available as application/json."),
+        UNSUPPORTED_MEDIA_TYPE(415, "The request body must be application/json."),
+        INTERNAL_ERROR(500, "The request could not be processed.");
+
+        final int status;
+        final String message;
+
+        Code(int status, String message) {
+            this.status = status;
+            this.message = message;
+        }
+    }
+
+    enum EntryCode {
+        REQUIRED("A required value is missing or blank."),
+        INVALID_TYPE("The value has the wrong JSON type."),
+        INVALID_VALUE("The value is not in the accepted format or vocabulary."),
+        UNKNOWN_PROPERTY("The property is not part of the request."),
+        DUPLICATE_INPUT_ID("Input identifier is already used in this case."),
+        SUBJECT_ATTRIBUTION_MISMATCH("Subject does not match the container of the record."),
+        PARTNER_LABEL_ON_COUPLE_INPUT("A partner label cannot be attached to a couple input."),
+        CONTRADICTORY_INVESTIGATION_LIFECYCLE("The investigation facts contradict each other."),
+        VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE("valueAsRecorded requires a numeric value."),
+        VALUE_AS_RECORDED_MISMATCH("valueAsRecorded and value are different quantities.");
+
+        final String message;
+
+        EntryCode(String message) {
+            this.message = message;
+        }
+    }
+
+    /** @param path JSON Pointer to the property */
+    record Entry(EntryCode code, String path, String inputId, Rule rule, String message) {
+
+        static Entry of(EntryCode code, String path, String inputId) {
+            return new Entry(code, path, inputId, null, code.message);
+        }
+    }
+
+    static ApiError of(Code code) {
+        return new ApiError(code, code.message, List.of());
+    }
+}

@@ -17,6 +17,7 @@ import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTa
 import com.infertilitydebugger.backend.casemodel.ClinicalCase;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.ClinicalInputValidator;
+import com.infertilitydebugger.backend.casemodel.InformationState;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycleValidator;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
@@ -88,11 +89,28 @@ public final class AssessmentService {
                 groups, differential, targets, investigations);
     }
 
+    /**
+     * Contradictory lifecycle facts of one record. A record without a lifecycle is recognized as an
+     * investigation by its approved mapping, which only matters for the NOT_APPLICABLE state.
+     */
+    public List<InvestigationLifecycleValidator.Violation> lifecycleViolations(ClinicalInput input) {
+        boolean investigationConcept = input.investigationLifecycle() == null
+                && input.state() == InformationState.NOT_APPLICABLE
+                && mapping.lookupGraphNodes(input.concept()).graphNodeTargets().stream()
+                        .anyMatch(this::isInvestigationNode);
+        return lifecycleValidator.validate(input, investigationConcept);
+    }
+
+    private boolean isInvestigationNode(String nodeId) {
+        return graph.nodes().stream().anyMatch(node -> node.id().equals(nodeId)
+                && node.type() == KnowledgeGraph.NodeType.INVESTIGATION);
+    }
+
     private void rejectContradictoryInvestigationRecords(ClinicalCase clinicalCase) {
         List<String> errors = new ArrayList<>();
         for (ClinicalInput input : clinicalCase.allInputs()) {
-            for (String error : lifecycleValidator.validate(input)) {
-                errors.add("input '" + input.id() + "': " + error);
+            for (InvestigationLifecycleValidator.Violation violation : lifecycleViolations(input)) {
+                errors.add("input '" + input.id() + "': " + violation.message());
             }
         }
         if (!errors.isEmpty()) {
@@ -214,17 +232,15 @@ public final class AssessmentService {
      * the mapping catalog first. The original records stay in the clinical case.
      */
     private List<ClinicalInput> investigationInputs(ClinicalCase clinicalCase) {
-        Set<String> investigationNodes = graph.nodes().stream()
-                .filter(node -> node.type() == KnowledgeGraph.NodeType.INVESTIGATION)
-                .map(KnowledgeGraph.GraphNode::id).collect(java.util.stream.Collectors.toSet());
         List<ClinicalInput> inputs = new ArrayList<>();
         for (ClinicalInput input : clinicalCase.allInputs()) {
             if (input.investigationLifecycle() == null) continue;
             for (String nodeId : mapping.lookupGraphNodes(input.concept()).graphNodeTargets()) {
-                if (!investigationNodes.contains(nodeId)) continue;
+                if (!isInvestigationNode(nodeId)) continue;
                 inputs.add(new ClinicalInput(input.id(), nodeId, input.state(), input.value(),
                         input.attribution(), input.provenance(), input.unit(), input.referenceRange(),
-                        input.classificationProvenance(), input.investigationLifecycle()));
+                        input.classificationProvenance(), input.investigationLifecycle(),
+                        input.valueAsRecorded()));
             }
         }
         return inputs;

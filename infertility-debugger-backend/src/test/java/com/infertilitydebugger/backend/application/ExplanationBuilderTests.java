@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -407,19 +408,24 @@ class ExplanationBuilderTests {
     }
 
     @Test
-    void notApplicableInvestigationMayOmitLifecycleDetails() {
-        ClinicalInput omitted = finding("i1", "investigation.pelvic_ultrasound",
+    void notApplicableInvestigationStatesItsApplicabilityAndMayOmitPerformanceDetails() {
+        ClinicalInput withoutLifecycle = finding("i1", "investigation.pelvic_ultrasound",
                 InformationState.NOT_APPLICABLE, ONE);
+        var failure = assertThrows(IllegalArgumentException.class,
+                () -> service.assess(caseWith(withoutLifecycle)));
+        assertTrue(failure.getMessage().contains("requires KNOWN_NOT_APPLICABLE"), failure.getMessage());
+
         ClinicalInput withoutPerformance = new ClinicalInput("i2", "investigation.pelvic_ultrasound",
-                InformationState.NOT_APPLICABLE, null, TWO, omitted.provenance(), null, null, null,
+                InformationState.NOT_APPLICABLE, null, TWO, withoutLifecycle.provenance(), null, null, null,
                 new InvestigationLifecycle(Applicability.KNOWN_NOT_APPLICABLE, null, null, null));
         AssessmentExplanation explanation = service.assess(caseWith(
-                dysmenorrhea("d1", InformationState.POSITIVE, ONE), omitted, withoutPerformance));
+                dysmenorrhea("d1", InformationState.POSITIVE, ONE), withoutPerformance,
+                dysmenorrhea("d2", InformationState.NOT_APPLICABLE, TWO)));
 
-        assertEquals(List.of("d1", "i1", "i2"),
+        assertEquals(List.of("d1", "i2", "d2"),
                 explanation.inputs().stream().map(trace -> trace.input().id()).toList());
         assertEquals(InformationState.NOT_APPLICABLE, explanation.inputs().get(1).input().state());
-        assertNull(explanation.inputs().get(1).input().investigationLifecycle());
+        assertNull(explanation.inputs().get(1).input().investigationLifecycle().performance());
         assertTrue(explanation.investigations().isEmpty());
     }
 
@@ -434,7 +440,7 @@ class ExplanationBuilderTests {
         return codes(record.limitations());
     }
 
-    private static InvestigationTargetMappingCatalog.Entry entry(String edgeId, String investigationId) {
+    static InvestigationTargetMappingCatalog.Entry entry(String edgeId, String investigationId) {
         return new InvestigationTargetMappingCatalog.Entry(edgeId, investigationId, "ENDOMETRIOSIS", List.of(),
                 Authorization.APPROVED, Authorization.APPROVED, Authorization.APPROVED, Authorization.BLOCKED);
     }

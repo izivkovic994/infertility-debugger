@@ -17,6 +17,7 @@ public record InputValidationIssue(String inputId, String field, Code code, Stri
         SUBJECT_ATTRIBUTION_MISMATCH,
         NUMERIC_VALUE_NOT_FINITE,
         NUMERIC_UNIT_NOT_SUPPLIED,
-        NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED
+        NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED,
+        REFERENCE_RANGE_UNIT_DIFFERS
     }
 }

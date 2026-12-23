@@ -1,0 +1,142 @@
+package com.infertilitydebugger.backend.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import tools.jackson.databind.JsonNode;
+
+/** Checks that hold for every assessment, whatever its content. */
+final class ResponseAssertions {
+
+    private static final Set<String> TRACE_PROPERTIES = Set.of("traceId", "traceIds", "upstreamTraceId");
+    private static final Set<String> EDGE_PROPERTIES = Set.of("edgeId", "edgeIds", "edgePath", "reachedEdgeIds",
+            "upstreamEdgeIds");
+    private static final Set<String> INPUT_PROPERTIES = Set.of("inputId", "originalInputIds",
+            "contributingInputIds", "excludedInputIds", "upstreamInputIds");
+
+    private ResponseAssertions() {
+    }
+
+    static void assertConsistent(JsonNode response) {
+        assertEquals(List.of("PROVISIONAL_DECISION_SUPPORT_ONLY", "EVIDENCE_SOURCES_NOT_OPENED",
+                "NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION"), texts(response.get("limitations"), "code"));
+
+        Set<String> traces = unique(texts(response.at("/relationships/reached"), "traceId"));
+        Set<String> groups = unique(texts(response.get("logicalGroups"), "logicalGroupTraceId"));
+        Set<String> edges = unique(texts(response.get("graphEdges"), "id"));
+        Set<String> inputs = new HashSet<>();
+        response.get("inputs").forEach(use -> assertTrue(inputs.add(use.at("/input/id").asString())));
+
+        Set<String> referenced = new TreeSet<>();
+        for (Map.Entry<String, JsonNode> section : response.properties()) {
+            if (section.getKey().equals("relationships")) {
+                section.getValue().get("reached")
+                        .forEach(reached -> check(reached, traces, groups, inputs, referenced));
+            } else {
+                check(section.getValue(), traces, groups, inputs, referenced);
+            }
+        }
+        response.get("logicalGroups").forEach(group -> group.get("members")
+                .forEach(member -> referenced.add(member.get("memberId").asString())));
+        assertEquals(referenced, new TreeSet<>(edges), "exactly the referenced edges are defined");
+        response.get("graphEdges").forEach(edge -> {
+            assertFalse(edge.get("evidence").isEmpty(), edge.get("id").asString());
+            assertTrue(edge.at("/source/name").isString() && edge.at("/target/name").isString());
+        });
+        assertEdgePartition(response);
+    }
+
+    /** Every edge is either reached or unreached for each subject, never both. */
+    private static void assertEdgePartition(JsonNode response) {
+        assertEquals(List.of("PARTNER_ONE", "PARTNER_TWO", "COUPLE"),
+                texts(response.at("/relationships/notReached"), "subject"));
+        for (JsonNode entry : response.at("/relationships/notReached")) {
+            Set<String> all = new HashSet<>();
+            entry.get("edgeIds").forEach(edge -> assertTrue(all.add(edge.asString())));
+            Set<String> reached = new HashSet<>();
+            for (JsonNode trace : response.at("/relationships/reached")) {
+                if (trace.get("subject").equals(entry.get("subject"))) {
+                    reached.add(trace.get("edgeId").asString());
+                    assertTrue(trace.get("outcome").isString());
+                    assertFalse(trace.get("processingStatus").asString().equals("NOT_REACHED_OR_NOT_RELEVANT"));
+                }
+            }
+            reached.forEach(edge -> assertTrue(all.add(edge), edge + " is both reached and unreached"));
+            assertEquals(54, all.size());
+        }
+    }
+
+    private static void check(JsonNode node, Set<String> traces, Set<String> groups, Set<String> inputs,
+            Set<String> referencedEdges) {
+        if (node.isArray()) {
+            node.forEach(item -> check(item, traces, groups, inputs, referencedEdges));
+        }
+        for (Map.Entry<String, JsonNode> property : node.isObject() ? node.properties()
+                : Set.<Map.Entry<String, JsonNode>>of()) {
+            if (property.getKey().equals("input")) continue;
+            for (JsonNode id : property.getValue().isArray() ? property.getValue() : List.of(property.getValue())) {
+                if (!id.isString()) continue;
+                if (TRACE_PROPERTIES.contains(property.getKey())) assertTrue(traces.contains(id.asString()));
+                if (property.getKey().startsWith("logicalGroupTraceId"))
+                    assertTrue(groups.contains(id.asString()));
+                if (INPUT_PROPERTIES.contains(property.getKey())) assertTrue(inputs.contains(id.asString()));
+                if (EDGE_PROPERTIES.contains(property.getKey())) referencedEdges.add(id.asString());
+            }
+            check(property.getValue(), traces, groups, inputs, referencedEdges);
+        }
+    }
+
+    /** Compares with an abridged example: same properties, equal values, array items may be left out. */
+    static void assertContains(JsonNode expected, JsonNode actual, String path) {
+        String mismatch = mismatch(expected, actual, path);
+        assertTrue(mismatch == null, mismatch);
+    }
+
+    private static String mismatch(JsonNode expected, JsonNode actual, String path) {
+        assertNotNull(actual, path);
+        if (expected.isObject()) {
+            Set<String> names = new TreeSet<>(expected.propertyNames());
+            if (!actual.isObject() || !names.equals(new TreeSet<>(actual.propertyNames()))) {
+                return path + ": properties differ: " + actual;
+            }
+            for (String name : names) {
+                String mismatch = mismatch(expected.get(name), actual.get(name), path + "/" + name);
+                if (mismatch != null) return mismatch;
+            }
+            return null;
+        }
+        if (expected.isArray()) {
+            if (expected.isEmpty() && !actual.isEmpty()) return path + ": expected [] but was " + actual;
+            int next = 0;
+            for (JsonNode item : expected) {
+                String first = path + ": expected items are missing";
+                String mismatch = first;
+                while (mismatch != null && next < actual.size()) {
+                    mismatch = mismatch(item, actual.get(next), path + "/" + next);
+                    if (next++ == 0) first = mismatch;
+                }
+                if (mismatch != null) return mismatch.equals(first) ? first : first + " ... " + mismatch;
+            }
+            return null;
+        }
+        return expected.equals(actual) ? null : path + ": expected " + expected + " but was " + actual;
+    }
+
+    static List<String> texts(JsonNode array, String property) {
+        return array.valueStream().map(item -> item.get(property).asString()).toList();
+    }
+
+    private static Set<String> unique(List<String> values) {
+        Set<String> set = new HashSet<>(values);
+        assertEquals(values.size(), set.size());
+        return set;
+    }
+}

@@ -649,7 +649,7 @@ CORS only controls which web pages a browser lets read the API. It does not make
 
 ### 11.2 Successful response, abridged
 
-This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability, and `valueAsRecorded`, which the engine does not have yet, was added. For length only, it omits: the inputs other than `p1-dysmenorrhea` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them.
+This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them.
 
 ```json
 {
@@ -690,6 +690,39 @@ This is engine output for the request above, arranged in the response shape. It 
         ]
       },
       "reachedEdgeIds": ["E052"],
+      "limitations": []
+    },
+    {
+      "input": {
+        "id": "p1-tsh",
+        "concept": "lab.tsh_result",
+        "state": "POSITIVE",
+        "value": 2.1,
+        "valueAsRecorded": "2.10",
+        "attribution": {"subject": "PARTNER_ONE", "reportedPartnerLabel": null},
+        "provenance": {
+          "origin": "LABORATORY_REPORTED",
+          "sourceDescription": "Laboratory report",
+          "sourceReference": null,
+          "recordedAt": "2026-12-22T10:00:00Z",
+          "methodOrContext": null
+        },
+        "unit": "mIU/L",
+        "referenceRange": null,
+        "classificationProvenance": null,
+        "investigationLifecycle": null
+      },
+      "mapping": {
+        "status": "MAPPED",
+        "graphNodeIds": [
+          "TSH"
+        ],
+        "subjectScope": "PERSON",
+        "restrictions": [
+          "Analyte identity only; do not infer thyroid dysfunction or exclude thyroid disease."
+        ]
+      },
+      "reachedEdgeIds": [],
       "limitations": []
     },
     {

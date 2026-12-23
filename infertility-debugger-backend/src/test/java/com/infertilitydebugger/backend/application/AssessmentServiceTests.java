@@ -30,6 +30,7 @@ import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTa
 import com.infertilitydebugger.backend.casemodel.ClinicalCase;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.InformationState;
+import com.infertilitydebugger.backend.casemodel.InvestigationLifecycleMatrixTests;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.Applicability;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.Performance;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.ResultAvailability;
@@ -177,6 +178,21 @@ class AssessmentServiceTests {
                 assertTrue(failure.getMessage().contains("'bad'"), failure.getMessage());
                 assertTrue(failure.getMessage().contains(
                         "NOT_PERFORMED conflicts with result availability AVAILABLE"), failure.getMessage());
+            }
+        }
+    }
+
+    @Test
+    void serviceEnforcesTheCompleteLifecycleMatrixWhateverTheMappingStatus() {
+        for (String concept : List.of("investigation.pelvic_ultrasound", "imaging.uterine_structural_report",
+                "not.in.catalog")) {
+            for (var combination : InvestigationLifecycleMatrixTests.combinations(concept)) {
+                if (combination.approved()) {
+                    assertEquals(1, service.assess(caseWith(combination.input())).inputs().size());
+                } else {
+                    assertThrows(IllegalArgumentException.class,
+                            () -> service.assess(caseWith(combination.input())), combination::toString);
+                }
             }
         }
     }
