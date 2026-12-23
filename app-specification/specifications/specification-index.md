@@ -36,8 +36,8 @@ This Draft index temporarily records the Stage 2 specification map and individua
 | Document | Purpose and scope | Area | Important dependencies | Status |
 |---|---|---|---|---|
 | [`03-backend/graph-loading-and-validation.md`](03-backend/graph-loading-and-validation.md) | Specify required graph loading, integrity validation, completeness and failure behavior. | Graph runtime behavior | Graph contract; implementation plan | Approved |
-| `03-backend/rest-api-contract.md` | Define externally observable request and response behavior for cases, reassessment, results and any required exports. | API behavior | Case model; reasoning outputs; frontend workflows | Planned |
-| `03-backend/security-and-privacy.md` | Specify patient-data minimization, local handling, access boundaries, error exposure and privacy requirements. | Security and privacy | Project requirements; case model; approved data-handling decisions | Planned |
+| [`03-backend/rest-api-contract.md`](03-backend/rest-api-contract.md) | Define externally observable request and response behavior for cases, reassessment and results, and the API-facing security and privacy requirements. | API behavior; security and privacy | Case model; reasoning outputs; implementation plan Sections 9, 10 and 13 | Approved |
+| `03-backend/security-and-privacy.md` | Not a separate document: the Project Owner folded this scope into `rest-api-contract.md` on 2026-12-23 (TASK-031). | Security and privacy | `rest-api-contract.md` | Folded into the approved API contract |
 
 ## Frontend
 

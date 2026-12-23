@@ -26,7 +26,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 6 | TASK-015 | Discover investigations and graph coverage only after investigation-to-target, subject-applicability, and result-interpretation mappings are approved. |
 | 7 | TASK-016 | Assemble explanations and evidence traceability from evaluated results, preserving limitations and provenance. |
 | 8 | TASK-031 | Resolve the planned security/privacy specification scope and complete its approved specification path before API implementation. |
-| 9 | TASK-017–TASK-018 | Approve a detailed stateless REST API contract, then implement the backend API; API implementation also depends on TASK-031. No IDs, retrieval endpoints, or persistence are introduced. |
+| 9 | TASK-017–TASK-018 | Approve a detailed stateless REST API contract, then implement the backend API; API implementation also depends on TASK-031. No backend-generated IDs, retrieval endpoints, or persistence are introduced. |
 | 10 | TASK-019–TASK-025 | Approve the consolidated frontend workflow/input/results specification, resolve the frontend-root discrepancy, then initialize Angular and implement workflows/results and API integration. This work remains blocked until its required specifications and folder location are approved. |
 | 11 | TASK-026–TASK-028 | Approve reporting and export specifications, then implement the approved on-demand report/export behavior without server-side persistence. |
 | 12 | TASK-032–TASK-034 | Complete the separately planned verification, vignette-validation, and acceptance specifications after the relevant behavior specifications are settled. |
@@ -424,9 +424,9 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 
 ### TASK-017 — Specifying the stateless REST API contract
 
-- **Readiness:** Blocked on TASK-031. The Project Owner authorized starting on 2026-12-23 and the backend output structures are stable (TASK-016 Complete), but the security/privacy scope decision owned by TASK-031 is still open. Not drafted. Required before API implementation or frontend/backend integration.
+- **Readiness:** Complete. Accepted by the Project Owner on 2026-12-23. `rest-api-contract.md` is Approved.
 - **Objective:** Define one approved request/response contract for stateless assessment evaluation.
-- **Description:** Create the focused API contract specification for a complete subject-attributed case request and complete assessment response. Define errors, validation, CORS/local boundary, and evidence/coverage/explanation payload responsibilities. Use no case/assessment IDs, retrieval GET endpoints, repositories, or persistence. Define report/export request lifecycle only to the level allowed by approved reporting decisions.
+- **Description:** Create the focused API contract specification for a complete subject-attributed case request and complete assessment response. Define errors, validation, CORS/local boundary, and evidence/coverage/explanation payload responsibilities. Use no backend-generated case/assessment IDs, retrieval GET endpoints, repositories, or persistence; the client-supplied `caseId` is only echoed (owner decision, 2026-12-23). Define report/export request lifecycle only to the level allowed by approved reporting decisions.
 - **Dependencies:** TASK-008–TASK-016, TASK-031, and approval of required request/output semantics.
 - **Specification references:** [Patient and Couple Case Model](specifications/01-domain/patient-and-couple-case-model.md); approved reasoning specifications; API and security/privacy scope established by TASK-031.
 - **Implementation-plan references:** Sections 3–4, 9–10, 14, and 16.4.
@@ -439,11 +439,60 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 - **Completion conditions:** Contract is reviewed and explicitly approved before TASK-018 or TASK-025.
 - **Complexity:** Medium.
 
-> **Backend-specification scope decision recorded:** On 2026-12-21, the user approved folding the standalone backend-functional-requirements document into the approved plan and focused behavior specifications. The stateless REST API contract remains required; the separate security/privacy specification remains Planned pending its own review.
+#### TASK-017 drafting record
+
+**Project Owner decisions, 2026-12-23**
+
+- API-facing security and privacy requirements are part of the REST API contract (TASK-031 scope choice).
+- The client supplies an opaque `caseId`. The backend validates that it is present and echoes it; it does not generate, persist, look up or trust it. This replaces the earlier "no case IDs" wording, which now applies to backend-generated identifiers.
+- Duplicate input identifiers, contradictory partner attribution and contradictory investigation lifecycles are rejected with `400` and field-level errors. Unmapped inputs and missing units or reference ranges are accepted.
+- The default CORS origin is `http://localhost:4200`, configurable and never a wildcard.
+
+**Project Owner review decisions, 2026-12-23**
+
+- `NOT_APPLICABLE` investigations state `KNOWN_NOT_APPLICABLE` and may omit all performance and report details. This satisfies Clinical Input Model Section 13.1 without amendment.
+- Discovery semantics are unchanged. Unresolved targets are always returned and suggestions are never invented. Asking the doctor about applicability is deferred to TASK-019.
+- Every lifecycle combination is classified as valid or invalid (contract Section 5.7.3), and invalid ones return `400`.
+- The optional `valueAsRecorded` field preserves the original decimal text and must equal `value`.
+- Dates and cycle day are free text in V1, not validated or used for temporal reasoning.
+- Unit support is documented as partial.
+
+**Project Owner acceptance, 2026-12-23**
+
+- Lifecycle rules L9–L14 are approved API validation rules. `UNKNOWN` performance with `UNKNOWN` availability stays invalid in V1. Omitted availability means only that nothing was stated.
+- `valueAsRecorded` accepts an unambiguous decimal comma, such as `5,20`; ambiguous text such as `1,234` is rejected.
+- `referenceRange` is an optional object with `low`, `high`, `unit` and `text`. Differing unit texts are reported without deciding equivalence.
+- The remaining `CIN-015` and `REQ-006` limitations are accepted for V1.
+
+**Differences TASK-018 must close (backend unchanged by TASK-017)**
+
+- The lifecycle validator enforces L1–L7, and L8 only when a lifecycle is supplied. It accepts 420 of the 1,632 invalid combinations (rules L9–L14).
+- `ExplanationBuilderTests.notApplicableInvestigationMayOmitLifecycleDetails` accepts a record without any lifecycle, which L8 rejects. Its second record, with `KNOWN_NOT_APPLICABLE` only, stays valid.
+- `ClinicalInput` has no `valueAsRecorded`, and its `referenceRange` accepts any JSON. A blank unit or an empty range is not reported as missing, and differing unit texts are not reported.
+- Duplicate identifiers and attribution mismatches are reported but not rejected, and the server is not configured to listen on loopback only.
+
+**Acceptance evidence**
+
+| Acceptance criterion | Contract location |
+|---|---|
+| Reassessment resubmits the entire updated case | API-002 |
+| The response contains the complete agreed assessment | Section 7; API-011, API-024, API-025, API-031 |
+| Angular owns current case and result state | API-003 |
+| No server-side retrieval or persistence is implied | API-001, API-003, API-005, API-012, API-041 |
+| Invalid combinations are defined completely | Sections 5.7.2 and 5.7.3; API-018, API-054 |
+
+**Outstanding limitations for future work** (contract Section 14)
+
+- `CIN-015` is met only in part: unit equivalence or incompatibility is not determined, and some missing units are not detected.
+- `REQ-006` is met only in part: no interpretation relative to the laboratory range is presented.
+- Dates and cycle day are free text without temporal reasoning.
+- Doctor-facing wording still requires approval.
+
+> **Backend-specification scope decision recorded:** On 2026-12-21, the user approved folding the standalone backend-functional-requirements document into the approved plan and focused behavior specifications. The stateless REST API contract remains required; the separate security/privacy specification remained Planned at that time; its scope was decided on 2026-12-23 (TASK-031).
 
 ### TASK-018 — Implementing stateless assessment API
 
-- **Readiness:** Blocked until TASK-017, TASK-031, and required backend services are approved and complete.
+- **Readiness:** Dependencies complete (TASK-016, TASK-017, TASK-031). Not started; awaiting Project Owner authorization. The known backend differences are listed in the TASK-017 record.
 - **Objective:** Expose the approved evaluation operation through Spring MVC.
 - **Description:** Implement explicit request/response DTOs and API handling exactly as specified. Validate complete requests, invoke the assessment service, return complete results and field-level errors, and avoid logging clinical inputs.
 - **Dependencies:** TASK-016, TASK-017, TASK-031.
@@ -462,6 +511,7 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 
 - **Readiness:** Deferred until frontend work approaches.
 - **Objective:** Define approved user workflows before implementing user-facing behavior.
+- **Deferred from TASK-017:** Define how the doctor is asked about investigation applicability. The workflow must not fill in applicability or present an unresolved target as a suggestion.
 - **Description:** Specify the doctor workflow, case selection/loading, reassessment, navigation, errors, and provisional/safety messaging using the approved case and API lifecycles. TASK-020 and TASK-021 add input/search and results requirements to this same consolidated specification.
 - **Dependencies:** TASK-017 and approved project requirements.
 - **Specification references:** Planned consolidated frontend interaction entry in [Specification Index](specifications/specification-index.md); [Project Requirements](specifications/01-domain/project-requirements.md).
@@ -670,7 +720,8 @@ Implemented on 2026-12-23 under the Project Owner's approval of the design, sequ
 
 ### TASK-031 — Resolving security/privacy specification scope
 
-- **Readiness:** Deferred until the owner reviews the proposed scope choice; do not draft or approve the selected specification path before that decision.
+- **Readiness:** Complete on 2026-12-23, with the Project Owner's approval of `rest-api-contract.md`. The Project Owner chose to fold the bounded requirements into that contract (Section 10; requirement table in Section 13.1).
+- **Acceptance evidence:** The approved path is explicit (this entry and the specification index). Each required privacy and local-boundary obligation has one location in the contract (Section 13.1). TASK-018 was gated on this approval, which is now given. File handling for exports remains with TASK-026–TASK-028, and the visible decision-support statement with TASK-019.
 - **Objective:** Establish an approved security/privacy requirements path without duplicating existing requirements.
 - **Description:** Review the planned standalone specification against project requirements and implementation-plan Section 13. Present the scope choice for owner approval; if standalone is retained, complete and obtain approval for that specification. If the owner approves folding its bounded requirements into the API contract, record that decision and ensure TASK-017 owns those requirements. Do not invent controls or alter approved privacy decisions.
 - **Dependencies:** Approved project requirements, implementation-plan Section 13, and the current Draft index; the owner decision is this task's required outcome.
@@ -762,12 +813,12 @@ The following are explicit blockers and do not block Milestone 1's baseline, gra
 - **E052/E053 field mappings:** Approved by TASK-010 and required for generic condition evaluation in TASK-011.
 - **Patient-specific relationship eligibility:** D1–D7 and the V1 Relationship Eligibility Policy were approved by the owner on 2026-12-22, and TASK-011 has passed final acceptance. Sufficient-completion and couple-target aggregation semantics for E045–E049 remain explicitly unresolved/future-owned; those edges cannot establish unexplained infertility until the semantics are specified and approved.
 - **Investigation-to-target mappings, subject applicability, and result interpretation:** Required before TASK-015.
-- **REST API contract:** Required and must be approved before backend/frontend integration; no server-side IDs, retrieval, or persistence are part of V1.
+- **REST API contract:** Approved on 2026-12-23 (TASK-017); no server-side IDs, retrieval, or persistence are part of V1.
 - **Consolidated frontend workflow/input/results specification:** Required before its corresponding UI features; it does not block the graph-loader milestone. Clinical catalog decisions outside the approved TASK-010 mappings remain unresolved.
 - **Reporting content/layout and export/file-handling specifications:** Required before report/export implementation.
 - **Structured vignette fixture:** The original structured file is unavailable in the repository. The limited alternative using assignment HTML and `vignettes.md` was approved; it does not provide missing numeric laboratory data or full quantitative validation.
 - **PDF distribution rights:** URL-first source opening is approved. Rights approval remains required before local PDF fallback where rights are uncertain or any PDF bundling/distribution.
-- **Security/privacy specification:** The Draft index lists a planned standalone document, while the implementation plan defines baseline privacy constraints. TASK-031 captures the owner decision whether to retain a focused standalone specification or bound those requirements within the API contract; TASK-018 remains gated on that approved path.
+- **Security/privacy specification:** The Draft index lists a planned standalone document, while the implementation plan defines baseline privacy constraints. The Project Owner decided on 2026-12-23 to bound those requirements within the API contract (TASK-031). That contract is approved, and TASK-031 is complete.
 - **Frontend root:** The approved implementation plan names `frontend/`, but the current repository contains `infertility-debugger-frontend/.gitkeep`. Resolve this mismatch by explicit owner approval/change control before TASK-022 or any downstream frontend task; do not rename the folder or create a duplicate.
 - **Quality specifications:** The index still lists separate testing/verification, vignette-validation, and consolidated-acceptance specifications. TASK-032–TASK-034 make these prerequisites explicit; TASK-029/TASK-030 remain blocked until the relevant specifications are approved.
 - **Specification index governance:** The existing Draft index is temporarily retained under user instruction. Its conflict with the no-permanent-index rule in `AGENTS.md` and existing plan/task references still requires a transition plan; do not create a replacement index or promote the current one.
