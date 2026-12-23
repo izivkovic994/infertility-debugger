@@ -1,0 +1,58 @@
+package com.infertilitydebugger.backend.application;
+
+import java.nio.file.Path;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+
+import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
+import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
+import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
+import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
+import com.infertilitydebugger.backend.traversal.TraversalPropagationPolicy;
+
+import tools.jackson.databind.ObjectMapper;
+
+@Configuration(proxyBeanMethods = false)
+public class AssessmentConfiguration {
+
+    /** Depends on the graph bean so that graph and registry references are validated first. */
+    @Bean
+    SourceRegistry sourceRegistry(ObjectMapper mapper, KnowledgeGraph validatedGraph, Environment environment) {
+        return SourceRegistry.load(mapper, Path.of(environment.getProperty("app.graph.registry-path",
+                "../fertility-knowledge-graph/data/sources.json")));
+    }
+
+    @Bean
+    GraphTraversalEngine graphTraversalEngine(KnowledgeGraph graph, MappingRegistry mapping,
+            TraversalPropagationPolicy propagationPolicy, RelationshipEvaluator relationshipEvaluator) {
+        return new GraphTraversalEngine(graph, mapping, propagationPolicy, relationshipEvaluator);
+    }
+
+    @Bean
+    CandidateAggregator candidateAggregator(KnowledgeGraph graph, RelationshipEligibilityPolicy policy) {
+        return new CandidateAggregator(graph, policy);
+    }
+
+    @Bean
+    ExplanationBuilder explanationBuilder(KnowledgeGraph graph, MappingRegistry mapping,
+            SourceRegistry sourceRegistry) {
+        return new ExplanationBuilder(graph, mapping, sourceRegistry);
+    }
+
+    @Bean
+    AssessmentService assessmentService(KnowledgeGraph graph, MappingRegistry mapping,
+            GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
+            CandidateAggregator candidateAggregator, InvestigationTargetMappingCatalog investigationCatalog,
+            InvestigationDiscoveryCoverageService investigationService, ExplanationBuilder explanationBuilder) {
+        return new AssessmentService(graph, mapping, traversalEngine, groupEvaluator, candidateAggregator,
+                investigationCatalog, investigationService, explanationBuilder);
+    }
+}

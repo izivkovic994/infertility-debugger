@@ -120,9 +120,31 @@ class CandidateAggregatorTests {
     }
 
     @Test
+    void unexplainedInfertilityIsOmittedWhenNoneOfItsRelationshipsWasReached() {
+        CandidateAggregator.CandidateDifferential empty = aggregator.aggregate(List.of(), List.of());
+        assertTrue(empty.group1().isEmpty() && empty.group2().isEmpty() && empty.contextual().isEmpty());
+
+        CandidateAggregator.CandidateDifferential unrelated = aggregator.aggregate(
+                List.of(edgeResult("E014", EvaluationOutcome.SATISFIED,
+                        SubjectAttribution.Subject.PARTNER_ONE, input("a"))), List.of());
+        assertTrue(unrelated.group2().isEmpty() && unrelated.contextual().isEmpty());
+    }
+
+    @Test
+    void eachUnexplainedInfertilityRelationshipCanMakeTheCandidateRelevant() {
+        for (String edgeId : List.of("E045", "E046", "E047", "E048", "E049")) {
+            var differential = aggregator.aggregate(List.of(edgeResult(edgeId, EvaluationOutcome.UNSUPPORTED,
+                    SubjectAttribution.Subject.PARTNER_TWO, input("a"))), List.of());
+            assertEquals(List.of("UNEXPLAINED_INFERTILITY"), differential.group2().stream()
+                    .map(CandidateAggregator.CandidatePresentation::candidateNodeId).toList(), edgeId);
+        }
+    }
+
+    @Test
     void d7_4CreatesOnlyParallelUnresolvedUnexplainedInfertilityCandidate() {
-        CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(), List.of());
+        CandidateAggregator.CandidateDifferential differential = aggregator.aggregate(
+                List.of(edgeResult("E045", EvaluationOutcome.UNSUPPORTED,
+                        SubjectAttribution.Subject.PARTNER_ONE, input("m"))), List.of());
 
         CandidateAggregator.CandidatePresentation ui = differential.group2().stream()
                 .filter(candidate -> candidate.candidateNodeId().equals("UNEXPLAINED_INFERTILITY"))
@@ -143,9 +165,11 @@ class CandidateAggregatorTests {
     void d7_4PreservesIndividualPossibleCandidateAlongsideUnresolvedUI() {
         EdgeEvaluationResult e14 = edgeResult("E014", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
+        EdgeEvaluationResult e45 = edgeResult("E045", EvaluationOutcome.UNSUPPORTED,
+                SubjectAttribution.Subject.PARTNER_ONE, input("m"));
 
         CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e14), List.of());
+                aggregator.aggregate(List.of(e14, e45), List.of());
 
         assertTrue(differential.group1().stream()
                 .anyMatch(candidate -> candidate.candidateNodeId().equals("PCOS")));

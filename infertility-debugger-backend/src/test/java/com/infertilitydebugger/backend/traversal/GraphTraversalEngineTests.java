@@ -164,6 +164,69 @@ class GraphTraversalEngineTests {
     }
 
     @Test
+    void conflictingPresenceRecordsOfOnePartnerAreEvaluatedTogetherAsIndeterminate() {
+        ClinicalInput positive = dysmenorrhea("d1", InformationState.POSITIVE, SubjectAttribution.partnerOne());
+        ClinicalInput negative = dysmenorrhea("d2", InformationState.NEGATIVE, SubjectAttribution.partnerOne());
+        TraversalResult result = engine.traverse(caseWith(positive, negative));
+
+        List<EdgeEvaluationResult> e052 = results(result, "E052");
+        assertEquals(1, e052.size());
+        assertEquals(EvaluationOutcome.INDETERMINATE, e052.getFirst().outcome());
+        assertEquals(List.of(positive, negative), e052.getFirst().contributingInputs());
+        assertEquals(1, result.workItems().size());
+        assertEquals(Set.of("d1", "d2"), result.workItems().getFirst().originalInputIds());
+        assertEquals(List.of("d1", "d2"), result.workItems().getFirst().originalInputs().stream()
+                .map(input -> input.provenance().sourceReference()).toList());
+    }
+
+    @Test
+    void conflictingClassificationsDoNotMakeOvulatoryDysfunctionAvailable() {
+        TraversalResult result = engine.traverse(caseWith(
+                menstrual("m1", "OLIGOMENORRHEA", SubjectAttribution.partnerOne()),
+                menstrual("m2", "REGULAR", SubjectAttribution.partnerOne())));
+
+        assertEquals(List.of(EvaluationOutcome.INDETERMINATE),
+                results(result, "E001").stream().map(EdgeEvaluationResult::outcome).toList());
+        assertTrue(results(result, "E016").isEmpty());
+        assertTrue(result.workItems().stream().noneMatch(item ->
+                item.availability() == TraversalAvailability.AUTHORIZED_DERIVED_INTERMEDIATE));
+    }
+
+    @Test
+    void agreeingRepeatedRecordsProduceOneResultThatRetainsBothRecords() {
+        TraversalResult result = engine.traverse(caseWith(
+                dysmenorrhea("d1", InformationState.POSITIVE, SubjectAttribution.partnerOne()),
+                dysmenorrhea("d2", InformationState.POSITIVE, SubjectAttribution.partnerOne())));
+
+        List<EdgeEvaluationResult> e052 = results(result, "E052");
+        assertEquals(1, e052.size());
+        assertEquals(EvaluationOutcome.SATISFIED, e052.getFirst().outcome());
+        assertEquals(List.of("d1", "d2"), e052.getFirst().contributingInputs().stream()
+                .map(ClinicalInput::id).toList());
+    }
+
+    @Test
+    void opposingFindingsOfDifferentPartnersAreNeverCombined() {
+        TraversalResult result = engine.traverse(caseWith(
+                dysmenorrhea("d1", InformationState.POSITIVE, SubjectAttribution.partnerOne()),
+                dysmenorrhea("d2", InformationState.NEGATIVE, SubjectAttribution.partnerTwo())));
+
+        List<EdgeEvaluationResult> e052 = results(result, "E052");
+        assertEquals(List.of(EvaluationOutcome.SATISFIED, EvaluationOutcome.NOT_SATISFIED),
+                e052.stream().map(EdgeEvaluationResult::outcome).toList());
+        assertEquals(List.of(List.of("d1"), List.of("d2")), e052.stream()
+                .map(edge -> edge.inputTraces().stream().map(trace -> trace.input().id()).toList()).toList());
+    }
+
+    private static List<EdgeEvaluationResult> results(TraversalResult result, String edgeId) {
+        return result.evaluatedEdges().stream().filter(edge -> edge.edgeId().equals(edgeId)).toList();
+    }
+
+    private ClinicalInput dysmenorrhea(String id, InformationState state, SubjectAttribution attribution) {
+        return new ClinicalInput(id, "symptom.dysmenorrhea", state, null, attribution, provenance(id));
+    }
+
+    @Test
     void unmappedAndOutOfContractInputsNeverSeedTraversal() {
         ClinicalCase unmapped = caseWith(
                 new ClinicalInput("a", "symptom.acne", InformationState.POSITIVE, mapper.createObjectNode(),

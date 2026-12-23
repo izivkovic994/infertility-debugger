@@ -370,7 +370,7 @@ This document translates the approved [implementation plan](implementation-plan.
 
 ### TASK-016 — Assembling explanations and evidence traceability
 
-- **Readiness:** Dependent.
+- **Readiness:** Complete. Accepted by the Project Owner on 2026-12-23. The full backend suite reports 171 passed, 0 failures/errors/skipped. Acceptance evidence is recorded in the implementation report below.
 - **Objective:** Explain candidates and investigations with complete graph, input, and evidence provenance.
 - **Description:** Assemble original input IDs, subjects, states, graph paths, evaluated edge status/outcome, condition/group results, evidence metadata, and limitations. Report missing/inaccessible source material as an evidence limitation without invalidating structurally valid evaluation.
 - **Dependencies:** TASK-012–TASK-015.
@@ -386,9 +386,45 @@ This document translates the approved [implementation plan](implementation-plan.
 - **Completion conditions:** Explanation tests verify all trace links and limitations.
 - **Complexity:** Large.
 
+#### TASK-016 implementation report
+
+Implemented on 2026-12-23 under the Project Owner's approval of the design, sequence and rules below.
+
+**Approved rules applied**
+
+- Direct seeds group all inputs of one subject for one graph node, so conflicting records are evaluated together. This corrects `GraphTraversalEngine` (TASK-012 code), which previously evaluated each record alone and could report conflicting findings as satisfied.
+- A logical group is evaluated per partner, and only when at least one member edge was reached for that partner.
+- Unresolved investigation targets are the targets of `INDETERMINATE` edges plus ordinary Group 1 and Group 2 candidates, for the same partner only. The unresolved couple-level candidate is excluded.
+- Unexplained infertility is presented only when at least one of E045–E049 was reached for the case; otherwise it is omitted under DR-031. This corrects `CandidateAggregator` (TASK-014 code), which previously presented it for every case, including an empty one.
+- Every investigation record is validated before traversal, mapping and discovery. A contradictory lifecycle is rejected with `IllegalArgumentException` whether its input key is mapped, unmapped or outside the catalog. This is an input error, not an `INDETERMINATE` outcome.
+- `AVAILABLE_LOCALLY` is the only recognized source status. Any other, missing, empty or malformed status is reported as incomplete. A missing location does not override the recorded status and is reported separately.
+
+**Behaviors confirmed at acceptance**
+
+- An investigation recorded as `NOT_PERFORMED` may reach one of E045–E049 and keep unexplained infertility as a provisional, unresolved Group 2 candidate without support. Its lifecycle state stays visible (`ExplanationBuilderTests.notPerformedInvestigationKeepsUnexplainedInfertilityUnresolvedWithoutSupport`).
+- An investigation recorded as `NOT_APPLICABLE` may omit lifecycle details and is not rejected for that reason (`ExplanationBuilderTests.notApplicableInvestigationMayOmitLifecycleDetails`).
+
+**Acceptance evidence**
+
+| Criterion | Evidence |
+|---|---|
+| Unreached edges are distinguishable from unsupported/unresolved and evaluated edges | `ExplanationBuilderTests.unreachedUnresolvedAndEvaluatedEdgesStayDistinctPerPartner` |
+| Every explanation links to the original input and graph evidence | `ExplanationBuilderTests`: `everyReachedTraceLinksToOriginalInputsAndGraphEvidence`, `candidateLinksToOriginalInputMappingEdgeAndEvidence`, `derivedConceptKeepsItsUpstreamChain`, `investigationExplanationKeepsTargetEdgeEvidenceAndLifecycleSeparate`. The couple-level candidate links to the input that reached one of E045–E049 (`coupleCandidateExplainsItsUnresolvedPolicyRelationships`). |
+| Evidence availability limitations remain explicit | `ExplanationBuilderTests.evidenceLimitationsAreExplicitAndNeverChangeOutcomes`; `SourceRegistryTests.onlyAvailableLocallyIsRecognizedAsAvailable` |
+| Traceability across multiple paths (required tests) | `ExplanationBuilderTests.equalResultsFromDifferentPathsStaySeparate`; `AssessmentServiceTests.distinctPathsToAGroupMemberAreEvaluatedSeparately` |
+| Conflicts and partner separation (approved rules) | `GraphTraversalEngineTests`: four conflict, repetition and partner tests; `AssessmentServiceTests`: empty case, per-partner LG001 and per-partner targets |
+| Unexplained infertility relevance (DR-031) | `CandidateAggregatorTests`: `unexplainedInfertilityIsOmittedWhenNoneOfItsRelationshipsWasReached`, `eachUnexplainedInfertilityRelationshipCanMakeTheCandidateRelevant`; `AssessmentServiceTests.unexplainedInfertilityIsOmittedUnlessOneOfItsRelationshipsIsReached` |
+| Investigation record validation | `AssessmentServiceTests`: `contradictoryInvestigationRecordsAreRejectedWhateverTheirMappingStatus`, `contradictoryRecordsAreRejectedBeforeTraversalAndDiscovery`, `indeterminateFindingsCompleteNormallyAndAreNotValidationFailures`; `ExplanationBuilderTests.validUnmappedInvestigationRecordsStayVisibleWithTheirMappingStatus` |
+
+**Known limits**
+
+- LG001 cannot be reached with the V1 mappings, because E014 and E015 have no mapped or derived source. Its integration is verified with synthetic edge results.
+- Every V1 target has a single approved investigation, so tied coverage is verified with a synthetic mapping catalog.
+- Limitations are codes. Doctor-facing wording still requires approval (Explainability and Clinical Safety, section 15).
+
 ### TASK-017 — Specifying the stateless REST API contract
 
-- **Readiness:** Deferred until backend output structures are stable; required before API implementation or frontend/backend integration.
+- **Readiness:** Blocked on TASK-031. The Project Owner authorized starting on 2026-12-23 and the backend output structures are stable (TASK-016 Complete), but the security/privacy scope decision owned by TASK-031 is still open. Not drafted. Required before API implementation or frontend/backend integration.
 - **Objective:** Define one approved request/response contract for stateless assessment evaluation.
 - **Description:** Create the focused API contract specification for a complete subject-attributed case request and complete assessment response. Define errors, validation, CORS/local boundary, and evidence/coverage/explanation payload responsibilities. Use no case/assessment IDs, retrieval GET endpoints, repositories, or persistence. Define report/export request lifecycle only to the level allowed by approved reporting decisions.
 - **Dependencies:** TASK-008–TASK-016, TASK-031, and approval of required request/output semantics.

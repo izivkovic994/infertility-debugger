@@ -2,6 +2,7 @@ package com.infertilitydebugger.backend.casemodel;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 /** One in-memory couple evaluation context for a request/response. */
 public record ClinicalCase(
@@ -25,6 +26,12 @@ public record ClinicalCase(
         if (partnerOne.id().equals(partnerTwo.id())) {
             throw new IllegalArgumentException("partner identifiers must be distinct within a case");
         }
+    }
+
+    /** Every recorded input, in partner one, partner two, couple, unresolved order. */
+    public List<ClinicalInput> allInputs() {
+        return Stream.of(partnerOne.inputs(), partnerTwo.inputs(), coupleContext.inputs(), unresolvedInputs)
+                .flatMap(List::stream).toList();
     }
 
     static String requireText(String value, String name) {

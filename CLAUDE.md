@@ -56,7 +56,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 4. **`reasoning`**: `RelationshipEvaluator` evaluates one edge for one subject (eligibility policy first, then `ConditionEvaluator`). `LogicalGroupEvaluator` combines edge results; only `OR` is supported. `CandidateAggregator` places candidates into two provisional groups plus a contextual list, with no scores.
 5. **`investigation`**: `InvestigationDiscoveryCoverageService` suggests investigations for unresolved targets and enumerates the smallest covering combinations, preserving ties.
 
-`GraphTraversalEngine` and `CandidateAggregator` are not Spring beans, and no service runs the whole pipeline yet; tests construct them directly.
+6. **`application`**: `AssessmentService` runs the whole pipeline (logical groups per partner, unresolved targets, discovery), and `ExplanationBuilder` wraps the unchanged results in an `AssessmentExplanation` with limitation codes. The builder never evaluates or changes an outcome.
 
 ### Semantics that span the code
 

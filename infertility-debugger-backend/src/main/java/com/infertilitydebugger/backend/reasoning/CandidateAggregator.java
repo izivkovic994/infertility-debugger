@@ -131,8 +131,18 @@ public final class CandidateAggregator {
             builder.groupResults.add(groupResult);
         }
 
-        for (RelationshipEligibilityPolicy.EdgePolicy unresolved :
-                policy.unresolvedCoupleCandidatePolicies()) {
+        // DR-031: present the unresolved couple candidate only if one of its relationships was reached.
+        List<RelationshipEligibilityPolicy.EdgePolicy> couplePolicies =
+                policy.unresolvedCoupleCandidatePolicies();
+        Set<String> reachedCoupleTargets = couplePolicies.stream()
+                .filter(couplePolicy -> edgeResults.stream().anyMatch(result ->
+                        result.edgeId().equals(couplePolicy.edgeId())
+                                && result.processingStatus()
+                                        != EdgeEvaluationResult.ProcessingStatus.NOT_REACHED_OR_NOT_RELEVANT))
+                .map(RelationshipEligibilityPolicy.EdgePolicy::targetNodeId)
+                .collect(java.util.stream.Collectors.toSet());
+        for (RelationshipEligibilityPolicy.EdgePolicy unresolved : couplePolicies) {
+            if (!reachedCoupleTargets.contains(unresolved.targetNodeId())) continue;
             KnowledgeGraph.GraphNode candidateNode = findNode(unresolved.targetNodeId());
             if (!isCandidateNode(candidateNode)
                     || !"UNEXPLAINED_INFERTILITY".equals(candidateNode.id())) continue;

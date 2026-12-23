@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import com.infertilitydebugger.backend.casemodel.ClinicalCase;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
@@ -57,6 +59,7 @@ public final class GraphTraversalEngine {
         Set<TraversalPath> paths = new LinkedHashSet<>();
         List<TraversalWorkItem> workItems = new ArrayList<>();
         List<EdgeEvaluationResult> evaluatedEdges = new ArrayList<>();
+        List<TraversedEdge> traversedEdges = new ArrayList<>();
         List<CycleBoundary> cycleBoundaries = new ArrayList<>();
 
         for (TraversalWorkItem seed : initialSeeds) {
@@ -95,6 +98,7 @@ public final class GraphTraversalEngine {
             }
 
             evaluatedEdges.add(result);
+            traversedEdges.add(new TraversedEdge(item, result));
             paths.add(item.pathIdentity());
 
             if (edge.target().equals(item.currentNodeId())
@@ -124,7 +128,7 @@ public final class GraphTraversalEngine {
         }
 
         return new TraversalResult(List.copyOf(paths),
-                evaluatedEdges, cycleBoundaries, completeStatus, workItems);
+                evaluatedEdges, cycleBoundaries, completeStatus, workItems, traversedEdges);
     }
 
     private void enqueueOutgoingEdges(PriorityQueue<TraversalWorkItem> queue,
@@ -186,30 +190,26 @@ public final class GraphTraversalEngine {
     }
 
     private List<TraversalWorkItem> createDirectSeeds(ClinicalCase clinicalCase) {
-        List<TraversalWorkItem> seeds = new ArrayList<>();
-        for (ClinicalInput input : allInputs(clinicalCase)) {
+        // Records of one subject for one graph node are evaluated together so conflicts stay visible.
+        Map<Subject, Map<String, List<ClinicalInput>>> inputsByNode = new LinkedHashMap<>();
+        for (ClinicalInput input : clinicalCase.allInputs()) {
             if (input.attribution().subject() == Subject.UNRESOLVED
                     || input.attribution().subject() == null) continue;
             GraphNodeLookupResult lookup = mapping.lookupGraphNodes(input.concept());
             if (lookup.status() != MappingStatus.MAPPED) continue;
             for (String nodeId : lookup.graphNodeTargets()) {
-                seeds.add(new TraversalWorkItem(
-                        input.attribution().subject(), nodeId, null,
-                        TraversalAvailability.DIRECT_MAPPING, Set.of(input.id()),
-                        List.of(input), List.of(nodeId), List.of(), null, null,
-                        null, List.of(), List.of(nodeId)));
+                inputsByNode.computeIfAbsent(input.attribution().subject(), key -> new LinkedHashMap<>())
+                        .computeIfAbsent(nodeId, key -> new ArrayList<>()).add(input);
             }
         }
+        List<TraversalWorkItem> seeds = new ArrayList<>();
+        inputsByNode.forEach((subject, byNode) -> byNode.forEach((nodeId, inputs) ->
+                seeds.add(new TraversalWorkItem(
+                        subject, nodeId, null, TraversalAvailability.DIRECT_MAPPING,
+                        inputs.stream().map(ClinicalInput::id).collect(Collectors.toSet()),
+                        inputs, List.of(nodeId), List.of(), null, null,
+                        null, List.of(), List.of(nodeId)))));
         return seeds;
-    }
-
-    private static List<ClinicalInput> allInputs(ClinicalCase clinicalCase) {
-        List<ClinicalInput> inputs = new ArrayList<>();
-        inputs.addAll(clinicalCase.partnerOne().inputs());
-        inputs.addAll(clinicalCase.partnerTwo().inputs());
-        inputs.addAll(clinicalCase.coupleContext().inputs());
-        inputs.addAll(clinicalCase.unresolvedInputs());
-        return inputs;
     }
 
     private static Comparator<TraversalWorkItem> workItemComparator() {

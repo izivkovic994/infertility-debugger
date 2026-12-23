@@ -1,0 +1,232 @@
+package com.infertilitydebugger.backend.application;
+
+import java.util.List;
+import java.util.Objects;
+
+import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
+import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
+import com.infertilitydebugger.backend.casemodel.ClinicalInput;
+import com.infertilitydebugger.backend.casemodel.EvaluationContext;
+import com.infertilitydebugger.backend.casemodel.InputValidationIssue;
+import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
+import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.mapping.GraphNodeLookupResult;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
+import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
+import com.infertilitydebugger.backend.traversal.CycleBoundary;
+import com.infertilitydebugger.backend.traversal.TraversalWorkItem;
+
+/**
+ * Complete traceable explanation of one assessment. It wraps the component results unchanged and
+ * reports limitations as codes; doctor-facing wording is not defined here.
+ */
+public record AssessmentExplanation(
+        String caseId,
+        EvaluationContext evaluationContext,
+        List<InputTrace> inputs,
+        List<InputValidationIssue> validationIssues,
+        List<CandidateExplanation> candidates,
+        List<InvestigationExplanation> investigations,
+        CoverageExplanation coverage,
+        List<EdgeTrace> edgeTraces,
+        List<CycleBoundary> cycleBoundaries,
+        List<Limitation> limitations) {
+
+    public AssessmentExplanation {
+        Objects.requireNonNull(caseId);
+        inputs = List.copyOf(inputs);
+        validationIssues = List.copyOf(validationIssues);
+        candidates = List.copyOf(candidates);
+        investigations = List.copyOf(investigations);
+        Objects.requireNonNull(coverage);
+        edgeTraces = List.copyOf(edgeTraces);
+        cycleBoundaries = List.copyOf(cycleBoundaries);
+        limitations = List.copyOf(limitations);
+    }
+
+    /** One original input, retained even when it is unmapped or was not used by any path. */
+    public record InputTrace(ClinicalInput input, GraphNodeLookupResult mapping,
+            List<String> reachedEdgeIds, List<Limitation> limitations) {
+        public InputTrace {
+            Objects.requireNonNull(input);
+            Objects.requireNonNull(mapping);
+            reachedEdgeIds = List.copyOf(reachedEdgeIds);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    /**
+     * One edge for one subject and path. An unreached edge has no path and no result, so it is never
+     * mistaken for an unsupported or evaluated edge.
+     *
+     * @param path the path and inputs that reached the edge, or null if it was not reached
+     * @param result the unmodified evaluation, or null if the edge was not reached
+     * @param upstream the trace that established a derived source concept, or null
+     */
+    public record EdgeTrace(KnowledgeGraph.GraphEdge edge, Subject subject,
+            EdgeEvaluationResult.ProcessingStatus status, TraversalWorkItem path,
+            EdgeEvaluationResult result, EdgeTrace upstream, List<EvidenceTrace> evidence,
+            List<Limitation> limitations) {
+        public EdgeTrace {
+            Objects.requireNonNull(edge);
+            Objects.requireNonNull(subject);
+            Objects.requireNonNull(status);
+            if ((path == null) != (result == null) || (result == null)
+                    != (status == EdgeEvaluationResult.ProcessingStatus.NOT_REACHED_OR_NOT_RELEVANT)) {
+                throw new IllegalArgumentException("path and result must be present exactly for reached edges");
+            }
+            evidence = List.copyOf(evidence);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    public record GroupTrace(PartnerGroupResult group, List<EdgeTrace> reachedMembers,
+            List<EvidenceTrace> evidence, List<Limitation> limitations) {
+        public GroupTrace {
+            Objects.requireNonNull(group);
+            reachedMembers = List.copyOf(reachedMembers);
+            evidence = List.copyOf(evidence);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    /**
+     * The embedded citation as recorded in the graph with the registry's entry for its source.
+     *
+     * @param source the registry entry, or null if the source is not registered
+     */
+    public record EvidenceTrace(KnowledgeGraph.EvidenceReference reference,
+            SourceRegistry.SourceRecord source, List<Limitation> limitations) {
+        public EvidenceTrace {
+            Objects.requireNonNull(reference);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    /**
+     * @param reasoning each subject's own results, never combined across subjects
+     * @param policyRelationships the relationships behind a policy-presented couple candidate
+     */
+    public record CandidateExplanation(CandidateAggregator.CandidatePresentation presentation,
+            List<SubjectReasoning> reasoning, List<EdgeTrace> policyRelationships,
+            List<Limitation> limitations) {
+        public CandidateExplanation {
+            Objects.requireNonNull(presentation);
+            reasoning = List.copyOf(reasoning);
+            policyRelationships = List.copyOf(policyRelationships);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    public record SubjectReasoning(Subject subject, List<EdgeTrace> edges, List<GroupTrace> groups) {
+        public SubjectReasoning {
+            Objects.requireNonNull(subject);
+            edges = List.copyOf(edges);
+            groups = List.copyOf(groups);
+        }
+    }
+
+    /** One investigation for one partner, listed once however many targets it assesses. */
+    public record InvestigationExplanation(String investigationId, String investigationName,
+            Subject subject, List<TargetRelationship> targets, List<Limitation> limitations) {
+        public InvestigationExplanation {
+            Objects.requireNonNull(investigationId);
+            Objects.requireNonNull(subject);
+            targets = List.copyOf(targets);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    public record TargetRelationship(UnresolvedTarget target, KnowledgeGraph.GraphEdge edge,
+            List<InvestigationRecord> records, List<EvidenceTrace> evidence) {
+        public TargetRelationship {
+            Objects.requireNonNull(target);
+            Objects.requireNonNull(edge);
+            records = List.copyOf(records);
+            evidence = List.copyOf(evidence);
+        }
+    }
+
+    /** The original record keeps applicability, performance, availability and result state separate. */
+    public record InvestigationRecord(ClinicalInput input,
+            InvestigationDiscoveryCoverageService.RecordClass classification, String explanation,
+            List<Limitation> limitations) {
+        public InvestigationRecord {
+            Objects.requireNonNull(input);
+            Objects.requireNonNull(classification);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    public record CoverageExplanation(List<UnresolvedTarget> unresolvedTargets,
+            List<CoverageOption> alternatives, List<Limitation> limitations) {
+        public CoverageExplanation {
+            unresolvedTargets = List.copyOf(unresolvedTargets);
+            alternatives = List.copyOf(alternatives);
+            limitations = List.copyOf(limitations);
+        }
+    }
+
+    public record CoverageOption(InvestigationDiscoveryCoverageService.CoverageAlternative alternative,
+            List<EdgeEvidence> coveringEdges, boolean tied) {
+        public CoverageOption {
+            Objects.requireNonNull(alternative);
+            coveringEdges = List.copyOf(coveringEdges);
+        }
+    }
+
+    public record EdgeEvidence(KnowledgeGraph.GraphEdge edge, Subject subject, List<EvidenceTrace> evidence) {
+        public EdgeEvidence {
+            Objects.requireNonNull(edge);
+            Objects.requireNonNull(subject);
+            evidence = List.copyOf(evidence);
+        }
+    }
+
+    /** A limitation code with the identifiers it concerns. */
+    public record Limitation(Code code, List<String> relatedIds) {
+        public Limitation {
+            Objects.requireNonNull(code);
+            relatedIds = List.copyOf(relatedIds);
+        }
+
+        static Limitation of(Code code, String... relatedIds) {
+            return new Limitation(code, List.of(relatedIds));
+        }
+
+        public enum Code {
+            // Whole assessment
+            PROVISIONAL_DECISION_SUPPORT_ONLY,
+            EVIDENCE_SOURCES_NOT_OPENED,
+            NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION,
+            // Inputs
+            INPUT_UNMAPPED,
+            INPUT_OUT_OF_CONTRACT,
+            SUBJECT_UNRESOLVED,
+            INFORMATION_NOT_ESTABLISHED,
+            // Relationships and groups
+            RELATIONSHIP_INDETERMINATE,
+            RELATIONSHIP_UNSUPPORTED,
+            RELATIONSHIP_NOT_EVALUABLE,
+            DIFFERING_RECORDS_INDETERMINATE,
+            GROUP_MEMBER_NOT_REACHED,
+            // Evidence
+            EVIDENCE_METADATA_INCOMPLETE,
+            SOURCE_NOT_REGISTERED,
+            SOURCE_REGISTRY_ENTRY_INCOMPLETE,
+            SOURCE_LOCATION_NOT_RECORDED,
+            // Investigations and coverage
+            APPLICABILITY_UNKNOWN,
+            PERFORMANCE_UNKNOWN,
+            REPORT_UNAVAILABLE,
+            RESULT_INTERPRETATION_NOT_APPROVED,
+            TIMING_NOT_RECORDED,
+            NOT_AN_INSTRUCTION_TO_ORDER,
+            GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY,
+            TARGET_WITHOUT_APPROVED_INVESTIGATION,
+            NO_COMPLETE_COVERAGE_COMBINATION
+        }
+    }
+}

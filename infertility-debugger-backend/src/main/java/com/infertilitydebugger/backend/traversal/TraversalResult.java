@@ -11,12 +11,14 @@ public record TraversalResult(
         List<EdgeEvaluationResult> evaluatedEdges,
         List<CycleBoundary> cycleBoundaries,
         Map<String, EdgeEvaluationResult.ProcessingStatus> processingStatusByEdge,
-        List<TraversalWorkItem> workItems) {
+        List<TraversalWorkItem> workItems,
+        List<TraversedEdge> traversedEdges) {
     public TraversalResult {
         paths = List.copyOf(Objects.requireNonNull(paths));
         evaluatedEdges = List.copyOf(Objects.requireNonNull(evaluatedEdges));
         cycleBoundaries = List.copyOf(Objects.requireNonNull(cycleBoundaries));
         Objects.requireNonNull(processingStatusByEdge);
         workItems = List.copyOf(Objects.requireNonNull(workItems));
+        traversedEdges = List.copyOf(Objects.requireNonNull(traversedEdges));
     }
 }
