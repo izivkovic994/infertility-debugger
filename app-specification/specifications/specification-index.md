@@ -43,7 +43,7 @@ This Draft index temporarily records the Stage 2 specification map and individua
 
 | Document | Purpose and scope | Area | Important dependencies | Status |
 |---|---|---|---|---|
-| `04-frontend/frontend-workflows-input-and-results.md` | Define V1 user workflows, approved concept search/input, subject and state handling, and provisional assessment results. | Frontend interaction | Project requirements; API contract; case/input models; safety specification; approved mappings | Planned |
+| [`04-frontend/frontend-workflows-input-and-results.md`](04-frontend/frontend-workflows-input-and-results.md) | Define V1 user workflows, approved concept search/input, subject and state handling, and provisional assessment results. | Frontend interaction | Project requirements; API contract; case/input models; safety specification; approved mappings | In Review (TASK-019 contribution Approved 2026-12-23; TASK-020 and TASK-021 contributions not started) |
 
 ## Reporting
 

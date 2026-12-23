@@ -589,7 +589,7 @@ Acceptance was given on condition that a limited close-out review passed. The re
 
 ### TASK-019 — Specifying consolidated frontend workflows
 
-- **Readiness:** Deferred until frontend work approaches.
+- **Readiness:** Complete. The TASK-019 contribution was approved by the Project Owner on 2026-12-23. The consolidated specification remains In Review pending TASK-020 and TASK-021.
 - **Objective:** Define approved user workflows before implementing user-facing behavior.
 - **Deferred from TASK-017:** Define how the doctor is asked about investigation applicability. The workflow must not fill in applicability or present an unresolved target as a suggestion.
 - **Description:** Specify the doctor workflow, case selection/loading, reassessment, navigation, errors, and provisional/safety messaging using the approved case and API lifecycles. TASK-020 and TASK-021 add input/search and results requirements to this same consolidated specification.
@@ -604,6 +604,30 @@ Acceptance was given on condition that a limited close-out review passed. The re
 - **Out of scope:** Angular components, visual design implementation, and medical rule decisions.
 - **Completion conditions:** Specification is approved before corresponding workflow implementation.
 - **Complexity:** Medium.
+
+#### TASK-019 drafting record
+
+**Project Owner decisions, 2026-12-23**
+
+- **D1:** V1 supports starting an empty case, loading any of the seven built-in vignettes, and editing a loaded vignette. No file import, case saving, backend persistence or browser storage.
+- **D2:** The doctor starts the first assessment. Afterwards every confirmed change triggers reassessment of the complete case. The previous result is marked stale immediately, and an earlier response never replaces a result of a newer case revision. Nothing is submitted on keystrokes or incomplete edits.
+- **D3:** Applicability is recorded per investigation and relevant partner, with nothing preselected. Unanswered, `UNKNOWN`, applicable and not applicable stay distinct, and performance is asked separately. Applicability and suggestions are not invented from vignettes, and an unresolved target is not presented as an actionable suggestion merely because it exists in the graph.
+- **D4:** Correct, Add another and Remove are distinct actions. Separate records are never silently merged or overwritten.
+- **Labels:** The primary doctor-facing labels are Female partner, Male partner and Couple. The doctor identifies the partners explicitly when creating a case, and the interface associates them with the unchanged neutral internal identifiers. The association is never inferred.
+
+**Project Owner decisions after the clarification review, 2026-12-23**
+
+- **Labels, extended:** Each person is labeled Female partner, Male partner or Not specified, with nothing preselected. Both may have the same label; only then are A/B suffixes shown, as purely visual identifiers. This replaces the drafted limitation to one female and one male partner, which the approved case model does not contain.
+- **Availability:** Clinical inputs are presented neutrally. Neither partner's section is prepopulated, and relevance or applicability is not inferred from labels. Approved subject scopes and mappings are followed. Any future partner-specific restriction needs a separately approved, versioned specification.
+- **Workflow requirements:** FWF-006, 012, 019, 021, 033, 037, 068, 076, 084, 087 and 091 are approved with the wording and acceptance-criteria corrections from the clarification review.
+
+**Project Owner final approval, 2026-12-23**
+
+- The TASK-019 contribution is approved with all 70 requirements (FWF-001 to FWF-091, not numbered consecutively) and 31 acceptance criteria, including FWF-045 and FWF-046.
+- The approval covers this contribution only. It does not approve the consolidated specification or authorize TASK-020, TASK-021 or frontend implementation.
+- Open points are listed in Section 13 of the specification. The TASK-025 identifier wording (Section 14) needs clarification before that task starts, and the frontend directory discrepancy remains a prerequisite for TASK-022.
+
+No approved domain model, API contract, mapping or reasoning behavior changes. The requirements and their sources are in the [consolidated frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md).
 
 ### TASK-020 — Specifying clinical search and input
 
