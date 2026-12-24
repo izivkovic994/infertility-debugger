@@ -2,6 +2,8 @@
 
 **Status: Approved**
 
+**Amended on 2026-12-24** by the Project Owner: candidate cards, connected causes and the coverage notice (Sections 3.6 to 3.8), and investigation statuses (Sections 4, 7, 9 and 14). Approved as a specification, not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
 ## 1. Purpose and scope
 
 This specification defines how the application explains graph-supported reasoning and communicates clinical safety, uncertainty, limitations, and out-of-depth behavior.
@@ -34,16 +36,17 @@ Clinical input
   -> limitations and uncertainty
 ```
 
-For an investigation suggestion, the chain shall distinguish:
+For an investigation linked to an open question, the chain shall distinguish:
 
 ```text
 Relevant unresolved concept or candidate
   -> incoming assesses relationship
   -> investigation node
   -> subject and applicability
-  -> performance and result context
+  -> performance, own result and related results
+  -> status and its reasons
   -> graph evidence
-  -> relevance or clarification explanation
+  -> explanation of the status
 ```
 
 Reverse lookup does not reverse the graph edge's direction or meaning.
@@ -107,9 +110,119 @@ TASK-012 propagation is a separate authorization. It shall explain that an E001-
 
 Traversal explanations shall retain the ordered node and edge path, every original input identifier, subject attribution, input state and provenance, upstream derived-result reference where applicable, cycle-boundary events, and processing state. Independent paths remain separate. Shared or correlated inputs shall not become independent support counts. TASK-012 does not aggregate candidate support; the preserved information is available to later TASK-014 aggregation.
 
+### 3.6 Candidate card (added 2026-12-24)
+
+The concise explanation of a Group 1 candidate shall contain, in this order and without opening further detail:
+
+1. The name.
+2. "Provisional. Not a diagnosis."
+3. "At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded."
+4. **Based on:** for each supporting relationship, the records behind it and the short relationship description. A recorded classification is shown apart from the reported details, as recorded. If the record states a separate origin or note for the classification, such as "a doctor must confirm it", that note is shown with it.
+5. **What the source says:** the selected passage summaries with their citations.
+6. The connected-cause line of Section 3.7, if it applies, set apart from the support.
+
+**Short relationship description.** Graph descriptions of supporting relationships contain a clinical part, then the marker `Reasoning contribution:`, then technical notes. The short description is the text before the marker, without surrounding spaces and otherwise unchanged.
+
+| Description | Result |
+|---|---|
+| One marker, and text before it that ends with a full stop | The text before the marker |
+| No marker | The complete description, unchanged |
+| Empty description, more than one marker, or no complete sentence before the marker | Startup fails and names the relationship |
+
+The rule names no relationship or condition. A shortened text shall never be shown in place of a description that fails the rule. The complete description stays in the detail. On 2026-12-24, all 12 supporting relationships of graph 2.2.0 have exactly one marker. The text after it holds only reasoning notes and the structured condition, so no clinical qualification, limitation or source is lost from the card.
+
+**Selected source passages.** An approved list names, for each supporting relationship, the graph evidence shown on the card. It includes passages that state what the finding means for this cause or limit that meaning. It excludes passages about test methods, checking notes and the choice of a test. These stay in the detail.
+
+| Relationships | Evidence shown |
+|---|---|
+| E011, E012, E015, E016, E017, E026, E052, E053, E055, E056 | The first evidence record |
+| E013 | Both records (SRC-010, PDF p. 10; SRC-003, PDF p. 4) |
+| E057 | The second record (SRC-006, PDF p. 46) |
+
+The list is a separate presentation resource. It identifies each record by relationship, source and locator and never copies its text. Startup shall fail if a supporting relationship has no entry, if an entry matches no record or more than one, or if a named passage is empty. An identical passage with the same citation is shown once per card. Changing the list needs Project Owner approval.
+
+### 3.7 Connected causes that are not evaluated (added 2026-12-24)
+
+A Group 1 card shall name another cause only when all of these hold for the same partner:
+
+- A supporting relationship (`supports` or `indicates`) to that cause was reached from a record that supports the card.
+- That relationship was not evaluated because it is unsupported in this version.
+- This version cannot find support for that cause for this partner (Section 3.8).
+- It is not Unexplained infertility.
+
+The text, with the name or its abbreviation, shall be: "{Cause} is connected to findings in this case but cannot be evaluated by this version. This does not indicate that {Cause} is present or suspected, and it has not been excluded."
+
+It shall be clearly distinguished from supported candidates and from suggestions. It is not a candidate, does not change the group or order of any candidate, opens no question and leads to no investigation. The cause also stays in the contextual list. The rule names no condition. In graph 2.2.0, only premature ovarian insufficiency (POI) meets it, on the cards of PCOS and FHA. It is shown even where its own criteria would not fit, because this version cannot evaluate them.
+
+`{Cause}` is the abbreviation in parentheses at the end of the graph name, or the complete graph name if it has none. The coverage notice above the candidates gives the complete name.
+
+The line states a connection in the graph and nothing about clinical suspicion. It shall not be shortened to a list of causes that are "not evaluated", because that leaves the difference out.
+
+### 3.8 Causes this version can evaluate (added 2026-12-24)
+
+Every result shall state, above the candidates and without opening further detail, which causes this version can evaluate. With graph 2.2.0 the text is:
+
+> **This version evaluates only some possible causes.** **Female partner:** it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, endometriosis, diminished ovarian reserve and tubal factor infertility. **Male partner:** it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. **Also in the graph, but not evaluated:** premature ovarian insufficiency (POI), thyroid dysfunction, congenital adrenal hyperplasia, prolactinoma, renal failure and drug-induced hyperprolactinemia. A cause that is not shown, or has no support, has not been excluded. Some causes are not in the graph at all.
+
+The lists shall be derived from the loaded artifacts, not written by hand. A cause can find support for a partner only when at least one `supports` or `indicates` relationship to it meets all of these:
+
+- The eligibility policy makes it eligible for that partner.
+- All its conditions use supported operators and are mapped to inputs.
+- Its source concept can be reached from a mapped input or an approved derived finding.
+
+Causes are the graph nodes of type `diagnosis` and `condition`, except Unexplained infertility. A cause that can find support for neither partner is listed as not evaluated. The sentence about male-factor infertility appears only while that is the case. The derivation uses no patient data, so the notice is the same for every case.
+
+### 3.9 Examples of candidate cards (added 2026-12-24)
+
+These cards use the records of the prepared cases for vignettes 1 and 2 and the text of graph 2.2.0. They show content and order, not layout, and are not clinical validation.
+
+**PCOS, vignette 1**
+
+> **Polycystic ovary syndrome (PCOS)**
+>
+> Provisional. Not a diagnosis.
+>
+> At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded.
+>
+> **Based on**
+>
+> - Testosterone result: raised (total testosterone). Recorded as Raised. "Adult pathway; assess with source-recommended methods and assay-specific reference ranges."
+> - Menstrual pattern: "Periods every 35 to 60 days". Recorded as Oligomenorrhea. *Chosen when the case was prepared; a doctor must confirm it.* "One possible PCOS feature; it is not sufficient by itself."
+> - Polycystic ovarian morphology: "polycystic ovarian morphology in both ovaries" (transvaginal ultrasound). "PCOM is one criterion only; PCOM alone must not establish PCOS."
+>
+> **What the source says**
+>
+> "Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion." (SRC-007, PDF p. 4)
+>
+> *POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded.*
+
+The vignette states only "Periods every 35 to 60 days". Oligomenorrhea is an interpretation made when the case was prepared, not a stated or established fact. The application never derives it from the cycle length (CIN-019). Until a doctor confirms it, the support that rests on it is conditional on that confirmation, and an explanation or report shall say so. Without the classification, as when the vignette is loaded in the application, the menstrual line and the POI line are absent. The candidate then rests on the testosterone result and the ovarian morphology alone.
+
+**FHA, vignette 2**
+
+> **Functional hypothalamic amenorrhea (FHA)**
+>
+> Provisional. Not a diagnosis.
+>
+> At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded.
+>
+> **Based on**
+>
+> - LH result: low. Recorded as Low. Menstrual pattern: "No period for 8 months". Recorded as Amenorrhea. *Chosen when the case was prepared; a doctor must confirm it.* "Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone."
+> - Estradiol result: low. Recorded as Low. FSH result: low. Recorded as Low. The same menstrual pattern record. "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA."
+>
+> **What the source says**
+>
+> - "Characteristic profile includes low/low-normal LH, normal FSH usually higher than LH, and estradiol below 50 pg/mL; the passage expressly states that no single estradiol value confirms FHA." (SRC-010, PDF p. 10)
+> - "In amenorrhea, serum FSH and estradiol can distinguish premature ovarian insufficiency (FSH above 25 IU/L) from hypothalamic amenorrhea (low or normal FSH and low estradiol)." (SRC-003, PDF p. 4)
+>
+> *POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded.*
+
+FSH is recorded as low here. The POI line appears only because the menstrual pattern, FSH and estradiol records are connected to POI in the graph. It does not mean that the low FSH points to POI. The source passage describes a raised FSH in POI, but the application does not evaluate that criterion, so it also does not state that POI is excluded. The amenorrhea classification needs a doctor's confirmation in the same way as in vignette 1, and all support for this candidate depends on it.
+
 ## 4. Investigation explainability
 
-Each potentially relevant investigation shall preserve:
+Each investigation linked to an open question shall preserve:
 
 - investigation node identity and name;
 - assessed target node;
@@ -122,7 +235,8 @@ Each potentially relevant investigation shall preserve:
 - result information state;
 - usable result mapping, if any;
 - embedded evidence references;
-- why the investigation is potentially relevant or requires applicability clarification;
+- its status and, for Record unclear, every reason (Next-Step Prioritization Section 3.1);
+- related results, described as related and not as this investigation's result;
 - relevant timing, method, repeat-test, or validity limitations;
 - the fact that it is not an instruction to order or prescribe.
 
@@ -131,7 +245,7 @@ An investigation that assesses multiple targets shall present the investigation 
 Graph coverage alternatives shall identify:
 
 - relevant unresolved targets;
-- the investigations covering them;
+- the Outstanding investigations that could cover them;
 - the source edges and evidence;
 - which alternatives are tied;
 - that graph-minimal coverage is not clinically optimal or clinically necessary.
@@ -207,7 +321,13 @@ The explanation shall communicate:
 - whether performance is known;
 - whether a report is available;
 - whether the result state is positive, negative, unknown, missing, not assessed, or not applicable;
-- whether a result has usable graph mapping.
+- whether a result has usable graph mapping;
+- whether a result comes from the investigation's own record or is only related;
+- that a performed investigation does not show that the question was assessed.
+
+Each status shall have its own wording and shall not be described as another. Contradictory records of one investigation shall carry a neutral data-consistency warning, whether or not a question is open (Next-Step Prioritization Section 3.2).
+
+An earlier investigation that did not address a question shall not be described as a reason to repeat it.
 
 A performed investigation with an unavailable report shall not be described as having a recorded result.
 
@@ -245,7 +365,8 @@ The application shall communicate an out-of-depth or unsupported case when:
 - a graph relationship has unsupported semantics;
 - a condition or logical-group operator is unsupported;
 - candidate placement depends on structural graph context only;
-- an investigation relationship cannot establish patient-specific relevance;
+- an open question has no approved investigation link (Not evaluable);
+- a connected cause cannot be evaluated by this version;
 - conflicting inputs prevent safe evaluation;
 - the graph does not cover the entered clinical concept.
 
@@ -255,7 +376,7 @@ It shall not invent an alternative explanation to fill the gap.
 
 Unsupported evaluation shall remain distinct from clinical negative information.
 
-Required subject applicability that is unknown shall produce an applicability-clarification state. It shall explain what subject or context information is missing and shall not automatically become unsupported clinical evaluation or a negative result. Known inapplicability remains not applicable and is distinct from both unknown applicability and unsupported graph semantics.
+Investigation applicability that is unknown or unanswered shall produce an Applicability question, unless an earlier status rule applies. It shall name the partner concerned and shall not automatically become unsupported clinical evaluation or a negative result. Known inapplicability remains not applicable and is distinct from both unknown applicability and unsupported graph semantics.
 
 An unsupported or invalid graph reference that prevents safe graph interpretation shall remain an unsupported graph evaluation or an invalid graph-reference limitation. An evidence reference or source locator that is unavailable, incomplete, or cannot be opened shall produce an evidence-incomplete or traceability limitation. It shall not automatically invalidate an otherwise supported graph evaluation or turn a candidate into an unsupported candidate. Raw evidence metadata shall be preserved as recorded, and the application shall not claim that an unavailable source was inspected.
 
@@ -330,6 +451,11 @@ Detailed export formats and report layout belong to reporting specifications.
 | ECS-028 | The application shall not present urgent, invasive, cost, probability, or priority claims without approved semantics. | Established; Constitution Article V |
 | ECS-029 | Exported assessments shall preserve provisional status, candidates, findings, investigations, evidence, and limitations. | Established; assignment reporting requirements |
 | ECS-030 | Graph identifiers may be exposed for traceability without being required to understand the concise explanation. | Proposed presentation requirement; requires frontend review |
+| ECS-031 | A Group 1 candidate card shall show the content and order of Section 3.6. | Project Owner decision, 2026-12-24 |
+| ECS-032 | Short relationship descriptions shall follow the deterministic rule of Section 3.6. A malformed description or evidence selection shall stop startup and shall never appear as an incomplete explanation. | Project Owner decision, 2026-12-24 |
+| ECS-033 | A connected cause that cannot be evaluated shall be shown only under Section 3.7, with its wording, apart from candidates and suggestions. | Project Owner decision, 2026-12-24 |
+| ECS-034 | Every result shall state which causes this version can evaluate, derived under Section 3.8. | Project Owner decision, 2026-12-24 |
+| ECS-035 | Investigation statuses, related results and contradictory records shall be explained as Next-Step Prioritization Sections 3.1 and 3.2 define them. | Project Owner decision, 2026-12-24 |
 
 ## 13. Acceptance criteria
 
@@ -349,10 +475,17 @@ Detailed export formats and report layout belong to reporting specifications.
 14. A graph coverage alternative identifies covered unresolved targets and states that it is graph coverage rather than a clinically optimal panel. **ECS-011**
 15. An unsupported clinical mapping is preserved as unsupported or unmapped and does not produce graph-supported explanation. **ECS-024, ECS-025**
 16. An unsupported relationship produces an out-of-depth explanation, not a clinical negative. **ECS-026**
-17. A performed investigation with an unavailable report is shown with Performed and Report unavailable, not Already producing a usable result. **ECS-021, ECS-022**
+17. A performed investigation with an unavailable report is shown with Performed and Report unavailable, not as producing a usable result. **ECS-021, ECS-022**
 18. Positive and negative investigation results are explained only through approved mappings and graph semantics. **ECS-023**
 19. Exported results preserve candidate groups, findings, subject attribution, investigations, evidence, limitations, and provisional status. **ECS-029**
 20. The concise explanation identifies the engine as decision support and leaves clinical interpretation with the doctor. **ECS-027**
+21. Each of the 12 supporting relationships gives a short description that ends before the marker, and the complete description is in the detail. A test graph without the marker shows the complete description. One with an empty clinical part or two markers does not start. **ECS-031, ECS-032**
+22. The Tubal factor infertility card still says "Risk history only, not demonstrated tubal obstruction." **ECS-032**
+23. Removing an entry from the evidence selection, or pointing it at no record, stops startup. **ECS-032**
+24. A PCOS card reached from recorded amenorrhea names POI with the complete wording of Section 3.7, and so does the FHA card of vignette 2 with a low FSH. No card uses a shorter form. POI is in no candidate group because of it, and opens no question or suggestion. One partner's records never add a cause to the other partner's card. **ECS-033**
+25. The derived notice names six causes for the Female partner and one for the Male partner. When a test graph or policy changes what can be evaluated, the notice changes. **ECS-034**
+26. Candidate groups, their order, relationship outcomes and evidence are identical before and after this amendment for every stored case. **ECS-031, ECS-033, ECS-034**
+27. The cards for the prepared cases of vignettes 1 and 2 have the content of Section 3.9. The note that a doctor must confirm the menstrual classification is visible on them without opening detail. **ECS-031**
 
 ## 14. Out-of-depth and unresolved-detail handling
 
@@ -366,7 +499,7 @@ The application shall distinguish:
 - conflicting input;
 - graph coverage beyond supported target relationships.
 
-Unknown applicability shall trigger applicability clarification and shall identify the missing subject or context. It shall not trigger an unsupported clinical negative.
+Unknown or unanswered applicability shall lead to an Applicability question for the partner concerned, unless an earlier status rule applies. It shall not trigger an unsupported clinical negative.
 
 Timing or method uncertainty shall remain timing or method context unless approved semantics establish applicability changes.
 
@@ -382,6 +515,7 @@ Unavailable or unopenable evidence shall remain an evidence-incomplete or tracea
 - Unsupported and out-of-depth cases shall be explained rather than forced.
 - Group 1 and Group 2 candidates shall remain provisional.
 - Exported explanations shall preserve limitations and non-diagnostic status.
+- The Group 1 card, the connected-cause line and the coverage notice have approved content and wording (2026-12-24).
 
 ### Deferred to another named specification
 
@@ -394,7 +528,7 @@ Unavailable or unopenable evidence shall remain an evidence-incomplete or tracea
 
 ### Requires explicit user approval
 
-1. Exact concise explanation wording and required out-of-depth warning language.
+1. Exact concise explanation wording and out-of-depth warning language beyond Sections 3.6 to 3.8 and the approved frontend messages.
 2. Whether evidence status or certainty metadata shall be displayed and under which approved framework.
 3. Whether graph identifiers are always visible or selectively expandable.
 4. Whether any future validated evidence-strength framework may affect ranking or support display.

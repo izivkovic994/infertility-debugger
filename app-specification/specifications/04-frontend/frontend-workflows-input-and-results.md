@@ -2,6 +2,8 @@
 
 **Status: Approved by the Project Owner on 2026-12-23 — TASK-019 (Sections 1–14), TASK-020 (Sections 15–28) and TASK-021 (Sections 29–41). Amended the same day by the Project Owner's fixed partner representation.**
 
+> **Amended on 2026-12-24** by the Project Owner: investigation statuses, candidate cards and the coverage notice. The amendment is approved as a specification and **is not implemented**; the current application and release 0.1.0 still behave as described before it. Section 42 lists the changed requirements, and the approval state of each part is in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
 ## 1. Purpose and ownership
 
 This specification defines what a doctor can do in the Version 1 frontend and how the application behaves in response. It describes observable behavior. It does not define components, layout, visual design, clinical rules or mappings.
@@ -164,17 +166,17 @@ Whether an assessment is in progress, and whether the latest attempt failed, are
 
 ## 8. Investigation applicability
 
-The backend suggests an investigation only from a record whose applicability is `APPLICABLE` or `UNKNOWN`. Without the doctor's answer there may be unresolved targets but no suggestions. This is expected, particularly for a newly loaded vignette. An unanswered question is not shown as outstanding (FWF-046).
+An investigation is suggested only when the doctor recorded that it applies and was not performed (status Outstanding). Without an answer, the result asks whether the linked investigation applies (Applicability question). This is expected, particularly for a newly loaded vignette. The question is not a suggestion, and the investigation is not shown as expected or outstanding (FWF-046).
 
 | ID | Requirement | Source |
 |---|---|---|
 | FWF-070 | Applicability shall be asked separately for each investigation and each partner concerned. An answer for one partner shall not affect the other. | D3; NSP-010, NSP-011 |
 | FWF-071 | No answer shall be preselected or suggested, including from a section, a vignette, a finding or an earlier result. | D3; API-020 |
 | FWF-072 | Four situations shall remain distinct (table below), and the doctor shall be able to return an answer to unanswered. | D3; API-007; Clinical Input Model Section 13.1 |
-| FWF-073 | Whether an investigation was performed shall be a separate question. Neither answer shall be derived from the other. | D3; NSP-006 |
+| FWF-073 | Whether an investigation was performed shall be a separate question. Neither answer shall be derived from the other or from a result. A derived status (Section 34) does not change either answer. | D3; NSP-006; Project Owner decision, 2026-12-24 |
 | FWF-074 | Semen analysis shall be recorded under the Male partner, who provides the specimen. | P2; PCC-007; Clinical Input Model Section 13.1 |
-| FWF-075 | An unresolved target without a suggestion shall not be presented as a suggestion or as something to do. | D3; API-055 |
-| FWF-076 | For unresolved targets that the backend marks as discoverable but that have no suggestion, the application may explain that suggestions can depend on recorded applicability, without implying that an answer will produce one, and lead to the investigation questions. It shall not name an investigation for a target unless the backend returned that link. | API-020, API-055; NSP-003; Owner (prompt) |
+| FWF-075 | An unresolved target without an Outstanding investigation shall not be presented as a suggestion or as something to do. | D3; API-055 |
+| FWF-076 | An Applicability question shall name the investigation and the partner the backend returned, and shall lead to the unanswered applicability question of that investigation. Nothing shall be preselected, and no record shall be created until the doctor confirms one. The application shall not imply that an answer will produce a suggestion, and shall not name an investigation for a target unless the backend returned that link. | API-020, API-055; NSP-003; Project Owner decision, 2026-12-24 |
 | FWF-077 | Contradictory answers shall not be corrected automatically. They are reported as validation errors (Section 9). | API-018 |
 
 | Doctor's position | Recorded as |
@@ -238,7 +240,7 @@ The exact wording is not approved (Section 13).
 13. After a confirmed change the previous result is identified as stale before any response arrives. **FWF-064, FWF-065**
 14. When responses arrive out of order, or after the case was replaced, only a response for the current revision of the current case is shown. **FWF-066, FWF-067**
 15. For each investigation and partner, unanswered, unknown, applicable and not applicable can be recorded and told apart. None is preselected, and performance is asked separately. **FWF-070 to FWF-073**
-16. When a result has unresolved targets but no suggestions, no suggestion or investigation name is created for them. Any prompt appears only for targets marked as discoverable and does not promise a suggestion. **FWF-075, FWF-076**
+16. When a result has unresolved targets but no Outstanding investigation, no suggestion appears. An Applicability question appears only where the backend returned one, leads to the unanswered question with nothing preselected, and does not promise a suggestion. **FWF-075, FWF-076**
 17. A validation failure keeps all information, shows every returned error, and leads to the affected record where one is identified. **FWF-080, FWF-084, FWF-085**
 18. When the backend is unavailable or returns `500`, the case is kept, an existing result stays marked as stale where the case has changed, and no clinical result is implied. No retry is sent until the doctor starts one, and it contains the current case. **FWF-080, FWF-081, FWF-084, FWF-087**
 19. A case with unmapped inputs and unsupported outcomes is shown as a completed assessment. **FWF-005, FWF-082**
@@ -260,7 +262,8 @@ The exact wording is not approved (Section 13).
 - **Couples covered.** The interface represents a couple of one female and one male partner. Other couples cannot be represented in V1.
 - **Unknown person.** Information cannot be recorded without an established person. When it is not known whom a finding concerns, the doctor clarifies it first or records it as Other information under Couple.
 - **Doctor-facing labels are not in API data.** The backend receives and returns only the neutral identifiers. Any future saved or exported output must translate them with the mapping in Section 5. This belongs to TASK-026 and TASK-027.
-- **No suggestions without applicability.** A vignette may show no suggested next action until the doctor records applicability.
+- **No suggestions without applicability.** A vignette shows applicability questions but no suggested next action until the doctor records that an investigation applies and was not performed.
+- **Question scope.** The doctor cannot record which question an earlier investigation addressed (Clinical Input Model Section 13.3). An earlier ultrasound that did not look for endometriosis leaves that question open without a suggestion.
 - **No history.** Corrected and removed content and earlier results cannot be recovered.
 
 ## 13. Open decisions
@@ -273,7 +276,7 @@ None of these affects the approval of the TASK-019 contribution.
 | How inputs are found and added under FWF-042 and FWF-046 | TASK-020 |
 | Input labels and controls, handling of unfinished or malformed entries, and representation of each vignette fact | TASK-020; claims limits in TASK-033 |
 | Presentation of candidates, evidence, suggestions, coverage and limitations | TASK-021 |
-| Whether applicability answers may be added when producing the saved vignette outputs | TASK-033, before TASK-029 |
+| Whether applicability answers may be added when producing the saved vignette outputs. Resolved: no. The Project Owner decided on 2026-12-24 that the reports use only the original case information; a demonstration with added assumptions is separate and labeled as such. | Project Owner |
 
 ## 14. Relationship to approved decisions left open elsewhere
 
@@ -567,9 +570,9 @@ Each of the eight investigation inputs can hold these separate answers:
 
 | ID | Requirement | Source |
 |---|---|---|
-| FCI-080 | These questions shall be asked separately. An answer shall not set, suggest or change another. The first three may stay unanswered, and an unanswered question shall be omitted from the request. | D3; NSP-006; API-060 |
+| FCI-080 | These questions shall be asked separately. An answer or a result shall not set, suggest or change another answer. The first three may stay unanswered, and an unanswered question shall be omitted from the request. | D3; NSP-006; API-060 |
 | FCI-081 | Applicability, performance and report questions shall be offered only for the eight investigation inputs. | Clinical Input Model Section 13.1; contract Section 5.7 |
-| FCI-082 | Recording a result under another input shall not create or change an investigation record, and recording an investigation shall not create or change a result under another input. The interface shall not claim that such records are linked. | A5 |
+| FCI-082 | Recording a result under another input shall not create or change an investigation record, and recording an investigation shall not create or change a result under another input. The interface may show a result as related to an investigation when the backend returned it as related. It shall never present it as proof that the investigation was performed or that a question was assessed. | A5; NSP-034; Project Owner decision, 2026-12-24 |
 | FCI-083 | Contradictory answers to the investigation questions shall be kept as entered and reported as described in Section 9. The interface shall not correct them. Contradictions between a state and a value follow FCI-038. | FWF-077; API-018; C2 |
 
 For example, Prolactin result and Prolactin measurement are separate inputs. A doctor who wants both records creates both.
@@ -731,7 +734,7 @@ These rules apply to every row:
 | 4, 7 | "Partner not yet tested" is a semen analysis with Not assessed and Not performed. | An untested partner has had no semen analysis. The approved sources use the same reading (Patient and Couple Case Model Section 12, criterion 6; graph node `SEMEN_ANALYSIS`). |
 | 5, 6, 7 | "confirms ovulation" is kept as the progesterone result. No ovulation assessment is created. | A5. |
 | 1, 6 | An ultrasound finding does not create a pelvic ultrasound record. | A5. |
-| 6, 7 | "Tubes open" is the result of the tubal patency assessment, with performance unanswered. | The catalog has no separate input for this result, and FCI-080 does not allow performance to be derived. |
+| 6, 7 | "Tubes open" is the result of the tubal patency assessment, with performance unanswered. | The catalog has no separate input for this result, and FCI-080 does not allow the performance answer to be filled in. The derived status can still be Performed (Section 34); the answer stays unanswered. |
 | 6 | "heavy periods" is part of the menstrual pattern. | The catalog entry includes bleeding pattern. |
 
 | ID | Requirement | Source |
@@ -763,7 +766,7 @@ These criteria are numbered separately from Section 11.
 - **CI-16** A date entered without a time is shown and submitted unchanged as text, and the request contains no timestamp for it. **FCI-062 to FCI-064**
 - **CI-17** Other information is submitted unchanged and returned as `OUT_OF_CONTRACT`. The privacy warning and the statement that it is not used in the assessment are visible. Two separate records can be kept. **FCI-070 to FCI-075**
 - **CI-18** Answering any one investigation question leaves the others unanswered. The three investigation questions appear only for the eight investigation inputs. **FCI-080, FCI-081**
-- **CI-19** Recording a prolactin result creates no prolactin measurement, and the reverse. **FCI-082**
+- **CI-19** Recording a prolactin result creates no prolactin measurement, and the reverse. The result may be named as related, with the statement that it does not show that the complete investigation was performed. **FCI-082**
 - **CI-20** Contradictory investigation answers stay as entered and lead to the errors the backend returns, shown at the field concerned with the input's name and the subject's label. **FCI-083, FCI-097**
 - **CI-21** Correct opens the current content and changes only the edited fields of that record. Add another opens an empty record, and no function copies a record. Remove deletes one record. The input of a record cannot be changed. **FCI-090 to FCI-092**
 - **CI-22** Two records of the same input that differ in one field can be told apart, two identical records both stay, and none is marked as preferred. **FCI-093, FCI-094**
@@ -811,7 +814,7 @@ In the **Source** column, "B1" to "B3" are Project Owner directions of 2026-12-2
 
 ## 30. Parts of a result
 
-A result is divided into Female partner, Male partner and Couple-level findings. Each of these sections has the first six parts below. Graph coverage, limitations and evidence concern the whole assessment and follow in a last section.
+A result is divided into Female partner, Male partner and Couple-level findings. Each of these sections has the first six parts below. Graph coverage, limitations and evidence concern the whole assessment and follow in a last section. The notice of evaluated causes (Section 31.3) stands above all candidates.
 
 | Part | Content | Response property |
 |---|---|---|
@@ -819,8 +822,9 @@ A result is divided into Female partner, Male partner and Couple-level findings.
 | Findings derived by the application | Intermediate findings the graph derives from a record, such as ovulatory dysfunction | `relationships.reached[].derivedConceptId` |
 | Unresolved information | Questions the assessment could not settle | `coverage.unresolvedTargets`; relationships with outcome `INDETERMINATE` |
 | Missing or uncertain information | Records that establish no finding | `inputs` with `INFORMATION_NOT_ESTABLISHED` |
-| Investigation suggestions | Investigations linked to an unresolved question | `investigations` |
-| Use of recorded information | Every record and what was done with it | `inputs`, `validationIssues` |
+| Investigations | Investigations linked to an unresolved question, by status; only Outstanding ones are suggestions | `investigations` |
+| Use of recorded information | Every record and what was done with it, including contradictory investigation records | `inputs`, `validationIssues`, `investigationRecordConflicts` |
+| Evaluated causes | Which causes this version can evaluate | `causeCoverage` |
 | Graph coverage | Combinations of investigations and what they do not cover | `coverage` |
 | Limitations and evidence | What the assessment cannot say, and its sources | `limitations`, `graphEdges` |
 
@@ -848,12 +852,12 @@ A result is divided into Female partner, Male partner and Couple-level findings.
 |---|---|---|
 | FAR-010 | The first group shall be shown before the second. The contextual list shall be separate from both and shall not look like a third rank. | DR-026, DR-029 |
 | FAR-011 | Candidates within a group shall be shown as unranked. The interface shall say that their order has no clinical meaning and shall not say that they are equally likely. | DR-023; ECS-008; API-026 |
-| FAR-012 | When the first group is empty, the interface shall say that no candidate has graph support in this assessment. It shall not present the first entry of another group as the leading candidate. | DR-027; B2; statement proposed |
+| FAR-012 | When the first group is empty, the interface shall say that no candidate has graph support in this assessment, followed by the first sentence of M20. It shall not present the first entry of another group as the leading candidate. | DR-027; B2; statement proposed; M20 added 2026-12-24 |
 | FAR-013 | A candidate requiring clarification shall not be described as unlikely, and a contextual candidate shall not be described as suspected, excluded or ruled out. | ECS-007; DR-033 to DR-035 |
-| FAR-014 | The contextual list shall explain that a candidate appears there because recorded information is connected to it in the graph, and that this says nothing about whether the recorded result was normal or abnormal. | ECS-024, ECS-026; DR-035; statement proposed |
+| FAR-014 | The contextual list shall explain that a candidate appears there because recorded information is connected to it in the graph, and that this says nothing about whether the recorded result was normal or abnormal. A cause named on a card under FAR-093 stays in this list. | ECS-024, ECS-026; DR-035; statement proposed; last sentence 2026-12-24 |
 | FAR-015 | Supporting relationships and records shall be listed, never counted or summed. Relationships that rest on the same records shall be shown as one basis. A logical group shall not appear as support in addition to its members. | DR-007, DR-018, DR-019; API-032 |
 
-| FAR-019 | When a relationship rests only on risk history or another qualification that its graph description states, the concise explanation shall include that statement as returned. For tubal factor infertility supported by chlamydia or ectopic pregnancy history, it shall say that the basis is risk history and not demonstrated tubal obstruction. | Project Owner authorization for TASK-036, 2026-12-23; ECS-013 |
+| FAR-019 | When a relationship rests only on risk history or another qualification that its graph description states, the concise explanation shall include that statement. The card shows the returned `shortDescription` unchanged, and the detail shows the complete `description`. The interface shall not shorten a description itself. If `shortDescription` is `null` for a relationship on a card, it shall show the complete description. For tubal factor infertility supported by chlamydia or ectopic pregnancy history, it shall say that the basis is risk history and not demonstrated tubal obstruction. | Project Owner authorization for TASK-036, 2026-12-23; ECS-013; amended by the Project Owner, 2026-12-24; ECS-032; API-068 |
 
 FAR-014 matters in practice: a semen analysis reported as "normal" places Male-factor infertility in the contextual list, because V1 does not interpret the result.
 
@@ -877,16 +881,26 @@ The backend presents Unexplained infertility by policy (`PARALLEL_UNRESOLVED_COU
 | FAR-049 | Unexplained infertility shall be shown separately from the other candidates, as contextual and explicitly unresolved. It shall never be presented as graph-supported, as a confirmed diagnosis or as a leading candidate. It shall be the last candidate shown, in the Couple-level findings. This shall hold even if the returned group, marker or support changes, so the interface shall recognize it by its marker or by its graph node. The group the backend returned is unchanged. | Project Owner approval of TASK-021, 2026-12-23; P5 |
 | FAR-018 | The explanation shall use the partner-level reasoning and limitations of the candidate. `policyRelationships` shall not be used alone to say that a relationship was not reached, because it describes the couple subject only. | API-030, API-031; ECS-005; observed response, proposed |
 
+### 31.3 Candidate card, connected causes and evaluated causes (added 2026-12-24)
+
+| ID | Requirement | Source |
+|---|---|---|
+| FAR-092 | A graph-supported candidate shall show, without opening further detail and in this order: its name; M18a; M18b; "Based on" with each supporting record and its short relationship description, a recorded classification shown apart from the reported details, and any separate origin or note of that classification (`classificationProvenance`); "What the source says" with the passages of `sourceSummaries` and their citations; and M19 for each connected cause. | ECS-031; Project Owner decision, 2026-12-24 |
+| FAR-093 | Each cause in `unevaluatedConnectedCauses` shall be shown with M19, visibly apart from the support, the candidates and the suggestions. The complete text of M19 shall be used, never a shorter form. It shall not look like a candidate, a warning or something to do. Its relationships shall be available in the detail. | ECS-033; DR-038 |
+| FAR-094 | M20 shall be shown above the candidates of every result, without opening further detail. Its lists shall be built from `causeCoverage`, and an empty list shall be left out together with its introduction. The interface shall not hold its own list of causes. | ECS-034; API-063 |
+
+The cards never show a passage or a cause of the other partner (FAR-006, FAR-090).
+
 ## 32. Explanation of a candidate
 
 | Level | Content |
 |---|---|
-| Concise | Name; group; for each subject, the records and relationships that support it; what remains unresolved; that it is provisional |
+| Concise | For a graph-supported candidate, the card of FAR-092. For every candidate: name; group; for each subject, the records and relationships behind it; what remains unresolved; that it is provisional |
 | Detail | For each relationship: the record as entered, the graph concept, the path including derived findings, the relationship and its direction, its description, the outcome, its limitations, and its evidence |
 
 | ID | Requirement | Source |
 |---|---|---|
-| FAR-020 | Every candidate shall have both levels. A graph-supported candidate shall name at least one satisfied relationship and the record behind it. | ECS-001, ECS-002, ECS-004; DR-022 |
+| FAR-020 | Every candidate shall have both levels. A graph-supported candidate shall name every satisfied supporting relationship and the records behind it. The complete graph description, all evidence, qualifications and source references stay in the detail. | ECS-001, ECS-002, ECS-004; DR-022; amended 2026-12-24 |
 | FAR-021 | Outcomes other than satisfied shall stay visible in the explanation, including for a graph-supported candidate. | ECS-005; DR-032 |
 | FAR-022 | A relationship that was not satisfied shall be shown as such. It shall not be called evidence against the candidate. | ECS-017; DR-014; GES-030 |
 | FAR-023 | A record shall be shown with its value as entered, its state label from Section 19, its subject and its origin. The raw value `POSITIVE` shall never be shown to the doctor as "positive" for a record that uses Result reported or Information reported. | I3, C3, C6; ECS-015 |
@@ -913,30 +927,47 @@ These six labels are approved wording.
 | FAR-032 | An unsupported relationship shall be described as a limit of the application. | ECS-024, ECS-026 |
 | FAR-033 | Relationships that were not reached shall be available in the detail only and shall not be shown as missing information. | API-031; FWF-046 |
 
-## 34. Investigation suggestions
+## 34. Investigations
+
+Amended on 2026-12-24. The backend returns one status for each investigation, person and open question. Next-Step Prioritization Section 3.1 defines the statuses and their precedence; the interface does not derive them. The status is read from each question's own target, never from another question of the same investigation (API-070).
+
+| Shown as | Returned as | Text |
+|---|---|---|
+| Outstanding | `OUTSTANDING` | M11 |
+| Applicability question | `APPLICABILITY_QUESTION` | M12 |
+| Record unclear | `RECORD_UNCLEAR` | One text for each returned reason: M13 for `RECORDS_CONTRADICT`, M14 for `RELATED_RESULT_RECORDED`, M15 for `PERFORMANCE_UNKNOWN` or `PERFORMANCE_NOT_RECORDED` (once) |
+| Performed | `PERFORMED` | M16 |
+| Not applicable | `NOT_APPLICABLE` | M17 |
+| Not evaluable | An entry of `unresolvedTargets` with `discoverable` `false` (API-071). A question without an entry is not open and is not shown as Not evaluable. | M2; no investigation is named |
 
 | ID | Requirement | Source |
 |---|---|---|
-| FAR-040 | Each suggestion shall show the investigation once for each person, and every question it is linked to, with the relationship, evidence, and the recorded applicability, performance, report and state as separate facts. | ECS-009, ECS-010, ECS-021; NSP-016, NSP-022 |
-| FAR-041 | Suggestions with a `POTENTIAL_GRAPH_COVERAGE` record shall be separate from those with only `REQUIRES_CLARIFICATION` records. The second shall say which answer is not established when a returned code states it. | NSP-005; REST API contract Section 7.5 |
+| FAR-040 | Each returned investigation shall be shown once for each person and status, with every question it is linked to, the relationship, the evidence, and the recorded applicability, performance, report and state as separate facts. An unanswered performance question shall be shown as unanswered, also when the status is Performed. Related results shall be shown apart from these facts and named as related. | ECS-009, ECS-010, ECS-021; NSP-016, NSP-022; API-065, API-066 |
+| FAR-041 | The statuses shall be shown in separate named groups in the order of the table. Only Outstanding investigations shall be called suggestions. No investigation shall appear in two groups for the same person and question. | NSP-005, NSP-032; REST API contract Section 7.5 |
 | FAR-042 | A suggestion shall be described as an investigation linked in the graph to an unresolved question. It shall not be called recommended, necessary, urgent, first, next or best, and the interface shall say that it is not an instruction to order it. | API-028; NSP-013, NSP-020; ECS-028 |
 | FAR-043 | Several suggestions shall be shown side by side as parallel. Their order shall be stated to have no clinical meaning. | NSP-014, NSP-015 |
-| FAR-044 | The interface shall not suggest repeating an investigation. | NSP-008 |
+| FAR-044 | The interface shall not suggest repeating an investigation, also when it was performed without an interpreted result, or when an earlier one did not address the question. | NSP-008, NSP-036 |
 | FAR-048 | When a question is open only because both partners are being evaluated (`PARTNER_EVALUATION`), the interface shall say so with M10 wherever the question or its suggestion is shown, and shall name the person the investigation concerns. | NSP-031; Project Owner decision, 2026-12-23; wording proposed |
+| FAR-095 | Each entry of `investigationRecordConflicts` shall be shown with M13 at the records concerned, in every part that lists them. It shall say what the records disagree about, mark none as correct, and not look like an error the doctor must fix. It shall appear whether or not a question is open, and shall not lead to a suggestion or an open question. | NSP-035; API-067; FWF-052 |
+| FAR-096 | The interface shall not state that a performed investigation did or did not address a question. No input for this exists (Clinical Input Model Section 13.3). | NSP-036; CIN-024 |
 
 ### 34.1 No suggestion
 
-| Situation | How it is recognized | Message |
+M1 is shown whenever no investigation is Outstanding for anyone in the case.
+
+| Situation | How it is recognized | Shown |
 |---|---|---|
 | Nothing unresolved was identified | No entry in `unresolvedTargets` | M1 |
-| An unresolved question has no approved investigation link | `discoverable` is `false` | M1 and M2 |
-| An unresolved question has an approved link, but no suggestion was returned for it | `discoverable` is `true` and no suggestion names it | M1 (if there are no suggestions at all) and M3 |
+| An unresolved question has no approved investigation link | `discoverable` is `false` | M2, and M1 if nothing is Outstanding |
+| An unresolved question has linked investigations, but none is Outstanding | `discoverable` is `true` and no target has the status `OUTSTANDING` | The status of each linked investigation, and M1 if nothing is Outstanding |
+
+M3 is withdrawn. The status and its text now say what is not established.
 
 | ID | Requirement | Source |
 |---|---|---|
-| FAR-045 | When there are no suggestions, the interface shall say that this does not mean that no investigation is needed. This shall be visible without opening further detail. | B1; API-020; ECS-025 |
+| FAR-045 | When no investigation is Outstanding, the interface shall say that this does not mean that no investigation is needed. This shall be visible without opening further detail. | B1; API-020; ECS-025 |
 | FAR-046 | The three situations shall be told apart as in the table. More than one may apply to the same result. | B1, B2; API-055 |
-| FAR-047 | The interface shall not name an investigation that the backend did not return, including in M2 and M3. | FWF-076; NSP-003; B3 |
+| FAR-047 | The interface shall not name an investigation that the backend did not return, including in M2. | FWF-076; NSP-003; B3 |
 
 ## 35. Graph coverage
 
@@ -945,7 +976,7 @@ These six labels are approved wording.
 | FAR-050 | Every unresolved question in `unresolvedTargets` shall be shown with its subject, the records behind it, and whether an approved investigation link exists. | NSP-021; API-055; ECS-011 |
 | FAR-051 | Alternatives shall be shown with the questions they cover. Alternatives marked `tied` shall be shown as tied, and all of them shall be shown. | API-029; NSP-024 |
 | FAR-052 | Coverage shall be described as a property of the graph and not as the best or smallest set of tests for the patient. | NSP-025; ECS-011 |
-| FAR-053 | A combination covers only the unresolved questions that have an approved investigation link. The questions it does not cover shall be named with it. When the backend reports that no complete combination exists, the interface shall say so and shall still show any suggestions. | NSP Section 8.1; ECS-011, ECS-025; naming of uncovered questions proposed |
+| FAR-053 | A combination covers only the unresolved questions that have an approved investigation link. The questions it does not cover shall be named with it. When the backend reports that no complete combination exists, the interface shall say so and shall still show any suggestions. Combinations contain only Outstanding investigations. | NSP Section 8.1; ECS-011, ECS-025; naming of uncovered questions proposed |
 
 ## 36. Recorded, missing and uncertain information
 
@@ -962,7 +993,7 @@ These six labels are approved wording.
 |---|---|---|
 | FAR-060 | Every record shall appear in the result with one of these descriptions. "Evaluated" shall not imply support. A record shall not be described as used because an unsupported relationship lists it in `contributingInputIds`. | API-025; ECS-024, ECS-025; labels proposed |
 | FAR-061 | Records that establish no finding shall be shown with their own state label. Unknown, Nothing recorded, Not assessed and Not applicable shall not be merged into one label. | ECS-015, ECS-016, ECS-019 |
-| FAR-065 | A record that an investigation was not performed shall be named among the missing information with its person, whether or not a suggestion was returned for it. It shall not be described as a finding about that person. | ECS-019; NSP-003; proposed |
+| FAR-065 | A record that an investigation was not performed shall be named among the missing information with its person, whatever its status is. It shall not be described as a finding about that person. | ECS-019; NSP-003; proposed; amended 2026-12-24 |
 | FAR-062 | Information that was never recorded shall not be listed as missing for a person. The interface shall state once, for the whole result, that information that was not recorded is not treated as normal or negative. | FWF-046, FWF-056; CIN-006; statement proposed |
 | FAR-063 | A value shall be shown as entered, next to its unit and reference range as entered. The application shall not mark it as normal, abnormal, high, low, inside or outside the range. A classification recorded by the doctor shall be shown separately, labeled as recorded. | FCI-044; API-053; CIN-017 |
 | FAR-064 | Entries in `validationIssues` shall be stated neutrally as facts about the record, such as "No unit was entered". They shall not be presented as errors or as something the doctor must supply, because the backend reports them for every number, including an age or a follicle count. | API-017; FWF-082; REST API contract Section 7.3 |
@@ -1002,11 +1033,11 @@ These six labels are approved wording.
 | `SOURCE_NOT_REGISTERED` | Evidence | The source is not in the registry |
 | `SOURCE_REGISTRY_ENTRY_INCOMPLETE` | Evidence | The registry entry is incomplete |
 | `SOURCE_LOCATION_NOT_RECORDED` | Evidence | No location is recorded |
-| `APPLICABILITY_UNKNOWN` | Suggestion | Whether it applies is not established |
-| `PERFORMANCE_UNKNOWN` | Suggestion | Whether it was performed is not established |
-| `REPORT_UNAVAILABLE` | Suggestion | The report cannot be accessed |
-| `RESULT_INTERPRETATION_NOT_APPROVED` | Suggestion | A result is recorded, but this version does not interpret it |
-| `TIMING_NOT_RECORDED` | Suggestion | No time is recorded |
+| `APPLICABILITY_UNKNOWN` | Investigation record | Whether it applies is not established |
+| `PERFORMANCE_UNKNOWN` | Investigation record | Whether it was performed is not established |
+| `REPORT_UNAVAILABLE` | Investigation record | The report cannot be accessed |
+| `RESULT_INTERPRETATION_NOT_APPROVED` | Investigation record | A result is recorded, but this version does not interpret it |
+| `TIMING_NOT_RECORDED` | Investigation record | No time is recorded |
 | `NOT_AN_INSTRUCTION_TO_ORDER` | Suggestion | Not an instruction to order |
 | `GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY` | Coverage | Describes the graph, not the best tests |
 | `TARGET_WITHOUT_APPROVED_INVESTIGATION` | Unresolved question | No approved investigation link |
@@ -1026,7 +1057,7 @@ Because V1 offers no structured timestamps (FCI-064), `TIMING_NOT_RECORDED` can 
 |---|---|
 | M1 | No investigation was suggested. This does not mean that no investigation is needed. |
 | M2 | This question remains unresolved. This version has no approved investigation link for it. |
-| M3 | This question remains unresolved. Suggestions can depend on whether an investigation is recorded as applicable. |
+| M3 | Withdrawn on 2026-12-24. |
 | M4 | No possible cause has graph support in this assessment. This does not exclude any cause. |
 | M5 | Listed because information relevant to it was recorded. It is unresolved, and it is neither supported nor established. |
 | M6 | Connected to recorded information, but not evaluated in this version. This does not show whether the recorded result was normal or abnormal. |
@@ -1034,6 +1065,26 @@ Because V1 offers no structured timestamps (FCI-064), `TIMING_NOT_RECORDED` can 
 | M8 | Information that was not recorded is not treated as normal or negative. |
 | M9 | This result has no recorded classification, so it was not evaluated. This does not show whether it was normal or abnormal. |
 | M10 | This question is open because both partners are being evaluated. No recorded finding points to it. |
+
+Approved on 2026-12-24. `{…}` is replaced by returned names or the recorded result.
+
+| ID | Shown for | Text |
+|---|---|---|
+| M11 | Outstanding | Recorded as applicable and not performed. Linked in the graph to this question. This is not an instruction to order it. |
+| M12 | Applicability question | {Test} is linked in the graph to this question. Does it apply to the {partner}? This is a question, not a recommendation. |
+| M13 | Record unclear: contradiction; data-consistency warning | The records for this investigation contradict each other. All are shown, and none is preferred. |
+| M14 | Record unclear: related result | A related result is recorded: {result}. It does not show that the complete investigation was performed, or that this question was assessed. |
+| M15 | Record unclear: performance | It is not established whether this investigation was performed. |
+| M16 | Performed | Recorded as performed. This does not establish that this question was assessed. This version does not interpret the result recorded with this investigation. |
+| M17 | Not applicable | Recorded as not applicable. *With a related result, also:* A related result is also recorded: {result}. |
+| M18a | Candidate card | Provisional. Not a diagnosis. |
+| M18b | Candidate card | At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded. |
+| M19 | Connected cause on a card | {Cause} is connected to findings in this case but cannot be evaluated by this version. This does not indicate that {Cause} is present or suspected, and it has not been excluded. |
+| M20 | Notice of evaluated causes | The text of Explainability and Clinical Safety Section 3.8. With M4, only its first sentence is repeated: "This version evaluates only some possible causes." |
+
+In M19, `{Cause}` is the abbreviation at the end of the graph name, or the complete name if there is none. For POI the text is: "POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded."
+
+If a related result has no text to show, M14 and M17 name the input instead. The last sentence of M16 is shown only when a result is recorded with the investigation.
 
 M4 applies to FAR-012, M5 to FAR-016, M6 to contextual candidates that are Structural or unsupported (FAR-014), M7 to FAR-011 and FAR-043, and M8 to FAR-062. M9 applies to FAR-060, for each result of Section 20.1 that has no classification, and M10 to FAR-048.
 
@@ -1062,6 +1113,16 @@ These tables record what the backend returned on 2026-12-23 with graph 2.2.0. Th
 | 7 | Male-factor infertility; POI; Tubal factor infertility | Diminished ovarian reserve |
 
 - As loaded, no vignette leads to a suggestion, because applicability is unanswered (Section 8).
+- After the amendment of 2026-12-24, the open questions with an approved link have these statuses. The questions without one are Not evaluable. The candidate groups do not change.
+
+| # | Question | Investigation | Status as loaded |
+|---|---|---|---|
+| 3 | Hyperprolactinemia | Prolactin measurement | Record unclear: related prolactin result |
+| 4 | Diminished ovarian reserve | Ovarian reserve assessment | Record unclear: related AMH result |
+| 4, 7 | Male-factor infertility (partner) | Semen analysis | Applicability question |
+| 5 | Tubal factor infertility | Tubal patency assessment | Applicability question |
+| 7 | Endometriosis | Pelvic ultrasound | Applicability question |
+
 - In vignettes 4 and 7, Male-factor infertility is an open question for the partner only because both partners are being evaluated (M10). It is not a candidate.
 - In vignette 6, the fibroid is connected to the graph but supports no candidate. It is shown under the use of recorded information (Section 36).
 
@@ -1069,13 +1130,13 @@ These tables record what the backend returned on 2026-12-23 with graph 2.2.0. Th
 
 | # | Doctor's answer | Result |
 |---|---|---|
-| 1 | Classifies the menstrual pattern as Oligomenorrhea | PCOS gains further support; Ovulatory dysfunction is no longer open |
+| 1 | Classifies the menstrual pattern as Oligomenorrhea. This is the doctor's interpretation of "Periods every 35 to 60 days", not a fact the vignette states. | PCOS gains further support; Ovulatory dysfunction is no longer open |
 | 2 | Classifies the menstrual pattern as Amenorrhea | FHA and PCOS are supported and tied (FAR-011) |
 | 4, 7 | Semen analysis applies to the partner, not performed | Suggestion: semen analysis for the partner |
 | 5 | Tubal patency assessment applies, not performed | Suggestion: tubal patency assessment |
 | 7 | Pelvic ultrasound applies, not performed | Suggestion: pelvic ultrasound |
 
-If applicability is answered as unknown, the same suggestion appears as requiring clarification. The [seven reports](../../vignette-assessments/README.md) use the menstrual classifications above and unknown applicability.
+If applicability is answered as unknown, the investigation is an Applicability question and not a suggestion. The [seven reports](../../vignette-assessments/README.md) use the menstrual classifications above and unknown applicability.
 
 ## 40. Acceptance criteria for assessment results
 
@@ -1099,10 +1160,10 @@ These criteria are numbered separately from Sections 11 and 27.
 - **RS-16** The five outcomes and not reached have different labels. In vignette 1, E001 is shown as Could not be determined together with the record and Not classified, without a cause that no code states. **FAR-030, FAR-031**
 - **RS-17** An unsupported relationship is described as a limit of the application. Relationships that were not reached appear only in the detail. **FAR-032, FAR-033**
 - **RS-18** After pelvic ultrasound is recorded in vignette 7 as applicable and not performed, one suggestion appears with its question, relationship, evidence and separate investigation facts, and the statement that it is not an instruction. It contains none of the words excluded by FAR-042. **FAR-040, FAR-042**
-- **RS-19** With applicability answered as unknown instead, the suggestion appears as requiring clarification and says that applicability is not established. **FAR-041**
+- **RS-19** With applicability answered as unknown instead, no suggestion appears. The investigation is shown as an Applicability question with M12. **FAR-041**
 - **RS-20** Several suggestions appear as parallel, and none proposes a repeat. **FAR-043, FAR-044**
-- **RS-21** For every vignette as loaded, M1 is visible without opening detail. M2 and M3 appear for the unresolved questions as divided in Section 39.1; vignettes 1, 2 and 6 show only M2. No investigation is named. **FAR-045 to FAR-047**
-- **RS-22** Every unresolved question is shown with its subject and records. All tied alternatives are shown as tied. After tubal patency assessment is recorded in vignette 5 as applicable and not performed, one combination is shown for Tubal factor infertility, and Ovulatory dysfunction is named as not covered. In RS-18 and RS-19, the suggestion is shown although no complete combination exists. No text calls coverage the best or smallest set of tests. **FAR-050 to FAR-053**
+- **RS-21** For every vignette as loaded, M1 is visible without opening detail. M2 appears for the questions without an approved link, and the statuses of Section 39.1 appear for the others. Vignettes 1, 2 and 6 name no investigation. **FAR-045 to FAR-047**
+- **RS-22** Every unresolved question is shown with its subject and records. All tied alternatives are shown as tied. After tubal patency assessment is recorded in vignette 5 as applicable and not performed, one combination is shown for Tubal factor infertility, and Ovulatory dysfunction is named as not covered. In RS-18, the suggestion is shown although no complete combination exists. No text calls coverage the best or smallest set of tests. **FAR-050 to FAR-053**
 - **RS-23** Every record of every vignette appears once with a description from Section 36. An evaluated record is shown with the outcome. In vignette 1, the testosterone result is shown as Condition met with "Raised" labeled as recorded; after its classification is removed, it is shown with M9. **FAR-060, FAR-063**
 - **RS-24** Records with each of the four states that establish no finding have four different labels. No unrecorded input is listed as missing, and M8 appears once. **FAR-061, FAR-062**
 - **RS-25** A value outside its entered reference range is shown with the range and without any marking. The age in vignette 1 leads at most to neutral statements that no unit or range was entered. **FAR-063, FAR-064**
@@ -1117,6 +1178,15 @@ These criteria are numbered separately from Sections 11 and 27.
 - **RS-34** When both partners have records connected to the same candidate, neither section shows the other person's records or support, and a candidate supported only by one person's records is not shown as graph-supported for the other. **FAR-090, FAR-091**
 - **RS-35** If the backend returned Unexplained infertility in the graph-supported group, without its marker, or with support, it would still be shown only as unresolved and last, without a basis. **FAR-049**
 - **RS-36** A record of the Male partner whose relationships do not apply to him, such as a raised testosterone result or a chlamydia history, is shown as recorded and not used. No condition of the Female partner is named in his section. **FAR-006, FAR-060**
+- **RS-37** Every graph-supported card of the seven vignettes shows the content and order of FAR-092 without opening detail. The Tubal factor infertility card keeps its risk-history statement. The complete description and all evidence are in the detail. No card text contains "Reasoning contribution". **FAR-019, FAR-020, FAR-092**
+- **RS-38** In vignette 1, after the doctor classifies the menstrual pattern as Oligomenorrhea, the card shows "Periods every 35 to 60 days" as reported and Oligomenorrhea as the recorded classification. Then the PCOS card names POI with M19. POI stays in the contextual list and appears in no other group, question or suggestion. As loaded, the card does not name it. **FAR-014, FAR-093**
+- **RS-39** M20 is visible above the candidates in every result, including an empty case. A stored response with a changed `causeCoverage` changes the notice. **FAR-094**
+- **RS-40** Each of the six statuses is shown with its own label and text. Vignette 4 as loaded shows ovarian reserve assessment as Record unclear and names the AMH result, and does not call it performed or outstanding. **FAR-040, FAR-041**
+- **RS-41** A tubal patency assessment with a result, unanswered performance and an open question is shown as Performed, with the performance question unanswered and no repeat suggested. **FAR-040, FAR-044**
+- **RS-42** In vignette 6, adding a tubal patency assessment recorded as not performed shows M13 at both records. No question, status or suggestion appears for it. **FAR-095**
+- **RS-43** In vignette 7, a pelvic ultrasound recorded as performed is shown as Performed for Endometriosis with M16. No text says that it assessed endometriosis or that it should be repeated. **FAR-044, FAR-096**
+- **RS-44** For the prepared cases of vignettes 1 and 2, the cards show the note that a doctor must confirm the menstrual classification. The FHA card shows the complete M19 for POI beside the low FSH record. **FAR-092, FAR-093**
+- **RS-45** With a synthetic response in which two questions of one investigation have different statuses, each question is shown with its own status, and the shared records appear unchanged under both. **FAR-041**
 
 ## 41. Limitations and open points of this contribution
 
@@ -1126,14 +1196,15 @@ These criteria are numbered separately from Sections 11 and 27.
 - **Laboratory values and reference ranges.** The assignment says that laboratory results are judged against the reference range. In V1 the doctor records that judgment as Low, Normal or Raised. The application compares no number with a range.
 - **Ovulatory dysfunction after a Regular pattern.** A menstrual pattern classified as Regular leaves the relationship to ovulatory dysfunction undetermined under the approved rule, so the question stays open. A progesterone result has no approved mapping and does not settle it. The interface says so.
 - **Few conditions for the Male partner.** The approved graph and sources hold little about men. For him, V1 can only list hyperprolactinemia and male-factor infertility. The absence of other conditions does not exclude them.
-- **Next actions.** As loaded, no vignette leads to a suggestion. A suggestion needs a record of whether the investigation applies.
+- **Next actions.** As loaded, no vignette leads to a suggestion. A suggestion needs a record that the investigation applies and was not performed. The result asks this where an approved link exists.
+- **Earlier investigations.** The application cannot tell which question an earlier investigation addressed, and it does not suggest a repeat.
 - **Ranking.** The ranking consists of the two ordered groups. Candidates inside a group are tied, such as FHA and PCOS in vignette 2.
 
 These limits come from approved specifications and artifacts. This contribution presents them and does not remove them.
 
 ### 41.2 Decisions of the Project Owner
 
-The Project Owner approved everything in this section on 2026-12-23, and added FAR-049 as a presentation safeguard. By the directive on partner representation of the same date, results are divided by subject (FAR-006, FAR-090, FAR-091, RS-33 to RS-35) and FAR-049 is strengthened. Requirements not listed here restate approved sources.
+The Project Owner approved everything in this section on 2026-12-23, and added FAR-049 as a presentation safeguard. By the directive on partner representation of the same date, results are divided by subject (FAR-006, FAR-090, FAR-091, RS-33 to RS-35) and FAR-049 is strengthened. Requirements not listed here restate approved sources. The tables record the decisions of that date. Where Section 42 names a later change, the later text governs.
 
 **A. Approved requirements**
 
@@ -1160,7 +1231,7 @@ The Project Owner approved everything in this section on 2026-12-23, and added F
 |---|---|---|
 | M1 | No suggestions | No investigation was suggested. This does not mean that no investigation is needed. |
 | M2 | Open question without an approved investigation link | This question remains unresolved. This version has no approved investigation link for it. |
-| M3 | Open question with a link but no suggestion | This question remains unresolved. Suggestions can depend on whether an investigation is recorded as applicable. |
+| M3 | Open question with a link but no suggestion | *Withdrawn on 2026-12-24.* Earlier text: This question remains unresolved. Suggestions can depend on whether an investigation is recorded as applicable. |
 | M4 | No supported candidate | No possible cause has graph support in this assessment. This does not exclude any cause. |
 | M5 | Unexplained infertility | Listed because information relevant to it was recorded. It is unresolved, and it is neither supported nor established. |
 | M6 | Contextual candidate | Connected to recorded information, but not evaluated in this version. This does not show whether the recorded result was normal or abnormal. |
@@ -1191,3 +1262,22 @@ No other requirement changes or extends an approved specification.
 **E. Acceptance criteria**
 
 RS-1 to RS-36 cover every requirement, and none is unresolved. The Project Owner explicitly accepted two gaps to the assignment as V1 limitations (Section 41.1): no findings *against* a candidate beyond conditions that were not met, and no comparison of a number with its reference range.
+
+## 42. Amendment of 2026-12-24
+
+**State: approved as a specification. Implementation is not authorized.** The approval state of each part, required versions and compatibility are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
+| Kind | Items |
+|---|---|
+| Changed requirements | FWF-073, FWF-075, FWF-076, FCI-080, FCI-082, FAR-012, FAR-014, FAR-019, FAR-020, FAR-040, FAR-041, FAR-044, FAR-045, FAR-047, FAR-053, FAR-065 |
+| New requirements | FAR-092 to FAR-096 |
+| Changed criteria | Section 11 item 16; CI-19; RS-19, RS-21, RS-22 |
+| New criteria | RS-37 to RS-45 |
+| Messages | M11 to M20 added, M3 withdrawn |
+| Changed tables | Sections 30, 32, 34, 34.1, 38.1 and 39 |
+
+**Decided:** the wording of M11 to M20, including the connected-cause line and the data-consistency warning.
+
+**Needs a separate decision:** a question in the form for whether an investigation addressed an open question, and its wording. This specification contains neither. The meaning is settled (Next-Step Prioritization Section 5.1), and the missing input is described in Clinical Input Model Section 13.3.
+
+The seven vignettes and their 62 records are unchanged. No applicability, performance or result is added to them.

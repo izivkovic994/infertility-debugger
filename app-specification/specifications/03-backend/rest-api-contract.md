@@ -1,6 +1,13 @@
 # REST API Contract
 
-**Status: Approved** (Project Owner, 2026-12-23; amended the same day for the fixed partner roles, TASK-037)
+**Status: Approved** (Project Owner, 2026-12-23; amended the same day for the fixed partner roles, TASK-037; amended 2026-12-24 for investigation statuses and result presentation)
+
+> **Which text applies**
+>
+> - **Target contract (normative):** Sections 1 to 10 as amended on 2026-12-24, with the examples of Section 11.6. This is the approved API. **It is not implemented yet.** The amendment changes only the response: Sections 5.7.4, 7.1, 7.4 to 7.6, 7.9 and 8.1.
+> - **Legacy format (not normative):** the example of Section 11.2. It shows what the running API and release 0.1.0 return today.
+>
+> If they differ, the target contract governs. Section 15 lists every difference.
 
 ## 1. Purpose and authority
 
@@ -307,10 +314,10 @@ A valid combination only means that the record is consistent. It does not mean t
 
 #### 5.7.4 Suggestions
 
-- **API-020** Investigations are suggested only from records in the request whose `applicability` is `APPLICABLE` or `UNKNOWN`, under the approved discovery rules. The backend shall not assume applicability for an investigation the client did not record, and the client shall not fill in applicability that the doctor did not establish.
+- **API-020** Only an investigation with the status `OUTSTANDING` (Section 7.5) is a suggestion. It needs a record that states `APPLICABLE` and `NOT_PERFORMED`. An investigation without a record can be returned with another status, usually `APPLICABILITY_QUESTION`, but never as a suggestion. The backend shall not assume applicability, and the client shall not fill in applicability that the doctor did not establish.
 - **API-055** An unresolved target does not require a suggestion. Every unresolved target shall be returned in `coverage.unresolvedTargets` even if no investigation is suggested for it, and no suggestion shall be created to fill the gap.
 
-How the frontend asks the doctor about applicability is deferred to TASK-019.
+How the frontend asks the doctor about applicability is defined in the frontend specification, Section 8.
 
 ## 6. Request validation
 
@@ -360,7 +367,9 @@ The response states each fact once and refers to it by identifier. Input identif
 | `inputs` | Every submitted record and how it was used (7.2). |
 | `validationIssues` | Accepted laboratory data that is incomplete or has differing units (7.3). |
 | `candidates` | Provisional candidates (7.4). |
-| `investigations` | Investigation suggestions (7.5). |
+| `causeCoverage` | Which causes this version can evaluate for each partner (7.4.1). |
+| `investigations` | Investigations linked to an open question, with their status (7.5). |
+| `investigationRecordConflicts` | Contradictory records of one investigation (7.5.2). |
 | `coverage` | Unresolved targets and graph coverage (7.6). |
 | `relationships` | Reached and unreached relationships (7.7). |
 | `logicalGroups` | Evaluated logical groups (7.8). |
@@ -407,31 +416,94 @@ The first two apply to any numeric value, because the input model does not decid
 | `support` | Supporting results: `kind` (`EDGE_RESULT`, `LOGICAL_GROUP_RESULT`, `D7_4_POLICY_PRESENTATION`), `subject`, `edgeId`, `logicalGroupId`, `originalInputIds`. |
 | `reasoning` | Per subject: `subject`, `traceIds`, `logicalGroupTraceIds`. Subjects are never combined. |
 | `policyRelationships` | Couple-level relationships behind a policy-presented candidate: `edgeId`, `subject`, `processingStatus`, `traceId` (`null` if unreached). |
+| `sourceSummaries` | Per subject: `subject`, `passages`. Each passage names an `edgeId` and an `evidenceIndex`, the zero-based position in that edge's `evidence` (7.9). `[]` outside Group 1. |
+| `unevaluatedConnectedCauses` | Per subject: `subject`, `causes`. Each cause has `node` and `edgeIds`, the relationships that connect it. `[]` outside Group 1. |
 | `limitationText` | Existing backend text (Section 8.2). |
 | `limitations` | Limitation codes. |
 
 - **API-026** No score, rank number, percentage or probability shall be returned. Candidates in the same category are not ranked against each other, and their array order shall not be presented as likelihood.
 - **API-027** Unexplained infertility shall appear only as a provisional, unresolved Group 2 candidate, and only when at least one of E045–E049 was reached. Otherwise it is absent, and its absence is not an error or a finding.
+- **API-062** `sourceSummaries` and `unevaluatedConnectedCauses` shall follow Explainability and Clinical Safety Sections 3.6 and 3.7. They shall contain only what belongs to the named subject, and shall not change `category`, `support` or the order of candidates.
 
-### 7.5 Investigation suggestions
+#### 7.4.1 Cause coverage
 
-Each entry is one investigation for one partner: `node`, `subject`, `targets` and `limitations`. Each target contains `targetNodeId`, `edgeId`, and `records` with `inputId`, `classification`, `explanation` and `limitations`. Applicability, performance, availability and result state remain separate in the referenced input.
+`causeCoverage` contains:
 
-| `classification` | Meaning |
+- `supportable`: one entry for `PARTNER_ONE` and one for `PARTNER_TWO`, each with `subject` and `causes` (`{id, name}`).
+- `notEvaluated`: the causes (`{id, name}`) that can find support for neither partner.
+
+- **API-063** `causeCoverage` shall be derived from the loaded artifacts under Explainability and Clinical Safety Section 3.8. It shall not depend on the case and shall be returned for every case, including an empty one. Unexplained infertility is not part of it.
+
+### 7.5 Investigations
+
+`investigations` has one entry for each investigation and partner with an approved link to at least one unresolved target of that partner, also when the case contains no record of it. An entry is not a suggestion unless its status is `OUTSTANDING`.
+
+| Property | Content |
 |---|---|
-| `EXISTING_ASSESSMENT_COVERAGE` | A performed investigation with an approved, usable interpretation. Not produced in V1, because no result interpretation is approved. |
-| `POTENTIAL_GRAPH_COVERAGE` | An applicable, unperformed investigation linked to an unresolved target. |
-| `REQUIRES_CLARIFICATION` | Applicability, performance, report or interpretation is not established. |
+| `node`, `subject` | The investigation and the partner. |
+| `targets` | One entry for each unresolved target it is linked to, each with its own `status` (below). |
+| `records` | Every record of this investigation for this partner: `inputId` and `limitations`. `[]` if there is none. The answers are in the referenced input, unchanged. |
+| `relatedResults` | Related results of this partner: `inputId` and `edgeId`, the basis of the association. `[]` if there is none. |
+| `limitations` | Limitation codes. |
+
+Each target contains `targetNodeId`, `edgeId`, `status` and `reasons`.
+
+| `status` | Meaning |
+|---|---|
+| `OUTSTANDING` | Recorded as applicable and not performed. The only suggestion. |
+| `APPLICABILITY_QUESTION` | Whether it applies is unanswered or unknown. |
+| `RECORD_UNCLEAR` | The records contradict each other or do not establish performance; see `reasons`. |
+| `PERFORMED` | Recorded as performed. The target is not thereby assessed. |
+| `NOT_APPLICABLE` | Recorded as not applicable. |
+
+The sixth status, Not evaluable, belongs to an open question without an approved link. No investigation entry exists for it. It is returned as `discoverable: false` on the unresolved target (7.6).
+
+`records` and `relatedResults` are facts about the investigation, so they are listed once. The status belongs to the combination of investigation, partner and open question, so it is on each target.
+
+| `reasons` | Meaning |
+|---|---|
+| `RECORDS_CONTRADICT` | The records contradict each other. |
+| `RELATED_RESULT_RECORDED` | A related result is recorded. |
+| `PERFORMANCE_UNKNOWN` | A record states that performance is unknown. |
+| `PERFORMANCE_NOT_RECORDED` | The investigation is recorded as applicable, and performance is unanswered. |
 
 - **API-028** A suggestion shall not be described as necessary, urgent, prioritized or ordered.
+- **API-064** `status` and `reasons` shall follow Next-Step Prioritization Section 3.1. `reasons` shall contain every reason that applies, in the order above, when the status is `RECORD_UNCLEAR`, and shall otherwise be `[]`.
+- **API-065** A derived status shall not change a returned input. In particular, `performance` stays `null` when it was not supplied, also when the status is `PERFORMED`.
+- **API-066** `relatedResults` shall be returned with every status, including `PERFORMED` and `NOT_APPLICABLE`. It shall not be presented as this investigation's result.
+- **API-070** Every relevant open question shall have its own target with its own `status` and `reasons`, also when several questions share one investigation and have the same status. The backend shall not merge them or return one status for the whole investigation. A client shall read the status from the target and shall not transfer it to another question. Section 11.6.1 shows an example.
+
+#### 7.5.1 Question scope
+
+The response has no property for whether an investigation addressed a target, and the request accepts none. Both need the separate input-model decision of Clinical Input Model Section 13.3. If it is approved, the request gains `investigationLifecycle.questionScope`, and each target gains the recorded answers with their `inputId`, beside `status` and without changing it.
+
+#### 7.5.2 Contradictory records
+
+Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputIds` and `kinds`.
+
+| `kinds` | The records state |
+|---|---|
+| `PERFORMANCE` | Performed and not performed |
+| `APPLICABILITY` | Applicable and not applicable |
+| `PERFORMED_AND_NOT_APPLICABLE` | Performed, and not applicable |
+
+- **API-067** Every contradiction of Next-Step Prioritization Section 3.2 shall be returned, whether or not a target is open. `inputIds` names the records concerned, in request order. An entry shall not create a target, a status, a suggestion or coverage, and shall not be a request error.
 
 ### 7.6 Coverage
 
-- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`, `PARTNER_EVALUATION`), `discoverable` (whether an approved investigation mapping exists), `upstreamInputIds`, `upstreamEdgeIds`.
-- `alternatives`: each smallest covering combination, with `investigationIds`, `coveredTargetIds`, `coveringEdges` (`edgeId`, `subject`) and `tied`. The subject of each investigation is read from `coveringEdges`.
+- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`, `PARTNER_EVALUATION`), `discoverable` (see API-071), `upstreamInputIds`, `upstreamEdgeIds`.
+- `alternatives`: each smallest covering combination of `OUTSTANDING` investigations, with `investigationIds`, `coveredTargetIds`, `coveringEdges` (`edgeId`, `subject`) and `tied`. The subject of each investigation is read from `coveringEdges`.
 - `limitations`: limitation codes.
 
 - **API-029** All equally small alternatives shall be returned with `tied: true`. Coverage describes graph structure, not the clinically best or fewest necessary tests.
+- **API-071** `discoverable` exists only on an entry of `unresolvedTargets`, so it always describes a question that is open in this case. `true` means that at least one investigation link is approved for this question and partner; the question then has a target with a status in `investigations`. `false` means that no such link is approved. Only this is Not evaluable.
+
+| Situation | How it is returned |
+|---|---|
+| Open question with an approved link | Entry with `discoverable: true`, and a status in `investigations`, also when nothing is recorded about the investigation |
+| Open question without an approved link (**Not evaluable**) | Entry with `discoverable: false`, and no entry in `investigations` for it |
+| The question is not open in this case | No entry in `unresolvedTargets`. This is not Not evaluable. |
+| Discovery cannot run | No assessment at all: an invalid mapping catalog stops startup, and an unexpected failure returns `500` (Section 9). It is never returned as `discoverable: false`. |
 
 ### 7.7 Relationships
 
@@ -474,7 +546,11 @@ Each entry contains `logicalGroupTraceId` (unique within the response), `groupId
 
 ### 7.9 Graph edges and evidence
 
-Each `graphEdges` entry contains `id`, `type`, `source`, `target` (`{id, name}`), `description` and `evidence`. Direction is always `source` to `target`.
+Each `graphEdges` entry contains `id`, `type`, `source`, `target` (`{id, name}`), `description`, `shortDescription` and `evidence`. Direction is always `source` to `target`.
+
+- **API-068** `description` is the complete graph text. `shortDescription` is the text of Explainability and Clinical Safety Section 3.6 for a supporting relationship (`supports` or `indicates`), and `null` for every other type. It shall never hold a partial text that the rule does not allow.
+
+`graphEdges` also contains the edges named in `sourceSummaries`, `unevaluatedConnectedCauses` and `relatedResults`.
 
 Each evidence entry contains the citation recorded in the graph (`sourceId`, `document`, `year`, `sourceVersion`, `locator`, `passageSummary`, `status`, `doi`, `pmid`, `url`), `limitations`, and `registry`, which is `null` if the source is not registered:
 
@@ -504,6 +580,7 @@ A limitation is `{code, relatedIds}`, where `relatedIds` names the inputs, edges
 | Investigations and coverage | `APPLICABILITY_UNKNOWN`, `PERFORMANCE_UNKNOWN`, `REPORT_UNAVAILABLE`, `RESULT_INTERPRETATION_NOT_APPROVED`, `TIMING_NOT_RECORDED`, `NOT_AN_INSTRUCTION_TO_ORDER`, `GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY`, `TARGET_WITHOUT_APPROVED_INVESTIGATION`, `NO_COMPLETE_COVERAGE_COMBINATION` |
 
 - **API-035** Every assessment shall include the three assessment-level codes.
+- **API-069** `NOT_AN_INSTRUCTION_TO_ORDER` shall be returned for an entry of `investigations` with an `OUTSTANDING` target. `RESULT_INTERPRETATION_NOT_APPROVED` shall be returned for a record that contains a result. A limitation describes a record and never replaces a status or a reason. The limitation code `PERFORMANCE_UNKNOWN` and the reason of the same name are separate values.
 
 ### 8.2 Text
 
@@ -653,7 +730,11 @@ CORS only controls which web pages a browser lets read the API. It does not make
 }
 ```
 
-### 11.2 Successful response, abridged
+### 11.2 LEGACY example: response of the current implementation, abridged
+
+> **Legacy example. Not the approved target contract.** It shows the response format before the amendment of 2026-12-24, as the running API and release 0.1.0 return it. Do not implement against it. In particular, `classification`, `explanation` and the records inside `targets` are removed in the target contract (Sections 7.5 and 15), and Section 11.6 shows the new form.
+>
+> It stays here only because the backend test `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse` compares it with the real response. The task that implements the amendment shall replace this example and update that test in the same change as the API.
 
 This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them.
 
@@ -1214,6 +1295,117 @@ With `"valueAsRecorded": "5,21"`, the response is `400`:
 }
 ```
 
+### 11.6 TARGET contract examples (approved 2026-12-24, not implemented)
+
+These examples follow the normative Sections 7.4 to 7.6. They are hand-written, not engine output, and show only the parts named.
+
+#### 11.6.1 One investigation, two questions
+
+One pelvic ultrasound of partner one was performed. Two questions linked to it are open. A third question, PCOS, is open but has no approved link. The ultrasound record and the related uterine report are listed once, and each question has its own status:
+
+```json
+{
+  "investigations": [
+    {
+      "node": {"id": "PELVIC_ULTRASOUND", "name": "Pelvic ultrasound"},
+      "subject": "PARTNER_ONE",
+      "targets": [
+        {
+          "targetNodeId": "ENDOMETRIOSIS",
+          "edgeId": "E043",
+          "status": "PERFORMED",
+          "reasons": []
+        },
+        {
+          "targetNodeId": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
+          "edgeId": "E019",
+          "status": "PERFORMED",
+          "reasons": []
+        }
+      ],
+      "records": [
+        {
+          "inputId": "p1-ultrasound",
+          "limitations": [
+            {"code": "RESULT_INTERPRETATION_NOT_APPROVED", "relatedIds": ["p1-ultrasound"]}
+          ]
+        }
+      ],
+      "relatedResults": [{"inputId": "p1-uterine-report", "edgeId": "E040"}],
+      "limitations": []
+    }
+  ],
+  "coverage": {
+    "unresolvedTargets": [
+      {
+        "node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"},
+        "subject": "PARTNER_ONE",
+        "discoverable": true
+      },
+      {
+        "node": {"id": "PCOS", "name": "Polycystic ovary syndrome (PCOS)"},
+        "subject": "PARTNER_ONE",
+        "discoverable": false
+      },
+      {
+        "node": {"id": "POLYCYSTIC_OVARIAN_MORPHOLOGY", "name": "Polycystic ovarian morphology (PCOM)"},
+        "subject": "PARTNER_ONE",
+        "discoverable": true
+      }
+    ]
+  }
+}
+```
+
+- `PERFORMED` on both targets does not say that either question was assessed.
+- The two statuses are equal because Version 1 has no input that distinguishes the questions (Next-Step Prioritization Sections 3.1 and 5.1). They stay separate values, and a client shall not rely on their being equal.
+- PCOS is Not evaluable. It has `discoverable: false` and appears in no investigation entry.
+- `UTERINE_STRUCTURAL_FINDING` is also linked to the ultrasound (E040), but its question is not open here. It is therefore absent from both lists, which is different from Not evaluable.
+- For length, `bases`, `upstreamInputIds`, `upstreamEdgeIds` and the other coverage properties are omitted.
+- The example shows the format. With graph 2.2.0 and the current policies, Endometriosis is the only question that can open for the ultrasound, so a test of two questions needs a synthetic question.
+
+#### 11.6.2 Related result and a record without an open question
+
+This is a hand-written illustration, not engine output. It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the result "tubes open". The related result changes the ultrasound from `OUTSTANDING` to `RECORD_UNCLEAR`. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
+
+```json
+{
+  "investigations": [
+    {
+      "node": {"id": "PELVIC_ULTRASOUND", "name": "Pelvic ultrasound"},
+      "subject": "PARTNER_ONE",
+      "targets": [
+        {
+          "targetNodeId": "ENDOMETRIOSIS",
+          "edgeId": "E043",
+          "status": "RECORD_UNCLEAR",
+          "reasons": ["RELATED_RESULT_RECORDED"]
+        }
+      ],
+      "records": [{"inputId": "p1-ultrasound", "limitations": []}],
+      "relatedResults": [{"inputId": "p1-pcom", "edgeId": "E019"}],
+      "limitations": []
+    }
+  ],
+  "investigationRecordConflicts": []
+}
+```
+
+Without `p1-pcom`, the target has `"status": "OUTSTANDING"` and `"reasons": []`, `relatedResults` is `[]`, and the entry carries `NOT_AN_INSTRUCTION_TO_ORDER`.
+
+#### 11.6.3 Candidate properties
+
+For the endometriosis candidate of Section 11.6.2, the new properties are:
+
+```json
+{
+  "sourceSummaries": [
+    {"subject": "PARTNER_ONE", "passages": [{"edgeId": "E052", "evidenceIndex": 0}]}
+  ],
+  "unevaluatedConnectedCauses": []
+}
+```
+
 ## 12. Acceptance criteria
 
 The implementation satisfies this contract when tests demonstrate that:
@@ -1235,7 +1427,7 @@ The implementation satisfies this contract when tests demonstrate that:
 15. Every `traceId`, `logicalGroupTraceId`, input identifier and edge identifier used in the response resolves within it, and every referenced edge carries its evidence. **API-024, API-033**
 16. An empty case returns `200` with no candidates; unexplained infertility appears only under API-027. **API-013, API-027**
 17. Equally small coverage alternatives are all returned as tied, and no score, rank or probability property exists. **API-026, API-029**
-18. An investigation that was not recorded is not suggested, and its unresolved target is still returned. One recorded as applicable and not performed is suggested when linked to an unresolved target. **API-020, API-055**
+18. An investigation that was not recorded is never `OUTSTANDING`, and its unresolved target is still returned. One recorded as applicable and not performed is `OUTSTANDING` when linked to an unresolved target, unless a related result is recorded. **API-020, API-055, API-064**
 19. Error responses, including a forced `500` and malformed JSON, contain no stack trace, class name, file path or submitted value, also with development tooling active. **API-037, API-043**
 20. Log output captured during successful, invalid and failing requests contains no submitted value, free text or identifier. **API-042**
 21. The server listens on loopback by default, and no database, file or session holds case data after a request. **API-039, API-041**
@@ -1256,6 +1448,16 @@ The implementation satisfies this contract when tests demonstrate that:
 36. `performance: UNKNOWN` with omitted `resultAvailability` returns `200` with `resultAvailability: null`, and nothing in the response reports the result as negative or the report as unavailable. The same record with `UNKNOWN` availability returns `400` with rule L9. **API-018, API-060**
 37. A label that matches the role of its container is accepted. One that contradicts it returns `400` with `PARTNER_LABEL_ROLE_MISMATCH`. **API-061**
 38. The seven vignettes sent with both partners exchanged return no condition or suggestion for the wrong partner, and every record is returned unchanged. **API-014**
+39. For all 288 valid single records, with and without a related result, `status` and `reasons` match an independently written table, and every input is returned unchanged. **API-064, API-065**
+40. Record order, duplicates and dates change no `status`, `reasons` or conflict. **API-064, API-067**
+41. Contradictory records of an investigation without an open target give an entry in `investigationRecordConflicts` and no entry in `investigations`. The response is `200`. **API-067**
+42. An AMH result is listed in `relatedResults` of the ovarian reserve assessment for the same partner only, with `RECORD_UNCLEAR`, and no record is created. **API-064, API-066**
+43. No `alternatives` entry contains an investigation that is not `OUTSTANDING` for the partner concerned. **API-029, API-064**
+44. `causeCoverage` is identical for an empty case and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility. **API-063**
+45. Every `evidenceIndex` resolves within the response, and `shortDescription` ends before the marker for each supporting relationship while `description` stays complete. **API-062, API-068**
+46. A request with `questionScope` is rejected with `UNKNOWN_PROPERTY` until that input is approved. **API-008**
+47. With two synthetic open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**
+48. Each entry with `discoverable: true` has at least one target in `investigations` for the same partner. Each entry with `discoverable: false` has none. A question that is not open appears in neither. An invalid mapping catalog prevents startup, and a forced failure returns `500` without an assessment. **API-071**
 
 ## 13. Traceability
 
@@ -1274,8 +1476,8 @@ The implementation satisfies this contract when tests demonstrate that:
 | 5.7 | Clinical Input Model Section 13.1; Next-Step Prioritization Section 4; `NSP-001`, `NSP-003`, `NSP-004`, `NSP-006`, `NSP-021`; TASK-016 acceptance and TASK-017 review decisions |
 | 6, 9 | Plan Section 9; `CIN-009`, `CIN-014`, `CIN-016`, `CIN-017`; `RER-023`, `RER-024`; owner decision 2026-12-23 |
 | 7.2, 7.3 | `CIN-009`, `CIN-015`, met in part (see Section 14); `RER-005`, `RER-023` |
-| 7.4 | Differential Ranking Section 14; `REQ-009`, `REQ-010`, `REQ-015`–`REQ-017`; DR-031 |
-| 7.5, 7.6 | Next-Step Prioritization Section 7 and "TASK-015 coverage limits"; `REQ-012`; `NSP-010`, `NSP-012`–`NSP-016`, `NSP-021`–`NSP-025` |
+| 7.4, 7.4.1 | Differential Ranking Section 14; Explainability and Clinical Safety Sections 3.6 to 3.8; `REQ-009`, `REQ-010`, `REQ-015`–`REQ-017`; DR-031 |
+| 7.5, 7.6 | Next-Step Prioritization Sections 3.1, 3.2, 5.1 and 7 and "TASK-015 coverage limits"; Clinical Input Model Sections 13.2 and 13.3; `REQ-012`; `NSP-005`, `NSP-010`, `NSP-012`–`NSP-016`, `NSP-021`–`NSP-025`, `NSP-032`–`NSP-036` |
 | 7.7, 7.8 | Graph Evaluation Semantics; `RER-010`, `RER-026`, `RER-034` |
 | 7.9 | `REQ-013`; Explainability and Clinical Safety (evidence limitations) |
 | 8 | Explainability and Clinical Safety Sections 14–15; `RER-027` |
@@ -1313,5 +1515,26 @@ Other limitations:
 - `UNKNOWN` performance with `UNKNOWN` availability cannot be recorded explicitly (rule L9).
 - An investigation outside the mapping catalog that has no lifecycle cannot be recognized as an investigation (Section 5.7.1).
 - Backend text returned by the API is not approved doctor-facing wording (Section 8.2).
+- The API cannot state which question a performed investigation addressed (Section 7.5.1).
 
 Closing any of these requires a separate approval. This contract amends no approved specification.
+
+## 15. Amendment of 2026-12-24: differences and compatibility
+
+| Part | Before | After |
+|---|---|---|
+| `investigations` | Only investigations with a record whose applicability is `APPLICABLE` or `UNKNOWN` | Every linked investigation, also without a record |
+| Target | `targetNodeId`, `edgeId`, `records` | `targetNodeId`, `edgeId`, `status`, `reasons` |
+| Records of an investigation | On each target, with `classification`, `explanation`, `limitations` | Once per investigation, with `inputId` and `limitations` |
+| `classification` and its three values | Returned | Removed |
+| `relatedResults`, `investigationRecordConflicts`, `causeCoverage` | — | New |
+| Candidate | — | New: `sourceSummaries`, `unevaluatedConnectedCauses` |
+| Graph edge | — | New: `shortDescription` |
+| `alternatives` | From applicable, unperformed records | From `OUTSTANDING` investigations |
+| Contradictory semen analysis records | Can close the question without a notice | The question stays open as `RECORD_UNCLEAR`, and the conflict is returned |
+
+The request, its validation, the error format and all evaluation results are unchanged.
+
+**This is a breaking change.** The contract has one operation and no version in its path or body, and API-005 stays. The frontend is the only client, and the desktop package ships both parts together. Backend, frontend, stored test responses and reports therefore change in one step. The same step replaces the legacy example of Section 11.2 and updates the test that reads it. No parallel format is offered.
+
+The approval state of each part, and the version of the investigation catalog, are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).

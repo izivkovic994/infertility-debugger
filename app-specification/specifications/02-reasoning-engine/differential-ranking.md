@@ -2,6 +2,8 @@
 
 **Status: Approved**
 
+**Amended on 2026-12-24** by the Project Owner: Section 14 and DR-038, presentation only. Groups, order and support rules are unchanged. Not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
 ## 1. Purpose and scope
 
 This specification defines how graph-supported provisional infertility candidates are organized and, if the project provides a defensible basis, presented relative to one another in a differential.
@@ -329,6 +331,10 @@ If ordering is unresolved, candidates may be tied or explicitly shown as unresol
 
 The distinction between graph evidence quality and patient-specific support shall remain visible or explicitly unavailable; the specification shall not imply that evidence certainty has been converted into patient probability.
 
+A Group 1 candidate shall be shown with the card of Explainability and Clinical Safety Section 3.6. The card can name another cause that this version cannot evaluate (its Section 3.7). That line is a limitation and not a candidate. It does not add, remove, move or rank a candidate, and it is not support for or against one. The named cause keeps the category that Section 7 gives it.
+
+Investigation statuses and data-consistency warnings shall not influence candidate support, groups or order.
+
 ## 15. Functional requirements
 
 | ID | Requirement | Status / trace |
@@ -370,6 +376,7 @@ The distinction between graph evidence quality and patient-specific support shal
 | DR-035 | A candidate with only Unsupported or unresolved relevant relationships shall be Structural or unsupported and shall not contribute candidate support. | Established aggregation rule |
 | DR-036 | After excluding eligible Satisfied, relevant Indeterminate, and relevant Unsupported or unresolved outcomes, a candidate shall be No current graph-supported support from evaluated findings when at least one applicable relationship has been evaluated and none provides eligible satisfied support. | Established aggregation rule |
 | DR-037 | A relationship that does not apply to the evaluated partner shall not list, support or place a candidate, not even in the contextual list. DR-034 concerns relationships that apply to the partner but not to the recorded context. | Amended by the Project Owner on 2026-12-23 (TASK-037); GES-048 |
+| DR-038 | A connected cause named on a candidate card, an investigation status or a data-consistency warning shall not change candidate support, group or order. | Project Owner decision, 2026-12-24 |
 
 ## 16. Acceptance criteria
 
@@ -405,6 +412,7 @@ The differential-ranking specification is acceptable for later implementation on
 28. Candidates within Group 1 and Group 2 remain tied and receive no individual clinical rank unless an approved method exists. **DR-023, DR-026**
 29. A candidate's main category does not erase its supporting, negative, indeterminate, not-evaluable, or unsupported secondary details. **DR-030**
 30. A relationship's mere existence or relationship label does not qualify it for candidate support unless the approved eligibility boundary is met. **DR-013, DR-027**
+31. Naming POI on a PCOS card leaves POI in its contextual category and every group unchanged. **DR-038**
 
 ## 17. Unresolved decisions
 

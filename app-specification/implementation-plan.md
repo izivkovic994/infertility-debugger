@@ -437,7 +437,7 @@ The frontend shall be an Angular application created in the existing `infertilit
 - `AssessmentSubmitComponent`: validates and submits the current case.
 - `DifferentialResultsComponent`: renders Groups 1 and 2 and contextual categories.
 - `EvidenceTraceComponent`: displays graph node, edge, condition, logical-group and source details.
-- `InvestigationSuggestionsComponent`: presents potentially relevant, clarification and already-assessed contexts.
+- `InvestigationSuggestionsComponent`: presents investigations by status (Next-Step Prioritization Section 3.1, as amended 2026-12-24; not implemented).
 - `GraphCoverageComponent`: renders tied graph-defined coverage alternatives.
 - `ReportViewComponent`: displays or downloads an approved report format.
 - `AssessmentApiService`: calls the backend.
@@ -813,6 +813,6 @@ TASK-015 uses `app-specification/investigation-target-mappings-v1.json` and its 
 
 The optional `investigationLifecycle` on ClinicalInput has optional `applicability`, `performance`, `resultAvailability`, and `performedAt` fields. Omission means no assertion; `UNKNOWN` means explicitly assessed but unknown; `KNOWN_NOT_APPLICABLE` means established inapplicability. NOT_PERFORMED rejects AVAILABLE, REPORT_UNAVAILABLE, and UNKNOWN availability; it permits NO_RESULT_RECORD or omitted availability. PERFORMED permits AVAILABLE, NO_RESULT_RECORD, REPORT_UNAVAILABLE, or UNKNOWN. REPORT_UNAVAILABLE requires PERFORMED and means an existing report cannot be accessed. NO_RESULT_RECORD means no result record is in the submitted case and does not imply non-performance. AVAILABLE requires an associated result record. KNOWN_NOT_APPLICABLE rejects PERFORMED, AVAILABLE, and REPORT_UNAVAILABLE. Investigation ClinicalInput.state NOT_APPLICABLE requires KNOWN_NOT_APPLICABLE; that lifecycle state carries no result record or positive/negative/unknown result state. All contradictory or unlisted combinations fail validation. Preserve original values, units, precision, ranges, methodology and provenance. `performedAt` is performance time; reuse matching existing timestamps and do not duplicate source-record recording time. No INCONCLUSIVE clinical state.
 
-The discovery/coverage service planned in �5.9 is not authorized by this amendment for implementation. Its later implementation must preserve the three coverage classes and limitations in Next-Step Prioritization. No automatic repeat suggestions.
+The discovery/coverage service planned in �5.9 is not authorized by this amendment for implementation. Its later implementation must preserve the statuses, coverage rules and limitations in Next-Step Prioritization. The amendment of 2026-12-24 replaced the original three coverage classes with six statuses; implementing it needs a separate authorization. No automatic repeat suggestions.
 
 This amendment is accepted by the Project Owner; the base specification approval history is retained.

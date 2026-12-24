@@ -2,6 +2,8 @@
 
 **Status: Approved**
 
+**Amended on 2026-12-24** by the Project Owner: Section 13.2 (own records and related results) and Section 13.3 (question scope). Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
 ## 1. Purpose and scope
 
 This specification defines the conceptual representation of clinical information a doctor supplies for an infertility case. A consistent input model is necessary so that a reported observation, a laboratory result, an investigation, an unknown value and a reasoning-engine interpretation are not confused with one another.
@@ -234,6 +236,9 @@ Those behaviors belong in `graph-evaluation-semantics.md`, `differential-ranking
 | CIN-019 | Structured menstrual history shall preserve the clinician-recorded classification, original details, information state, subject, provenance and timing; the application shall not classify raw measurements, durations or free text. | Owner-approved E001 change package; `history.menstrual_pattern` mapping |
 | CIN-020 | The Clinical Input Model shall own the recognized menstrual-history vocabulary in a machine-readable registry keyed by (`inputKey`, `valuePath`); unknown strings remain preservable and reportable as unsupported. | Owner-approved vocabulary-registry clarification |
 | CIN-021 | A menstrual-history input maps directly only to `MENSTRUAL_PATTERN`, never directly to `OVULATORY_DYSFUNCTION`. | Owner-approved TASK-010 mapping and E001 change package |
+| CIN-022 | A result in an investigation's own record may be evidence that the investigation was performed, under Section 13.2. The recorded performance answer shall stay as given. | Project Owner decision, 2026-12-24 |
+| CIN-023 | A result recorded under another input shall be shown as related only under an approved association. It shall not establish that the investigation was performed, and it shall not create or change an investigation record. | Project Owner decision, 2026-12-24; TASK-020, A5 |
+| CIN-024 | Whether an investigation addressed a question shall never be derived from a record or result. Recording it needs a separately approved input. | Project Owner decision, 2026-12-24; Section 13.3 |
 
 ## 12. Acceptance criteria
 
@@ -252,6 +257,9 @@ The clinical input model is acceptable when the following behaviors can be verif
 11. The recorded inputs distinguish an investigation being performed from its method and reported result. **(CIN-001, CIN-002)**
 12. No input or validation outcome creates a diagnosis or clinical threshold that is not supported by an approved mapping and the graph. **(CIN-008, CIN-017)**
 13. A regular menstrual-pattern observation can be explicitly `POSITIVE` without being interpreted as ovulatory dysfunction; an absent classification is not a category, and conflicting records remain separate. **(CIN-019, CIN-020)**
+14. A tubal patency assessment with a result and unanswered performance has the derived status Performed, and its performance answer stays unanswered. With performance recorded as unknown, the same result does not give Performed. **(CIN-022)**
+15. An AMH result creates no ovarian reserve assessment record and does not show that one was performed. It is listed as related to that assessment for the same partner only. **(CIN-023)**
+16. No record, result or text produces a statement about which question an investigation addressed. **(CIN-024)**
 
 These are model-level acceptance criteria. Specific UI workflows, payload formats and evaluation effects belong in dependent specifications.
 
@@ -268,6 +276,48 @@ Preserve original result values, units, precision, reference ranges, methodology
 The V1 investigation mapping catalog is `investigation-target-mappings-v1.json`. Catalogue inclusion, discovery authorization, subject applicability authorization, and result interpretation authorization are independent. Patient-specific discovery requires all three discovery-side authorizations approved, actual case applicability established, conditional requirements satisfied, and no conflicting TASK-011 restriction. Interpretation authorization remains independent; all 14 result interpretations are blocked in V1. Discovery never derives target outcomes. E042 uses the actual semen specimen provider. Partner One/Partner Two remain neutral; no default couple attribution or cross-partner inference is allowed. E021 remains blocked unless late-onset CAH suspicion is explicitly established through an approved machine-readable input or assessment representation; no such representation or rule is introduced here.
 
 This TASK-015 amendment is accepted by the Project Owner; the base specification approval history is retained.
+
+### 13.2 Own records and related results (added 2026-12-24)
+
+Two kinds of recorded result are different evidence.
+
+| | Result in the investigation's own record | Related result recorded elsewhere |
+|---|---|---|
+| Example | "Tubes open" in a tubal patency assessment | An AMH result, for an ovarian reserve assessment |
+| Shows that the investigation was performed | Yes, if the performance question is unanswered | No |
+| Shows that the complete investigation was done, or that a question was assessed | No | No |
+| Changes the recorded answers | No | No |
+
+**Own record.** The performance answer decides when it was given: performed, not performed, or unknown. An explicit unknown stays unknown, even with a value. Only when the question is unanswered does one of these count as evidence that the investigation was performed: a `value`, the state `POSITIVE` or `NEGATIVE`, the availability `AVAILABLE`, or a `performedAt` time. The evidence affects only the derived status (Next-Step Prioritization Section 3.1). The answer stays unanswered in the case, the response and the interface. The Section 13.1 validation is unchanged.
+
+**Related result.** A result is related only under one of these approved associations. It counts only with a value or the state `POSITIVE` or `NEGATIVE`, and only for the partner it was recorded for.
+
+| Result input | Investigation | Basis | It does not show |
+|---|---|---|---|
+| `lab.prolactin_result` | `PROLACTIN_MEASUREMENT` | E024 | That the record of the measurement is complete |
+| `imaging.pcom_report` | `PELVIC_ULTRASOUND` | E019 | That endometriosis or the uterus was assessed |
+| `imaging.uterine_structural_report` | `PELVIC_ULTRASOUND` | E040 | That the ovaries or endometriosis were assessed |
+| `lab.testosterone_result` | `ANDROGEN_ASSESSMENT` | E018; SRC-007, PDF p. 5 | That the complete androgen assessment was performed |
+| `lab.amh_result` | `OVARIAN_RESERVE_ASSESSMENT` | E039; SRC-003, PDF p. 5 | That the complete ovarian reserve assessment was performed |
+
+A TSH result has no association, because the links of the thyroid function assessment (E032, E033) are blocked.
+
+A related result never creates or changes an investigation record, and an investigation record never creates or changes a result (TASK-020, A5). If the doctor knows that the investigation was performed, they record this in the investigation's own record.
+
+**Catalog.** The associations belong in `investigation-target-mappings-v1.json` as a new required list, `resultAssociations`. Each entry holds `inputKey`, `investigationId`, `edgeId`, `sourceReferences` and `limitation`. Startup shall fail unless each input key exists in the mapping catalog; each edge exists, starts at the named investigation and has approved discovery in `entries`; each source is registered; and no pair of input and investigation is repeated. Version 1.2.0 is the required target version of the catalog and its schema for the implementation. The actual catalog is version 1.1.0, contains no `resultAssociations`, and stays unchanged until the implementation is authorized and performed.
+
+### 13.3 Question scope of an investigation (added 2026-12-24)
+
+Next-Step Prioritization Section 5.1 defines the meaning and rules. This section names the input it would need. **The input is not approved and shall not be implemented without a separate Project Owner decision.**
+
+Proposed form, for that decision:
+
+- An optional list `questionScope` in the `investigationLifecycle` of the investigation's own record. Each entry names one linked question (`targetId`) and an answer: `ADDRESSED`, `NOT_ADDRESSED` or `UNKNOWN`. A question without an entry is unanswered.
+- It is offered only for investigations linked to more than one question. At present these are pelvic ultrasound, tubal patency assessment, prolactin measurement, androgen assessment and thyroid function assessment.
+- `ADDRESSED` and `NOT_ADDRESSED` need a record that shows the investigation was performed. Other combinations are contradictory and need a new validation rule beside L1–L14.
+- Nothing is preselected or suggested, also not from a related result.
+
+The decision must settle: whether the field is added; whether it applies to all five investigations or only to pelvic ultrasound; the validation rule; and the form question and its wording.
 
 ### Established requirements
 
