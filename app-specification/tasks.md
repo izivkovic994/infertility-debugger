@@ -1063,6 +1063,68 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 - **Replaced expectations:** Tests that expected symmetric partners now expect the approved roles, for example a semen analysis suggestion for either partner.
 - **Complexity:** Medium.
 
+### TASK-038 — Writing the root README
+
+- **Readiness:** Complete on 2026-12-24, authorized by the Project Owner on the same date.
+- **Objective:** Give developers and technical reviewers verified instructions to run the application from source and reproduce the seven vignettes, and describe the planned Windows installer honestly.
+- **Description:** Create the root `README.md`. Documentation only. This covers part of the README that TASK-030 requires; TASK-030 keeps its status, dependencies and remaining scope.
+- **Dependencies:** TASK-023 to TASK-025, TASK-036, TASK-037.
+- **Specification references:** REQ-022 and REQ-023 (partly, see the record); [vignette assessments](vignette-assessments/README.md); frontend specification Section 39.
+- **Implementation-plan references:** Section 12.
+- **Affected/expected files:** `README.md`; `tasks.md`; the proposal named in TASK-039.
+- **Acceptance criteria:** Every documented command was run from a fresh clone, or is marked as not verified; the seven outcomes match the implementation; links and paths resolve; the installer is described as not available; no application, graph, policy or contract file changes.
+- **Out of scope:** Changing behavior, a start script, packaging, and the other hand-in documents.
+- **Verification:** Fresh clone with empty Maven and npm caches on Windows 11: installation, start, 299 backend and 77 frontend tests, both builds, the API block, the report script, and every vignette result and follow-up answer through the interface. Not verified: `Ctrl+C` in an interactive terminal, an installation on macOS or Linux, and a computer with an older JDK.
+- **Open gaps:** REQ-022 asks for one start command and REQ-023 for macOS and Linux. The README names both as limitations; TASK-040 tracks them.
+- **Complexity:** Small.
+
+### TASK-039 — Packaging the application for Windows
+
+- **Readiness:** Approved by the Project Owner on 2026-12-24 with four decisions, recorded in Section 7 of the [packaging proposal](windows-packaging-proposal.md). Implemented on the same date. **Not complete:** acceptance criterion 2, the test on a clean Windows computer, is not verified.
+- **Objective:** Let a non-technical Windows user install and start the application without developer tools.
+- **Description:** Electron window around the existing frontend, managed backend on a bundled Java runtime, unchanged graph file, and a one-click per-user installer built from the source.
+- **Dependencies:** TASK-023 to TASK-025, TASK-036 to TASK-038.
+- **Specification references:** [Windows desktop package](specifications/06-quality-and-delivery/windows-desktop-package.md) (WDP-001 to WDP-016); Constitution Article VI, as amended.
+- **Implementation-plan references:** Sections 12.1 and 13.
+- **Affected/expected files:** `infertility-debugger-desktop/`; backend `ManagedDesktopMode`, its test and the application class; frontend `main.desktop.ts` and `angular.json`; the documents named in Section 8 of the proposal.
+- **Acceptance criteria:** Section 9 of the proposal.
+- **Out of scope:** Automatic updates, code signing, macOS and Linux packages, source PDFs, and any clinical, graph or API contract change.
+- **Verification:** On the Windows 11 development computer on 2026-12-24: 304 backend, 77 frontend and 8 desktop tests, and 31 checks of the packaged application.
+
+  | Criterion | Result |
+  |---|---|
+  | 1 One command builds the installer | Met, from a fresh clone |
+  | 2 Clean Windows, no tools, no network | **Not verified.** Windows Sandbox is not switched on here. The kit and steps are in the [desktop README](../infertility-debugger-desktop/README.md#clean-windows-without-developer-tools-or-network) |
+  | 3 Shortcuts | Met |
+  | 4 Backend start and readiness | Met |
+  | 5 Seven vignettes | Met, through the packaged interface |
+  | 6 Identical graph and policy files | Met, by SHA-256 |
+  | 7 Damaged data gives a message | Met for a changed graph |
+  | 8 No process remains | Met |
+  | 9 Port 8080 in use, second start | Met |
+  | 10 Install over, uninstall | Met, over an older version (0.0.9 to 0.1.0) and over the open application |
+  | 11 Start from source | Met, with all seven vignettes |
+  | 12 No PDF, patient data, secret or developer path | Met |
+  | 13 Origin | Met |
+  | 14 Electron security | Met |
+  | 15 Cleanup | Met, normal exit and forced end |
+
+- **Known limitations:** Listed in the desktop README: unsigned, a frozen Java process after a crash, and installation paths outside the Windows character set.
+- **Complexity:** Large.
+
+### TASK-040 — One start command for Windows, macOS and Linux
+
+- **Readiness:** Proposed on 2026-12-24. Not approved for implementation. It remains an outstanding assignment requirement until it is implemented and verified.
+- **Objective:** Start backend and frontend from source with one documented command on Windows, macOS and Linux.
+- **Description:** A small cross-platform launcher that uses the tools the project already needs, preferably a Node.js script without new packages. It starts the Maven Wrapper and the Angular server, waits until both are ready, and stops both together. The README then documents macOS and Linux.
+- **Dependencies:** TASK-038.
+- **Specification references:** REQ-022, REQ-023.
+- **Implementation-plan references:** Section 12.
+- **Affected/expected files:** One launcher script; root `README.md`; `tasks.md`.
+- **Acceptance criteria:** One command from the repository root starts the application on Windows and on macOS or Linux; a missing prerequisite or occupied port gives a clear message; stopping the command leaves no process; the existing two-terminal start still works; each documented system was tested, or is marked as not verified.
+- **Out of scope:** The Windows installer, containers, and any change in application behavior.
+- **Complexity:** Small.
+
 ## Unresolved dependencies and decisions
 
 The following are explicit blockers and do not block Milestone 1's baseline, graph-model, path-loading, or snapshot work:

@@ -618,6 +618,13 @@ The local graph-path default is relative to that documented backend working dire
 
 The final packaging design remains contingent on report/export decisions and source-PDF rights.
 
+### 12.1 Windows desktop package (approved 2026-12-24, TASK-039)
+
+`infertility-debugger-desktop/` packages the unchanged application for Windows with Electron, electron-builder (NSIS) and a bundled Java 21 runtime. Requirements are in the [desktop package specification](specifications/06-quality-and-delivery/windows-desktop-package.md), and the design is in the [packaging proposal](windows-packaging-proposal.md). Two additions touch existing parts, and neither affects a start from source:
+
+- **Frontend:** a `desktop` build configuration with its own entry file, `src/main.desktop.ts`, which makes the API address relative.
+- **Backend:** `ManagedDesktopMode`, active only with the argument `--app.desktop.managed=true`.
+
 ## 13. Security, privacy and clinical data handling
 
 The application is local decision support and shall not add authentication or user accounts without an approved requirement.
@@ -626,7 +633,7 @@ The backend shall:
 
 - avoid logging clinical values or free-text input content;
 - avoid external HTTP calls for medical reasoning;
-- use local CORS only for the approved frontend origin;
+- use local CORS only for the approved frontend origin (the desktop package does not widen it; its page never calls the backend directly);
 - validate payloads and fail safely on unknown mappings;
 - process case data only for the current request and do not retain it in a backend case/assessment store;
 - avoid exposing source or graph internals beyond the approved result DTO.

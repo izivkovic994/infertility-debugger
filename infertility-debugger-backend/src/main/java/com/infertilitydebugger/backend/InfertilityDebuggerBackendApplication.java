@@ -7,7 +7,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class InfertilityDebuggerBackendApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(InfertilityDebuggerBackendApplication.class, args);
+		SpringApplication application = new SpringApplication(InfertilityDebuggerBackendApplication.class);
+		if (ManagedDesktopMode.isRequested(args)) {
+			ManagedDesktopMode.enable(application);
+		}
+		application.run(args);
 	}
 
 }

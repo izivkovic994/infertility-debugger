@@ -1,0 +1,19 @@
+{
+  "name": "infertility-debugger-desktop",
+  "productName": "Infertility Debugger",
+  "version": "0.1.0",
+  "description": "Provisional support for the evaluation of infertility in a couple",
+  "author": "Infertility Debugger project",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "dist": "node scripts/build.mjs",
+    "test:packaged": "node test/packaged.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

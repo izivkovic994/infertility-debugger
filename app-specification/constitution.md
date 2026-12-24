@@ -43,7 +43,7 @@ This Constitution establishes mandatory principles for the Infertility Debugger 
 
 ## Article VI — Technology, Architecture, and Data Handling
 
-1. The established technology stack is Java 21 and Spring Boot 4 for the backend and Angular 22 for the frontend.
+1. The established technology stack is Java 21 and Spring Boot 4 for the backend and Angular 22 for the frontend. By Project Owner amendment of 2026-12-24, Electron may be used in `infertility-debugger-desktop/`, and only to provide the desktop window, the packaged start, the backend process lifecycle and the Windows distribution. It shall not replace or change the application architecture or contain medical knowledge or reasoning.
 2. The application shall maintain clear, maintainable, modular, and testable boundaries between frontend responsibilities, backend responsibilities, reasoning logic, and medical knowledge.
 3. Additional frameworks, infrastructure, databases, or external services shall not be introduced without justification and approval. A database shall be avoided unless the assignment or an approved specification establishes a genuine need.
 4. Patient information shall be limited to what is needed for the application’s approved purpose and shall not be unnecessarily transmitted to external services.

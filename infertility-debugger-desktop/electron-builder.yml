@@ -1,0 +1,38 @@
+appId: com.infertilitydebugger.desktop
+productName: Infertility Debugger
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - package.json
+  - src/**
+  - from: build/app
+    to: .
+# Placed next to the application as ordinary files, in the layout the backend expects.
+extraResources:
+  - from: build/resources
+    to: .
+asar: true
+npmRebuild: false
+electronLanguages: [en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: true
+  artifactName: Infertility-Debugger-Setup-${version}.${ext}
+publish: null

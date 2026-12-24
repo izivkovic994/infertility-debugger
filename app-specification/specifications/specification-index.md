@@ -59,6 +59,7 @@ This Draft index temporarily records the Stage 2 specification map and individua
 | `06-quality-and-delivery/testing-and-verification-requirements.md` | Define required verification outcomes, including graph integrity, information-state behavior, change propagation and platform requirements. | Quality | All behavior specifications | Planned |
 | `06-quality-and-delivery/clinical-validation-and-vignettes.md` | Define use and limits of the seven vignettes using the approved limited source alternative, review-session demonstrations and responsible validation claims; distinguish this from the missing structured laboratory fixture. | Validation | Project requirements; reasoning; safety; testing requirements | Planned |
 | `06-quality-and-delivery/acceptance-criteria.md` | Consolidate measurable system-level acceptance criteria and trace them to requirement IDs. | Acceptance and delivery | Project requirements; all detailed specifications | Planned |
+| [`06-quality-and-delivery/windows-desktop-package.md`](06-quality-and-delivery/windows-desktop-package.md) | Define the Windows desktop package: installation, backend lifecycle, origin, security and packaged data. | Delivery | Constitution Article VI; API contract; graph loading; packaging proposal | Approved 2026-12-24 (TASK-039) |
 
 ## Structure notes
 

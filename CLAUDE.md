@@ -31,6 +31,14 @@ npm run fixtures                                     # refresh stored API respon
 npx prettier --write src                             # formatting
 ```
 
+Windows installer, from `infertility-debugger-desktop/` (needs `JAVA_HOME` at a JDK 21):
+
+```powershell
+npm test                                             # unit tests of the Electron shell
+npm run dist                                         # all tests, full build and installer in dist\
+npm run test:packaged                                # drives the built application; run dist first
+```
+
 - The backend has no linter or formatter.
 - `Application run failed` errors in the test log are expected: `GraphStartupIntegrationTests` deliberately starts the application with invalid configuration. Trust the Surefire summary.
 
@@ -73,6 +81,10 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 ### Frontend
 
 `case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts` and `model/vignettes.ts` mirror Sections 16 and 26 of the frontend specification. After an approved graph, mapping or API change, refresh the fixtures.
+
+### Windows desktop package
+
+`infertility-debugger-desktop/` is only a packaging layer (Constitution Article VI); never put application behavior there. Electron serves the `desktop` frontend build at `app://infertility-debugger` and forwards only the assessment operation, so do not widen CORS for it. The backend ends when its standard input closes, but only with `--app.desktop.managed=true` (`ManagedDesktopMode`). The packaged `resources` folder repeats the repository layout because the backend resolves `../` paths. A new runtime data file must be added to `src/data-files.mjs`, and a new Java module to `scripts/build.mjs`.
 
 ### API constraints that are easy to break
 
