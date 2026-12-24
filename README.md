@@ -12,11 +12,25 @@ It supports the doctor's decision. It does not confirm a diagnosis, and its resu
 
 **Version 1 is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open browser page.
 
-> **Two ways to run it.** Start it from source, as described in [Quick start](#quick-start), or build the [Windows installer](#windows-installer) for users without developer tools. The installer is a prototype and has no public download.
+> **Two ways to run it.** Doctors and other users install the Windows application: see [Quick start — Windows users](#quick-start--windows-users). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
+
+## Quick start — Windows users
+
+For doctors and other evaluators. You don't need Java or Node.js. After the download, the application works without an internet connection.
+
+1. **Open the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases)** of this project.
+2. **Download the installer**, `Infertility-Debugger-Setup-0.1.0.exe`. It is listed under **Assets** once the release is published.
+3. **Double-click the downloaded file** and let the installation finish. The application then opens by itself.
+4. **Next time, double-click the Infertility Debugger shortcut** on your desktop.
+
+To try an example, choose **Vignette 1**, then **Assess this case**.
+
+Windows may warn about an unknown publisher, because the installer is not signed. Use only the file from the page above. More details are under [Windows installer](#windows-installer).
 
 ## Contents
 
-- [Quick start](#quick-start)
+- [Quick start — Windows users](#quick-start--windows-users)
+- [Developer setup — running from source](#developer-setup--running-from-source)
 - [How the parts work together](#how-the-parts-work-together)
 - [Reproduce the seven vignettes](#reproduce-the-seven-vignettes)
 - [Test and build](#test-and-build)
@@ -25,7 +39,9 @@ It supports the doctor's decision. It does not confirm a diagnosis, and its resu
 - [Troubleshooting](#troubleshooting)
 - [Version 1 limitations](#version-1-limitations)
 
-## Quick start
+## Developer setup — running from source
+
+For developers and technical reviewers. These steps need Java, Node.js and npm, and start the Spring Boot backend and the Angular frontend separately. To only use the application, see [Quick start — Windows users](#quick-start--windows-users).
 
 These steps were tested on Windows 11 with PowerShell, starting from a fresh clone.
 
@@ -263,7 +279,7 @@ Changes follow the specification-driven workflow in [`app-specification/AGENTS.m
 
 ## Windows installer
 
-The installer puts the whole application on a 64-bit Windows computer, with its own Java. It is built from this source; there is no download.
+The installer puts the whole application on a 64-bit Windows computer, with its own Java. It is built from this source. Published versions are on the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases).
 
 **Build it** (about two minutes, after the [prerequisites](#1-install-the-prerequisites), with `JAVA_HOME` pointing to a JDK 21):
 
@@ -285,7 +301,7 @@ It works without an internet connection. Only opening a cited source needs one.
 
 **Before you pass it on:**
 
-- **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for public distribution.
+- **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
 - **It was tested on Windows 11 only:** on the development computer, and on a clean Windows 11 24H2 computer without developer tools or a network. The [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
