@@ -12,11 +12,11 @@ It supports the doctor's decision. It does not confirm a diagnosis, and its resu
 
 **Version 1 is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open browser page.
 
-> **Two ways to run it.** Doctors and other users install the Windows application: see [Quick start — Windows users](#quick-start--windows-users). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
+> **Two ways to run it.** Users install the Windows application: see [Quick start — Windows users](#quick-start--windows-users). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
 
 ## Quick start — Windows users
 
-For doctors and other evaluators. You don't need Java or Node.js. After the download, the application works without an internet connection.
+Windows users don't need Java or Node.js. After the download, the application works without an internet connection.
 
 1. **Open the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases)** of this project.
 2. **Download the installer**, `Infertility-Debugger-Setup-0.1.0.exe`. It is listed under **Assets** once the release is published.
