@@ -290,6 +290,8 @@ Two kinds of recorded result are different evidence.
 
 **Own record.** The performance answer decides when it was given: performed, not performed, or unknown. An explicit unknown stays unknown, even with a value. Only when the question is unanswered does one of these count as evidence that the investigation was performed: a `value`, the state `POSITIVE` or `NEGATIVE`, the availability `AVAILABLE`, or a `performedAt` time. The evidence affects only the derived status (Next-Step Prioritization Section 3.1). The answer stays unanswered in the case, the response and the interface. The Section 13.1 validation is unchanged.
 
+**What counts as a recorded result.** A result is recorded with an investigation when the investigation's own record has a `value`, the state `POSITIVE` or `NEGATIVE`, or the availability `AVAILABLE`. A `performedAt` time is evidence of performance but not a result. This definition says only that a result was recorded. It gives `POSITIVE` and `NEGATIVE` no medical meaning, and their meaning for reported results stays unresolved. A performed investigation without a recorded result is still performed.
+
 **Related result.** A result is related only under one of these approved associations. It counts only with a value or the state `POSITIVE` or `NEGATIVE`, and only for the partner it was recorded for.
 
 | Result input | Investigation | Basis | It does not show |

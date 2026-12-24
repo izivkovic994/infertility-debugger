@@ -650,8 +650,22 @@ The knowledge graph, its schema and sources, relationship evaluation, partner el
 
 The mapping catalog stays at 1.1.0 until the implementation is both authorized and performed. This amendment names 1.2.0 only as its target. References to version 1.1.0 in Section 3.0 and other documents describe the actual file and are correct until then.
 
-Backend, frontend, stored test responses, contract examples and vignette reports belong to one coordinated change. It includes the legacy example of REST API contract Section 11.2 and the backend test that reads it. An older frontend cannot read the new response, and the reverse. The desktop package contains both, so an installed version always matches itself. Release 0.1.0 keeps its behavior.
+Backend, frontend, stored test responses, contract examples and vignette reports belong to one coordinated change. It is one integration, not one task: it consists of TASK-041 to TASK-051, each with its own review, tests and commit. The new backend response and the frontend that reads it (TASK-046 and TASK-047) are integrated together, and no incompatible intermediate state enters the development baseline (Section 16.5). It includes the legacy example of REST API contract Section 11.2 and the backend test that reads it. An older frontend cannot read the new response, and the reverse. The desktop package contains both, so an installed version always matches itself. Release 0.1.0 keeps its behavior.
 
 ### 16.4 Assignment requirement REQ-012
 
 REQ-012 asks for relevant next diagnostic actions, each with a cited reason. The assignment sets no minimum number of suggestions for a vignette, and says that a finding that is not stated is unknown. The vignettes do not say whether an unmentioned investigation applies. The application therefore asks this question, with the cited graph relationship, and suggests the investigation once the doctor confirms that it applies and was not performed. An unanswered question is not a suggestion and shall not be reported as one.
+
+### 16.5 Clarifications before implementation (2026-12-24)
+
+The Project Owner approved these clarifications when approving TASK-041 to TASK-051. They make the amendment precise and add no behavior.
+
+| # | Clarification | Place |
+|---|---|---|
+| D1 | A relationship counts as evaluable or able to give support only with at least one explicitly defined condition that can be executed. | Explainability Section 3.8 |
+| D2 | The evidence selection covers and checks exactly the 12 supporting relationships, not all 25 `supports` and `indicates` relationships. | Explainability Section 3.6; REST API contract API-068 |
+| D3 | Lists of causes derived from the graph follow graph order. The coverage notice changed only in the order of its causes. | Explainability Sections 3.7 and 3.8; API-063; FAR-094 |
+| D4 | A result is recorded with an investigation only in that investigation's own record. A related result never shows that the complete investigation was performed. | Clinical Input Model Section 13.2; API-069; frontend specification Section 38.2 |
+| D5 | One coordinated change means one integration of separately reviewed tasks. | Section 16.3; `tasks.md`, TASK-041 to TASK-051 |
+
+The meaning of `POSITIVE` and `NEGATIVE` for reported results stays unresolved. Implementation of each task still needs its own authorization.

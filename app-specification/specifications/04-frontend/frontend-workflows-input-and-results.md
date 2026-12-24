@@ -887,7 +887,7 @@ The backend presents Unexplained infertility by policy (`PARALLEL_UNRESOLVED_COU
 |---|---|---|
 | FAR-092 | A graph-supported candidate shall show, without opening further detail and in this order: its name; M18a; M18b; "Based on" with each supporting record and its short relationship description, a recorded classification shown apart from the reported details, and any separate origin or note of that classification (`classificationProvenance`); "What the source says" with the passages of `sourceSummaries` and their citations; and M19 for each connected cause. | ECS-031; Project Owner decision, 2026-12-24 |
 | FAR-093 | Each cause in `unevaluatedConnectedCauses` shall be shown with M19, visibly apart from the support, the candidates and the suggestions. The complete text of M19 shall be used, never a shorter form. It shall not look like a candidate, a warning or something to do. Its relationships shall be available in the detail. | ECS-033; DR-038 |
-| FAR-094 | M20 shall be shown above the candidates of every result, without opening further detail. Its lists shall be built from `causeCoverage`, and an empty list shall be left out together with its introduction. The interface shall not hold its own list of causes. | ECS-034; API-063 |
+| FAR-094 | M20 shall be shown above the candidates of every result, without opening further detail. Its lists shall be built from `causeCoverage`, and an empty list shall be left out together with its introduction. The causes shall be shown in the returned order, which is graph order. The interface shall not hold its own list of causes. | ECS-034; API-063 |
 
 The cards never show a passage or a cause of the other partner (FAR-006, FAR-090).
 
@@ -1084,7 +1084,7 @@ Approved on 2026-12-24. `{…}` is replaced by returned names or the recorded re
 
 In M19, `{Cause}` is the abbreviation at the end of the graph name, or the complete name if there is none. For POI the text is: "POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded."
 
-If a related result has no text to show, M14 and M17 name the input instead. The last sentence of M16 is shown only when a result is recorded with the investigation.
+If a related result has no text to show, M14 and M17 name the input instead. The last sentence of M16 is shown only when a result is recorded with the investigation, as defined in Clinical Input Model Section 13.2. A related result never causes it.
 
 M4 applies to FAR-012, M5 to FAR-016, M6 to contextual candidates that are Structural or unsupported (FAR-014), M7 to FAR-011 and FAR-043, and M8 to FAR-062. M9 applies to FAR-060, for each result of Section 20.1 that has no classification, and M10 to FAR-048.
 

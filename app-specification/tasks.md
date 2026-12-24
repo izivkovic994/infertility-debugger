@@ -34,6 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. **Not started**; each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1141,6 +1142,268 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 - **Acceptance criteria:** One command from the repository root starts the application on Windows and on macOS or Linux; a missing prerequisite or occupied port gives a clear message; stopping the command leaves no process; the existing two-terminal start still works; each documented system was tested, or is marked as not verified.
 - **Out of scope:** The Windows installer, containers, and any change in application behavior.
 - **Complexity:** Small.
+
+### Investigation status and result presentation: TASK-041 to TASK-051
+
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **All eleven are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+
+**Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
+
+**Order**
+
+```
+041 ─┬─ 042 ── 043 ── 044 ─┐
+     └─ 045 ───────────────┴─ 046 ─┬─ 047 ─┬─ 048 ─┐
+                                   │       └─ 049 ─┼─ 051
+                                   └─ 050 ─────────┘
+```
+
+**Integration (D5)**
+
+- Each task has its own review, tests and commit.
+- TASK-046 and TASK-047 are integrated as one coordinated transition of backend and frontend. Between them, the frontend cannot read the backend response.
+- No incompatible intermediate state is merged into the development baseline.
+- The feature branch for this work is integrated into `post-prototype` only after TASK-051 is complete and accepted. The branch is created only when the Project Owner authorizes it.
+
+**Rules for every task**
+
+- **Not included:** Proposal C, evaluation of POI, numerical evaluation, new clinical pathways, the question-scope input, the form changes proposed in [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md), other interface changes, a new installer or release.
+- **Not changed:** the knowledge graph, its schema and sources, the eligibility policy, the input mapping catalog, the vocabularies, the propagation policy, the request format and the seven case files. The meaning of `POSITIVE` and `NEGATIVE` for reported results stays unresolved.
+- **Verification:** the complete test suite of every changed part, the baseline of TASK-041, and unchanged hashes of the graph and the seven case files.
+- **Completion evidence:** changed files, test totals and a table that links each acceptance criterion to its test, in addition to what the task names. The status changes only after the Project Owner accepts the task.
+- **Completed tasks:** TASK-014 to TASK-016, TASK-018, TASK-023 to TASK-025, TASK-036 and TASK-037 keep their status, scope and acceptance criteria. The new behavior is recorded here only.
+
+### TASK-041 — Recording the regression baseline
+
+- **Readiness:** Not started.
+- **Objective:** Fix the current evaluation results before anything changes, and tell intended changes apart from unintended ones.
+- **Description:** Store request and result of 28 cases, the 21 interface scenarios and the seven prepared cases, plus the semen analysis cases below. Compare candidates, their groups, order, support and reasoning, relationship outcomes, logical groups, cited evidence, returned inputs, validation issues and open questions.
+- **Dependencies:** None.
+- **Specification references:** Explainability Section 13, criterion 26; DR-038; Next-Step Prioritization Sections 3.0, 16.1 and 16.5.
+- **Affected/expected files:** Backend tests and test resources only.
+- **Intended changes:** Only these may differ from the baseline.
+
+  | Change | Limited to | Basis |
+  |---|---|---|
+  | Old investigation classifications are replaced by statuses. Entries exist for linked investigations without a record. | `investigations` | Next-Step 3.1, 8.1 |
+  | Coverage contains only Outstanding investigations. | Coverage part of the response | Next-Step 9 |
+  | New response properties, and new edges and sources that these properties refer to. | The properties named in REST API contract Section 15 | REST API contract 7, 15 |
+  | The semen analysis question opens or stays closed under the amended rule. | The male-factor question with the basis `PARTNER_EVALUATION`, and only in the four situations below | Next-Step 3.0 |
+
+  | Semen analysis record, with the time trying to conceive recorded | Before | After |
+  |---|---|---|
+  | Records contradict each other, for example performed and not performed | Closed | Open, Record unclear |
+  | `POSITIVE` or `NEGATIVE`, with performance recorded as unknown | Closed | Open |
+  | A value with the state `UNKNOWN`, and performance unanswered | Open | Closed, Performed |
+  | A `performedAt` time without a result, and performance unanswered | Open | Closed, Performed |
+
+- **Acceptance criteria:**
+  1. All cases match the current backend. Each of the four semen analysis situations has a case with its present result.
+  2. A changed candidate group, order, support, outcome or evidence record makes the test fail. No intended change can exclude these from the comparison.
+  3. Each permitted difference is listed with the case, the part of the response, the expected new result and the approved requirement. A difference that is not listed fails.
+  4. A listed difference that does not occur also fails once TASK-046 is implemented, so the list cannot hide anything.
+  5. None of the 28 cases needs a permitted difference in its open questions. If one does, work stops and the Project Owner is asked.
+- **Tests:** The baseline test, and tests that alter stored data to show that criteria 2 to 4 are detected.
+- **Completion evidence:** The commit the baseline was taken from, the case list and the list of permitted differences.
+- **Out of scope:** Production code.
+- **Complexity:** Small.
+
+### TASK-042 — Adding result associations to the investigation catalog
+
+- **Readiness:** Not started.
+- **Objective:** Move the investigation catalog and its schema from version 1.1.0 to 1.2.0.
+- **Description:** Add the five approved `resultAssociations`, load them and validate them at startup. Update version references that describe the actual file.
+- **Dependencies:** TASK-041.
+- **Specification references:** Clinical Input Model Section 13.2 (CIN-023); Next-Step Prioritization Section 16.3.
+- **Affected/expected files:** `investigation-target-mappings-v1.json` and its schema; backend catalog loader; focused tests.
+- **Acceptance criteria:**
+  1. Exactly the five approved associations load, and the 14 entries are identical to version 1.1.0.
+  2. Startup fails for an unknown input, a missing edge, an edge of another investigation or without approved discovery, an unregistered source, and a repeated pair.
+  3. A file of version 1.1.0 is rejected.
+  4. API responses are unchanged.
+- **Tests:** Schema tests, one test for each startup failure, and startup with the real files.
+- **Completion evidence:** The difference between the two catalog versions.
+- **Out of scope:** Using the associations; changing the 14 entries.
+- **Complexity:** Small.
+
+### TASK-043 — Calculating investigation statuses and record contradictions
+
+- **Readiness:** Not started.
+- **Objective:** Implement the approved status rules as a separate, tested component.
+- **Description:** Determine the five statuses of a linked investigation with their precedence and reasons, own results as evidence of performance, related results, and the three kinds of contradiction.
+- **Dependencies:** TASK-042.
+- **Specification references:** Next-Step Prioritization Sections 3.1 and 3.2 (NSP-005, NSP-006, NSP-032 to NSP-035); Clinical Input Model Section 13.2 (CIN-022, CIN-023).
+- **Affected/expected files:** Backend `investigation` package and focused tests.
+- **Acceptance criteria:**
+  1. All 288 valid single records, with and without a related result, match a table that was written independently of the code.
+  2. Every reason that applies is returned, in the approved order.
+  3. The order of records, duplicates and dates change nothing.
+  4. "Tubes open" with unanswered performance gives Performed, and the answer stays unanswered. With performance recorded as unknown it does not give Performed.
+  5. A performed investigation without a recorded result is Performed.
+  6. A value, `POSITIVE`, `NEGATIVE` or an available report counts only in the investigation's own record. A related result never gives Performed.
+  7. The status is the same for `POSITIVE` and `NEGATIVE`.
+  8. The records of one partner never affect the other partner's status.
+- **Tests:** The 288-record table, combinations of records, and both partners.
+- **Completion evidence:** The table and how it was produced.
+- **Out of scope:** Connecting the component to the assessment. The sixth status, Not evaluable, comes from a missing link and belongs to TASK-044.
+- **Complexity:** Medium.
+
+### TASK-044 — Discovering investigations and coverage by status
+
+- **Readiness:** Not started.
+- **Objective:** Build the investigation result from open questions instead of from records.
+- **Description:** One entry for each investigation and partner, a separate status for every open question, records and related results listed once, linked investigations without a record included, and coverage from Outstanding only.
+- **Dependencies:** TASK-043.
+- **Specification references:** Next-Step Prioritization Sections 8.1 and 9 (NSP-002, NSP-003, NSP-036); API-070, API-071.
+- **Affected/expected files:** Backend `investigation` package and focused tests.
+- **Acceptance criteria:**
+  1. Two synthetic open questions for one pelvic ultrasound have their own status and reasons, and shared records appear once.
+  2. A question without an approved link names no investigation.
+  3. Coverage contains only Outstanding investigations, and equal alternatives stay tied.
+  4. A performed pelvic ultrasound produces no suggestion to repeat it.
+  5. Every original record and result is preserved unchanged.
+- **Tests:** Shared investigations, missing records, blocked links, partner separation and tied coverage.
+- **Completion evidence:** Unchanged API responses.
+- **Out of scope:** Replacing the service used by the running assessment; interpreting results.
+- **Complexity:** Medium.
+
+### TASK-045 — Deriving the candidate-card and coverage information
+
+- **Readiness:** Not started.
+- **Objective:** Provide the content of the candidate cards and the coverage notice from the loaded artifacts.
+- **Description:** Short relationship descriptions, the approved evidence selection as a new backend resource (version 1.0.0), connected causes that are not evaluated, and the causes that can be evaluated for each partner.
+- **Dependencies:** TASK-041.
+- **Specification references:** Explainability Sections 3.6 to 3.8 (ECS-031 to ECS-034), with D1 to D3; DR-038.
+- **Affected/expected files:** Backend `application` package, one new resource with its schema, and focused tests.
+- **Acceptance criteria:**
+  1. The derived supporting relationships are exactly E011, E012, E013, E015, E016, E017, E026, E052, E053, E055, E056 and E057. Each has the approved short text and evidence.
+  2. Startup fails if one of the 12 has no entry, if an entry names another relationship, if an entry matches no record or several, if a passage or citation is empty, or if a description of the 12 is malformed. The other 13 `supports` and `indicates` relationships need no entry.
+  3. A relationship without conditions never makes a cause supportable, also in a test graph.
+  4. The result is six causes for the Female partner, one for the Male partner and seven not evaluated, among them POI. All lists follow graph order.
+  5. A changed test graph or policy changes the result.
+  6. In the stored cases, POI is the only connected cause that is named, on PCOS and FHA cards, and never for the other partner.
+- **Tests:** The real graph, altered test graphs and policies, startup failures and partner separation.
+- **Completion evidence:** The derived lists and texts, and unchanged API responses.
+- **Out of scope:** API and interface changes; any rule in code that names a condition.
+- **Complexity:** Large.
+
+### TASK-046 — Switching the backend to the new response contract
+
+- **Readiness:** Not started.
+- **Objective:** Return the approved response.
+- **Description:** Connect TASK-043 to TASK-045 and remove the old classifications. Apply the amended semen analysis rule. Return `investigations`, `investigationRecordConflicts`, `causeCoverage`, `sourceSummaries`, `unevaluatedConnectedCauses` and `shortDescription`. Replace the legacy example of REST API contract Section 11.2 together with the test that reads it.
+- **Dependencies:** TASK-044 and TASK-045.
+- **Specification references:** REST API contract Sections 7, 8.1, 11.2, 12 and 15 (API-062 to API-071); Next-Step Prioritization Section 3.0.
+- **Affected/expected files:** Backend `application` and `api` packages and their tests; REST API contract Section 11.2 and its status notes.
+- **Acceptance criteria:**
+  1. REST API contract criteria 18 and 39 to 48 are met.
+  2. The baseline of TASK-041 holds. Every permitted difference occurs as listed, and there is no other.
+  3. The four semen analysis situations of TASK-041 give the approved result. None of them is a suggestion.
+  4. Every submitted record is returned unchanged, and an unanswered performance stays `null`.
+  5. The request format is unchanged, and `questionScope` is rejected.
+  6. The new example equals real output.
+- **Tests:** API, contract, vignette and partner tests, semen analysis combinations and the complete backend suite. Tests that expect the old classifications, or no entry without a record, change to the approved result.
+- **Completion evidence:** The list of replaced test expectations with the reason for each.
+- **Out of scope:** The request and error format, a parallel old format and frontend changes.
+- **Complexity:** Large.
+
+### TASK-047 — Showing investigation statuses in the frontend
+
+- **Readiness:** Not started.
+- **Objective:** Make the application work with the new response and show every status correctly.
+- **Description:** Response types, separate status groups, reasons, related results and coverage; messages M11 to M17, with M3 removed. Refresh the 21 stored responses and add the scenarios that the approved criteria need.
+- **Dependencies:** TASK-046, directly after it and integrated with it (D5).
+- **Specification references:** Frontend specification Sections 34, 34.1, 35 and 38 (FAR-040 to FAR-047, FAR-053, FAR-065, FAR-096); RS-18 to RS-22, RS-40, RS-41, RS-43 and RS-45.
+- **Affected/expected files:** Frontend `api`, `results` and `testing` folders and their tests.
+- **Acceptance criteria:**
+  1. Only Outstanding investigations are called suggestions.
+  2. Every question shows its own status, also when questions share an investigation.
+  3. Unanswered performance is shown as unanswered, also under Performed. A performed investigation without a result is shown as Performed.
+  4. M1 appears whenever nothing is Outstanding.
+  5. The last sentence of M16 appears only for a result in the investigation's own record.
+  6. No text suggests a repeat or says that a question was assessed.
+  7. Every built-in vignette can be assessed again.
+- **Tests:** Component tests on stored real responses, one synthetic response with different statuses, the build, and a browser check with the backend.
+- **Completion evidence:** The refreshed and added responses, and the browser results of the seven vignettes.
+- **Out of scope:** Links into the form and record warnings (TASK-048); candidate cards and the notice (TASK-049).
+- **Complexity:** Large.
+
+### TASK-048 — Adding applicability questions and record warnings
+
+- **Readiness:** Not started.
+- **Objective:** Let the doctor answer an Applicability question and see contradictory records.
+- **Description:** Open the matching investigation question for the right partner from the result. Show M13 at the records concerned wherever they are listed.
+- **Dependencies:** TASK-047.
+- **Specification references:** FWF-073, FWF-075, FWF-076; FCI-080, FCI-082; FAR-095; RS-42.
+- **Affected/expected files:** Frontend `case`, `results` and `shared` folders and their tests.
+- **Acceptance criteria:**
+  1. The question opens the right investigation and partner, with nothing preselected.
+  2. No record exists until the doctor confirms one, and cancelling changes nothing.
+  3. Only "applicable" together with "not performed" leads to a suggestion.
+  4. The warning also appears without an open question. It prefers no record and suggests nothing.
+  5. The link names only the partner and the investigation, so a later change of the form does not affect it.
+- **Tests:** Navigation, cancelling, reassessment, and warnings with and without an open question.
+- **Completion evidence:** Browser results for vignettes 5, 6 and 7.
+- **Out of scope:** New input fields, question scope and changes of the form.
+- **Complexity:** Medium.
+
+### TASK-049 — Presenting candidate cards and the coverage notice
+
+- **Readiness:** Not started.
+- **Objective:** Show each supported cause with its basis and its limits.
+- **Description:** Card content and order, short descriptions, source passages, the recorded classification apart from the reported details, the complete connected-cause text (M19), and the coverage notice (M20) above all candidates.
+- **Dependencies:** TASK-047.
+- **Specification references:** Explainability Sections 3.6 to 3.9; FAR-012, FAR-014, FAR-019, FAR-020, FAR-092 to FAR-094; RS-37 to RS-39 and RS-44.
+- **Affected/expected files:** Frontend `results` folder and its tests.
+- **Acceptance criteria:**
+  1. The PCOS and FHA cards of the prepared cases match Explainability Section 3.9.
+  2. "Periods every 35 to 60 days" and the recorded oligomenorrhea are shown separately, with "a doctor must confirm it" where the record says so.
+  3. The complete POI text is shown, apart from candidates and suggestions.
+  4. The notice appears for every result, including an empty case, and follows the returned lists and their order.
+  5. Complete descriptions and all evidence stay in the detail.
+- **Tests:** Every supported card of the seven vignettes, both prepared cases, a changed `causeCoverage` and an empty case.
+- **Completion evidence:** Screenshots of the PCOS, FHA and empty results.
+- **Out of scope:** Other visual changes; a list of causes kept in the frontend.
+- **Complexity:** Medium.
+
+### TASK-050 — Regenerating the seven vignette reports
+
+- **Readiness:** Not started.
+- **Objective:** Produce the seven reports under the new rules from the unchanged cases.
+- **Description:** Adapt `generate_reports.py` to the new response, regenerate the reports, and replace the expected results in their README with the actual ones.
+- **Dependencies:** TASK-046.
+- **Specification references:** Next-Step Prioritization Section 16.4; Explainability Sections 3.6 to 3.9.
+- **Affected/expected files:** `vignette-assessments/`, except its `cases` folder.
+- **Acceptance criteria:**
+  1. The seven case files are byte-identical.
+  2. The statuses match the approved table in the README. No investigation is Outstanding, and each report says why.
+  3. Every question has a cited reason.
+  4. The prepared menstrual classification is marked as needing a doctor's confirmation, and support that rests on it as conditional.
+  5. Candidate groups and evidence are unchanged.
+  6. A second run gives identical files.
+- **Tests:** Hashes of the cases, a repeated run, and a comparison with the status table and the baseline.
+- **Completion evidence:** A short comparison of the old and new reports.
+- **Out of scope:** Changing a case, adding an answer to obtain a suggestion, and code for a single vignette.
+- **Complexity:** Medium.
+
+### TASK-051 — Verifying the complete change and closing the documentation
+
+- **Readiness:** Not started.
+- **Objective:** Confirm the whole change and make the documents describe what exists.
+- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text.
+- **Dependencies:** TASK-048, TASK-049 and TASK-050.
+- **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
+- **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.
+- **Acceptance criteria:**
+  1. Every new or changed criterion has evidence.
+  2. The baseline of TASK-041 holds with exactly the listed differences.
+  3. The graph, policies, input mappings and the seven case files are unchanged.
+  4. The README instructions work as written, and its API sample calls only Outstanding investigations suggestions.
+  5. No document describes the old behavior as current.
+- **Tests:** All suites, both builds, the README commands, and a browser check of every vignette with its follow-up answers.
+- **Completion evidence:** The final criterion table, test totals, file hashes and remaining limitations.
+- **Out of scope:** New behavior or requirements, an installer and a release.
+- **Complexity:** Medium.
 
 ## Unresolved dependencies and decisions
 

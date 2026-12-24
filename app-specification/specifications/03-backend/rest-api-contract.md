@@ -432,7 +432,7 @@ The first two apply to any numeric value, because the input model does not decid
 - `supportable`: one entry for `PARTNER_ONE` and one for `PARTNER_TWO`, each with `subject` and `causes` (`{id, name}`).
 - `notEvaluated`: the causes (`{id, name}`) that can find support for neither partner.
 
-- **API-063** `causeCoverage` shall be derived from the loaded artifacts under Explainability and Clinical Safety Section 3.8. It shall not depend on the case and shall be returned for every case, including an empty one. Unexplained infertility is not part of it.
+- **API-063** `causeCoverage` shall be derived from the loaded artifacts under Explainability and Clinical Safety Section 3.8. It shall not depend on the case and shall be returned for every case, including an empty one. Unexplained infertility is not part of it. `causes`, `notEvaluated` and the causes of `unevaluatedConnectedCauses` shall follow the order of the nodes in the knowledge graph.
 
 ### 7.5 Investigations
 
@@ -548,7 +548,7 @@ Each entry contains `logicalGroupTraceId` (unique within the response), `groupId
 
 Each `graphEdges` entry contains `id`, `type`, `source`, `target` (`{id, name}`), `description`, `shortDescription` and `evidence`. Direction is always `source` to `target`.
 
-- **API-068** `description` is the complete graph text. `shortDescription` is the text of Explainability and Clinical Safety Section 3.6 for a supporting relationship (`supports` or `indicates`), and `null` for every other type. It shall never hold a partial text that the rule does not allow.
+- **API-068** `description` is the complete graph text. `shortDescription` is the text of Explainability and Clinical Safety Section 3.6 for a relationship of type `supports` or `indicates`, and `null` for every other type. Only the 12 supporting relationships of that section are checked at startup. For any other one whose description does not allow a short text, it shall be `null`. It shall never hold a partial text that the rule does not allow.
 
 `graphEdges` also contains the edges named in `sourceSummaries`, `unevaluatedConnectedCauses` and `relatedResults`.
 
@@ -580,7 +580,7 @@ A limitation is `{code, relatedIds}`, where `relatedIds` names the inputs, edges
 | Investigations and coverage | `APPLICABILITY_UNKNOWN`, `PERFORMANCE_UNKNOWN`, `REPORT_UNAVAILABLE`, `RESULT_INTERPRETATION_NOT_APPROVED`, `TIMING_NOT_RECORDED`, `NOT_AN_INSTRUCTION_TO_ORDER`, `GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY`, `TARGET_WITHOUT_APPROVED_INVESTIGATION`, `NO_COMPLETE_COVERAGE_COMBINATION` |
 
 - **API-035** Every assessment shall include the three assessment-level codes.
-- **API-069** `NOT_AN_INSTRUCTION_TO_ORDER` shall be returned for an entry of `investigations` with an `OUTSTANDING` target. `RESULT_INTERPRETATION_NOT_APPROVED` shall be returned for a record that contains a result. A limitation describes a record and never replaces a status or a reason. The limitation code `PERFORMANCE_UNKNOWN` and the reason of the same name are separate values.
+- **API-069** `NOT_AN_INSTRUCTION_TO_ORDER` shall be returned for an entry of `investigations` with an `OUTSTANDING` target. `RESULT_INTERPRETATION_NOT_APPROVED` shall be returned for a record of the investigation that contains a result as defined in Clinical Input Model Section 13.2, and never because of a related result. A limitation describes a record and never replaces a status or a reason. The limitation code `PERFORMANCE_UNKNOWN` and the reason of the same name are separate values.
 
 ### 8.2 Text
 
@@ -1453,7 +1453,7 @@ The implementation satisfies this contract when tests demonstrate that:
 41. Contradictory records of an investigation without an open target give an entry in `investigationRecordConflicts` and no entry in `investigations`. The response is `200`. **API-067**
 42. An AMH result is listed in `relatedResults` of the ovarian reserve assessment for the same partner only, with `RECORD_UNCLEAR`, and no record is created. **API-064, API-066**
 43. No `alternatives` entry contains an investigation that is not `OUTSTANDING` for the partner concerned. **API-029, API-064**
-44. `causeCoverage` is identical for an empty case and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility. **API-063**
+44. `causeCoverage` is identical for an empty case and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility and Premature ovarian insufficiency (POI). Every list is in graph order. **API-063**
 45. Every `evidenceIndex` resolves within the response, and `shortDescription` ends before the marker for each supporting relationship while `description` stays complete. **API-062, API-068**
 46. A request with `questionScope` is rejected with `UNKNOWN_PROPERTY` until that input is approved. **API-008**
 47. With two synthetic open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**

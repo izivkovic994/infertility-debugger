@@ -121,6 +121,8 @@ The concise explanation of a Group 1 candidate shall contain, in this order and 
 5. **What the source says:** the selected passage summaries with their citations.
 6. The connected-cause line of Section 3.7, if it applies, set apart from the support.
 
+**Supporting relationships.** In this section, these are the relationships that can give a cause support under Section 3.8. Graph 2.2.0 has 25 `supports` and `indicates` relationships, and exactly these 12 qualify: E011, E012, E013, E015, E016, E017, E026, E052, E053, E055, E056 and E057. The other 13 lead to a finding or a mechanism, or have no condition. The startup checks below apply to the 12 only.
+
 **Short relationship description.** Graph descriptions of supporting relationships contain a clinical part, then the marker `Reasoning contribution:`, then technical notes. The short description is the text before the marker, without surrounding spaces and otherwise unchanged.
 
 | Description | Result |
@@ -139,7 +141,7 @@ The rule names no relationship or condition. A shortened text shall never be sho
 | E013 | Both records (SRC-010, PDF p. 10; SRC-003, PDF p. 4) |
 | E057 | The second record (SRC-006, PDF p. 46) |
 
-The list is a separate presentation resource. It identifies each record by relationship, source and locator and never copies its text. Startup shall fail if a supporting relationship has no entry, if an entry matches no record or more than one, or if a named passage is empty. An identical passage with the same citation is shown once per card. Changing the list needs Project Owner approval.
+The list is a separate presentation resource. It identifies each record by relationship, source and locator and never copies its text. Its relationships shall be exactly the supporting relationships derived under Section 3.8. Startup shall fail if one of them has no entry, if an entry names any other relationship, if an entry matches no record or more than one, or if a named passage or its citation is empty. An identical passage with the same citation is shown once per card. Changing the list needs Project Owner approval.
 
 ### 3.7 Connected causes that are not evaluated (added 2026-12-24)
 
@@ -152,7 +154,7 @@ A Group 1 card shall name another cause only when all of these hold for the same
 
 The text, with the name or its abbreviation, shall be: "{Cause} is connected to findings in this case but cannot be evaluated by this version. This does not indicate that {Cause} is present or suspected, and it has not been excluded."
 
-It shall be clearly distinguished from supported candidates and from suggestions. It is not a candidate, does not change the group or order of any candidate, opens no question and leads to no investigation. The cause also stays in the contextual list. The rule names no condition. In graph 2.2.0, only premature ovarian insufficiency (POI) meets it, on the cards of PCOS and FHA. It is shown even where its own criteria would not fit, because this version cannot evaluate them.
+It shall be clearly distinguished from supported candidates and from suggestions. It is not a candidate, does not change the group or order of any candidate, opens no question and leads to no investigation. The cause also stays in the contextual list. Several causes on one card follow graph order (Section 3.8). The rule names no condition. In graph 2.2.0, only premature ovarian insufficiency (POI) meets it, on the cards of PCOS and FHA. It is shown even where its own criteria would not fit, because this version cannot evaluate them.
 
 `{Cause}` is the abbreviation in parentheses at the end of the graph name, or the complete graph name if it has none. The coverage notice above the candidates gives the complete name.
 
@@ -162,13 +164,17 @@ The line states a connection in the graph and nothing about clinical suspicion. 
 
 Every result shall state, above the candidates and without opening further detail, which causes this version can evaluate. With graph 2.2.0 the text is:
 
-> **This version evaluates only some possible causes.** **Female partner:** it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, endometriosis, diminished ovarian reserve and tubal factor infertility. **Male partner:** it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. **Also in the graph, but not evaluated:** premature ovarian insufficiency (POI), thyroid dysfunction, congenital adrenal hyperplasia, prolactinoma, renal failure and drug-induced hyperprolactinemia. A cause that is not shown, or has no support, has not been excluded. Some causes are not in the graph at all.
+> **This version evaluates only some possible causes.** **Female partner:** it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis and tubal factor infertility. **Male partner:** it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. **Also in the graph, but not evaluated:** thyroid dysfunction, drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI). A cause that is not shown, or has no support, has not been excluded. Some causes are not in the graph at all.
 
 The lists shall be derived from the loaded artifacts, not written by hand. A cause can find support for a partner only when at least one `supports` or `indicates` relationship to it meets all of these:
 
 - The eligibility policy makes it eligible for that partner.
-- All its conditions use supported operators and are mapped to inputs.
+- It has at least one explicitly defined condition, and all its conditions can be executed: they use supported operators and are mapped to inputs.
 - Its source concept can be reached from a mapped input or an approved derived finding.
+
+A relationship without conditions is never evaluated successfully because nothing contradicts it. It stays unsupported because no approved semantics exist for it (GES-041), and it cannot make a cause supportable. POI is the example: its three relationships have no conditions, so POI is listed as not evaluated. It can still be named under Section 3.7 with the complete text.
+
+**Graph order.** Every list of causes derived from the graph follows the order of the nodes in the knowledge graph. This covers the lists of this notice and the causes of Section 3.7. The order has no clinical meaning. The order of candidates is not affected; it stays as Differential Ranking defines it.
 
 Causes are the graph nodes of type `diagnosis` and `condition`, except Unexplained infertility. A cause that can find support for neither partner is listed as not evaluated. The sentence about male-factor infertility appears only while that is the case. The derivation uses no patient data, so the notice is the same for every case.
 
@@ -481,9 +487,9 @@ Detailed export formats and report layout belong to reporting specifications.
 20. The concise explanation identifies the engine as decision support and leaves clinical interpretation with the doctor. **ECS-027**
 21. Each of the 12 supporting relationships gives a short description that ends before the marker, and the complete description is in the detail. A test graph without the marker shows the complete description. One with an empty clinical part or two markers does not start. **ECS-031, ECS-032**
 22. The Tubal factor infertility card still says "Risk history only, not demonstrated tubal obstruction." **ECS-032**
-23. Removing an entry from the evidence selection, or pointing it at no record, stops startup. **ECS-032**
+23. Removing an entry from the evidence selection, pointing it at no record, or adding an entry for a relationship outside the 12, such as E035, stops startup. The other 13 `supports` and `indicates` relationships need no entry. **ECS-032**
 24. A PCOS card reached from recorded amenorrhea names POI with the complete wording of Section 3.7, and so does the FHA card of vignette 2 with a low FSH. No card uses a shorter form. POI is in no candidate group because of it, and opens no question or suggestion. One partner's records never add a cause to the other partner's card. **ECS-033**
-25. The derived notice names six causes for the Female partner and one for the Male partner. When a test graph or policy changes what can be evaluated, the notice changes. **ECS-034**
+25. The derived notice names six causes for the Female partner and one for the Male partner. When a test graph or policy changes what can be evaluated, the notice changes. A test graph in which a cause has only relationships without conditions lists that cause as not evaluated. All lists follow graph order. **ECS-034**
 26. Candidate groups, their order, relationship outcomes and evidence are identical before and after this amendment for every stored case. **ECS-031, ECS-033, ECS-034**
 27. The cards for the prepared cases of vignettes 1 and 2 have the content of Section 3.9. The note that a doctor must confirm the menstrual classification is visible on them without opening detail. **ECS-031**
 
