@@ -1,6 +1,6 @@
 # Windows Packaging Proposal
 
-**Status: Approved** by the Project Owner on 2026-12-24, with the four decisions in Section 7, and implemented in TASK-039. The sections below describe the approved design. Test results are recorded in [tasks.md](tasks.md).
+**Status: Approved** by the Project Owner on 2026-12-24, with the four decisions in Section 7, and implemented in TASK-039, which is complete. Sections 1 to 9 describe the approved design. The clean Windows test is in [Section 10](#10-clean-windows-test), and the result of every criterion is in [tasks.md](tasks.md).
 
 ## 1. Recommendation
 
@@ -82,7 +82,7 @@ resources/
 
 The existing relative paths then work without a backend change. The investigation policy path cannot be configured today, so this layout is required.
 
-The build copies the files from the repository and records their SHA-256 values. Packaging fails if a packaged file differs from its source, and the application refuses to start if an installed file is missing or changed. The source PDFs are not included, because distribution rights are not confirmed.
+The build copies the files from the repository and records their SHA-256 values. After the application is assembled and before the installer is created, an `afterPack` hook compares every packaged data file and the backend jar with the source. If one is missing or differs, the build stops and no installer is created. The application itself refuses to start if an installed file is missing or changed. The source PDFs are not included, because distribution rights are not confirmed.
 
 ### 3.6 Installer and shortcuts
 
@@ -114,7 +114,7 @@ The installer is a build result, never a source. One command, `npm run dist`, bu
 | Frontend or backend | Change and test the source, raise the desktop version, run the command |
 | Graph or policy | Make the approved change in its source folder with the matching version checks, then the same |
 
-Users install the new version over the old one. Tool versions are pinned by a lock file. Two builds contain the same application, but the installer files are not byte-identical.
+Users install the new version over the old one. The build works in `build\package` and never replaces an installer in `dist`, so each installer needs its own version number. Tool versions are pinned by a lock file. Two builds contain the same application, but the installer files are not byte-identical.
 
 ## 6. Security and distribution limits
 
@@ -150,7 +150,8 @@ infertility-debugger-desktop/
   src/app-protocol.mjs                app:// address and forwarding to the backend
   src/backend.mjs                     start, readiness, stop
   src/data-files.mjs                  packaged data files and their hashes
-  scripts/build.mjs                   whole build and file verification
+  scripts/build.mjs                   whole build; publishes only a verified installer to dist
+  scripts/verify-package.mjs          comparison with the source before the installer is created
   test/                               unit tests, packaged check, clean Windows kit
   assets/icon.ico
   README.md
@@ -188,3 +189,40 @@ Added with the approval:
 13. **Origin:** the page runs at `app://infertility-debugger` and reaches only the assessment operation. The backend listens only on the loopback address and still refuses every page address except its configured one.
 14. **Electron security:** the page has no Node.js or Electron access, runs isolated and sandboxed under the content policy, and cannot navigate away, open windows or load remote content.
 15. **Cleanup:** the backend ends gracefully after a normal exit, and also ends after a forced end of Electron, both during startup and in use. A backend started from source is unaffected.
+
+## 10. Clean Windows test
+
+The Project Owner carried out this test on 2026-12-24. All 16 checks passed.
+
+| Item | Value |
+|---|---|
+| Operating system | Windows 11 24H2, build 26100 |
+| Environment | No Java, Node.js or npm, `JAVA_HOME` not set, no network connection |
+| Installer | `Infertility-Debugger-Setup-0.1.0.exe`, SHA-256 `2cda0040ffc0b8d8a2e428ca79c76bcdfd87267931b9c3c60f415380beb05cc2` |
+| Check | `infertility-debugger-desktop/test/clean-windows/check.ps1` |
+
+The report as written by the check:
+
+```text
+Windows 10.0.26100.0, 2026-12-24T01:50:42
+ok   java is not installed
+ok   node is not installed
+ok   npm is not installed
+ok   JAVA_HOME is not set
+ok   there is no network connection
+ok   desktop shortcut exists
+ok   Start Menu shortcut exists
+ok   the application opens and its backend is ready
+ok   the backend uses the packaged Java
+ok   the backend listens only on 127.0.0.1
+ok   graph and policy files are identical to the source
+ok   the seven vignettes match (answered by the tester)
+ok   closing the window ends the application
+ok   closing the window ends the backend
+ok   the Start Menu shortcut opens the application
+ok   a forced end of the application ends the backend
+```
+
+- **Version string:** Windows 11 also reports `10.0`. Build 26100 is Windows 11 24H2; this was not a Windows 10 test.
+- **Vignettes:** the tester loaded and assessed all seven and compared them with the expected results.
+- **Not covered by this report:** whether SmartScreen showed a warning, and Windows 10. The installation without questions or administrator rights was checked separately on the development computer, as a standard user.

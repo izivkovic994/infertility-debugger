@@ -14,20 +14,22 @@ npm ci
 npm run dist
 ```
 
-This runs the backend and frontend tests, builds everything from the current source, compares the packaged graph and policy files with the repository, and prints the installer's path, size and hash. The result is `dist\Infertility-Debugger-Setup-<version>.exe`. `build\` and `dist\` are replaced by every build and are not committed.
+This runs the backend and frontend tests, builds everything from the current source, and prints the installer's path, size and hash. The result is `dist\Infertility-Debugger-Setup-<version>.exe`.
 
-Raise `version` in `package.json` for a new release. Users install it over the old version.
+- **Verification:** after the application is assembled and before the installer is created, the packaged graph, policy files and backend are compared with the source. If one is missing or differs, the build stops without an installer.
+- **Folders:** everything is made in `build\`, which every build replaces. Only a finished, verified installer is moved to `dist\`. Neither folder is committed.
+- **Version:** an installer in `dist\` is never replaced. Raise `version` in `package.json` for a new release, or move the old file away to build the same version again. Users install a new version over the old one.
 
 ## Test
 
 | Command | Checks |
 |---|---|
-| `npm test` | Private address, content policy, forwarding and backend control |
+| `npm test` | Private address, content policy, forwarding, backend control and package verification |
 | `npm run test:packaged` | The built application: seven vignettes, isolation, normal and forced end. Needs `npm run dist` first |
 
 ### Clean Windows, without developer tools or network
 
-Automated tests on a development computer do not replace this test.
+Automated tests on a development computer do not replace this test. Version 0.1.0 passed it on Windows 11 24H2; see the [report](../app-specification/windows-packaging-proposal.md#10-clean-windows-test). Repeat it for a new version.
 
 1. Run `npm run dist`, then:
 
@@ -61,5 +63,5 @@ Automated tests on a development computer do not replace this test.
 - **Unsigned:** the installer is for prototypes and controlled evaluation, not for unrestricted public distribution. Windows SmartScreen may warn about an unknown publisher, and some computers or company policies block it.
 - **Hung backend:** if Electron crashes while the Java process itself is frozen, that process can remain. A normal exit ends it after 12 seconds.
 - **Installation path:** the application does not start if the path contains characters outside the computer's Windows character set, for example a Cyrillic user name on a Western European Windows. Spaces and accented letters of that set work.
-- **Windows only**, 64-bit, without automatic updates.
+- **Windows only**, 64-bit, without automatic updates. Tested on Windows 11, not on Windows 10.
 - **Build tools:** `npm audit` reports known problems in packages used by electron-builder. They run only during the build and are not in the installer.

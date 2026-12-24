@@ -1,7 +1,7 @@
 appId: com.infertilitydebugger.desktop
 productName: Infertility Debugger
 directories:
-  output: dist
+  output: build/package
   buildResources: assets
 files:
   - package.json
@@ -12,6 +12,8 @@ files:
 extraResources:
   - from: build/resources
     to: .
+# Stops the build before the installer is created if a graph, policy or backend file differs.
+afterPack: scripts/verify-package.mjs
 asar: true
 npmRebuild: false
 electronLanguages: [en-US]

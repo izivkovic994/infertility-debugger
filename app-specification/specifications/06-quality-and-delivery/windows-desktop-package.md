@@ -1,6 +1,6 @@
 # Windows Desktop Package
 
-**Status: Approved** (Project Owner, 2026-12-24, TASK-039)
+**Status: Approved** (Project Owner, 2026-12-24). Implemented and verified on 2026-12-24 (TASK-039, Complete).
 
 This specification defines what the Windows desktop package must do. The design and its reasons are in the [Windows packaging proposal](../../windows-packaging-proposal.md). Clinical behavior, the graph, the API contract and the interface are defined elsewhere and are unchanged here.
 

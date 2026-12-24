@@ -273,7 +273,7 @@ npm ci
 npm run dist
 ```
 
-The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-0.1.0.exe`, about 161 MB.
+The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-0.1.0.exe`, about 161 MB. An installer already in `dist` is never replaced; to build the same version again, move the old file away first.
 
 **Use it:**
 
@@ -286,7 +286,7 @@ It works without an internet connection. Only opening a cited source needs one.
 **Before you pass it on:**
 
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for public distribution.
-- **It was tested only on the Windows 11 development computer.** The test on a clean computer without developer tools is [prepared](infertility-debugger-desktop/README.md#clean-windows-without-developer-tools-or-network) but has not been done.
+- **It was tested on Windows 11 only:** on the development computer, and on a clean Windows 11 24H2 computer without developer tools or a network. The [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
 

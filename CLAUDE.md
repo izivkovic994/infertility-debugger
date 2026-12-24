@@ -35,7 +35,7 @@ Windows installer, from `infertility-debugger-desktop/` (needs `JAVA_HOME` at a 
 
 ```powershell
 npm test                                             # unit tests of the Electron shell
-npm run dist                                         # all tests, full build and installer in dist\
+npm run dist                                         # all tests, full build, installer in dist\ (never replaces one)
 npm run test:packaged                                # drives the built application; run dist first
 ```
 
@@ -84,7 +84,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 
 ### Windows desktop package
 
-`infertility-debugger-desktop/` is only a packaging layer (Constitution Article VI); never put application behavior there. Electron serves the `desktop` frontend build at `app://infertility-debugger` and forwards only the assessment operation, so do not widen CORS for it. The backend ends when its standard input closes, but only with `--app.desktop.managed=true` (`ManagedDesktopMode`). The packaged `resources` folder repeats the repository layout because the backend resolves `../` paths. A new runtime data file must be added to `src/data-files.mjs`, and a new Java module to `scripts/build.mjs`.
+`infertility-debugger-desktop/` is only a packaging layer (Constitution Article VI); never put application behavior there. Electron serves the `desktop` frontend build at `app://infertility-debugger` and forwards only the assessment operation, so do not widen CORS for it. The backend ends when its standard input closes, but only with `--app.desktop.managed=true` (`ManagedDesktopMode`). The packaged `resources` folder repeats the repository layout because the backend resolves `../` paths. A new runtime data file must be added to `src/data-files.mjs`, and a new Java module to `scripts/build.mjs`. `scripts/verify-package.mjs` must keep running as the `afterPack` hook, before the installer is created.
 
 ### API constraints that are easy to break
 

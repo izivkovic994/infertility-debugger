@@ -6,13 +6,15 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 
-import { changedFiles, DATA_FILES, sha256 } from '../src/data-files.mjs';
+import { DATA_FILES, sha256 } from '../src/data-files.mjs';
+import { JAR, MANIFEST, verifyPackage } from './verify-package.mjs';
 
 const desktop = path.resolve(import.meta.dirname, '..');
 const repository = path.dirname(desktop);
@@ -20,14 +22,22 @@ const backend = path.join(repository, 'infertility-debugger-backend');
 const frontend = path.join(repository, 'infertility-debugger-frontend');
 const build = path.join(desktop, 'build');
 const resources = path.join(build, 'resources');
-const jar = path.join(backend, 'target', 'infertility-debugger-backend-0.0.1-SNAPSHOT.jar');
 const JAVA_MODULES = 'java.se,jdk.crypto.ec,jdk.management,jdk.unsupported';
 
 if (process.platform !== 'win32') throw new Error('The Windows installer is built on Windows.');
 const jdk = findJdk();
 
+// Everything is made in build\package. Only a finished and verified installer reaches dist, and no
+// installer there is ever replaced, so a failed build cannot be mistaken for a successful one.
+const output = path.join(build, 'package');
+const { version } = JSON.parse(readFileSync(path.join(desktop, 'package.json'), 'utf8'));
+const installer = path.join(desktop, 'dist', `Infertility-Debugger-Setup-${version}.exe`);
+if (existsSync(installer))
+  throw new Error(
+    `${installer} already exists. Raise the version in package.json, or move that file.`,
+  );
+
 rmSync(build, { recursive: true, force: true });
-rmSync(path.join(desktop, 'dist'), { recursive: true, force: true });
 mkdirSync(path.join(resources, 'backend'), { recursive: true });
 mkdirSync(path.join(build, 'app'), { recursive: true });
 
@@ -52,7 +62,7 @@ await Promise.all([
   ),
 ]);
 
-copyFileSync(jar, path.join(resources, 'backend', 'backend.jar'));
+copyFileSync(JAR, path.join(resources, 'backend', 'backend.jar'));
 for (const name of DATA_FILES) {
   mkdirSync(path.dirname(path.join(resources, name)), { recursive: true });
   copyFileSync(path.join(repository, name), path.join(resources, name));
@@ -60,7 +70,7 @@ for (const name of DATA_FILES) {
 const hashes = Object.fromEntries(
   DATA_FILES.map((name) => [name, sha256(path.join(repository, name))]),
 );
-writeFileSync(path.join(build, 'app', 'data-manifest.json'), JSON.stringify(hashes, null, 2));
+writeFileSync(MANIFEST, JSON.stringify(hashes, null, 2));
 copyFileSync(
   path.join(desktop, 'src', 'starting.html'),
   path.join(build, 'app', 'web', 'starting.html'),
@@ -73,17 +83,12 @@ await run(
   'installer',
 );
 
-// The packaged files are compared with the repository, not with the copies made above.
-const packaged = path.join(desktop, 'dist', 'win-unpacked', 'resources');
-const different = changedFiles(packaged, hashes);
-if (different.length)
-  throw new Error(`Packaged data differs from the source: ${different.join(', ')}`);
-if (sha256(path.join(packaged, 'backend', 'backend.jar')) !== sha256(jar))
-  throw new Error('The packaged jar differs.');
-for (const name of DATA_FILES) console.log(`identical  ${hashes[name]}  ${name}`);
+// Repeats the check of the afterPack hook, so that nothing is published if the hook did not run.
+const verified = verifyPackage(path.join(output, 'win-unpacked', 'resources'));
+for (const name of DATA_FILES) console.log(`identical  ${verified[name]}  ${name}`);
 
-const { version } = JSON.parse(readFileSync(path.join(desktop, 'package.json'), 'utf8'));
-const installer = path.join(desktop, 'dist', `Infertility-Debugger-Setup-${version}.exe`);
+mkdirSync(path.dirname(installer), { recursive: true });
+renameSync(path.join(output, path.basename(installer)), installer);
 console.log(
   `\n${installer}\n${(statSync(installer).size / 1024 / 1024).toFixed(1)} MB  SHA-256 ${sha256(installer)}`,
 );

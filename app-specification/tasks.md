@@ -32,6 +32,8 @@ This document translates the approved [implementation plan](implementation-plan.
 | 12 | TASK-032–TASK-034 | Complete the separately planned verification, vignette-validation, and acceptance specifications after the relevant behavior specifications are settled. |
 | 13 | TASK-029 | Verify the seven vignettes using the approved limited source alternative and traceability requirements; do not claim full structured-laboratory or clinical validation. |
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
+| 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
+| 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1080,7 +1082,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### TASK-039 — Packaging the application for Windows
 
-- **Readiness:** Approved by the Project Owner on 2026-12-24 with four decisions, recorded in Section 7 of the [packaging proposal](windows-packaging-proposal.md). Implemented on the same date. **Not complete:** acceptance criterion 2, the test on a clean Windows computer, is not verified.
+- **Readiness:** Approved by the Project Owner on 2026-12-24 with four decisions, recorded in Section 7 of the [packaging proposal](windows-packaging-proposal.md). Implemented on the same date. **Complete** on 2026-12-24, after the Project Owner's clean, offline Windows test and the correction of criterion 6 described below. All 15 acceptance criteria are met.
 - **Objective:** Let a non-technical Windows user install and start the application without developer tools.
 - **Description:** Electron window around the existing frontend, managed backend on a bundled Java runtime, unchanged graph file, and a one-click per-user installer built from the source.
 - **Dependencies:** TASK-023 to TASK-025, TASK-036 to TASK-038.
@@ -1089,26 +1091,41 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 - **Affected/expected files:** `infertility-debugger-desktop/`; backend `ManagedDesktopMode`, its test and the application class; frontend `main.desktop.ts` and `angular.json`; the documents named in Section 8 of the proposal.
 - **Acceptance criteria:** Section 9 of the proposal.
 - **Out of scope:** Automatic updates, code signing, macOS and Linux packages, source PDFs, and any clinical, graph or API contract change.
-- **Verification:** On the Windows 11 development computer on 2026-12-24: 304 backend, 77 frontend and 8 desktop tests, and 31 checks of the packaged application.
+- **Verification:** On 2026-12-24, in two environments. **Development computer** (Windows 11): 304 backend, 77 frontend and 11 desktop tests, 31 checks of the packaged application, and the separate checks named below. **Clean computer** (Windows 11 24H2, build 26100, no developer tools, no network): 16 of 16 checks passed, carried out by the Project Owner. The report is preserved in [Section 10 of the proposal](windows-packaging-proposal.md#10-clean-windows-test).
 
-  | Criterion | Result |
-  |---|---|
-  | 1 One command builds the installer | Met, from a fresh clone |
-  | 2 Clean Windows, no tools, no network | **Not verified.** Windows Sandbox is not switched on here. The kit and steps are in the [desktop README](../infertility-debugger-desktop/README.md#clean-windows-without-developer-tools-or-network) |
-  | 3 Shortcuts | Met |
-  | 4 Backend start and readiness | Met |
-  | 5 Seven vignettes | Met, through the packaged interface |
-  | 6 Identical graph and policy files | Met, by SHA-256 |
-  | 7 Damaged data gives a message | Met for a changed graph |
-  | 8 No process remains | Met |
-  | 9 Port 8080 in use, second start | Met |
-  | 10 Install over, uninstall | Met, over an older version (0.0.9 to 0.1.0) and over the open application |
-  | 11 Start from source | Met, with all seven vignettes |
-  | 12 No PDF, patient data, secret or developer path | Met |
-  | 13 Origin | Met |
-  | 14 Electron security | Met |
-  | 15 Cleanup | Met, normal exit and forced end |
+  | Criterion | Result | Evidence |
+  |---|---|---|
+  | 1 One command builds the installer | Met | Development computer, from a fresh clone |
+  | 2 Clean Windows, no tools, no network, no questions, no administrator rights | Met | Clean computer: no tools, no network, installed and working. Development computer: installed as a standard user without administrator rights, and it opened without any question |
+  | 3 Shortcuts | Met | Both |
+  | 4 Backend start and readiness | Met | Both |
+  | 5 Seven vignettes | Met | Both; on the clean computer compared by the Project Owner |
+  | 6 Identical graph and policy files | Met | Identity: both, by SHA-256. Failing build: development computer, see the table below |
+  | 7 Missing or damaged graph gives a message | Met | Development computer: missing graph and changed graph, no backend started |
+  | 8 No process remains | Met | Both |
+  | 9 Port 8080 in use, second start | Met | Development computer |
+  | 10 Install over, uninstall | Met | Development computer: over an older version (0.0.9 to 0.1.0) and over the open application |
+  | 11 Start from source | Met | Development computer, with all tests and all seven vignettes |
+  | 12 No PDF, patient data, secret or developer path | Met | Inspection of the package |
+  | 13 Origin | Met | Development computer; loopback address also on the clean computer |
+  | 14 Electron security | Met | Development computer |
+  | 15 Cleanup | Met | Normal and forced end on both; graceful shutdown, forced end during startup and unaffected source start on the development computer |
 
+- **Correction of criterion 6 (2026-12-24):** A targeted test showed that a build with a changed or missing packaged graph failed, but left a normal-looking installer in `dist`, because the files were compared only after the installer had been created. An earlier completion record was therefore premature. Now the `afterPack` hook of electron-builder compares the assembled application with the source before the installer is created. The build works in `build\package`, publishes only a finished and verified installer to `dist`, and never replaces an installer there. Only build tooling changed.
+
+  Verified with the real `npm run dist` in disposable clones:
+
+  | Build | Exit code | Installer created | Installer published to `dist` |
+  |---|---|---|---|
+  | Unchanged | 0 | Yes; it installed as a standard user, and the application passed all 31 checks | Yes |
+  | Packaged graph changed | 1 | No | No |
+  | Packaged graph missing | 1 | No | No |
+  | Packaged eligibility policy changed | 1 | No | No |
+  | Packaged investigation policy missing | 1 | No | No |
+  | Source graph missing | 1, stopped by the backend tests | No | No; an older installer in `dist` stayed unchanged |
+  | Same version built again | 1, refused at the start | No | No; the existing installer stayed unchanged |
+
+  The original graph, policy files and the installer of the clean Windows test were unchanged afterwards. That installer was built before the correction; its packaged files were verified as identical by its own build and again by the clean Windows test.
 - **Known limitations:** Listed in the desktop README: unsigned, a frozen Java process after a crash, and installation paths outside the Windows character set.
 - **Complexity:** Large.
 

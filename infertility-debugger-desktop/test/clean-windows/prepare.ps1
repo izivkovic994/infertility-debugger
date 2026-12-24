@@ -4,12 +4,13 @@ $ErrorActionPreference = 'Stop'
 $desktop = (Resolve-Path "$PSScriptRoot\..\..").Path
 $repository = Split-Path $desktop
 $kit = "$desktop\dist\clean-test"
-$installer = @(Get-ChildItem "$desktop\dist" -Filter 'Infertility-Debugger-Setup-*.exe')
-if ($installer.Count -ne 1) { throw 'Run "npm run dist" first.' }
+$version = (Get-Content "$desktop\package.json" -Raw | ConvertFrom-Json).version
+$installer = "$desktop\dist\Infertility-Debugger-Setup-$version.exe"
+if (-not (Test-Path $installer)) { throw 'Run "npm run dist" first.' }
 
 New-Item -ItemType Directory -Force $kit, "$desktop\dist\clean-test-results" | Out-Null
 Get-ChildItem $kit -Filter '*.exe' | Remove-Item
-Copy-Item $installer[0].FullName, "$PSScriptRoot\check.ps1", "$PSScriptRoot\check.cmd" $kit
+Copy-Item $installer, "$PSScriptRoot\check.ps1", "$PSScriptRoot\check.cmd" $kit
 
 $hashes = foreach ($folder in 'fertility-knowledge-graph', 'app-specification') {
   foreach ($file in Get-ChildItem "$desktop\build\resources\$folder" -Recurse -File) {

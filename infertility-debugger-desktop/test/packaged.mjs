@@ -9,7 +9,14 @@ import path from 'node:path';
 
 const executable = path.resolve(
   process.argv[2] ??
-    path.join(import.meta.dirname, '..', 'dist', 'win-unpacked', 'Infertility Debugger.exe'),
+    path.join(
+      import.meta.dirname,
+      '..',
+      'build',
+      'package',
+      'win-unpacked',
+      'Infertility Debugger.exe',
+    ),
 );
 const SUPPORTED = 'Graph-supported provisional candidates';
 const CLARIFY = 'Candidates requiring clarification';

@@ -618,7 +618,7 @@ The local graph-path default is relative to that documented backend working dire
 
 The final packaging design remains contingent on report/export decisions and source-PDF rights.
 
-### 12.1 Windows desktop package (approved 2026-12-24, TASK-039)
+### 12.1 Windows desktop package (approved and completed 2026-12-24, TASK-039)
 
 `infertility-debugger-desktop/` packages the unchanged application for Windows with Electron, electron-builder (NSIS) and a bundled Java 21 runtime. Requirements are in the [desktop package specification](specifications/06-quality-and-delivery/windows-desktop-package.md), and the design is in the [packaging proposal](windows-packaging-proposal.md). Two additions touch existing parts, and neither affects a start from source:
 
