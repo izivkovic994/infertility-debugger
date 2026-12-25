@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-048 are **Complete**; TASK-049 is implemented and awaits Project Owner review; TASK-050 and TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started**. Each task needs its own authorization. |
 | 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Brought forward before TASK-050 on 2026-12-25; see row 20.** That proposal must first be incorporated into the frontend specification. |
 | 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The single body-weight field stays for now; the decision on separate inputs is reviewed before this phase. |
 | 20 | UX requirements UX-001 to UX-009 (no tasks yet) | Approved direction and revised sequence of 2026-12-25: see [UX decisions](#ux-decisions-of-2026-12-25). Next after TASK-049 is one consolidated UX specification amendment. |
@@ -1148,7 +1148,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-048 are Complete; TASK-049 is implemented and awaits Project Owner review; TASK-050 and TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-049 are Complete; TASK-050 and TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1753,7 +1753,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 ### TASK-049 — Presenting candidate cards and the coverage notice
 
-- **Readiness:** **Implemented, awaiting Project Owner review.** Authorized on 2026-12-25 for the branch `feature/investigation-status`. See the completion record below.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-25; all five acceptance criteria are met. See the completion record below.
 - **Objective:** Show each supported cause with its basis and its limits.
 - **Description:** Card content and order, short descriptions, source passages, the recorded classification apart from the reported details, the complete connected-cause text (M19), and the coverage notice (M20) above all candidates.
 - **Dependencies:** TASK-047.
@@ -1779,9 +1779,10 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 - `src/app/results/candidate-card.ts` and `.html`: the six parts of the card in the approved order.
 - `src/app/results/result-view.ts`: support in graph order, source passages, connected causes and the lists of the notice, all from the response.
 - `src/app/results/results.ts` and `.html`: the part "Evaluated causes".
+- `src/app/results/subject-results.ts` and `.html`: the statement for a person or the couple without a supported cause.
 - `src/app/results/wording.ts`: M18a, M18b, M19, M20 and the two texts below.
 - `src/styles.css`: spacing of the records, and lines that set M19 apart.
-- `src/testing/prepared-cases.ts` (new), `scenarios.ts`, `responses.ts`, two new responses, and `tools/capture-responses.ts`: send the two prepared cases unchanged.
+- `src/testing/prepared-cases.ts` (new), `scenarios.ts`, `responses.ts`, four new responses, and `tools/capture-responses.ts`: send the two prepared cases unchanged.
 - `src/app/results/results.spec.ts`: 30 new tests.
 
 **Acceptance criteria**
@@ -1791,8 +1792,8 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 | 1 PCOS and FHA cards match Section 3.9 | The complete visible text of both cards, tested on real responses to the unchanged prepared cases; browser |
 | 2 Classification apart from the reported details, with the note | Tests with and without a note, and for a note of another record; browser |
 | 3 Complete POI text, apart from candidates and suggestions | Exact text on every card concerned; POI only in the contextual list, and in no question or investigation |
-| 4 Notice for every result | Exact text for all 36 responses, including the empty case; changed, reordered and empty lists |
-| 5 Complete descriptions and all evidence in the detail | Test of every supported card in all 36 responses |
+| 4 Notice for every result | Exact text for all 38 responses, including the empty case; changed, reordered and empty lists |
+| 5 Complete descriptions and all evidence in the detail | Test of every supported card in all 38 responses |
 
 **Verification**
 
@@ -1819,14 +1820,14 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 7. The part "Evaluated causes" stands at the top of Results, below the provisional statement. Without any support it begins with M4, followed by the complete notice.
 8. In the notice, a cause name begins with a small letter; a name for which that is wrong needs a review before it enters the graph. "Only" is used for a partner with exactly one cause. Male-factor infertility is recognized by its identifier, has its own sentence and is not in the general list.
 
-**Interpretations for review**
+**Accepted interpretations (Project Owner, 2026-12-25)**
 
 1. If a card has several records of the same input, each is shown in full, because "as above" would not say which one is meant.
 2. The entry stands in quotation marks after a colon, as in the other lists of the results.
 3. "Reference details" of a card adds the relationships of a connected cause under "Connection to {cause}, which this version cannot evaluate", because FAR-093 requires them there.
 4. A supporting record without a classification says "Not classified." (FCI-051).
 
-**Presentation corrections (Project Owner, 2026-12-25)**
+**Accepted presentation corrections (Project Owner, 2026-12-25)**
 
 They follow from UX-008 and UX-009 and replace earlier approved texts. Until the UX specification amendment is merged, these texts govern.
 
@@ -1841,7 +1842,7 @@ They follow from UX-008 and UX-009 and replace earlier approved texts. Until the
 
 The detail of every candidate card is one closed section, "Reference details". It holds the identifiers, the complete original texts, all evidence and the links.
 
-**The empty case.** An empty case is never presented as if information had been evaluated.
+**The empty case (accepted as implemented on 2026-12-25).** An empty case is never presented as if information had been evaluated.
 
 | Recorded | Top of the results | Female or Male partner | Couple |
 |---|---|---|---|
@@ -1861,6 +1862,12 @@ Unknown, Not assessed and Not applicable are answers, so they count as recorded.
 Two scenarios were added with real backend responses: `only-couple` and `only-male`. The 36 earlier responses are unchanged.
 
 Changed test expectations: only the replaced texts, the removed "Not established", the wording of an unmet condition, and the statement at the top of an empty case. No test was removed.
+
+**Deferred to the Results step (UX-008 and UX-009), by decision of the Project Owner.** These are not defects of TASK-049. The UX specification amendment and its tasks must include them:
+
+1. The remaining technical headings and texts, such as "Graph-supported provisional candidates" and "Graph coverage".
+2. The empty parts, also in an empty case, such as "No finding was derived from the recorded information."
+3. The first line of a card that cannot be assessed: "Connected to recorded information that does not apply." becomes "This cause cannot currently be assessed by the application."
 
 **For later work:** Only prepared cases contain a note. A field for it in the form would belong to UX 3b.
 
@@ -1902,7 +1909,7 @@ The safety statements, the coverage notice and the list of recorded information 
 
 **Revised sequence**
 
-1. TASK-049, with the corrections above.
+1. TASK-049, with the corrections above. **Complete** on 2026-12-25.
 2. One UX specification amendment: the form amendment and UX-007 to UX-009.
 3. Case Information: UX-001, UX-002, UX-007 and the content of the cards.
 4. Results: UX-008 and UX-009.
