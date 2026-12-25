@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { RESPONSES } from '../../testing/responses';
+import { PREPARED_CASES } from '../../testing/prepared-cases';
 import { scenarioCase, SCENARIOS } from '../../testing/scenarios';
 import type { AssessmentResponse, Evidence, InvestigationTarget } from '../api/contract';
 import { CaseState } from '../case/case-state';
@@ -9,6 +10,7 @@ import type { CaseRecord } from '../model/case';
 import type { InvestigationLink } from '../shared/investigation-link';
 import { Results } from './results';
 import {
+  CONDITIONAL_SUPPORT,
   CONFLICT_KINDS,
   GO_TO_QUESTIONS,
   LIMITATIONS,
@@ -23,6 +25,9 @@ import {
   M16,
   M16_RESULT,
   M17,
+  M18A,
+  M18B,
+  M19,
   M2,
   M4,
   M5,
@@ -30,6 +35,7 @@ import {
   M8,
   M9,
   NO_INVESTIGATION_RECORD,
+  NOTHING_RECORDED,
   OUTCOMES,
   PROVISIONAL,
   RESULT_IS_EVIDENCE,
@@ -182,6 +188,7 @@ describe('results', () => {
         'Whole assessment',
       ]);
       expect([...page.root.querySelectorAll('h3')].map(text)).toEqual([
+        'Evaluated causes',
         ...PARTS,
         ...PARTS,
         ...PARTS,
@@ -393,9 +400,15 @@ describe('results', () => {
   it('uses no score, likelihood or ordering language outside quoted graph text (RS-3, RS-18, RS-20)', () => {
     for (const name of Object.keys(SCENARIOS)) {
       const copy = render(name).root.cloneNode(true) as Element;
-      copy.querySelectorAll('.graph-text, app-evidence-list').forEach((item) => item.remove());
+      copy
+        .querySelectorAll('.graph-text, .citation, app-evidence-list')
+        .forEach((item) => item.remove());
       // M12 is approved wording and says that it is not a recommendation.
-      expect(text(copy).replaceAll('This is a question, not a recommendation.', '')).not.toMatch(
+      // M19 is approved wording and says that the cause is not indicated to be suspected.
+      const own = text(copy)
+        .replaceAll('This is a question, not a recommendation.', '')
+        .replaceAll(M19('POI'), '');
+      expect(own).not.toMatch(
         /probab|likel|score|rank|%|recommend|urgent|necessary|\bbest\b|suspected|ruled out|repeat the investigation/i,
       );
     }
@@ -404,7 +417,7 @@ describe('results', () => {
   it('marks every part of a stale result and keeps the provisional statement (RS-5)', () => {
     const page = render('vignette-1', { stale: true });
     const parts = [...page.root.querySelectorAll('app-result-part')];
-    expect(parts).toHaveLength(20);
+    expect(parts).toHaveLength(21);
     for (const part of parts) expect(text(part)).toContain(STALE);
     expect(concise(page.root)).toContain(PROVISIONAL);
     expect(text(render('vignette-1').root)).not.toContain(STALE);
@@ -996,5 +1009,575 @@ describe('results', () => {
 
   it('shows both tied candidates of vignette 2 as unranked (Section 39.2)', () => {
     expect(render('vignette-2-amenorrhea').below(FEMALE, SUPPORTED)).toEqual([FHA, PCOS]);
+  });
+
+  const NOTE = 'Chosen when the case was prepared; a doctor must confirm it.';
+  const POI_TEXT =
+    'POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded.';
+  const NOTICE =
+    'This version evaluates only some possible causes. Female partner: it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis and tubal factor infertility. Male partner: it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. Known to the application, but not evaluated: thyroid dysfunction, drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI). A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.';
+  const FACTS = 'Female partner';
+
+  /** The visible text of a card up to the connected cause, the last of its six parts. */
+  const sixParts = (card: Element) => {
+    const visible = concise(card);
+    return visible.slice(0, visible.indexOf(POI_TEXT) + POI_TEXT.length);
+  };
+  const notice = (page: Rendered) => text(page.root.querySelector('app-coverage-notice')!);
+  const changed = (name: string, change: (response: AssessmentResponse) => void) => {
+    const response = structuredClone(RESPONSES[name]);
+    change(response);
+    return render(name, { response });
+  };
+
+  it('stores the responses to the unchanged prepared cases', () => {
+    for (const [name, { partnerOne, partnerTwo, couple }] of Object.entries(PREPARED_CASES)) {
+      const sent = [partnerOne, partnerTwo, couple].flatMap(({ inputs }) => inputs);
+      const returned = RESPONSES[name].inputs.map(({ input }) => input);
+      expect(returned.map(({ id }) => id).sort()).toEqual(sent.map(({ id }) => id).sort());
+      for (const input of sent) {
+        expect(returned.find(({ id }) => id === input.id)).toMatchObject(input);
+      }
+    }
+  });
+
+  it('shows the PCOS card of the prepared case (Explainability Section 3.9, RS-44)', () => {
+    expect(sixParts(render('prepared-1').candidate(PCOS))).toBe(
+      [
+        PCOS,
+        M18A,
+        M18B,
+        'Based on',
+        'Testosterone result: “raised” (Total testosterone) Recorded as Raised.',
+        `Result reported; ${FACTS}`,
+        '“Adult pathway; assess with source-recommended methods and assay-specific reference ranges.”',
+        'Menstrual pattern: “Periods every 35 to 60 days” Recorded as Oligomenorrhea.',
+        `${NOTE} The support based on this record depends on this classification.`,
+        `Information reported; ${FACTS}`,
+        '“One possible PCOS feature; it is not sufficient by itself.”',
+        'Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries” (Transvaginal ultrasound)',
+        `Reported present; ${FACTS}`,
+        '“PCOM is one criterion only; PCOM alone must not establish PCOS.”',
+        'What the source says',
+        '“Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion.”',
+        'Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome, 2023, PDF p. 4, printed p. 1658; diagnostic framework',
+        POI_TEXT,
+      ].join(' '),
+    );
+  });
+
+  it('shows the FHA card of the prepared case (Explainability Section 3.9, RS-44)', () => {
+    const card = render('prepared-2').candidate(FHA);
+    expect(sixParts(card)).toBe(
+      [
+        FHA,
+        M18A,
+        M18B,
+        'Based on',
+        `LH result: “low” Recorded as Low. Result reported; ${FACTS}`,
+        'Menstrual pattern: “No period for 8 months” Recorded as Amenorrhea.',
+        `${NOTE} The support based on this record depends on this classification.`,
+        `Information reported; ${FACTS}`,
+        '“Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone.”',
+        `Estradiol result: “low” Recorded as Low. Result reported; ${FACTS}`,
+        `FSH result: “low” Recorded as Low. Result reported; ${FACTS}`,
+        'The same Menstrual pattern record as above.',
+        '“Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA.”',
+        'What the source says',
+        '“Characteristic profile includes low/low-normal LH, normal FSH usually higher than LH, and estradiol below 50 pg/mL; the passage expressly states that no single estradiol value confirms FHA.”',
+        'Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline, 2017, PDF p. 10, printed p. 1422; recommendation 2.4 evidence',
+        '“In amenorrhea, serum FSH and estradiol can distinguish premature ovarian insufficiency (FSH above 25 IU/L) from hypothalamic amenorrhea (low or normal FSH and low estradiol).”',
+        'Fertility evaluation of infertile women: a committee opinion, 2026, PDF p. 4, printed p. 1030; hormonal testing',
+        POI_TEXT,
+      ].join(' '),
+    );
+    // The condition that was not met stays visible, below the six parts (FAR-021).
+    expect(concise(card)).toContain(
+      'FSH: the recorded information does not meet the condition for supporting FHA.',
+    );
+  });
+
+  it('shows every supported card in the approved order, with everything in the detail (RS-37)', () => {
+    const seen = new Set<string>();
+    for (const name of Object.keys(SCENARIOS)) {
+      const page = render(name);
+      const response = RESPONSES[name];
+      const edges = new Map(response.graphEdges.map((edge) => [edge.id, edge]));
+      const order = [...edges.keys()];
+      for (const candidate of response.candidates) {
+        for (const subject of new Set(candidate.support.map((item) => item.subject))) {
+          const label = subject === 'PARTNER_ONE' ? FEMALE : MALE_PARTNER;
+          const card = page
+            .candidates(candidate.node.name)
+            .find((item) => page.section(label).contains(item))!;
+          seen.add(candidate.node.name);
+          const visible = concise(card);
+          const detail = text(card);
+          expect(visible).not.toContain('Reasoning contribution');
+          expect(visible).not.toContain(OUTCOMES.SATISFIED);
+
+          const supporting = candidate.support
+            .filter((item) => item.subject === subject)
+            .flatMap(({ edgeId, logicalGroupId }) =>
+              edgeId
+                ? [edgeId]
+                : response.logicalGroups
+                    .find((group) => group.groupId === logicalGroupId && group.subject === subject)!
+                    .members.filter((member) => member.outcome === 'SATISFIED')
+                    .map((member) => member.memberId),
+            )
+            .sort((a, b) => order.indexOf(a) - order.indexOf(b));
+          const passages = candidate.sourceSummaries
+            .filter((item) => item.subject === subject)
+            .flatMap((item) => item.passages)
+            .map(({ edgeId, evidenceIndex }) => edges.get(edgeId)!.evidence[evidenceIndex]);
+          const causes = candidate.unevaluatedConnectedCauses
+            .filter((item) => item.subject === subject)
+            .flatMap((item) => item.causes);
+          const expected = [
+            candidate.node.name,
+            M18A,
+            M18B,
+            'Based on',
+            ...supporting.map((id) => `“${edges.get(id)!.shortDescription}”`),
+            'What the source says',
+            ...passages.flatMap((item) => [
+              `“${item.passageSummary}”`,
+              `${item.document}, ${item.year}, ${item.locator}`,
+            ]),
+            ...causes.map(() => POI_TEXT),
+          ];
+          let position = 0;
+          for (const part of expected) {
+            const found = visible.indexOf(part, position);
+            expect(found, `${name}, ${candidate.node.name}: ${part}`).toBeGreaterThanOrEqual(0);
+            position = found + part.length;
+          }
+          expect(card.querySelectorAll('.passages li')).toHaveLength(passages.length);
+          expect(card.querySelectorAll('.basis .graph-text')).toHaveLength(supporting.length);
+          expect(card.querySelectorAll('.connected-cause')).toHaveLength(causes.length);
+
+          for (const id of [...supporting, ...causes.flatMap((cause) => cause.edgeIds)]) {
+            const { description, evidence } = edges.get(id)!;
+            const entry = [...card.querySelectorAll('details app-relationship-detail')].find(
+              (item) => item.querySelector('.ids')?.textContent === id,
+            )!;
+            expect(text(entry)).toContain(description.replace(/\s+/g, ' '));
+            for (const item of evidence) {
+              expect(text(entry)).toContain(`${item.sourceId} ${item.document}`);
+              expect(text(entry)).toContain(item.locator!);
+              expect(text(entry)).toContain(item.passageSummary!);
+              if (item.url) {
+                expect(entry.querySelector(`a[href="${item.url}"]`)).not.toBeNull();
+              }
+            }
+          }
+          for (const id of supporting) {
+            expect(detail).toContain(`${id} ${OUTCOMES.SATISFIED} for ${label}`);
+          }
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(
+      [PCOS, FHA, 'Hyperprolactinemia', DOR, 'Endometriosis', TUBAL].sort(),
+    );
+  });
+
+  it('follows graph order for support, not the order of the support list', () => {
+    const page = changed('prepared-1', ({ candidates }) =>
+      candidates.find((item) => item.node.name === PCOS)!.support.reverse(),
+    );
+    expect(sixParts(page.candidate(PCOS))).toBe(sixParts(render('prepared-1').candidate(PCOS)));
+  });
+
+  it('shows the classification apart from the reported details, and no note of its own (RS-38)', () => {
+    const card = render('vignette-1-oligomenorrhea').candidate(PCOS);
+    const pattern = [...card.querySelectorAll('app-supporting-record')].find((item) =>
+      text(item).startsWith('Menstrual pattern'),
+    )!;
+    expect(text(pattern.querySelector('.entered')!)).toBe('“Periods every 35 to 60 days”');
+    expect(text(pattern.querySelector('.classification')!)).toBe('Recorded as Oligomenorrhea.');
+    expect(pattern.querySelector('.classification-note')).toBeNull();
+    expect(text(card)).not.toContain(CONDITIONAL_SUPPORT);
+    expect(text(card)).not.toContain('origin of the classification');
+
+    const loaded = render('vignette-1').candidate(PCOS);
+    expect(concise(loaded)).not.toContain('Menstrual pattern');
+    expect(text(loaded)).not.toContain('POI');
+  });
+
+  it('shows the returned origin and note of any classification, for its own record only', () => {
+    const page = changed('prepared-2', ({ inputs }) => {
+      const { input } = inputs.find((item) => item.input.concept === 'lab.lh_result')!;
+      input.classificationProvenance = {
+        origin: 'LABORATORY_REPORTED',
+        sourceDescription: 'letter',
+        methodOrContext: 'Read from a letter.',
+      };
+      inputs.find(
+        (item) => item.input.concept === 'history.menstrual_pattern',
+      )!.input.classificationProvenance = { origin: 'CLINICIAN_OBSERVED' };
+    });
+    const [lh, pattern] = [...page.candidate(FHA).querySelectorAll('app-supporting-record')].map(
+      text,
+    );
+    expect(lh).toContain(`Recorded as Low. Read from a letter. ${CONDITIONAL_SUPPORT}`);
+    expect(lh).toContain('origin of the classification: Laboratory report (letter)');
+    expect(pattern).toContain('origin of the classification: Observed by a clinician');
+    expect(pattern).not.toContain(CONDITIONAL_SUPPORT);
+  });
+
+  it('refers back to an identical record only, never to another one of the same input', () => {
+    const response = structuredClone(RESPONSES['prepared-2']);
+    const same = 'The same Menstrual pattern record as above.';
+    expect(text(render('prepared-2').candidate(FHA)).split(same)).toHaveLength(2);
+
+    // A second menstrual record, with the same words, behind the estradiol relationship.
+    const first = scenarioCase('prepared-2').records.find(
+      (item) => item.concept === 'history.menstrual_pattern',
+    )!;
+    const support = response.candidates
+      .find((item) => item.node.name === FHA)!
+      .support.find((item) => item.edgeId === 'E013')!;
+    const replaced = support.originalInputIds.filter((id) => id !== first.id);
+    support.originalInputIds = [...replaced, 'v2-0'];
+    const page = render('prepared-2', {
+      response,
+      edit: (item) => (item.id === 'v2-0' ? { ...first, id: 'v2-0' } : item),
+    });
+    const bases = [...page.candidate(FHA).querySelectorAll('.basis')].map(text);
+    expect(bases).toHaveLength(2);
+    for (const basis of bases) expect(basis).toContain('“No period for 8 months”');
+    expect(bases.join(' ')).not.toContain(same);
+
+    // With both records behind it, a reference would not say which one is meant.
+    support.originalInputIds = [...replaced, first.id, 'v2-0'];
+    const both = render('prepared-2', {
+      response,
+      edit: (item) => (item.id === 'v2-0' ? { ...first, id: 'v2-0' } : item),
+    });
+    const last = [...both.candidate(FHA).querySelectorAll('.basis')].map(text)[1];
+    expect(last.split('“No period for 8 months”')).toHaveLength(3);
+    expect(last).not.toContain(same);
+  });
+
+  it('shows a supporting record that is not classified as such (FCI-051)', () => {
+    const page = render('prepared-2', {
+      edit: (item) =>
+        item.concept === 'lab.fsh_result' ? { ...item, classification: null } : item,
+    });
+    expect(concise(page.candidate(FHA))).toContain('FSH result: “low” Not classified.');
+  });
+
+  it('names POI only with the complete text, and nowhere as a candidate or question (RS-38, FAR-093)', () => {
+    for (const name of ['prepared-1', 'prepared-2', 'vignette-1-oligomenorrhea', 'both-partners']) {
+      const page = render(name);
+      const lines = [...page.root.querySelectorAll('.connected-cause')];
+      expect(lines.length).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect(text(line)).toBe(POI_TEXT);
+        expect(line.closest('.basis, .passages, details, app-investigation-card')).toBeNull();
+      }
+      expect(page.candidates(POI)).toHaveLength(1);
+      expect(page.candidate(POI).closest('.context')).not.toBeNull();
+      expect(page.candidate(POI).querySelector('.connected-cause')).toBeNull();
+      expect(concise(page.part(FEMALE, 'Unresolved information'))).not.toContain('POI');
+      expect(concise(page.part(FEMALE, 'Investigations'))).not.toContain('POI');
+      expect(concise(page.section(MALE_PARTNER))).not.toContain('POI');
+    }
+  });
+
+  it('uses the complete name of a connected cause without an abbreviation (M19)', () => {
+    const page = changed('prepared-1', ({ candidates }) => {
+      const card = candidates.find((item) => item.node.name === PCOS)!;
+      const [{ causes }] = card.unevaluatedConnectedCauses;
+      causes.push({ node: { id: 'X', name: 'Renal failure' }, edgeIds: [] });
+    });
+    const lines = [...page.candidate(PCOS).querySelectorAll('.connected-cause')].map(text);
+    expect(lines).toEqual([POI_TEXT, M19('Renal failure')]);
+  });
+
+  it('never shows a passage or connected cause of the other partner (FAR-092)', () => {
+    const page = changed('both-partners', ({ candidates }) => {
+      for (const candidate of candidates) {
+        for (const item of [
+          ...candidate.sourceSummaries,
+          ...candidate.unevaluatedConnectedCauses,
+        ]) {
+          item.subject = item.subject === 'PARTNER_ONE' ? 'PARTNER_TWO' : 'PARTNER_ONE';
+        }
+      }
+    });
+    for (const name of [PCOS, FHA]) {
+      expect(page.candidate(name).querySelector('.passages, .connected-cause')).toBeNull();
+    }
+    const other = render('both-partners').candidates('Hyperprolactinemia')[0];
+    expect(other.querySelector('.basis, .passages, .connected-cause')).toBeNull();
+    expect(concise(other)).not.toContain(M18B);
+  });
+
+  it('leaves out a citation part that was not returned, and falls back to the full description', () => {
+    const page = changed('vignette-3', ({ graphEdges }) => {
+      const edge = graphEdges.find((item) => item.id === 'E026')!;
+      edge.shortDescription = null;
+      Object.assign(edge.evidence[0], { year: null, locator: null });
+    });
+    const card = page.candidate('Hyperprolactinemia');
+    expect(text(card.querySelector('.citation')!)).toBe(
+      'Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline',
+    );
+    expect(text(card.querySelector('.basis')!)).toContain('Reasoning contribution');
+  });
+
+  it('shows the complete notice once above all candidates, for every response (RS-39)', () => {
+    for (const name of Object.keys(SCENARIOS)) {
+      const page = render(name);
+      expect(notice(page)).toBe(NOTICE);
+      const visible = concise(page.root);
+      expect(visible.split('This version evaluates only some possible causes.')).toHaveLength(2);
+      const [first] = page.root.querySelectorAll('app-result-part');
+      expect(text(first.querySelector('h3')!)).toBe('Evaluated causes');
+      const supported = RESPONSES[name].candidates.some(({ support }) => support.length > 0);
+      const statement = SCENARIOS[name].length ? M4 : NOTHING_RECORDED('couple');
+      expect(text(first)).toBe(
+        ['Evaluated causes', ...(supported ? [] : [statement]), NOTICE].join(' '),
+      );
+      expect(text(first)).not.toMatch(/unexplained/i);
+    }
+  });
+
+  it('builds the notice from the returned lists and their order (RS-39, FAR-094)', () => {
+    const female = (causes: string[]) => ({
+      subject: 'PARTNER_ONE' as const,
+      causes: causes.map((name) => ({ id: name, name })),
+    });
+    const male = (causes: string[]) => ({ ...female(causes), subject: 'PARTNER_TWO' as const });
+    const show = (causeCoverage: AssessmentResponse['causeCoverage']) =>
+      notice(changed('vignette-1', (response) => (response.causeCoverage = causeCoverage)));
+    const first = 'This version evaluates only some possible causes.';
+    const last =
+      'A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.';
+    const maleFactor = { id: 'MALE_FACTOR_INFERTILITY', name: 'Renamed' };
+
+    expect(
+      show({
+        supportable: [male(['Beta cause', 'Alpha cause (AC)']), female(['Gamma cause'])],
+        notEvaluated: [maleFactor, { id: 'D', name: 'Delta cause' }],
+      }),
+    ).toBe(
+      `${first} Male partner: it can find support for beta cause and alpha cause (AC). Female partner: it can find support only for gamma cause. Male-factor infertility is not evaluated, even when a semen analysis is recorded. Known to the application, but not evaluated: delta cause. ${last}`,
+    );
+    // Evaluated male-factor infertility is a cause like any other.
+    expect(
+      show({
+        supportable: [female([]), { ...male([]), causes: [{ ...maleFactor, name: MALE }] }],
+        notEvaluated: [],
+      }),
+    ).toBe(`${first} Male partner: it can find support only for male-factor infertility. ${last}`);
+    // The identifier decides, not the displayed name.
+    expect(show({ supportable: [], notEvaluated: [{ id: 'X', name: MALE }] })).toBe(
+      `${first} Known to the application, but not evaluated: male-factor infertility. ${last}`,
+    );
+    expect(show({ supportable: [], notEvaluated: [maleFactor] })).toBe(
+      `${first} Male-factor infertility is not evaluated, even when a semen analysis is recorded. ${last}`,
+    );
+    expect(show({ supportable: [], notEvaluated: [] })).toBe(`${first} ${last}`);
+  });
+
+  it('leaves the displayed name of a cause unchanged', () => {
+    expect(render('vignette-7').candidates('Endometriosis')).toHaveLength(1);
+  });
+
+  it('keeps every unmet condition and open question of a supported candidate visible (FAR-021)', () => {
+    let unmet = 0;
+    let open = 0;
+    for (const name of Object.keys(SCENARIOS)) {
+      const page = render(name);
+      const { candidates, relationships, coverage, graphEdges } = RESPONSES[name];
+      for (const { node, support, reasoning } of candidates) {
+        if (!support.length) continue;
+        for (const { subject } of support) {
+          const label = subject === 'PARTNER_ONE' ? FEMALE : MALE_PARTNER;
+          const visible = concise(
+            page.candidates(node.name).find((item) => page.section(label).contains(item))!,
+          );
+          const ids = reasoning.filter((item) => item.subject === subject);
+          for (const { traceId, edgeId, outcome } of relationships.reached) {
+            if (!ids.some((item) => item.traceIds.includes(traceId))) continue;
+            if (['SATISFIED', 'UNSUPPORTED'].includes(outcome)) continue;
+            const { source } = graphEdges.find((edge) => edge.id === edgeId)!;
+            const finding = /\(([^()]+)\)$/.exec(source.name)?.[1] ?? source.name;
+            expect(visible).toContain(`${finding}: `);
+            expect(outcome).toBe('NOT_SATISFIED');
+            expect(visible).toContain('does not meet the condition for supporting');
+            unmet++;
+          }
+          if (
+            coverage.unresolvedTargets.some(
+              (item) => item.node.id === node.id && item.subject === subject,
+            )
+          ) {
+            expect(visible).toContain(`Still an open question for ${label}.`);
+            open++;
+          }
+        }
+      }
+    }
+    expect(unmet).toBeGreaterThan(0);
+    expect(open).toBeGreaterThan(0);
+  });
+
+  it('separates the parts of a supporting record as they are read on the screen', () => {
+    const lines = (page: Rendered, name: string) =>
+      [...page.candidate(name).querySelectorAll('app-supporting-record > p:first-child')].map(
+        (item) => item.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    expect(lines(render('vignette-1'), PCOS)).toEqual([
+      'Testosterone result: “raised” (Total testosterone)',
+      'Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries” (Transvaginal ultrasound)',
+    ]);
+    expect(lines(render('prolactin-with-range'), 'Hyperprolactinemia')).toEqual([
+      'Prolactin result: “5.20” ng/mL',
+    ]);
+    expect(lines(render('both-partners'), PCOS)).toEqual(['Menstrual pattern']);
+  });
+
+  it('shows no technical term on a supported card or in the notice, outside "Reference details"', () => {
+    const technical =
+      /\b(graphs?|nodes?|edges?|relationships?|mapp(ed|ing)|E\d{3}|LG\d+|SRC-\d+)\b|→|Not established/i;
+    for (const name of Object.keys(SCENARIOS)) {
+      const page = render(name);
+      expect(text(page.root.querySelector('app-result-part')!)).not.toMatch(technical);
+      for (const card of page.root.querySelectorAll('.candidate')) {
+        if (!card.querySelector('.basis')) continue;
+        expect(concise(card)).not.toMatch(technical);
+        const details = [...card.querySelectorAll(':scope > details')];
+        expect(details.map((item) => text(item.querySelector('summary')!))).toEqual([
+          'Reference details',
+        ]);
+        expect((details[0] as HTMLDetailsElement).open).toBe(false);
+        expect(text(details[0])).toMatch(/\bE\d{3}\b[^]*Reasoning contribution[^]*SRC-\d+/);
+      }
+    }
+  });
+
+  it('says in words which condition was not met, not settled or not assessable (FAR-021)', () => {
+    expect(concise(render('pain-absent').candidate('Endometriosis'))).toContain(
+      'Dysmenorrhea: the recorded information does not meet the condition for supporting endometriosis.',
+    );
+    expect(concise(render('pain-conflicting').candidate('Endometriosis'))).toContain(
+      'Dysmenorrhea: It could not be determined whether the recorded information supports endometriosis.',
+    );
+    expect(concise(render('states-without-finding').candidate(TUBAL))).toContain(
+      'History of ectopic pregnancy: The application cannot currently assess whether this information supports tubal factor infertility.',
+    );
+    for (const name of Object.keys(SCENARIOS)) {
+      for (const card of render(name).root.querySelectorAll('app-candidate-card')) {
+        expect(concise(card)).not.toMatch(/→|Condition (not )?met/);
+      }
+    }
+  });
+
+  describe('without a supported cause (FAR-012)', () => {
+    const none = (subject: string) =>
+      `No patient information has been recorded for the ${subject}.`;
+    const unsupported = (subject: string) =>
+      `The recorded information does not support any cause this application can currently evaluate for the ${subject}. This does not exclude any cause.`;
+    const FEMALE_NAME = 'Female partner';
+    const MALE_NAME = 'Male partner';
+
+    // The statement of the whole assessment, the female partner, the male partner and the couple.
+    it.each([
+      [
+        'an empty case',
+        'empty',
+        [none('couple'), none(FEMALE_NAME), none(MALE_NAME), none('couple')],
+      ],
+      [
+        'a case in which neither partner has a record',
+        'only-couple',
+        [M4, none(FEMALE_NAME), none(MALE_NAME), unsupported('couple')],
+      ],
+      [
+        'a record of the female partner only',
+        'pain-absent',
+        [M4, unsupported(FEMALE_NAME), none(MALE_NAME), unsupported('couple')],
+      ],
+      [
+        'a record of the male partner only',
+        'only-male',
+        [M4, none(FEMALE_NAME), unsupported(MALE_NAME), unsupported('couple')],
+      ],
+      [
+        'records of everyone',
+        'vignette-6',
+        [M4, unsupported(FEMALE_NAME), unsupported(MALE_NAME), unsupported('couple')],
+      ],
+      [
+        // Unknown and Not assessed are answers, so something is recorded.
+        'records that establish nothing',
+        'states-without-finding',
+        [M4, unsupported(FEMALE_NAME), none(MALE_NAME), unsupported('couple')],
+      ],
+    ])('says for %s what was recorded and what was not supported', (_, name, expected) => {
+      const page = render(name);
+      const statements = [
+        page.root.querySelector('app-result-part')!,
+        ...SECTIONS.slice(0, 3).map((label) => page.part(label, 'Provisional candidates')),
+      ].map((part) =>
+        [...part.querySelectorAll('p')]
+          .map(text)
+          .filter((line) => /^(The recorded information does|No patient information)/.test(line)),
+      );
+      expect(statements).toEqual(expected.map((statement) => [statement]));
+    });
+
+    it('never says that nothing is recorded where a record is shown, or the reverse', () => {
+      for (const [name, records] of Object.entries(SCENARIOS)) {
+        const page = render(name);
+        const all = text(page.root);
+        expect(all.includes(none('couple'))).toBe(records.length === 0);
+        for (const [subject, label] of [
+          ['female', FEMALE_NAME],
+          ['male', MALE_NAME],
+        ]) {
+          expect(all.includes(none(label))).toBe(!records.some((item) => item.subject === subject));
+        }
+      }
+    });
+  });
+
+  it('keeps a cause that this version cannot evaluate apart from one without support', () => {
+    const card = concise(render('vignette-6').candidate('Premature ovarian insufficiency (POI)'));
+    expect(card).toContain(M6);
+    expect(card).not.toMatch(/does not support|does not meet|could not be determined/);
+  });
+
+  it('shortens only established abbreviations', () => {
+    const response = structuredClone(RESPONSES['vignette-2-amenorrhea']);
+    const line = () => concise(render('vignette-2-amenorrhea', { response }).candidate(FHA_NAME));
+    const FHA_NAME = 'Functional hypothalamic amenorrhea (FHA)';
+    const end = 'the recorded information does not meet the condition for supporting FHA.';
+    expect(line()).toContain(`FSH: ${end}`);
+    const edge = response.graphEdges.find(
+      ({ source, target }) => source.name.endsWith('(FSH)') && target.name === FHA_NAME,
+    )!;
+    const name = 'Polycystic ovarian morphology (PCOM)';
+    Object.assign(edge, { source: { ...edge.source, name } });
+    expect(line()).toContain(`${name}: ${end}`);
+  });
+
+  it('hides only an origin that is not established, never one that is known or described', () => {
+    const card = (change: Partial<CaseRecord>) =>
+      concise(
+        render('vignette-3', {
+          edit: (item) => (item.concept === 'lab.prolactin_result' ? { ...item, ...change } : item),
+        }).candidate('Hyperprolactinemia'),
+      );
+    expect(card({})).not.toMatch(/origin/i);
+    expect(card({ origin: 'LABORATORY_REPORTED' })).toContain('origin: Laboratory report');
+    expect(card({ sourceDescription: 'letter of 3 May' })).toContain('origin: letter of 3 May');
+    expect(card({ state: 'NOT_ASSESSED' })).toContain('Not assessed; Female partner');
+    expect(card({ state: 'UNKNOWN' })).toContain('Unknown; Female partner');
   });
 });

@@ -27,6 +27,7 @@ h2,
 h3,
 h4,
 h5,
+h6,
 p {
   margin: 0 0 0.5rem;
 }
@@ -42,6 +43,10 @@ h4 {
 }
 h5 {
   font-size: 1rem;
+}
+h6 {
+  font-size: 0.95rem;
+  margin-top: 0.75rem;
 }
 ul {
   margin: 0 0 0.5rem;
@@ -228,6 +233,22 @@ dt {
 }
 .graph-text {
   font-style: italic;
+}
+.basis li p,
+.passages p {
+  margin-bottom: 0.15rem;
+}
+.classification-note {
+  font-style: italic;
+}
+.basis li + li {
+  margin-top: 0.5rem;
+}
+.connected-cause {
+  margin: 0.85rem 0;
+  padding: 0.6rem 0;
+  border: solid var(--line);
+  border-width: 1px 0;
 }
 .outcome {
   font-weight: 600;

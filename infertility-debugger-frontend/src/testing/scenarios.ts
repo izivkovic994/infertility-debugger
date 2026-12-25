@@ -1,6 +1,7 @@
 import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../app/model/case';
 import { emptyContent } from '../app/model/case';
 import { vignetteRecords } from '../app/model/vignettes';
+import { preparedRecords } from './prepared-cases';
 
 /** Cases whose backend responses are stored in `responses/`. Refresh them with `npm run fixtures`. */
 export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
@@ -159,6 +160,15 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
     record('f', 'couple.trying_duration', 'couple', { state: 'POSITIVE', entry: '1 year' }),
   ],
   empty: [],
+  'only-couple': [
+    record('a', 'couple.trying_duration', 'couple', { state: 'POSITIVE', entry: '1 year' }),
+  ],
+  'only-male': [
+    record('a', 'investigation.semen_analysis', 'male', { state: 'POSITIVE', entry: 'normal' }),
+  ],
+  // The prepared cases, with the note about the menstrual classification.
+  'prepared-1': preparedRecords('prepared-1'),
+  'prepared-2': preparedRecords('prepared-2'),
 };
 
 export function record(

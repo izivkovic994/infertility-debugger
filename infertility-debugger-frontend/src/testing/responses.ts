@@ -1,8 +1,12 @@
 import type { AssessmentResponse } from '../app/api/contract';
 import bothPartners from './responses/both-partners.json';
 import empty from './responses/empty.json';
+import onlyCouple from './responses/only-couple.json';
+import onlyMale from './responses/only-male.json';
 import painAbsent from './responses/pain-absent.json';
 import painConflicting from './responses/pain-conflicting.json';
+import prepared1 from './responses/prepared-1.json';
+import prepared2 from './responses/prepared-2.json';
 import prolactinWithRange from './responses/prolactin-with-range.json';
 import statesWithoutFinding from './responses/states-without-finding.json';
 import vignette1 from './responses/vignette-1.json';
@@ -38,8 +42,12 @@ import vignette7UltrasoundUnknown from './responses/vignette-7-ultrasound-unknow
 export const RESPONSES = {
   'both-partners': bothPartners,
   empty: empty,
+  'only-couple': onlyCouple,
+  'only-male': onlyMale,
   'pain-absent': painAbsent,
   'pain-conflicting': painConflicting,
+  'prepared-1': prepared1,
+  'prepared-2': prepared2,
   'prolactin-with-range': prolactinWithRange,
   'states-without-finding': statesWithoutFinding,
   'vignette-1': vignette1,

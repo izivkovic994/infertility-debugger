@@ -4,10 +4,7 @@
   @if (result.supported.length) {
     <p class="hint">{{ text.M7 }}</p>
   } @else {
-    <p>
-      No possible cause has graph support for the {{ name() }} in this assessment. This does not
-      exclude any cause.
-    </p>
+    <p>{{ view().withoutSupportOf(subject()) }}</p>
   }
   @for (candidate of result.supported; track candidate.node.id) {
     <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />

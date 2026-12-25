@@ -1,7 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import type { SubjectKey } from '../model/case';
-import { subjectLabel } from '../model/case';
 import type { InvestigationLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
 import { CandidateCard } from './candidate-card';
@@ -38,7 +37,6 @@ export class SubjectResults {
   protected readonly outcomes = OUTCOMES;
   protected readonly text = { GO_TO_QUESTIONS, M1, M7, NOT_EVALUABLE };
   protected readonly items = computed(() => this.view().of(this.subject()));
-  protected readonly name = computed(() => subjectLabel(this.subject()).toLowerCase());
   /** Each status that was returned, in the order of Section 34. */
   protected readonly statusGroups = computed(() =>
     STATUSES.map(([status, label]) => ({

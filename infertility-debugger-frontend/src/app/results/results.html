@@ -6,9 +6,12 @@
       <span class="stale">{{ text.STALE }}</span>
     }
   </p>
-  @if (!result.hasSupport) {
-    <p>{{ text.M4 }}</p>
-  }
+  <app-result-part heading="Evaluated causes" [stale]="stale">
+    @if (!result.hasSupport) {
+      <p>{{ result.withoutSupport }}</p>
+    }
+    <app-coverage-notice [view]="result" />
+  </app-result-part>
   <p class="hint">{{ text.M8 }}</p>
 
   @for (subject of subjects; track subject.key) {

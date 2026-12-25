@@ -1,12 +1,17 @@
 import type { InvestigationRecordConflict, InvestigationStatus, Outcome } from '../api/contract';
 
-/** Approved messages M1-M17, without the withdrawn M3 (frontend specification, Section 38.2). */
+/** Approved messages M1-M20, without the withdrawn M3 (frontend specification, Section 38.2). */
 export const M1 =
   'No investigation was suggested. This does not mean that no investigation is needed.';
 export const M2 =
   'This question remains unresolved. This version has no approved investigation link for it.';
 export const M4 =
-  'No possible cause has graph support in this assessment. This does not exclude any cause.';
+  'The recorded information does not support any of the causes this version evaluates. This does not exclude any cause.';
+/** M4 for one person or the couple, and the statement when nothing is recorded (FAR-012). */
+export const NO_SUPPORT = (subject: string) =>
+  `The recorded information does not support any cause this application can currently evaluate for the ${subject}. This does not exclude any cause.`;
+export const NOTHING_RECORDED = (subject: string) =>
+  `No patient information has been recorded for the ${subject}.`;
 export const M5 =
   'Listed because information relevant to it was recorded. It is unresolved, and it is neither supported nor established.';
 export const M6 =
@@ -34,6 +39,40 @@ export const M16_RESULT =
 export const M17 = 'Recorded as not applicable.';
 /** The addition to M17 when a related result is recorded. */
 export const M17_RELATED = (result: string) => `A related result is also recorded: ${result}.`;
+
+export const M18A = 'Provisional. Not a diagnosis.';
+export const M18B =
+  'At least one recorded finding matches the evidence this application uses for this cause. This does not mean that diagnostic criteria are met or that other causes have been excluded.';
+/**
+ * The established abbreviations that may stand alone. Every other name is shown in full, so that a
+ * new name in the graph is never shortened without a decision.
+ */
+export const FAMILIAR_ABBREVIATIONS: readonly string[] = [
+  'AMH',
+  'FHA',
+  'FSH',
+  'LH',
+  'PCOS',
+  'POI',
+  'TSH',
+];
+/** Never shortened: a connection in the graph says nothing about clinical suspicion (FAR-093). */
+export const M19 = (cause: string) =>
+  `${cause} is connected to findings in this case but cannot be evaluated by this version. This does not indicate that ${cause} is present or suspected, and it has not been excluded.`;
+/** The fixed parts of the coverage notice. The causes come from the response (FAR-094). */
+export const M20 = {
+  first: 'This version evaluates only some possible causes.',
+  support: (causes: string) => `it can find support for ${causes}.`,
+  supportOnly: (cause: string) => `it can find support only for ${cause}.`,
+  maleFactor: 'Male-factor infertility is not evaluated, even when a semen analysis is recorded.',
+  notEvaluated: 'Known to the application, but not evaluated:',
+  last: 'A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.',
+} as const;
+
+/** Approved with TASK-049. */
+export const CONDITIONAL_SUPPORT =
+  'The support based on this record depends on this classification.';
+export const SAME_RECORD = (input: string) => `The same ${input} record as above.`;
 
 /** Approved with TASK-047. */
 export const NO_INVESTIGATION_RECORD =
@@ -64,6 +103,20 @@ export const NOT_EVALUABLE = 'Not evaluable';
 export const PROVISIONAL =
   'These results are provisional. They support your clinical decision and do not confirm a diagnosis.';
 export const STALE = 'Does not reflect the current case';
+
+/** A condition of a possible cause that was not met or not settled (FAR-021, FAR-022). */
+export const UNMET: Readonly<
+  Record<Exclude<Outcome, 'SATISFIED' | 'UNSUPPORTED'>, (finding: string, cause: string) => string>
+> = {
+  NOT_SATISFIED: (finding, cause) =>
+    `${finding}: the recorded information does not meet the condition for supporting ${cause}.`,
+  INDETERMINATE: (finding, cause) =>
+    `${finding}: It could not be determined whether the recorded information supports ${cause}.`,
+  NOT_EVALUABLE: (finding, cause) =>
+    `${finding}: The application cannot currently assess whether this information supports ${cause}.`,
+};
+export const NOT_ASSESSED_HERE =
+  'Some related information cannot be evaluated by this version. See the detail.';
 
 /** Approved labels of Section 33. */
 export const OUTCOMES: Readonly<Record<Outcome, string>> = {

@@ -25,36 +25,53 @@
       this section. It is shown here because records in this section are connected to it.
     </p>
   } @else {
-    <p class="hint">Provisional. Not a diagnosis.</p>
+    <p class="hint">{{ m18a }}</p>
   }
 
-  @for (basis of bases(); track $index) {
-    <div class="basis">
-      <p>Based on:</p>
-      <app-record-list [view]="result" [records]="basis.records" />
-      @for (edge of basis.edges; track edge.id) {
-        <p>
-          {{ result.relationshipName(edge.id) }}:
-          <span class="outcome">{{ outcomes.SATISFIED }}</span>
-        </p>
-        <p class="graph-text">{{ edge.description }}</p>
-      }
-    </div>
-  } @empty {
-    @if (connected().length) {
-      <p>Connected records:</p>
-      <app-record-list [view]="result" [records]="connected()" />
+  @if (bases().length) {
+    <p>{{ m18b }}</p>
+    <h6>Based on</h6>
+    @for (basis of bases(); track $index) {
+      <div class="basis">
+        <ul>
+          @for (entry of basis.records; track entry.record.id) {
+            <li>
+              @if (entry.repeated) {
+                {{ sameRecord(entry.record) }}
+              } @else {
+                <app-supporting-record [view]="result" [record]="entry.record" />
+              }
+            </li>
+          }
+        </ul>
+        <app-record-conflicts [view]="result" [records]="records(basis.records)" [named]="true" />
+        @for (edge of basis.edges; track edge.id) {
+          <p class="graph-text">“{{ edge.shortDescription ?? edge.description }}”</p>
+        }
+      </div>
     }
+  } @else if (connected().length) {
+    <p>Connected records:</p>
+    <app-record-list [view]="result" [records]="connected()" />
+  }
+  @if (passages().length) {
+    <h6>What the source says</h6>
+    <ul class="passages">
+      @for (passage of passages(); track $index) {
+        <li>
+          <p class="graph-text">“{{ passage.passageSummary }}”</p>
+          <p class="hint citation">{{ citation(passage) }}</p>
+        </li>
+      }
+    </ul>
+  }
+  @for (cause of connectedCauses(); track cause.node.id) {
+    <p class="connected-cause">{{ cause.text }}</p>
   }
 
   @if (!policyListed()) {
-    @for (relationship of otherOutcomes(); track relationship.traceId) {
-      <p>
-        {{ result.relationshipName(relationship.edgeId) }} ({{
-          result.subject(relationship.subject)
-        }}):
-        <span class="outcome">{{ outcomes[relationship.outcome] }}</span>
-      </p>
+    @for (condition of unmet(); track $index) {
+      <p>{{ condition }}</p>
     }
   }
   @for (target of open(); track target.subject) {
@@ -67,14 +84,11 @@
     </p>
   }
   @if (unsupported() && !contextual()) {
-    <p class="hint">
-      Some connected relationships are outside what this version of the application can evaluate.
-      They are in the detail.
-    </p>
+    <p class="hint">{{ notAssessed }}</p>
   }
 
   <details>
-    <summary>Detailed reasoning and evidence</summary>
+    <summary>Reference details</summary>
     @for (relationship of relationships(); track relationship.traceId) {
       <app-relationship-detail [view]="result" [relationship]="relationship" />
     }
@@ -105,6 +119,12 @@
           <app-evidence-list [evidence]="group.evidence" />
         </details>
       </div>
+    }
+    @for (cause of connectedCauses(); track cause.node.id) {
+      <h6>Connection to {{ cause.node.name }}, which this version cannot evaluate</h6>
+      @for (relationship of cause.relationships; track relationship.traceId) {
+        <app-relationship-detail [view]="result" [relationship]="relationship" />
+      }
     }
     <p class="hint">Limitations of this entry:</p>
     <app-limitation-list [limitations]="item.limitations" [showIds]="true" />

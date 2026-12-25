@@ -1,19 +1,29 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { Candidate } from '../api/contract';
-import type { SubjectKey } from '../model/case';
+import type { Candidate, Evidence } from '../api/contract';
+import type { CaseRecord, SubjectKey } from '../model/case';
+import { inputDefinition } from '../model/input-catalog';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
+import { RecordConflicts } from './record-conflicts';
 import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
-import type { ResultView } from './result-view';
+import type { BasisRecord, ResultView } from './result-view';
 import { isUnresolvedCoupleCandidate } from './result-view';
-import { M10, M5, M6, OUTCOMES } from './wording';
+import { SupportingRecord } from './supporting-record';
+import { M10, M18A, M18B, M5, M6, NOT_ASSESSED_HERE, OUTCOMES, SAME_RECORD } from './wording';
 
 /** A concise explanation first, with the full reasoning available from it (FAR-004, FAR-020). */
 @Component({
   selector: 'app-candidate-card',
-  imports: [EvidenceList, LimitationList, RecordList, RelationshipDetail],
+  imports: [
+    EvidenceList,
+    LimitationList,
+    RecordConflicts,
+    RecordList,
+    RelationshipDetail,
+    SupportingRecord,
+  ],
   templateUrl: './candidate-card.html',
 })
 export class CandidateCard {
@@ -23,13 +33,22 @@ export class CandidateCard {
   /** The returned group rests on the other person's records, not on this person's. */
   readonly elsewhere = input(false);
 
+  protected readonly m18a = M18A;
+  protected readonly m18b = M18B;
   protected readonly m5 = M5;
   protected readonly m6 = M6;
   protected readonly m10 = M10;
+  protected readonly notAssessed = NOT_ASSESSED_HERE;
   protected readonly outcomes = OUTCOMES;
   protected readonly policyListed = computed(() => isUnresolvedCoupleCandidate(this.candidate()));
   protected readonly contextual = computed(() => this.candidate().category === 'CONTEXTUAL');
   protected readonly bases = computed(() => this.view().bases(this.candidate(), this.subject()));
+  protected readonly passages = computed(() =>
+    this.view().passages(this.candidate(), this.subject()),
+  );
+  protected readonly connectedCauses = computed(() =>
+    this.view().connectedCauses(this.candidate(), this.subject()),
+  );
   protected readonly connected = computed(() =>
     this.view().connected(this.candidate(), this.subject()),
   );
@@ -40,10 +59,23 @@ export class CandidateCard {
   protected readonly open = computed(() =>
     this.view().openQuestion(this.candidate(), this.subject()),
   );
-  protected readonly otherOutcomes = computed(() =>
-    this.relationships().filter((item) => !['SATISFIED', 'UNSUPPORTED'].includes(item.outcome)),
+  protected readonly unmet = computed(() =>
+    this.view().unmetConditions(this.candidate(), this.subject()),
   );
   protected readonly unsupported = computed(() =>
     this.relationships().some((item) => item.outcome === 'UNSUPPORTED'),
   );
+
+  protected sameRecord({ concept }: CaseRecord): string {
+    return SAME_RECORD(inputDefinition(concept).name);
+  }
+
+  /** Only the returned parts. The identifier and the address stay in the detail (FAR-077). */
+  protected citation({ document, year, locator }: Evidence): string {
+    return [document, year, locator].filter(Boolean).join(', ');
+  }
+
+  protected records(items: readonly BasisRecord[]): CaseRecord[] {
+    return items.map(({ record }) => record);
+  }
 }

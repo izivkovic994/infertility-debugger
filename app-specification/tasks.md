@@ -34,9 +34,10 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-048 are **Complete**; TASK-049 to TASK-051 are **Not started**. Each task needs its own authorization. |
-| 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Planned after TASK-051.** That proposal must first be incorporated into the frontend specification. |
-| 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The decision on separate inputs for weight, BMI and weight history is best made first. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-048 are **Complete**; TASK-049 is implemented and awaits Project Owner review; TASK-050 and TASK-051 are **Not started**. Each task needs its own authorization. |
+| 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Brought forward before TASK-050 on 2026-12-25; see row 20.** That proposal must first be incorporated into the frontend specification. |
+| 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The single body-weight field stays for now; the decision on separate inputs is reviewed before this phase. |
+| 20 | UX requirements UX-001 to UX-009 (no tasks yet) | Approved direction and revised sequence of 2026-12-25: see [UX decisions](#ux-decisions-of-2026-12-25). Next after TASK-049 is one consolidated UX specification amendment. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1147,7 +1148,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-048 are Complete; TASK-049 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-048 are Complete; TASK-049 is implemented and awaits Project Owner review; TASK-050 and TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1752,7 +1753,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 ### TASK-049 — Presenting candidate cards and the coverage notice
 
-- **Readiness:** Not started.
+- **Readiness:** **Implemented, awaiting Project Owner review.** Authorized on 2026-12-25 for the branch `feature/investigation-status`. See the completion record below.
 - **Objective:** Show each supported cause with its basis and its limits.
 - **Description:** Card content and order, short descriptions, source passages, the recorded classification apart from the reported details, the complete connected-cause text (M19), and the coverage notice (M20) above all candidates.
 - **Dependencies:** TASK-047.
@@ -1768,6 +1769,147 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 - **Completion evidence:** Screenshots of the PCOS, FHA and empty results.
 - **Out of scope:** Other visual changes; a list of causes kept in the frontend.
 - **Complexity:** Medium.
+
+#### TASK-049 completion record
+
+**Files** (`infertility-debugger-frontend`)
+
+- `src/app/results/supporting-record.ts` (new): one record behind the support, with its classification and note apart from the entry.
+- `src/app/results/coverage-notice.ts` (new): the notice of evaluated causes (M20).
+- `src/app/results/candidate-card.ts` and `.html`: the six parts of the card in the approved order.
+- `src/app/results/result-view.ts`: support in graph order, source passages, connected causes and the lists of the notice, all from the response.
+- `src/app/results/results.ts` and `.html`: the part "Evaluated causes".
+- `src/app/results/wording.ts`: M18a, M18b, M19, M20 and the two texts below.
+- `src/styles.css`: spacing of the records, and lines that set M19 apart.
+- `src/testing/prepared-cases.ts` (new), `scenarios.ts`, `responses.ts`, two new responses, and `tools/capture-responses.ts`: send the two prepared cases unchanged.
+- `src/app/results/results.spec.ts`: 30 new tests.
+
+**Acceptance criteria**
+
+| Criterion | Evidence |
+|---|---|
+| 1 PCOS and FHA cards match Section 3.9 | The complete visible text of both cards, tested on real responses to the unchanged prepared cases; browser |
+| 2 Classification apart from the reported details, with the note | Tests with and without a note, and for a note of another record; browser |
+| 3 Complete POI text, apart from candidates and suggestions | Exact text on every card concerned; POI only in the contextual list, and in no question or investigation |
+| 4 Notice for every result | Exact text for all 36 responses, including the empty case; changed, reordered and empty lists |
+| 5 Complete descriptions and all evidence in the detail | Test of every supported card in all 36 responses |
+
+**Verification**
+
+- Frontend: 133 tests, 0 failures. The production build succeeds. The 34 earlier responses are unchanged.
+- Browser: Chrome with the running backend, all seven vignettes, both classified cases and an empty case, without a page error. The form cannot record a note, so the check added it to the request.
+- The browser check found a missing space between the name of a record and its entry, and an unmet condition that seemed to belong to the POI text. Both are corrected; the space has its own test.
+- For the corrections below, 16 more deliberate mistakes were made and are all detected.
+- Every situation of the table below was entered through the form with the real backend, also after the only record was removed again. All API answers were 200, without page errors.
+- 30 deliberate mistakes were made in a separate copy, and the tests detect all of them. One of the first 30 changed no behavior and was replaced by a real one.
+
+**Changed test expectations**
+
+1. The list of headings (RS-1) and the number of parts (RS-5, from 20 to 21) include "Evaluated causes".
+2. The check for likelihood and recommendation words (RS-3) leaves out the quoted source title and location, as it already did for quoted graph text, and the exact text of M19. One title begins with "Recommendations", and M19 says "suspected".
+
+**Project Owner decisions (2026-12-25), for the frontend specification in TASK-051**
+
+1. The note of a classification is shown whenever the backend returns one (`classificationProvenance.methodOrContext`). The form gets no field for it.
+2. After a note: "The support based on this record depends on this classification."
+3. Supporting relationships follow graph order. The order of candidates does not change.
+4. The card cites a source by title, year and location. Identifier and link are in the detail. A missing part is left out.
+5. A supporting record shows entry, context and classification first, and state, partner and origin in a smaller line. The same record further down the card is shown as "The same {input} record as above."
+6. The names of satisfied relationships and "Condition met" are in "Reference details". Unmet conditions and open questions stay visible below the six parts.
+7. The part "Evaluated causes" stands at the top of Results, below the provisional statement. Without any support it begins with M4, followed by the complete notice.
+8. In the notice, a cause name begins with a small letter; a name for which that is wrong needs a review before it enters the graph. "Only" is used for a partner with exactly one cause. Male-factor infertility is recognized by its identifier, has its own sentence and is not in the general list.
+
+**Interpretations for review**
+
+1. If a card has several records of the same input, each is shown in full, because "as above" would not say which one is meant.
+2. The entry stands in quotation marks after a colon, as in the other lists of the results.
+3. "Reference details" of a card adds the relationships of a connected cause under "Connection to {cause}, which this version cannot evaluate", because FAR-093 requires them there.
+4. A supporting record without a classification says "Not classified." (FCI-051).
+
+**Presentation corrections (Project Owner, 2026-12-25)**
+
+They follow from UX-008 and UX-009 and replace earlier approved texts. Until the UX specification amendment is merged, these texts govern.
+
+| # | Before | Now | Specification to reconcile |
+|---|---|---|---|
+| 1 | M18b: "At least one recorded finding matches a relationship in the graph." | "At least one recorded finding matches the evidence this application uses for this cause." The second sentence is unchanged. | M18b; Explainability Sections 3.6 and 3.9 |
+| 2 | M20: "Also in the graph, but not evaluated:" and "Some causes are not in the graph at all." | "Known to the application, but not evaluated:" and "Some causes are not covered at all." | M20; Explainability Section 3.8 |
+| 3 | M4: "No possible cause has graph support in this assessment." | "The recorded information does not support any of the causes this version evaluates. This does not exclude any cause." For one person: "The recorded information does not support any cause this application can currently evaluate for the {Female/Male} partner. This does not exclude any cause." See the table of the empty case below. | M4; FAR-012 |
+| 4 | "{Finding} → supports → {Cause}: Condition not met" | "{Finding}: the recorded information does not meet the condition for supporting {Cause}." | FAR-021, FAR-022, Section 33 |
+| 5 | "Some connected relationships are outside what this version of the application can evaluate. They are in the detail." | "Some related information cannot be evaluated by this version. See the detail." | Section 32 |
+| 6 | "origin: Not established" | Not shown in cards and one-line records of Results. A known origin and an entered source description stay. | FAR-023; FCI-119 of the form amendment |
+
+The detail of every candidate card is one closed section, "Reference details". It holds the identifiers, the complete original texts, all evidence and the links.
+
+**The empty case.** An empty case is never presented as if information had been evaluated.
+
+| Recorded | Top of the results | Female or Male partner | Couple |
+|---|---|---|---|
+| Nothing at all | "No patient information has been recorded for the couple." | "No patient information has been recorded for the {Female/Male} partner." | "No patient information has been recorded for the couple." |
+| Something, but nothing for this partner | M4 | "No patient information has been recorded for the {Female/Male} partner." | "The recorded information does not support any cause this application can currently evaluate for the couple. This does not exclude any cause." |
+| Something, and no evaluated cause is supported | M4 | "The recorded information does not support any cause this application can currently evaluate for the {Female/Male} partner. This does not exclude any cause." | As above |
+
+Unknown, Not assessed and Not applicable are answers, so they count as recorded. The findings of the couple can rest on the records of both partners. Therefore the couple has no recorded information only if the whole case is empty.
+
+**Approved wording (Project Owner, 2026-12-25)**
+
+1. A condition that could not be settled: "{Finding}: It could not be determined whether the recorded information supports {cause}."
+2. A condition that cannot be evaluated: "{Finding}: The application cannot currently assess whether this information supports {cause}." The two stay distinct.
+3. The couple has its own versions of the statements above.
+4. Only established abbreviations stand alone: AMH, FHA, FSH, LH, PCOS, POI and TSH. Every other name is shown in full. The full name with its abbreviation is preferred on first use where available; correction 4 keeps its approved form "FSH: …".
+
+Two scenarios were added with real backend responses: `only-couple` and `only-male`. The 36 earlier responses are unchanged.
+
+Changed test expectations: only the replaced texts, the removed "Not established", the wording of an unmet condition, and the statement at the top of an empty case. No test was removed.
+
+**For later work:** Only prepared cases contain a note. A field for it in the form would belong to UX 3b.
+
+#### UX decisions of 2026-12-25
+
+The Project Owner added three requirements to UX-001 to UX-006 of the [form amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and approved the direction below. **Nothing in this section is implemented, except the TASK-049 corrections above.** Each step needs its own authorization.
+
+| # | Requirement |
+|---|---|
+| UX-007 | Compact card actions: a pencil (Edit) and a trash icon (Remove) in the upper-right corner, with accessible names, tooltips, keyboard use and suitable click areas. Remove still asks first. |
+| UX-008 | No technical terms, such as graph, node, edge, relationship or mapping, in the doctor-facing application. |
+| UX-009 | Only information that was recorded, that the application concluded, or that needs the doctor's attention. |
+
+**Decisions**
+
+1. The UX work comes before TASK-050 and TASK-051.
+2. "Add another" leaves the cards. "Add information" keeps its function and says when a second record does not replace the existing one.
+3. Identifiers, sources and original texts stay in one closed section, "Reference details".
+4. "Not established" as an origin is hidden on cards and in Results, and stays in the form. Explicit answers such as Unknown or Not assessed are never discarded.
+5. Empty parts are not shown. This replaces the empty-part rule of FAR-003, which the UX amendment must reconcile explicitly.
+6. The single body-weight field stays. Separate inputs are a deferred decision, to be reviewed before UX 3b.
+7. The vignette reports may keep technical terms, because they serve traceability.
+
+**Visibility rules (UX-009)**
+
+| Information | Rule |
+|---|---|
+| Reported positive finding | Visible |
+| Reported negative finding | Visible; never an exclusion of a cause |
+| Unknown, Not assessed or Not applicable, chosen by the doctor | Visible |
+| Recorded classification, conclusion of the application | Visible, and clearly distinguished |
+| Unrecorded field, empty part | Hidden |
+| Finding that could not be derived | Hidden, unless the doctor has to act on the uncertainty |
+| Important missing information | Shown once, with what is open and what the doctor can do |
+
+The safety statements, the coverage notice and the list of recorded information that was not used stay.
+
+**Wording safeguards:** "Not evaluable" becomes "This cause cannot currently be assessed by the application.", never "Does not apply to the recorded information". "Graph coverage" becomes "Investigation options for the open questions". Related but not supported, evaluated but not supported, not currently assessable, not applicable and not assessed stay distinct. No wording changes a clinical meaning or a backend classification.
+
+**Revised sequence**
+
+1. TASK-049, with the corrections above.
+2. One UX specification amendment: the form amendment and UX-007 to UX-009.
+3. Case Information: UX-001, UX-002, UX-007 and the content of the cards.
+4. Results: UX-008 and UX-009.
+5. Entry form, simple fields: UX-003 to UX-006.
+6. Entry form, investigations.
+7. TASK-050.
+8. TASK-051.
 
 ### TASK-050 — Regenerating the seven vignette reports
 
@@ -1793,7 +1935,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 - **Readiness:** Not started.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
-- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17. Also add the approved texts and display decisions of TASK-048.
+- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17. Also add the approved texts and display decisions of TASK-048 and TASK-049.
 - **Dependencies:** TASK-048, TASK-049 and TASK-050.
 - **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.

@@ -1,6 +1,8 @@
 import type {
   Candidate,
+  CauseCoverage,
   CoverageAlternative,
+  Evidence,
   GraphEdge,
   Investigation,
   InvestigationRecordConflict,
@@ -8,6 +10,8 @@ import type {
   InvestigationTarget,
   Limitation,
   LogicalGroup,
+  NodeRef,
+  ProvenanceDto,
   Relationship,
   UnresolvedTarget,
 } from '../api/contract';
@@ -38,17 +42,44 @@ import {
   M16_RESULT,
   M17,
   M17_RELATED,
+  M19,
   M2,
+  M20,
   M9,
+  FAMILIAR_ABBREVIATIONS,
+  M4,
+  NO_SUPPORT,
+  NOTHING_RECORDED,
   OUTCOMES,
+  UNMET,
   RESULT_IS_EVIDENCE,
   STATUSES,
 } from './wording';
 
 /** Support that rests on the same records of the same person, shown as one basis (FAR-015). */
 export interface Basis {
-  readonly records: readonly CaseRecord[];
+  readonly records: readonly BasisRecord[];
   readonly edges: readonly GraphEdge[];
+}
+
+export interface BasisRecord {
+  readonly record: CaseRecord;
+  /** Shown in full further up on the same card. */
+  readonly repeated: boolean;
+}
+
+/** A connected cause that this version cannot evaluate, with its relationships (FAR-093). */
+export interface ConnectedCause {
+  readonly node: NodeRef;
+  readonly text: string;
+  readonly relationships: readonly Relationship[];
+}
+
+/** The returned `causeCoverage` as the variable parts of the notice (FAR-094). */
+export interface CoverageText {
+  readonly supportable: readonly { readonly subject: string; readonly text: string }[];
+  readonly maleFactorNotEvaluated: boolean;
+  readonly notEvaluated: string;
 }
 
 /** A set of candidates shown under one heading of the contextual list. */
@@ -93,6 +124,9 @@ export function isUnresolvedCoupleCandidate(candidate: Candidate): boolean {
   return candidate.presentation !== 'ORDINARY' || candidate.node.id === 'UNEXPLAINED_INFERTILITY';
 }
 
+/** Has its own approved sentence in the coverage notice (Project Owner, 2026-12-25). */
+const MALE_FACTOR = 'MALE_FACTOR_INFERTILITY';
+
 class ResultSource {
   constructor(protected readonly result: AssessmentResult) {}
 }
@@ -120,6 +154,10 @@ export class ResultView extends ResultSource {
   );
 
   readonly hasSupport = this.ordinary('GROUP_1_GRAPH_SUPPORTED_PROVISIONAL').length > 0;
+  readonly causeCoverage = coverageText(this.response.causeCoverage);
+  private readonly returnedInputs = new Map(
+    this.response.inputs.map(({ input }) => [input.id, input]),
+  );
   private readonly missing = this.response.inputs
     .filter(
       ({ input, limitations }) =>
@@ -175,6 +213,21 @@ export class ResultView extends ResultSource {
     };
   }
 
+  /** M4 for the whole assessment. Without any record, nothing was evaluated (FAR-012). */
+  get withoutSupport(): string {
+    return this.usage.length ? M4 : NOTHING_RECORDED('couple');
+  }
+
+  /**
+   * The same for one part. The findings of the couple can rest on the records of both partners, so
+   * nothing is recorded for the couple only if the whole case is empty.
+   */
+  withoutSupportOf(subject: SubjectKey): string {
+    if (subject === 'couple') return this.usage.length ? NO_SUPPORT('couple') : this.withoutSupport;
+    const recorded = this.usage.some(({ record }) => record.subject === subject);
+    return (recorded ? NO_SUPPORT : NOTHING_RECORDED)(subjectLabel(subject));
+  }
+
   subject(subject: InternalSubject): string {
     return subjectLabel(subjectKey(subject));
   }
@@ -189,7 +242,12 @@ export class ResultView extends ResultSource {
     return ids.map((id) => this.record(id));
   }
 
-  recordSubject(record: CaseRecord): string {
+  /** The separate origin and note of a classification, as returned (FAR-092). */
+  classificationProvenance(record: CaseRecord): ProvenanceDto | null {
+    return this.returnedInputs.get(record.id)?.classificationProvenance ?? null;
+  }
+
+  recordSubject(record: Pick<CaseRecord, 'subject'>): string {
     return subjectLabel(record.subject);
   }
 
@@ -217,7 +275,8 @@ export class ResultView extends ResultSource {
     if (definition.entry === 'menstrual' || definition.classifiable) {
       parts.push(`classification as recorded: ${classificationLabel(record)}`);
     }
-    parts.push(`origin: ${optionLabel(ORIGINS, record.origin, '')}`);
+    const origin = knownOrigin(record.origin);
+    if (origin) parts.push(`origin: ${origin}`);
     return `${definition.name} (${this.recordSubject(record)}): ${parts.join('; ')}`;
   }
 
@@ -231,20 +290,58 @@ export class ResultView extends ResultSource {
     return this.response.logicalGroups.filter((group) => ids.includes(group.logicalGroupTraceId));
   }
 
+  /** The support of one person in graph order, which is the order of the returned relationships. */
   bases(candidate: Candidate, subject: SubjectKey): Basis[] {
     if (isUnresolvedCoupleCandidate(candidate)) return [];
-    const bases = new Map<string, Basis>();
-    for (const item of candidate.support) {
-      if (subjectKey(item.subject) !== subject) continue;
-      for (const { edgeId, originalInputIds } of this.supporting(candidate, item)) {
-        const edge = this.edge(edgeId);
-        if (!edge) continue;
+    const supporting = candidate.support
+      .filter((item) => subjectKey(item.subject) === subject)
+      .flatMap((item) => this.supporting(candidate, item));
+    const bases = new Map<string, { records: CaseRecord[]; edges: GraphEdge[] }>();
+    for (const edge of this.response.graphEdges) {
+      for (const { originalInputIds } of supporting.filter((item) => item.edgeId === edge.id)) {
         const key = [...originalInputIds].sort().join('|');
         const basis = bases.get(key) ?? { records: this.recordsOf(originalInputIds), edges: [] };
-        bases.set(key, { ...basis, edges: [...basis.edges, edge] });
+        basis.edges.push(edge);
+        bases.set(key, basis);
       }
     }
-    return [...bases.values()];
+    return withoutRepetition([...bases.values()]);
+  }
+
+  /** The passages the backend selected for this person (FAR-092). */
+  passages(candidate: Candidate, subject: SubjectKey): Evidence[] {
+    return candidate.sourceSummaries
+      .filter((item) => subjectKey(item.subject) === subject)
+      .flatMap((item) => item.passages)
+      .flatMap(({ edgeId, evidenceIndex }) => this.edge(edgeId)?.evidence[evidenceIndex] ?? []);
+  }
+
+  /** The causes the backend names on this card for this person (FAR-093). */
+  connectedCauses(candidate: Candidate, subject: SubjectKey): ConnectedCause[] {
+    return candidate.unevaluatedConnectedCauses
+      .filter((item) => subjectKey(item.subject) === subject)
+      .flatMap((item) =>
+        item.causes.map(({ node, edgeIds }) => ({
+          node,
+          text: M19(shortName(node)),
+          relationships: this.response.relationships.reached.filter(
+            (reached) => reached.subject === item.subject && edgeIds.includes(reached.edgeId),
+          ),
+        })),
+      );
+  }
+
+  /** The conditions of a candidate that were not met or could not be settled, in words (FAR-021). */
+  unmetConditions(candidate: Candidate, subject: SubjectKey): string[] {
+    return this.relationships(candidate, subject).flatMap(({ edgeId, outcome }) => {
+      const edge = this.edge(edgeId);
+      if (!edge || outcome === 'SATISFIED' || outcome === 'UNSUPPORTED') return [];
+      const cause = shortName(edge.target);
+      return UNMET[outcome](
+        shortName(edge.source),
+        cause === edge.target.name ? inSentence([edge.target]) : cause,
+      );
+    });
   }
 
   /** Records through which a candidate is connected, without repeating one. */
@@ -474,6 +571,11 @@ export class ResultView extends ResultSource {
   }
 }
 
+/** An origin that is not established says nothing, so it is not shown in the results. */
+export function knownOrigin(origin: string | null): string {
+  return origin === 'UNRESOLVED' ? '' : optionLabel(ORIGINS, origin, '');
+}
+
 function byStatus(investigation: Investigation): InvestigationEntry[] {
   return STATUSES.map(([status]) => ({
     investigation,
@@ -502,6 +604,56 @@ function resultIsEvidence(record: CaseRecord): boolean {
 function resultText(record: CaseRecord): string {
   const { name } = inputDefinition(record.concept);
   return record.entry ? `${name}, “${record.entry}”${record.unit && ` ${record.unit}`}` : name;
+}
+
+/**
+ * Marks a record that already stands further up on the card. If the card has several records of
+ * the same input, each is shown in full, because the reference would not say which one is meant.
+ */
+function withoutRepetition(
+  bases: readonly { records: readonly CaseRecord[]; edges: readonly GraphEdge[] }[],
+): Basis[] {
+  const all = new Set(bases.flatMap(({ records }) => records));
+  const shown = new Set<CaseRecord>();
+  return bases.map(({ records, edges }) => ({
+    edges,
+    records: records.map((record) => {
+      const repeated =
+        shown.has(record) &&
+        [...all].filter((item) => item.concept === record.concept).length === 1;
+      shown.add(record);
+      return { record, repeated };
+    }),
+  }));
+}
+
+/** The familiar abbreviation at the end of a graph name, or the complete name (M19). */
+function shortName({ name }: NodeRef): string {
+  const short = /\(([^()]+)\)$/.exec(name)?.[1];
+  return short && FAMILIAR_ABBREVIATIONS.includes(short) ? short : name;
+}
+
+function coverageText({ supportable, notEvaluated }: CauseCoverage): CoverageText {
+  return {
+    supportable: supportable
+      .filter(({ causes }) => causes.length > 0)
+      .map(({ subject, causes }) => ({
+        subject: subjectLabel(subjectKey(subject)),
+        text: (causes.length === 1 ? M20.supportOnly : M20.support)(inSentence(causes)),
+      })),
+    maleFactorNotEvaluated: notEvaluated.some(({ id }) => id === MALE_FACTOR),
+    notEvaluated: inSentence(notEvaluated.filter(({ id }) => id !== MALE_FACTOR)),
+  };
+}
+
+/**
+ * Lists causes inside a sentence, with a small first letter. A name for which that is wrong, such
+ * as one that begins with a person's name, needs a review before it enters the graph.
+ */
+function inSentence(causes: readonly NodeRef[]): string {
+  const names = causes.map(({ name }) => name.charAt(0).toLowerCase() + name.slice(1));
+  const last = names.pop() ?? '';
+  return names.length ? `${names.join(', ')} and ${last}` : last;
 }
 
 function onlyPartnerEvaluation(target: UnresolvedTarget): boolean {
