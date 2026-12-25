@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 is **Complete**; TASK-042 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 and TASK-042 are **Complete**; TASK-043 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 is Complete; TASK-042 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 and TASK-042 are Complete; TASK-043 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1251,7 +1251,7 @@ The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **T
 
 ### TASK-042 — Adding result associations to the investigation catalog
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete** on 2026-12-25; all four acceptance criteria are met. Accepted by the Project Owner on 2026-12-25. See the completion record below.
 - **Objective:** Move the investigation catalog and its schema from version 1.1.0 to 1.2.0.
 - **Description:** Add the five approved `resultAssociations`, load them and validate them at startup. Update version references that describe the actual file.
 - **Dependencies:** TASK-041.
@@ -1266,6 +1266,48 @@ The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **T
 - **Completion evidence:** The difference between the two catalog versions.
 - **Out of scope:** Using the associations; changing the 14 entries.
 - **Complexity:** Small.
+
+#### TASK-042 completion record
+
+**Difference between catalog versions 1.1.0 and 1.2.0:** the version and the new required list `resultAssociations`. The 14 entries are unchanged.
+
+| Result input | Investigation | Edge | Source |
+|---|---|---|---|
+| `lab.prolactin_result` | `PROLACTIN_MEASUREMENT` | E024 | SRC-011 |
+| `imaging.pcom_report` | `PELVIC_ULTRASOUND` | E019 | SRC-007 |
+| `imaging.uterine_structural_report` | `PELVIC_ULTRASOUND` | E040 | SRC-003 |
+| `lab.testosterone_result` | `ANDROGEN_ASSESSMENT` | E018 | SRC-007 |
+| `lab.amh_result` | `OVARIAN_RESERVE_ASSESSMENT` | E039 | SRC-003 |
+
+Each `limitation` states what Clinical Input Model Section 13.2 says the result does not show. That section names a source only for E018 and E039; for the other three, the source is the only one recorded on the edge.
+
+**Files**
+
+- `app-specification/investigation-target-mappings-v1.json` and `investigation-target-mappings-v1.schema.json`
+- Backend `investigation` package: `InvestigationTargetMappingCatalog`, `InvestigationTargetMappingLoader` and `InvestigationMappingConfiguration`
+- Tests: `InvestigationResultAssociationTests` (new), `InvestigationTargetMappingSchemaTests` and `InvestigationDiscoveryCoverageTests`
+- Version statements in Next-Step Prioritization Sections 3.0 and 16.3 and Clinical Input Model Section 13.2
+
+**Acceptance criteria**
+
+| Criterion | Evidence |
+|---|---|
+| 1 Exactly five associations, identical entries | `startupLoadsExactlyTheFiveApprovedAssociations`, `theFourteenEntriesAreIdenticalToVersion110`, `requiresExactlyFiveResultAssociations` |
+| 2 Startup failures | `anUnknownInputFails`, `aMissingEdgeFails`, `anEdgeOfAnotherInvestigationFails`, `anEdgeWithoutApprovedDiscoveryFails`, `anUnregisteredSourceFails`, `aRepeatedPairFailsEvenWithAnotherEdgeAndLimitation` |
+| 3 Version 1.1.0 rejected | `version110IsRejectedByTheSchemaAndByTheLoader`, `rejectsVersion110` |
+| 4 API responses unchanged | All 134 tests in `RegressionBaselineTests` |
+
+**Verification**
+
+- Complete backend suite: 455 tests, 0 failures, 0 errors, 0 skipped. 17 of them are new.
+- The built application was also started with copies of the catalog. It started with the unchanged copy and refused to start for each of the six errors of criterion 2 and for the original 1.1.0 file.
+
+**Limitations**
+
+- Nothing uses the associations yet. That belongs to TASK-043 and later tasks.
+- Startup checks the rules of Section 13.2, not which five associations were approved. A different association that follows all rules would load; the test of criterion 1 detects it.
+
+**Version references reconciled (2026-12-25):** With the Project Owner's authorization, Next-Step Prioritization Sections 3.0 and 16.3 and Clinical Input Model Section 13.2 now name 1.2.0 as the current catalog version. Only version statements changed. No deviation remains open.
 
 ### TASK-043 — Calculating investigation statuses and record contradictions
 

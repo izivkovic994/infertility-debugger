@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.FileSystemResource;
 
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
@@ -16,12 +17,13 @@ import tools.jackson.databind.ObjectMapper;
 public class InvestigationMappingConfiguration {
     @Bean
     InvestigationTargetMappingCatalog investigationTargetMappingCatalog(ObjectMapper mapper,
-            KnowledgeGraph graph, MappingCatalog v2, RelationshipEligibilityPolicy eligibility) {
+            KnowledgeGraph graph, MappingCatalog v2, RelationshipEligibilityPolicy eligibility,
+            SourceRegistry sources) {
         Path root = Path.of(System.getProperty("user.dir")).getParent().resolve("app-specification");
         return new InvestigationTargetMappingLoader(mapper).load(
                 new FileSystemResource(root.resolve("investigation-target-mappings-v1.json")),
                 new FileSystemResource(root.resolve("investigation-target-mappings-v1.schema.json")),
-                graph, v2, eligibility);
+                graph, v2, eligibility, sources);
     }
 
     @Bean

@@ -175,7 +175,54 @@
                         "catalogueInclusion":  "APPROVED"
                     }
                 ],
+    "resultAssociations":  [
+                    {
+                        "inputKey":  "lab.prolactin_result",
+                        "investigationId":  "PROLACTIN_MEASUREMENT",
+                        "edgeId":  "E024",
+                        "sourceReferences":  [
+                                                 "SRC-011"
+                                             ],
+                        "limitation":  "Does not show that the record of the measurement is complete."
+                    },
+                    {
+                        "inputKey":  "imaging.pcom_report",
+                        "investigationId":  "PELVIC_ULTRASOUND",
+                        "edgeId":  "E019",
+                        "sourceReferences":  [
+                                                 "SRC-007"
+                                             ],
+                        "limitation":  "Does not show that endometriosis or the uterus was assessed."
+                    },
+                    {
+                        "inputKey":  "imaging.uterine_structural_report",
+                        "investigationId":  "PELVIC_ULTRASOUND",
+                        "edgeId":  "E040",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "limitation":  "Does not show that the ovaries or endometriosis were assessed."
+                    },
+                    {
+                        "inputKey":  "lab.testosterone_result",
+                        "investigationId":  "ANDROGEN_ASSESSMENT",
+                        "edgeId":  "E018",
+                        "sourceReferences":  [
+                                                 "SRC-007"
+                                             ],
+                        "limitation":  "Does not show that the complete androgen assessment was performed."
+                    },
+                    {
+                        "inputKey":  "lab.amh_result",
+                        "investigationId":  "OVARIAN_RESERVE_ASSESSMENT",
+                        "edgeId":  "E039",
+                        "sourceReferences":  [
+                                                 "SRC-003"
+                                             ],
+                        "limitation":  "Does not show that the complete ovarian reserve assessment was performed."
+                    }
+                ],
     "graphVersion":  "2.2.0",
     "artifactId":  "investigation-target-mappings",
-    "version":  "1.1.0"
+    "version":  "1.2.0"
 }

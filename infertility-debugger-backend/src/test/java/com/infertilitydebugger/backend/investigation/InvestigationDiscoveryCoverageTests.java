@@ -16,6 +16,7 @@ import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.*;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.GraphLoader;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingCatalogLoader;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
@@ -42,7 +43,8 @@ class InvestigationDiscoveryCoverageTests {
         catalog = new InvestigationTargetMappingLoader(mapper).load(
                 new FileSystemResource(root.resolve("app-specification/investigation-target-mappings-v1.json")),
                 new FileSystemResource(root.resolve("app-specification/investigation-target-mappings-v1.schema.json")),
-                graph, v2, eligibility);
+                graph, v2, eligibility, SourceRegistry.load(mapper,
+                        root.resolve("fertility-knowledge-graph/data/sources.json")));
         service = new InvestigationDiscoveryCoverageService(catalog, graph);
     }
 

@@ -9,10 +9,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
@@ -106,6 +109,59 @@ class InvestigationTargetMappingSchemaTests {
         ObjectNode changed = copyCatalog();
         ((ObjectNode) changed.path("entries").get(0)).put("sourceReferences", "SRC-003");
         assertSchemaRejects(changed);
+    }
+
+    @Test
+    void rejectsVersion110() {
+        ObjectNode changed = copyCatalog();
+        changed.put("version", "1.1.0");
+        assertSchemaRejects(changed);
+    }
+
+    @Test
+    void requiresExactlyFiveResultAssociations() {
+        ObjectNode missing = copyCatalog();
+        missing.remove("resultAssociations");
+        assertSchemaRejects(missing);
+
+        ObjectNode four = copyCatalog();
+        ((ArrayNode) four.path("resultAssociations")).remove(0);
+        assertSchemaRejects(four);
+
+        ObjectNode six = copyCatalog();
+        ArrayNode associations = (ArrayNode) six.path("resultAssociations");
+        associations.add(associations.get(0).deepCopy());
+        assertSchemaRejects(six);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"inputKey", "investigationId", "edgeId", "sourceReferences", "limitation"})
+    void everyResultAssociationPropertyIsRequiredAndNotEmpty(String property) {
+        ObjectNode missing = copyCatalog();
+        association(missing).remove(property);
+        assertSchemaRejects(missing);
+
+        ObjectNode empty = copyCatalog();
+        if (property.equals("sourceReferences")) association(empty).putArray(property);
+        else association(empty).put(property, "");
+        assertSchemaRejects(empty);
+    }
+
+    @Test
+    void rejectsMalformedResultAssociationValues() {
+        for (var value : Map.of("inputKey", "AMH", "edgeId", "39", "sourceReferences", "SRC-003",
+                "limitation", "  ", "unexpected", "x").entrySet()) {
+            ObjectNode changed = copyCatalog();
+            association(changed).put(value.getKey(), value.getValue());
+            assertSchemaRejects(changed);
+        }
+        ObjectNode repeatedSource = copyCatalog();
+        association(repeatedSource).putArray("sourceReferences").add("SRC-011").add("SRC-011");
+        assertSchemaRejects(repeatedSource);
+    }
+
+    private static ObjectNode association(ObjectNode catalog) {
+        return (ObjectNode) catalog.path("resultAssociations").get(0);
     }
 
     private ObjectNode copyCatalog() {

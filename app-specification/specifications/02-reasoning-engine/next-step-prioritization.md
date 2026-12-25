@@ -80,7 +80,7 @@ Every investigation with an approved link to an open question receives a status 
 
 ### 3.0 Partner evaluation rule (approved 2026-12-23)
 
-One approved exception opens a target that no finding made relevant. It is stored on edge E042 in `investigation-target-mappings-v1.json` (version 1.1.0) and applies only when all of these hold (condition 2 amended 2026-12-24):
+One approved exception opens a target that no finding made relevant. It is stored on edge E042 in `investigation-target-mappings-v1.json` (version 1.2.0) and applies only when all of these hold (condition 2 amended 2026-12-24):
 
 1. The case contains a semen analysis record attributed to the Male partner (partner two), the only partner E042 applies to (GES-048; amended 2026-12-23, TASK-037).
 2. The status of that partner's semen analysis records, taken together under Section 3.1, is neither Performed nor Not applicable. Contradictory records therefore open the question, with the status Record unclear.
@@ -643,12 +643,12 @@ The knowledge graph, its schema and sources, relationship evaluation, partner el
 
 | Artifact | Actual version now | Required target for the implementation |
 |---|---|---|
-| `investigation-target-mappings-v1.json` and its schema | **1.1.0**, unchanged | **1.2.0**, which does not exist yet: a new required list `resultAssociations` (Clinical Input Model Section 13.2). The 14 entries stay unchanged. The schema fixes the version and rejects unknown properties, so catalog, schema and backend change together. |
+| `investigation-target-mappings-v1.json` and its schema | **1.2.0**, implemented with TASK-042 | **1.2.0**: a new required list `resultAssociations` (Clinical Input Model Section 13.2). The 14 entries stay unchanged. The schema fixes the version and rejects unknown properties, so catalog, schema and backend change together. |
 | Evidence selection for candidate cards | Does not exist | New backend resource, version 1.0.0 (Explainability Section 3.6) |
 | REST API response | As implemented | Breaking change (REST API contract Section 15). The request is unchanged. |
 | Graph 2.2.0, eligibility policy 1.1.0, input mapping catalog 2.2.0, vocabulary 1.2.0, propagation policy 1.1.0 | Current | No change |
 
-The mapping catalog stays at 1.1.0 until the implementation is both authorized and performed. This amendment names 1.2.0 only as its target. References to version 1.1.0 in Section 3.0 and other documents describe the actual file and are correct until then.
+The mapping catalog is at version 1.2.0, implemented with TASK-042. Before that it was at version 1.1.0.
 
 Backend, frontend, stored test responses, contract examples and vignette reports belong to one coordinated change. It is one integration, not one task: it consists of TASK-041 to TASK-051, each with its own review, tests and commit. The new backend response and the frontend that reads it (TASK-046 and TASK-047) are integrated together, and no incompatible intermediate state enters the development baseline (Section 16.5). It includes the legacy example of REST API contract Section 11.2 and the backend test that reads it. An older frontend cannot read the new response, and the reverse. The desktop package contains both, so an installed version always matches itself. Release 0.1.0 keeps its behavior.
 
