@@ -34,10 +34,9 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started**. Each task needs its own authorization. |
-| 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Brought forward before TASK-050 on 2026-12-25; see row 20.** That proposal must first be incorporated into the frontend specification. |
-| 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The single body-weight field stays for now; the decision on separate inputs is reviewed before this phase. |
-| 20 | UX requirements UX-001 to UX-009 (no tasks yet) | Approved direction and revised sequence of 2026-12-25: see [UX decisions](#ux-decisions-of-2026-12-25). Next after TASK-049 is one consolidated UX specification amendment. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). All are **Not started** and come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -707,6 +706,18 @@ Approved by the Project Owner on 2026-12-23. A doctor can record the LH, FSH, es
 
 Coordinated changes: Sections 16, 20.1, 26, 27 and 28.1 of the frontend specification; Clinical Input Model Section 6.5; REST API Contract Section 5.6; vocabulary registry 1.2.0; graph conditions of E011 and E013; and the mapping catalog, which represents a prolactin result as elevated only when it is recorded as raised.
 
+#### TASK-020 amendment: user experience
+
+Accepted by the Project Owner on 2026-12-25 with the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). The decisions above stay as the record of 2026-12-23. These changes govern now; they are not implemented. TASK-020 stays Complete.
+
+| Earlier decision | Now |
+|---|---|
+| I3, C3, C6: labels "Result reported" and "Information reported" | "Recorded". The meaning and the submitted state `POSITIVE` are unchanged. |
+| C2: "Reported absent"; five other states offered for every input | "Present" and "Absent". A new record offers only the states that fit its input. All six backend states stay. |
+| I4, C1: the origin must be chosen, with nothing preselected | The origin starts as "Not established", is never required and can always be changed. No other origin is preset or suggested. |
+| A8, C4: "Add another" on a record | "Add information" adds a further, empty record and says that it does not replace the existing one. V1 still copies no record. |
+| C2: the doctor chooses every state | The doctor chooses it for findings and the pregnancy test. For other inputs the form sets it from what was entered, never as absent or normal. |
+
 ### TASK-021 — Specifying assessment results interface
 
 - **Readiness:** Complete. Approved by the Project Owner on 2026-12-23, including every requirement, message, label and acceptance criterion in Section 41.2.
@@ -1160,6 +1171,8 @@ The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **T
                                    │       └─ 049 ─┼─ 051
                                    └─ 050 ─────────┘
 ```
+
+Since 2026-12-25, TASK-052 to TASK-057 come between TASK-049 and TASK-050; see the [UX tasks](#ux-tasks-task-052-to-task-057).
 
 **Integration (D5)**
 
@@ -1739,7 +1752,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 3. After M13, the warning says what the records disagree about: "The records disagree about whether it was performed.", "The records disagree about whether it applies." or "The records show it both as performed and as not applicable." The sentence "A result recorded with the investigation counts as evidence that it was performed." follows only when such a result matters to the contradiction.
 4. The warning stands at each full record and once below each one-line list, only in Results. A card that shows M13 does not repeat it.
 5. The button "Go to the investigation questions" is at the open question and on the investigation card. Its accessible name adds the investigation and the partner.
-6. Only this link scrolls and moves the focus. General behavior belongs to UX 3a.
+6. Only this link scrolls and moves the focus. General behavior belongs to TASK-052.
 7. The graph names of the investigations are kept in the input catalog of the frontend.
 
 **Accepted interpretations (Project Owner, 2026-12-25)**
@@ -1749,7 +1762,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 3. The warning below a one-line list names the investigation and the partner, because such a list can contain several investigations.
 4. Case information changed only for the link and the choice between existing records. The warnings stay in Results.
 
-**For later work:** UX 3b may change the form, but must keep a place for "Does it apply?" that the link can open.
+**For later work:** TASK-057 may change the form, but must keep a place for "Does it apply?" that the link can open.
 
 ### TASK-049 — Presenting candidate cards and the coverage notice
 
@@ -1829,7 +1842,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 **Accepted presentation corrections (Project Owner, 2026-12-25)**
 
-They follow from UX-008 and UX-009 and replace earlier approved texts. Until the UX specification amendment is merged, these texts govern.
+They follow from UX-008 and UX-009 and replace earlier approved texts. They are merged into the specifications with the UX amendment of 2026-12-25.
 
 | # | Before | Now | Specification to reconcile |
 |---|---|---|---|
@@ -1869,11 +1882,11 @@ Changed test expectations: only the replaced texts, the removed "Not established
 2. The empty parts, also in an empty case, such as "No finding was derived from the recorded information."
 3. The first line of a card that cannot be assessed: "Connected to recorded information that does not apply." becomes "This cause cannot currently be assessed by the application."
 
-**For later work:** Only prepared cases contain a note. A field for it in the form would belong to UX 3b.
+**For later work:** Only prepared cases contain a note. A field for it in the form needs a separate decision.
 
 #### UX decisions of 2026-12-25
 
-The Project Owner added three requirements to UX-001 to UX-006 of the [form amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and approved the direction below. **Nothing in this section is implemented, except the TASK-049 corrections above.** Each step needs its own authorization.
+The Project Owner added three requirements to UX-001 to UX-006 of the [form amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and approved the direction below. The UX amendment was accepted on 2026-12-25 with decisions H1 to H7 and governs where it is more specific. **Nothing in this section is implemented, except the TASK-049 corrections above.** Each step needs its own authorization.
 
 | # | Requirement |
 |---|---|
@@ -1887,8 +1900,8 @@ The Project Owner added three requirements to UX-001 to UX-006 of the [form amen
 2. "Add another" leaves the cards. "Add information" keeps its function and says when a second record does not replace the existing one.
 3. Identifiers, sources and original texts stay in one closed section, "Reference details".
 4. "Not established" as an origin is hidden on cards and in Results, and stays in the form. Explicit answers such as Unknown or Not assessed are never discarded.
-5. Empty parts are not shown. This replaces the empty-part rule of FAR-003, which the UX amendment must reconcile explicitly.
-6. The single body-weight field stays. Separate inputs are a deferred decision, to be reviewed before UX 3b.
+5. Empty parts are not shown. This replaces the empty-part rule of FAR-003 with FAR-102.
+6. The single body-weight field stays. Separate inputs are a deferred decision, to be reviewed before the form is changed (TASK-056).
 7. The vignette reports may keep technical terms, because they serve traceability.
 
 **Visibility rules (UX-009)**
@@ -1910,7 +1923,7 @@ The safety statements, the coverage notice and the list of recorded information 
 **Revised sequence**
 
 1. TASK-049, with the corrections above. **Complete** on 2026-12-25.
-2. One UX specification amendment: the form amendment and UX-007 to UX-009.
+2. One UX specification amendment: the form amendment and UX-007 to UX-009. **Accepted** on 2026-12-25 and merged.
 3. Case Information: UX-001, UX-002, UX-007 and the content of the cards.
 4. Results: UX-008 and UX-009.
 5. Entry form, simple fields: UX-003 to UX-006.
@@ -1918,12 +1931,142 @@ The safety statements, the coverage notice and the list of recorded information 
 7. TASK-050.
 8. TASK-051.
 
+Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
+
+### UX tasks: TASK-052 to TASK-057
+
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). All are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+
+**Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
+
+**For every task**
+
+- Separate authorization, review, acceptance and commit.
+- Frontend only. The backend, API, graph, policies, mappings, medical sources and prepared cases stay unchanged.
+- Stored responses are never edited. New ones come only from the unchanged backend.
+- The complete frontend suite, the production build and a browser check with the real backend pass. Every changed test expectation is explained and names its requirement.
+- Deliberate mistakes in a separate copy are detected. From TASK-053 on, the inventory test (amendment Section 17) passes and never becomes shorter.
+
+| Order | Task | Depends on | Complexity |
+|---|---|---|---|
+| 1 | TASK-052 Case Information: partner labels and sticky headings | TASK-049 (Complete); merged amendment | Medium |
+| 2 | TASK-053 Record cards and their actions | TASK-052 | Medium |
+| 3 | TASK-054 Wording and "Reference details" | TASK-053 | Medium |
+| 4 | TASK-055 Visibility and structure of the results | TASK-054 | High |
+| 5 | TASK-056 Form for simple fields | TASK-055; review of the body-weight question | High |
+| 6 | TASK-057 Form for investigations | TASK-056 | High |
+| 7 | TASK-050 Vignette reports | TASK-046 (Complete), TASK-057 | Medium |
+| 8 | TASK-051 Final verification | TASK-048 and TASK-049 (Complete), TASK-050, TASK-052 to TASK-057 | Medium |
+
+### TASK-052 — Case Information: partner labels and sticky headings
+
+- **Readiness:** Not started.
+- **Objective:** Let the doctor always see whose information is shown and add to it from anywhere.
+- **Description:** Remove the repeated partner labels in Case Information, keep the section heading and "Add information" in view, and bring an opened form into view with the focus.
+- **Dependencies:** TASK-049 (Complete); merged amendment.
+- **Specification references:** UX-001, UX-002; FCI-110 to FCI-113; amendment Section 3.1.
+- **Affected/expected files:** Frontend `case`, `shared`, `styles.css` and their tests.
+- **Acceptance criteria:** Amendment criteria 1 to 3. The partner is still named in error lists, removal questions and accessible names. The results still name it as today.
+- **Tests:** Each row of Section 3.1 by mouse and keyboard; all three sections; 1256 and 420 pixels; a very low window; the link of TASK-048 with no record, one record and several.
+- **Completion evidence:** Screenshots of a long case while scrolling, in both widths.
+- **Out of scope:** Icons, wording, fields of the form, sticky headings in the results.
+- **Complexity:** Medium.
+
+### TASK-053 — Record cards and their actions
+
+- **Readiness:** Not started.
+- **Objective:** Make cards short without losing an action or an entry.
+- **Description:** First add the inventory test, the additional stored responses and the stored requests. Then replace the three buttons with two icons, move the function "Add another" to "Add information", and show only recorded content on a card.
+- **Dependencies:** TASK-052.
+- **Specification references:** UX-007, UX-009, UX-003 (display); FCI-124 to FCI-129; amendment Sections 10 and 17.
+- **Affected/expected files:** Frontend `case`, `shared`, `testing`, `tools`, `styles.css` and their tests.
+- **Acceptance criteria:**
+  1. Amendment criteria 22 to 26.
+  2. The inventory test passes on the display before this task and after it.
+  3. The investigation card in the results still shows "Unanswered" (FAR-108).
+  4. The seven vignette requests are unchanged.
+- **Tests:** Both icons by mouse and keyboard; tooltip; two and three records of one field; cancelling; an unfinished edit; each removed line of a card against each kept one.
+- **Completion evidence:** Cards of vignette 1 before and after, and the list of what the inventory test checks.
+- **Out of scope:** Fields of the form, wording other than Section 10 and W14, parts of the results.
+- **Complexity:** Medium.
+
+### TASK-054 — Wording and "Reference details"
+
+- **Readiness:** Not started.
+- **Objective:** Use language a doctor understands without knowing the application.
+- **Description:** Replace the texts and labels of amendment Sections 4.3, 9.1 and 11.3 everywhere at once, and collect technical content in closed "Reference details". No part is moved or hidden.
+- **Dependencies:** TASK-053.
+- **Specification references:** UX-008, UX-005 (wording), UX-004 (labels); FAR-097 to FAR-099.
+- **Affected/expected files:** Frontend `results`, `case`, `model`, `shared` and their tests.
+- **Acceptance criteria:**
+  1. Amendment criteria 17 (texts), 18, and 27 to 30.
+  2. Each situation of Section 11.2 keeps its own text.
+  3. The number and order of parts, candidates, questions and investigations are unchanged.
+- **Tests:** A search for technical terms in every stored response, with visible text, accessible names and errors; a comparison of all technical content before and after.
+- **Completion evidence:** A list of every changed text with its approval.
+- **Out of scope:** Hiding or moving a part; controls of the form.
+- **Complexity:** Medium.
+
+### TASK-055 — Visibility and structure of the results
+
+- **Readiness:** Not started.
+- **Objective:** Show only meaningful information and lose none.
+- **Description:** Leave out empty parts, bring open questions together, replace "Use of recorded information" with "Other recorded information", and show each safety statement once.
+- **Dependencies:** TASK-054.
+- **Specification references:** UX-009, UX-001 (results); FAR-100 to FAR-111; amendment Sections 12 and 17.
+- **Affected/expected files:** Frontend `results` and its tests, `styles.css`.
+- **Acceptance criteria:**
+  1. Amendment criteria 21 and 31 to 41.
+  2. Candidates, their groups and order, support, investigation statuses and the notice are unchanged.
+  3. Every contradiction warning and the button to the investigation questions stay.
+  4. When the investigation options are left out, M20, every investigation with its status, every open question and every limitation that FAR-080 does not name as secondary stay visible.
+- **Tests:** The inventory test on all responses; every kind of empty part; a response with an unsettled condition without an open question; one hidden item at a time as deliberate mistakes.
+- **Completion evidence:** Height and number of lines of each vignette before and after; screenshots of vignettes 1, 6 and 7 and the empty case.
+- **Out of scope:** New explanations, the form.
+- **Complexity:** High.
+
+### TASK-056 — Form for simple fields
+
+- **Readiness:** Not started. The question of separate inputs for weight, BMI and weight history is reviewed first; without a decision the present field stays.
+- **Objective:** Give each field a natural control and ask only what fits it.
+- **Description:** New controls for the 24 fields without investigation questions and for Other information. The form sets the state and starts the origin as "Not established".
+- **Dependencies:** TASK-055; review of the body-weight question.
+- **Specification references:** UX-003 to UX-006; FCI-114 to FCI-123; amendment Sections 4 to 6, 7.1, 7.3 and 8.
+- **Affected/expected files:** Frontend `case`, `model`, `api/request.ts` and their tests.
+- **Acceptance criteria:**
+  1. Amendment criteria 4 to 7, 12, 13, 17 and 19, and criteria 14 to 16 and 42 for these fields.
+  2. No field sets a classification, a negative finding or an origin by itself.
+  3. The investigation form works as before, including the link of TASK-048.
+- **Tests:** Each field with every choice; old and new form compared by their assessment on the real backend; every existing record opened and confirmed unchanged.
+- **Completion evidence:** A table of all fields with control, request and result of the comparison.
+- **Out of scope:** Investigations; new input keys; entering results from a report in one step.
+- **Complexity:** High. If the review shows that it is too large, it is split into findings and background, and laboratory and imaging results.
+
+### TASK-057 — Form for investigations
+
+- **Readiness:** Not started.
+- **Objective:** Ask the three separate facts clearly and keep the way from a question to its answer.
+- **Description:** The form of amendment Section 7.2 for the eight investigations, with the safeguards of Section 14.
+- **Dependencies:** TASK-056.
+- **Specification references:** UX-004 to UX-006; FCI-080 to FCI-083; FWF-070 to FWF-077; amendment Sections 7.2 and 14.
+- **Affected/expected files:** Frontend `case`, `model`, `api/request.ts` and their tests.
+- **Acceptance criteria:**
+  1. Amendment criteria 8 to 11 and 20, and criteria 14 to 16 and 42 for these fields.
+  2. All seven safeguards of Section 14 hold, with the present tests of TASK-048 checking the same things.
+  3. Unanswered and Unknown stay different in the form, the request and the results.
+- **Tests:** Every row of Section 7.2 against the real backend, including the derived status; contradictory answers; the link from vignettes 5 and 7 with no record, one and several, for the right partner.
+- **Completion evidence:** The table of Section 7.2 with the actual requests and statuses.
+- **Out of scope:** Which question an investigation addressed; interpreting results.
+- **Complexity:** High.
+
+**Effect on the existing tasks:** The content of TASK-050 is unchanged. TASK-051 also checks the criteria of TASK-052 to TASK-057. The texts of TASK-049 are merged as far as the amendment contains them; TASK-051 adds the rest.
+
 ### TASK-050 — Regenerating the seven vignette reports
 
 - **Readiness:** Not started.
 - **Objective:** Produce the seven reports under the new rules from the unchanged cases.
 - **Description:** Adapt `generate_reports.py` to the new response, regenerate the reports, and replace the expected results in their README with the actual ones.
-- **Dependencies:** TASK-046.
+- **Dependencies:** TASK-046 (Complete) and TASK-057, by the approved sequence of 2026-12-25.
 - **Specification references:** Next-Step Prioritization Section 16.4; Explainability Sections 3.6 to 3.9.
 - **Affected/expected files:** `vignette-assessments/`, except its `cases` folder.
 - **Acceptance criteria:**
@@ -1943,8 +2086,8 @@ The safety statements, the coverage notice and the list of recorded information 
 - **Readiness:** Not started.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
 - **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17. Also add the approved texts and display decisions of TASK-048 and TASK-049.
-- **Dependencies:** TASK-048, TASK-049 and TASK-050.
-- **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
+- **Dependencies:** TASK-048 and TASK-049 (Complete), TASK-050, and TASK-052 to TASK-057.
+- **Specification references:** Next-Step Prioritization Section 16; all criteria that amendment and the UX amendment added or changed.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.
 - **Acceptance criteria:**
   1. Every new or changed criterion has evidence.

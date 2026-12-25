@@ -4,6 +4,8 @@
 
 **Amended on 2026-12-24** by the Project Owner: candidate cards, connected causes and the coverage notice (Sections 3.6 to 3.8), and investigation statuses (Sections 4, 7, 9 and 14). Approved as a specification, not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
+**Amended on 2026-12-25** by the Project Owner: doctor-facing wording in Sections 3.6, 3.8 and 3.9, in use since TASK-049, and the place of technical content in Section 10, not implemented. The meaning of the texts is unchanged. See the [UX amendment](../04-frontend/clinical-input-forms-amendment.md).
+
 ## 1. Purpose and scope
 
 This specification defines how the application explains graph-supported reasoning and communicates clinical safety, uncertainty, limitations, and out-of-depth behavior.
@@ -116,7 +118,7 @@ The concise explanation of a Group 1 candidate shall contain, in this order and 
 
 1. The name.
 2. "Provisional. Not a diagnosis."
-3. "At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded."
+3. "At least one recorded finding matches the evidence this application uses for this cause. This does not mean that diagnostic criteria are met or that other causes have been excluded."
 4. **Based on:** for each supporting relationship, the records behind it and the short relationship description. A recorded classification is shown apart from the reported details, as recorded. If the record states a separate origin or note for the classification, such as "a doctor must confirm it", that note is shown with it.
 5. **What the source says:** the selected passage summaries with their citations.
 6. The connected-cause line of Section 3.7, if it applies, set apart from the support.
@@ -164,7 +166,7 @@ The line states a connection in the graph and nothing about clinical suspicion. 
 
 Every result shall state, above the candidates and without opening further detail, which causes this version can evaluate. With graph 2.2.0 the text is:
 
-> **This version evaluates only some possible causes.** **Female partner:** it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis and tubal factor infertility. **Male partner:** it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. **Also in the graph, but not evaluated:** thyroid dysfunction, drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI). A cause that is not shown, or has no support, has not been excluded. Some causes are not in the graph at all.
+> **This version evaluates only some possible causes.** **Female partner:** it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis and tubal factor infertility. **Male partner:** it can find support only for hyperprolactinemia. Male-factor infertility is not evaluated, even when a semen analysis is recorded. **Known to the application, but not evaluated:** thyroid dysfunction, drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI). A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
 
 The lists shall be derived from the loaded artifacts, not written by hand. A cause can find support for a partner only when at least one `supports` or `indicates` relationship to it meets all of these:
 
@@ -188,7 +190,7 @@ These cards use the records of the prepared cases for vignettes 1 and 2 and the 
 >
 > Provisional. Not a diagnosis.
 >
-> At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded.
+> At least one recorded finding matches the evidence this application uses for this cause. This does not mean that diagnostic criteria are met or that other causes have been excluded.
 >
 > **Based on**
 >
@@ -210,7 +212,7 @@ The vignette states only "Periods every 35 to 60 days". Oligomenorrhea is an int
 >
 > Provisional. Not a diagnosis.
 >
-> At least one recorded finding matches a relationship in the graph. This does not mean that diagnostic criteria are met or that other causes have been excluded.
+> At least one recorded finding matches the evidence this application uses for this cause. This does not mean that diagnostic criteria are met or that other causes have been excluded.
 >
 > **Based on**
 >
@@ -393,13 +395,13 @@ The interface shall use:
 - a concise explanation first;
 - an expandable or inspectable reasoning detail;
 - visible missing and uncertain information;
-- visible relationship, edge, and evidence identifiers;
+- relationship, edge, and evidence identifiers that the doctor can open in the closed section "Reference details" of each explanation;
 - direct traceability from clinical input to graph concept and candidate or investigation;
 - explicit provisional and out-of-depth labels;
 - no unexplained ranking numbers;
 - no probabilities or decorative confidence indicators.
 
-The normal presentation shall be understandable to a doctor who does not know the graph structure. Graph identifiers shall support inspection without overwhelming the concise explanation.
+The normal presentation shall be understandable to a doctor who does not know the graph structure. Graph identifiers shall support inspection without overwhelming the concise explanation. Outside "Reference details", the interface shall not use technical terms of the application such as graph, node, edge or mapping (FAR-097). Identifiers, original descriptions, evidence and source references shall all stay available there (FAR-098).
 
 Detailed visual layout belongs to the future frontend specifications.
 

@@ -455,6 +455,15 @@ The frontend shall:
 - call the evaluation operation again with the updated complete case after relevant changes;
 - avoid duplicate local medical reasoning.
 
+**User experience (added 2026-12-25).** The accepted [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md), merged into the frontend specification, governs entry, record cards, wording and visibility. It changes no architecture, request, response or backend module. TASK-052 to TASK-057 implement it in this order, before TASK-050 and TASK-051:
+
+- Case Information, record cards and their actions stay in the components that manage partner and couple input.
+- Fixed wording stays in one place, separate from the components that show it.
+- Technical content, such as identifiers, original descriptions, conditions and evidence, is shown only in "Reference details". `EvidenceTraceComponent` provides it.
+- What is shown or left out follows only from returned lists, codes and recorded fields. The frontend evaluates nothing.
+- An automated inventory of every stored response detects a record, finding, answer, open question or limitation that is no longer visible.
+- The form sets information states only as the specification states. The assessment of the same information stays the same.
+
 ## 9. REST API design
 
 The V1 API shall remain local and stateless. Approved project requirements require case entry/loading, reassessment after changes, and saved vignette outputs; they do not require server-side case history, assessment retrieval, or persistent case repositories. Therefore Angular owns the current case and latest assessment, and Java evaluates each complete subject-attributed case request independently.
