@@ -34,7 +34,9 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-046 are **Complete**; TASK-047 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-047 are **Complete**; TASK-048 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Planned after TASK-051.** That proposal must first be incorporated into the frontend specification. |
+| 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The decision on separate inputs for weight, BMI and weight history is best made first. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1147,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-046 are Complete; TASK-047 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-047 are Complete; TASK-048 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1600,11 +1602,11 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 ### TASK-047 — Showing investigation statuses in the frontend
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-25; all seven acceptance criteria are met. See the completion record below.
 - **Objective:** Make the application work with the new response and show every status correctly.
 - **Description:** Response types, separate status groups, reasons, related results and coverage; messages M11 to M17, with M3 removed. Refresh the 21 stored responses and add the scenarios that the approved criteria need.
 - **Dependencies:** TASK-046, directly after it and integrated with it (D5).
-- **Specification references:** Frontend specification Sections 34, 34.1, 35 and 38 (FAR-040 to FAR-047, FAR-053, FAR-065, FAR-096); RS-18 to RS-22, RS-40, RS-41, RS-43 and RS-45.
+- **Specification references:** Frontend specification Sections 34, 34.1, 35 and 38 (FAR-040 to FAR-048, FAR-053, FAR-065, FAR-096); RS-18 to RS-22, RS-31 (M10), RS-40, RS-41, RS-43 and RS-45.
 - **Affected/expected files:** Frontend `api`, `results` and `testing` folders and their tests.
 - **Acceptance criteria:**
   1. Only Outstanding investigations are called suggestions.
@@ -1618,6 +1620,65 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 - **Completion evidence:** The refreshed and added responses, and the browser results of the seven vignettes.
 - **Out of scope:** Links into the form and record warnings (TASK-048); candidate cards and the notice (TASK-049).
 - **Complexity:** Large.
+
+#### TASK-047 completion record
+
+**Files** (`infertility-debugger-frontend/src`)
+
+- `app/api/contract.ts`, `app/api/assessment-api.ts`: the types of the approved response. A response without the new lists is not accepted.
+- `app/results/result-view.ts`: groups the returned statuses and selects the approved texts. It derives no status or reason.
+- `app/results/investigation-card.ts`: replaces `suggestion-card.ts`, because only Outstanding investigations are suggestions.
+- `app/results/subject-results.html` and `.ts`: the part "Investigations" with one group for each status, and Not evaluable.
+- `app/results/wording.ts`: M11 to M17 added, M3 removed.
+- `testing/`: the 21 stored responses refreshed and 8 real responses added.
+- Tests: `results.spec.ts` and `case-state.spec.ts`.
+
+**Acceptance criteria**
+
+| Criterion | Evidence |
+|---|---|
+| 1 Only Outstanding is a suggestion | Tests for RS-18 and RS-19, and the text check on every stored response |
+| 2 Own status for each question | Test for RS-45 with a synthetic response |
+| 3 Unanswered performance; performed without a result | Tests for RS-41 and RS-43 on real responses |
+| 4 M1 | Tests for RS-21 and FAR-045 on every stored response and section |
+| 5 Last sentence of M16 | Tests for RS-41 and RS-43. It follows the returned limitation `RESULT_INTERPRETATION_NOT_APPROVED`, which concerns the investigation's own record only. |
+| 6 No repeat, no assessed question | Text check on every stored response |
+| 7 Every vignette works | Tests on the stored responses, and the browser check |
+
+**Verification**
+
+- Frontend: 89 tests, 0 failures. The production build succeeds.
+- Browser: Chrome with the running backend. All seven vignettes show the statuses of frontend specification Section 39.1. Five further answers in vignettes 5 and 7 were checked, without a page error.
+- Stored responses: apart from the approved new parts and the `graphEdges` entries of newly returned investigations, the 21 refreshed responses equal the earlier ones.
+- 16 deliberate mistakes, made in a separate copy, were each detected by the tests.
+
+**Changed test expectations** (`results.spec.ts`)
+
+| Test | Change | Reason |
+|---|---|---|
+| Parts of a result | "Investigation suggestions" is now "Investigations" | Frontend specification Section 30 |
+| Items under their subject | One card for each investigation and status; Not evaluable entries are counted too | FAR-040, FAR-041 |
+| RS-18, RS-19 | "Applicable and not performed" and "Requiring clarification" are now "Outstanding" and "Applicability question" | Section 34 |
+| RS-21 | The statuses of Section 39.1 instead of M3 | M3 is withdrawn |
+| RS-31, RS-34 | The new heading, and additional checks of status, M10 and related results | Sections 30 and 34 |
+| FAR-080 | Two limitations may appear through M11 and M16 | Decision 1 below |
+| RS-3 | The sentence "This is a question, not a recommendation." is exempt from the check for the word "recommend" | Approved wording of M12 |
+
+**Project Owner decisions (2026-12-25)**
+
+1. A warning is not repeated on a card whose status message already states it: `NOT_AN_INSTRUCTION_TO_ORDER` with M11, `PERFORMANCE_UNKNOWN` with M15, and `RESULT_INTERPRETATION_NOT_APPROVED` with the last sentence of M16. All other warnings stay visible.
+2. `{result}` in M14 and M17 is the input name with the recorded entry, or only the name.
+3. Text without a record: "Nothing is recorded about this investigation. Whether it applies and whether it was performed are unanswered."
+4. "Go to the investigation questions" stays for Applicability questions. TASK-048 makes it open the exact question.
+5. M1 is shown in every section without an Outstanding investigation.
+6. Not evaluable is a group of its own, and M2 also stays at the open question.
+7. The note above Outstanding investigations says "The suggestions are parallel" instead of "The entries are parallel", because it appears only there. Its meaning is unchanged.
+
+**Limitations and later integration**
+
+- Contradictory records without an open question are not marked until TASK-048.
+- The candidate cards and the notice of evaluated causes are not shown until TASK-049. The response types already contain them.
+- Decisions 2 and 3 are recorded here and not yet in the frontend specification. TASK-051 adds them.
 
 ### TASK-048 — Adding applicability questions and record warnings
 
@@ -1681,7 +1742,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 - **Readiness:** Not started.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
-- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25).
+- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17.
 - **Dependencies:** TASK-048, TASK-049 and TASK-050.
 - **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.

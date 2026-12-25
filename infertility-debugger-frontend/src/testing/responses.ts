@@ -12,13 +12,21 @@ import vignette2 from './responses/vignette-2.json';
 import vignette2Amenorrhea from './responses/vignette-2-amenorrhea.json';
 import vignette3 from './responses/vignette-3.json';
 import vignette4 from './responses/vignette-4.json';
+import vignette4ReserveNotApplicable from './responses/vignette-4-reserve-not-applicable.json';
+import vignette4ReservePerformed from './responses/vignette-4-reserve-performed.json';
 import vignette4SemenApplicable from './responses/vignette-4-semen-applicable.json';
 import vignette5 from './responses/vignette-5.json';
 import vignette5TubalApplicable from './responses/vignette-5-tubal-applicable.json';
+import vignette5TubalResult from './responses/vignette-5-tubal-result.json';
 import vignette6 from './responses/vignette-6.json';
 import vignette7 from './responses/vignette-7.json';
 import vignette7BothApplicable from './responses/vignette-7-both-applicable.json';
 import vignette7UltrasoundApplicable from './responses/vignette-7-ultrasound-applicable.json';
+import vignette7UltrasoundContradictory from './responses/vignette-7-ultrasound-contradictory.json';
+import vignette7UltrasoundNotApplicable from './responses/vignette-7-ultrasound-not-applicable.json';
+import vignette7UltrasoundPerformanceUnanswered from './responses/vignette-7-ultrasound-performance-unanswered.json';
+import vignette7UltrasoundPerformanceUnknown from './responses/vignette-7-ultrasound-performance-unknown.json';
+import vignette7UltrasoundPerformed from './responses/vignette-7-ultrasound-performed.json';
 import vignette7UltrasoundUnknown from './responses/vignette-7-ultrasound-unknown.json';
 
 /** Real backend responses, by scenario name. */
@@ -36,12 +44,20 @@ export const RESPONSES = {
   'vignette-2-amenorrhea': vignette2Amenorrhea,
   'vignette-3': vignette3,
   'vignette-4': vignette4,
+  'vignette-4-reserve-not-applicable': vignette4ReserveNotApplicable,
+  'vignette-4-reserve-performed': vignette4ReservePerformed,
   'vignette-4-semen-applicable': vignette4SemenApplicable,
   'vignette-5': vignette5,
   'vignette-5-tubal-applicable': vignette5TubalApplicable,
+  'vignette-5-tubal-result': vignette5TubalResult,
   'vignette-6': vignette6,
   'vignette-7': vignette7,
   'vignette-7-both-applicable': vignette7BothApplicable,
   'vignette-7-ultrasound-applicable': vignette7UltrasoundApplicable,
+  'vignette-7-ultrasound-contradictory': vignette7UltrasoundContradictory,
+  'vignette-7-ultrasound-not-applicable': vignette7UltrasoundNotApplicable,
+  'vignette-7-ultrasound-performance-unanswered': vignette7UltrasoundPerformanceUnanswered,
+  'vignette-7-ultrasound-performance-unknown': vignette7UltrasoundPerformanceUnknown,
+  'vignette-7-ultrasound-performed': vignette7UltrasoundPerformed,
   'vignette-7-ultrasound-unknown': vignette7UltrasoundUnknown,
 } as unknown as Readonly<Record<string, AssessmentResponse>>;

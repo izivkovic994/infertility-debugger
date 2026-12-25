@@ -1,12 +1,10 @@
-import type { Outcome } from '../api/contract';
+import type { InvestigationStatus, Outcome } from '../api/contract';
 
-/** Approved messages M1-M10 (frontend specification, Section 38.2). */
+/** Approved messages M1-M17, without the withdrawn M3 (frontend specification, Section 38.2). */
 export const M1 =
   'No investigation was suggested. This does not mean that no investigation is needed.';
 export const M2 =
   'This question remains unresolved. This version has no approved investigation link for it.';
-export const M3 =
-  'This question remains unresolved. Suggestions can depend on whether an investigation is recorded as applicable.';
 export const M4 =
   'No possible cause has graph support in this assessment. This does not exclude any cause.';
 export const M5 =
@@ -19,6 +17,37 @@ export const M9 =
   'This result has no recorded classification, so it was not evaluated. This does not show whether it was normal or abnormal.';
 export const M10 =
   'This question is open because both partners are being evaluated. No recorded finding points to it.';
+export const M11 =
+  'Recorded as applicable and not performed. Linked in the graph to this question. This is not an instruction to order it.';
+export const M12 = (test: string, partner: string) =>
+  `${test} is linked in the graph to this question. Does it apply to the ${partner}? This is a question, not a recommendation.`;
+export const M13 =
+  'The records for this investigation contradict each other. All are shown, and none is preferred.';
+export const M14 = (result: string) =>
+  `A related result is recorded: ${result}. It does not show that the complete investigation was performed, or that this question was assessed.`;
+export const M15 = 'It is not established whether this investigation was performed.';
+export const M16 =
+  'Recorded as performed. This does not establish that this question was assessed.';
+/** The last sentence of M16, only for a result recorded with the investigation itself. */
+export const M16_RESULT =
+  'This version does not interpret the result recorded with this investigation.';
+export const M17 = 'Recorded as not applicable.';
+/** The addition to M17 when a related result is recorded. */
+export const M17_RELATED = (result: string) => `A related result is also recorded: ${result}.`;
+
+/** Approved with TASK-047. */
+export const NO_INVESTIGATION_RECORD =
+  'Nothing is recorded about this investigation. Whether it applies and whether it was performed are unanswered.';
+
+/** Labels of the investigation statuses, in the order of Section 34. */
+export const STATUSES: readonly (readonly [InvestigationStatus, string])[] = [
+  ['OUTSTANDING', 'Outstanding'],
+  ['APPLICABILITY_QUESTION', 'Applicability question'],
+  ['RECORD_UNCLEAR', 'Record unclear'],
+  ['PERFORMED', 'Performed'],
+  ['NOT_APPLICABLE', 'Not applicable'],
+];
+export const NOT_EVALUABLE = 'Not evaluable';
 
 export const PROVISIONAL =
   'These results are provisional. They support your clinical decision and do not confirm a diagnosis.';

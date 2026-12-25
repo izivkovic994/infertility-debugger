@@ -2,10 +2,12 @@ import type {
   Candidate,
   CoverageAlternative,
   GraphEdge,
+  Investigation,
+  InvestigationStatus,
+  InvestigationTarget,
   Limitation,
   LogicalGroup,
   Relationship,
-  Suggestion,
   UnresolvedTarget,
 } from '../api/contract';
 import type { AssessmentResult } from '../case/case-state';
@@ -19,7 +21,24 @@ import {
   subjectLabel,
 } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
-import { issueText, limitationText, M10, M2, M3, M9, OUTCOMES } from './wording';
+import {
+  issueText,
+  limitationText,
+  M10,
+  M11,
+  M12,
+  M13,
+  M14,
+  M15,
+  M16,
+  M16_RESULT,
+  M17,
+  M17_RELATED,
+  M2,
+  M9,
+  OUTCOMES,
+  STATUSES,
+} from './wording';
 
 /** Support that rests on the same records of the same person, shown as one basis (FAR-015). */
 export interface Basis {
@@ -30,6 +49,13 @@ export interface Basis {
 /** A set of candidates shown under one heading of the contextual list. */
 export type ContextCategory =
   'STRUCTURAL_OR_UNSUPPORTED' | 'NO_CURRENT_GRAPH_SUPPORTED_SUPPORT' | 'NOT_EVALUABLE';
+
+/** One investigation with those of its questions that have the same status (FAR-040, FAR-041). */
+export interface InvestigationEntry {
+  readonly investigation: Investigation;
+  readonly status: InvestigationStatus;
+  readonly targets: readonly InvestigationTarget[];
+}
 
 /** What the backend returned for the female partner, the male partner or the couple. */
 export interface SubjectResult {
@@ -43,8 +69,7 @@ export interface SubjectResult {
   readonly undetermined: readonly Relationship[];
   readonly questions: readonly UnresolvedTarget[];
   readonly missing: readonly CaseRecord[];
-  readonly potential: readonly Suggestion[];
-  readonly toClarify: readonly Suggestion[];
+  readonly investigations: readonly InvestigationEntry[];
   readonly usage: readonly RecordUsage[];
 }
 
@@ -84,7 +109,7 @@ export class ResultView extends ResultSource {
     [
       ...this.response.graphEdges.flatMap((edge) => [edge.source, edge.target]),
       ...this.response.candidates.map((candidate) => candidate.node),
-      ...this.response.investigations.map((suggestion) => suggestion.node),
+      ...this.response.investigations.map((investigation) => investigation.node),
       ...this.response.coverage.unresolvedTargets.map((target) => target.node),
     ].map((node) => [node.id, node.name]),
   );
@@ -121,7 +146,6 @@ export class ResultView extends ResultSource {
       this.ordinary('CONTEXTUAL').filter(
         (candidate) => candidate.contextCategory === category && concerned(candidate),
       );
-    const suggestions = this.response.investigations.filter(here);
     const reached = this.response.relationships.reached.filter(here);
     return {
       supported: supported.filter(isSupported),
@@ -141,8 +165,7 @@ export class ResultView extends ResultSource {
       undetermined: reached.filter((item) => item.outcome === 'INDETERMINATE'),
       questions: this.response.coverage.unresolvedTargets.filter(here),
       missing: this.missing.filter((record) => record.subject === subject),
-      potential: suggestions.filter((item) => hasPotential(item)),
-      toClarify: suggestions.filter((item) => !hasPotential(item)),
+      investigations: this.response.investigations.filter(here).flatMap(byStatus),
       usage: this.usage.filter((item) => item.record.subject === subject),
     };
   }
@@ -232,50 +255,62 @@ export class ResultView extends ResultSource {
     );
   }
 
-  suggested(target: UnresolvedTarget): boolean {
+  /** Whether the backend asks if an investigation applies, for this question and person. */
+  asksApplicability(target: UnresolvedTarget): boolean {
     return this.response.investigations.some(
       (item) =>
         item.subject === target.subject &&
-        item.targets.some((link) => link.targetNodeId === target.node.id),
+        item.targets.some(
+          (link) =>
+            link.targetNodeId === target.node.id && link.status === 'APPLICABILITY_QUESTION',
+        ),
     );
   }
 
-  /** M2, M3 and M10 as assigned in Sections 34 and 34.1. */
+  /** M2 and M10 as assigned in Sections 34 and 34.1. */
   questionMessages(target: UnresolvedTarget): string[] {
-    const messages = onlyPartnerEvaluation(target) ? [M10] : [];
-    if (!target.discoverable) return [...messages, M2];
-    return this.suggested(target) ? messages : [...messages, M3];
-  }
-
-  targetOf(suggestion: Suggestion, nodeId: string): UnresolvedTarget | undefined {
-    return this.response.coverage.unresolvedTargets.find(
-      (target) => target.node.id === nodeId && target.subject === suggestion.subject,
-    );
+    return [...(onlyPartnerEvaluation(target) ? [M10] : []), ...(target.discoverable ? [] : [M2])];
   }
 
   opensOnlyForPartnerEvaluation(target: UnresolvedTarget): boolean {
     return onlyPartnerEvaluation(target);
   }
 
-  opensForPartnerEvaluation(suggestion: Suggestion, nodeId: string): boolean {
-    const target = this.targetOf(suggestion, nodeId);
-    return target !== undefined && onlyPartnerEvaluation(target);
-  }
-
-  suggestionLimitations(suggestion: Suggestion): Limitation[] {
+  /** M10 if it applies, then the text of the returned status and of each returned reason. */
+  statusMessages(investigation: Investigation, target: InvestigationTarget): string[] {
+    const question = this.response.coverage.unresolvedTargets.find(
+      (item) => item.node.id === target.targetNodeId && item.subject === investigation.subject,
+    );
     return [
-      ...suggestion.limitations,
-      ...suggestion.targets.flatMap((target) =>
-        target.records.flatMap((record) => record.limitations),
-      ),
+      ...(question && onlyPartnerEvaluation(question) ? [M10] : []),
+      ...this.statusTexts(investigation, target),
     ];
   }
 
-  suggestionRecords(suggestion: Suggestion): CaseRecord[] {
-    const ids = suggestion.targets.flatMap((target) =>
-      target.records.map((record) => record.inputId),
-    );
-    return this.recordsOf([...new Set(ids)]);
+  /**
+   * The returned limitations of the investigation and its records, without those that a status
+   * message on the same card already states.
+   */
+  entryLimitations({ investigation, targets }: InvestigationEntry): Limitation[] {
+    const messages = targets.flatMap((target) => this.statusTexts(investigation, target));
+    const stated: Readonly<Record<string, boolean>> = {
+      // The limitation belongs to the Outstanding question, where M11 states it.
+      NOT_AN_INSTRUCTION_TO_ORDER: investigation.targets.some(
+        ({ status }) => status === 'OUTSTANDING',
+      ),
+      PERFORMANCE_UNKNOWN: messages.includes(M15),
+      RESULT_INTERPRETATION_NOT_APPROVED: messages.some((message) => message.endsWith(M16_RESULT)),
+    };
+    return [
+      ...investigation.limitations,
+      ...investigation.records.flatMap((record) => record.limitations),
+    ].filter(({ code }) => !stated[code]);
+  }
+
+  related(investigation: Investigation): CaseRecord[] {
+    return this.recordsOf([
+      ...new Set(investigation.relatedResults.map((result) => result.inputId)),
+    ]);
   }
 
   covering(alternative: CoverageAlternative): string[] {
@@ -344,6 +379,39 @@ export class ResultView extends ResultSource {
     },
   );
 
+  private statusTexts(
+    investigation: Investigation,
+    { status, reasons }: InvestigationTarget,
+  ): string[] {
+    const related = this.related(investigation).map(resultText).join('; ');
+    switch (status) {
+      case 'OUTSTANDING':
+        return [M11];
+      case 'APPLICABILITY_QUESTION':
+        return [M12(investigation.node.name, this.subject(investigation.subject).toLowerCase())];
+      case 'RECORD_UNCLEAR':
+        return [
+          ...new Set(
+            reasons.map((reason) => {
+              switch (reason) {
+                case 'RECORDS_CONTRADICT':
+                  return M13;
+                case 'RELATED_RESULT_RECORDED':
+                  return M14(related);
+                case 'PERFORMANCE_UNKNOWN':
+                case 'PERFORMANCE_NOT_RECORDED':
+                  return M15;
+              }
+            }),
+          ),
+        ];
+      case 'PERFORMED':
+        return [recordsResult(investigation) ? `${M16} ${M16_RESULT}` : M16];
+      case 'NOT_APPLICABLE':
+        return [related ? `${M17} ${M17_RELATED(related)}` : M17];
+    }
+  }
+
   private byTrace(ids: readonly string[]): Relationship[] {
     return ids.flatMap((id) => this.traces.get(id) ?? []);
   }
@@ -374,10 +442,25 @@ export class ResultView extends ResultSource {
   }
 }
 
-function hasPotential(suggestion: Suggestion): boolean {
-  return suggestion.targets.some((target) =>
-    target.records.some((record) => record.classification === 'POTENTIAL_GRAPH_COVERAGE'),
+function byStatus(investigation: Investigation): InvestigationEntry[] {
+  return STATUSES.map(([status]) => ({
+    investigation,
+    status,
+    targets: investigation.targets.filter((target) => target.status === status),
+  })).filter(({ targets }) => targets.length > 0);
+}
+
+/** The backend marks each record of the investigation that contains a result (API-069). */
+function recordsResult(investigation: Investigation): boolean {
+  return investigation.records.some((record) =>
+    record.limitations.some(({ code }) => code === 'RESULT_INTERPRETATION_NOT_APPROVED'),
   );
+}
+
+/** The name of the input, with the entry if there is one. */
+function resultText(record: CaseRecord): string {
+  const { name } = inputDefinition(record.concept);
+  return record.entry ? `${name}, “${record.entry}”${record.unit && ` ${record.unit}`}` : name;
 }
 
 function onlyPartnerEvaluation(target: UnresolvedTarget): boolean {

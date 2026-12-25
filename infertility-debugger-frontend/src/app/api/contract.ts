@@ -74,17 +74,48 @@ export interface Candidate {
     originalInputIds: string[];
   }[];
   reasoning: { subject: InternalSubject; traceIds: string[]; logicalGroupTraceIds: string[] }[];
-  limitations: Limitation[];
-}
-export interface Suggestion {
-  node: NodeRef;
-  subject: InternalPartner;
-  targets: {
-    targetNodeId: string;
-    edgeId: string;
-    records: { inputId: string; classification: string; limitations: Limitation[] }[];
+  sourceSummaries: {
+    subject: InternalPartner;
+    passages: { edgeId: string; evidenceIndex: number }[];
+  }[];
+  unevaluatedConnectedCauses: {
+    subject: InternalPartner;
+    causes: { node: NodeRef; edgeIds: string[] }[];
   }[];
   limitations: Limitation[];
+}
+export type InvestigationStatus =
+  'OUTSTANDING' | 'APPLICABILITY_QUESTION' | 'RECORD_UNCLEAR' | 'PERFORMED' | 'NOT_APPLICABLE';
+export type InvestigationReason =
+  | 'RECORDS_CONTRADICT'
+  | 'RELATED_RESULT_RECORDED'
+  | 'PERFORMANCE_UNKNOWN'
+  | 'PERFORMANCE_NOT_RECORDED';
+/** The status of one investigation for one open question. */
+export interface InvestigationTarget {
+  targetNodeId: string;
+  edgeId: string;
+  status: InvestigationStatus;
+  reasons: InvestigationReason[];
+}
+/** Not a suggestion, except for a target whose status is `OUTSTANDING`. */
+export interface Investigation {
+  node: NodeRef;
+  subject: InternalPartner;
+  targets: InvestigationTarget[];
+  records: { inputId: string; limitations: Limitation[] }[];
+  relatedResults: { inputId: string; edgeId: string }[];
+  limitations: Limitation[];
+}
+export interface InvestigationRecordConflict {
+  node: NodeRef;
+  subject: InternalPartner;
+  inputIds: string[];
+  kinds: ('PERFORMANCE' | 'APPLICABILITY' | 'PERFORMED_AND_NOT_APPLICABLE')[];
+}
+export interface CauseCoverage {
+  supportable: { subject: InternalPartner; causes: NodeRef[] }[];
+  notEvaluated: NodeRef[];
 }
 export interface UnresolvedTarget {
   node: NodeRef;
@@ -143,6 +174,7 @@ export interface GraphEdge {
   source: NodeRef;
   target: NodeRef;
   description: string;
+  shortDescription: string | null;
   evidence: Evidence[];
 }
 export interface AssessmentResponse {
@@ -151,7 +183,9 @@ export interface AssessmentResponse {
   inputs: AssessedInput[];
   validationIssues: ValidationIssue[];
   candidates: Candidate[];
-  investigations: Suggestion[];
+  causeCoverage: CauseCoverage;
+  investigations: Investigation[];
+  investigationRecordConflicts: InvestigationRecordConflict[];
   coverage: {
     unresolvedTargets: UnresolvedTarget[];
     alternatives: CoverageAlternative[];

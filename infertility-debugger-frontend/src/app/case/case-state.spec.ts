@@ -113,6 +113,21 @@ describe('case state', () => {
     expect(state.failure()?.kind).toBe('no-response');
   });
 
+  it('does not accept a response without the parts added on 2026-12-24 (TASK-047)', () => {
+    for (const part of ['investigationRecordConflicts', 'causeCoverage']) {
+      state.start(null);
+      state.assess();
+      const request = next();
+      request.flush({
+        ...RESPONSES['empty'],
+        caseId: request.request.body.caseId,
+        [part]: undefined,
+      });
+      expect(state.failure()?.kind).toBe('no-response');
+      expect(state.result()).toBeNull();
+    }
+  });
+
   it('gives successive cases different identifiers without personal information (criterion 24)', () => {
     state.start(null);
     const first = state.current()!.caseId;

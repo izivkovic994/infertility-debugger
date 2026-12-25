@@ -33,6 +33,51 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
     ...change(7, 'investigation.semen_analysis', { applicability: 'APPLICABLE' }),
     notPerformed('investigation.pelvic_ultrasound', 'APPLICABLE'),
   ],
+  'vignette-7-ultrasound-performed': [
+    ...vignetteRecords(7),
+    ultrasound({ applicability: 'APPLICABLE', performance: 'PERFORMED' }),
+  ],
+  'vignette-7-ultrasound-performance-unknown': [
+    ...vignetteRecords(7),
+    ultrasound({ applicability: 'APPLICABLE', performance: 'UNKNOWN' }),
+  ],
+  'vignette-7-ultrasound-performance-unanswered': [
+    ...vignetteRecords(7),
+    ultrasound({ applicability: 'APPLICABLE' }),
+  ],
+  'vignette-7-ultrasound-not-applicable': [
+    ...vignetteRecords(7),
+    ultrasound({ state: 'NOT_APPLICABLE', applicability: 'KNOWN_NOT_APPLICABLE' }),
+  ],
+  'vignette-7-ultrasound-contradictory': [
+    ...vignetteRecords(7),
+    notPerformed('investigation.pelvic_ultrasound', 'APPLICABLE'),
+    { ...ultrasound({ performance: 'PERFORMED' }), id: 'added-2' },
+  ],
+  // The result is in the investigation's own record, and performance stays unanswered (RS-41).
+  'vignette-5-tubal-result': [
+    ...vignetteRecords(5),
+    record('added', 'investigation.tubal_patency_assessment', 'female', {
+      state: 'POSITIVE',
+      entry: 'tubes open',
+    }),
+  ],
+  // The AMH result of vignette 4 is related to this investigation.
+  'vignette-4-reserve-performed': [
+    ...vignetteRecords(4),
+    record('added', 'investigation.ovarian_reserve_assessment', 'female', {
+      state: 'NOT_ASSESSED',
+      applicability: 'APPLICABLE',
+      performance: 'PERFORMED',
+    }),
+  ],
+  'vignette-4-reserve-not-applicable': [
+    ...vignetteRecords(4),
+    record('added', 'investigation.ovarian_reserve_assessment', 'female', {
+      state: 'NOT_APPLICABLE',
+      applicability: 'KNOWN_NOT_APPLICABLE',
+    }),
+  ],
   'pain-absent': [record('a', 'symptom.dysmenorrhea', 'female', { state: 'NEGATIVE' })],
   'pain-conflicting': [
     record('a', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),
@@ -98,6 +143,13 @@ function change(vignette: number, concept: string, content: Partial<RecordConten
   return vignetteRecords(vignette).map((item) =>
     item.concept === concept ? { ...item, ...content } : item,
   );
+}
+
+function ultrasound(content: Partial<RecordContent>): CaseRecord {
+  return record('added', 'investigation.pelvic_ultrasound', 'female', {
+    state: 'NOT_ASSESSED',
+    ...content,
+  });
 }
 
 function notPerformed(concept: string, applicability: CaseRecord['applicability']): CaseRecord {

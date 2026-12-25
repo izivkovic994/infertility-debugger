@@ -1,18 +1,17 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { Suggestion } from '../api/contract';
 import { RecordSummary } from '../shared/record-summary';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
-import type { ResultView } from './result-view';
-import { M10 } from './wording';
+import type { InvestigationEntry, ResultView } from './result-view';
+import { NO_INVESTIGATION_RECORD } from './wording';
 
-/** One investigation for one person, with every question it is linked to (FAR-040). */
+/** One investigation for one person and one status, with the questions that have it (FAR-040). */
 @Component({
-  selector: 'app-suggestion-card',
+  selector: 'app-investigation-card',
   imports: [EvidenceList, LimitationList, RecordSummary],
   template: `
-    @let item = suggestion();
+    @let item = entry().investigation;
     @let result = view();
     <article class="candidate">
       <h5>{{ item.node.name }}</h5>
@@ -21,23 +20,33 @@ import { M10 } from './wording';
       </p>
       <p>An investigation that the graph links to an unresolved question:</p>
       <ul>
-        @for (target of item.targets; track target.edgeId) {
+        @for (target of entry().targets; track target.edgeId) {
           <li>
             {{ result.name(target.targetNodeId) }}
-            @if (result.opensForPartnerEvaluation(item, target.targetNodeId)) {
-              <span>– {{ m10 }}</span>
+            @for (message of result.statusMessages(item, target); track message) {
+              <p>{{ message }}</p>
             }
           </li>
         }
       </ul>
       <app-limitation-list [limitations]="limitations()" />
       <p class="hint">What is recorded about it:</p>
-      @for (record of result.suggestionRecords(item); track record.id) {
+      @for (record of records(); track record.id) {
         <app-record-summary [record]="record" [subject]="result.recordSubject(record)" />
+      } @empty {
+        <p>{{ noRecord }}</p>
+      }
+      @if (related().length) {
+        <p class="hint">Related results, recorded separately from this investigation:</p>
+        <ul class="related">
+          @for (record of related(); track record.id) {
+            <li>{{ result.brief(record) }}</li>
+          }
+        </ul>
       }
       <details>
         <summary>Relationship and evidence</summary>
-        @for (target of item.targets; track target.edgeId) {
+        @for (target of entry().targets; track target.edgeId) {
           <div class="relationship">
             <p>
               <strong>{{ result.relationshipName(target.edgeId) }}</strong>
@@ -53,11 +62,13 @@ import { M10 } from './wording';
     </article>
   `,
 })
-export class SuggestionCard {
+export class InvestigationCard {
   readonly view = input.required<ResultView>();
-  readonly suggestion = input.required<Suggestion>();
-  protected readonly m10 = M10;
-  protected readonly limitations = computed(() =>
-    this.view().suggestionLimitations(this.suggestion()),
+  readonly entry = input.required<InvestigationEntry>();
+  protected readonly noRecord = NO_INVESTIGATION_RECORD;
+  protected readonly limitations = computed(() => this.view().entryLimitations(this.entry()));
+  protected readonly records = computed(() =>
+    this.view().recordsOf(this.entry().investigation.records.map((record) => record.inputId)),
   );
+  protected readonly related = computed(() => this.view().related(this.entry().investigation));
 }
