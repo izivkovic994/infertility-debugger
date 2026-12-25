@@ -9,6 +9,7 @@ import org.springframework.core.io.FileSystemResource;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
+import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
 import tools.jackson.databind.ObjectMapper;
@@ -27,8 +28,14 @@ public class InvestigationMappingConfiguration {
     }
 
     @Bean
-    InvestigationDiscoveryCoverageService investigationDiscoveryCoverageService(
-            InvestigationTargetMappingCatalog catalog, KnowledgeGraph graph) {
-        return new InvestigationDiscoveryCoverageService(catalog, graph);
+    InvestigationStatusCalculator investigationStatusCalculator(InvestigationTargetMappingCatalog catalog,
+            MappingRegistry mapping, KnowledgeGraph graph) {
+        return new InvestigationStatusCalculator(catalog, mapping, graph);
+    }
+
+    @Bean
+    InvestigationDiscoveryService investigationDiscoveryService(InvestigationTargetMappingCatalog catalog,
+            RelationshipEligibilityPolicy policy, KnowledgeGraph graph, InvestigationStatusCalculator calculator) {
+        return new InvestigationDiscoveryService(catalog, policy, graph, calculator);
     }
 }

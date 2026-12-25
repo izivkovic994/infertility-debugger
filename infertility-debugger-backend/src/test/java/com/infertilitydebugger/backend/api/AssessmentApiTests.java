@@ -52,8 +52,8 @@ class AssessmentApiTests {
 
         assertEquals("Case/1 ü", response.get("caseId").asString());
         assertEquals(new TreeSet<>(Set.of("caseId", "evaluationContext", "limitations", "inputs",
-                "validationIssues", "candidates", "investigations", "coverage", "relationships", "logicalGroups",
-                "cycleBoundaries", "graphEdges")), new TreeSet<>(response.propertyNames()));
+                "validationIssues", "candidates", "causeCoverage", "investigations", "investigationRecordConflicts",
+                "coverage", "relationships", "logicalGroups", "cycleBoundaries", "graphEdges")), new TreeSet<>(response.propertyNames()));
         assertTrue(response.get("evaluationContext").isNull());
         assertEquals(List.of("a", "s", "c", "u"), inputIds(response));
         assertEquals("[{\"code\":\"SUBJECT_UNRESOLVED\",\"relatedIds\":[\"u\"]}]",
@@ -67,8 +67,8 @@ class AssessmentApiTests {
         JsonNode response = api.assess(caseOf());
 
         assertConsistent(response);
-        for (String section : List.of("inputs", "validationIssues", "candidates", "investigations", "logicalGroups",
-                "cycleBoundaries", "graphEdges")) {
+        for (String section : List.of("inputs", "validationIssues", "candidates", "investigations",
+                "investigationRecordConflicts", "logicalGroups", "cycleBoundaries", "graphEdges")) {
             assertEquals("[]", response.get(section).toString(), section);
         }
     }
@@ -279,20 +279,22 @@ class AssessmentApiTests {
     }
 
     @Test
-    void investigationsAreSuggestedOnlyWhenRecordedAsNotPerformed() {
+    void investigationsAreSuggestedOnlyWhenRecordedAsApplicableAndNotPerformed() {
         String finding = dysmenorrhea("a", "POSITIVE", ONE);
         JsonNode without = api.assess(caseOf(finding));
-        assertEquals("[]", without.get("investigations").toString());
+        assertEquals("APPLICABILITY_QUESTION", without.at("/investigations/0/targets/0/status").asString());
+        assertEquals("[]", without.at("/investigations/0/records").toString());
+        assertEquals("[]", without.at("/coverage/alternatives").toString());
         assertEquals("ENDOMETRIOSIS", without.at("/coverage/unresolvedTargets/0/node/id").asString());
         assertTrue(without.at("/coverage/unresolvedTargets/0/discoverable").asBoolean());
 
         JsonNode with = api.assess(caseOf(finding, notPerformed("u", "investigation.pelvic_ultrasound", ONE)));
         assertEquals("PELVIC_ULTRASOUND", with.at("/investigations/0/node/id").asString());
-        assertEquals("POTENTIAL_GRAPH_COVERAGE",
-                with.at("/investigations/0/targets/0/records/0/classification").asString());
+        assertEquals("OUTSTANDING", with.at("/investigations/0/targets/0/status").asString());
         assertFalse(with.at("/coverage/alternatives/0/tied").asBoolean());
-        assertEquals("[]", api.assess(caseOf(finding, notPerformed("u", "investigation.pelvic_ultrasound", TWO)))
-                .get("investigations").toString());
+        // A record of the other partner changes nothing.
+        assertEquals(without.get("investigations"), api.assess(caseOf(finding,
+                notPerformed("u", "investigation.pelvic_ultrasound", TWO))).get("investigations"));
     }
 
     @Test

@@ -13,6 +13,8 @@ import java.util.List;
 
 import com.infertilitydebugger.backend.application.AssessmentExplanation;
 import com.infertilitydebugger.backend.application.AssessmentService;
+import com.infertilitydebugger.backend.application.CandidateCardBuilder;
+import com.infertilitydebugger.backend.application.CauseCoverage;
 import com.infertilitydebugger.backend.application.ExplanationBuilder;
 import com.infertilitydebugger.backend.application.SyntheticAssessments;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
@@ -51,6 +53,10 @@ class AssessmentResponseTests {
     private CandidateAggregator aggregator;
     @Autowired
     private RelationshipEligibilityPolicy policy;
+    @Autowired
+    private CauseCoverage causes;
+    @Autowired
+    private CandidateCardBuilder cards;
 
     @Test
     void contractExampleProducesTheDocumentedResponse() throws IOException {
@@ -143,8 +149,8 @@ class AssessmentResponseTests {
         AssessmentExplanation plain = service.assess(ClinicalCaseMapper.toCase(
                 new AssessmentRequestReader().read(bytes(caseOf(dysmenorrhea("a", "POSITIVE", ONE))))));
         JsonNode response = map(new AssessmentExplanation(plain.caseId(), plain.evaluationContext(), plain.inputs(),
-                plain.validationIssues(), plain.candidates(), plain.investigations(), plain.coverage(),
-                plain.edgeTraces(), plain.groupTraces(),
+                plain.validationIssues(), plain.candidates(), plain.causeCoverage(), plain.investigations(),
+                plain.recordConflicts(), plain.coverage(), plain.edgeTraces(), plain.groupTraces(),
                 List.of(new CycleBoundary("E002", "PCOS", List.of("PCOS", "X"), List.of("E001"))),
                 plain.limitations()));
 
@@ -171,7 +177,8 @@ class AssessmentResponseTests {
         Path empty = Files.writeString(directory.resolve("sources.json"), "{\"sources\":[]}");
         JsonNode registered = map(SyntheticAssessments.equalResults(graph, service, builder));
         JsonNode unregistered = map(SyntheticAssessments.equalResults(graph, service,
-                new ExplanationBuilder(graph, mapping, SourceRegistry.load(ApiJson.MAPPER, empty))));
+                new ExplanationBuilder(graph, mapping, SourceRegistry.load(ApiJson.MAPPER, empty),
+                        causes, cards)));
 
         assertTrue(unregistered.at("/graphEdges/0/evidence/0/registry").isNull());
         assertEquals("SOURCE_NOT_REGISTERED",

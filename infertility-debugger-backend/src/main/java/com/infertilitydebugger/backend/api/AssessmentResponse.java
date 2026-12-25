@@ -8,7 +8,7 @@ import com.infertilitydebugger.backend.casemodel.InputValidationIssue;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.RecordClass;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
 import com.infertilitydebugger.backend.mapping.MappingStatus;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEligibilityDisposition;
@@ -24,7 +24,9 @@ record AssessmentResponse(
         List<InputUse> inputs,
         List<ValidationIssue> validationIssues,
         List<Candidate> candidates,
+        CauseCoverageDto causeCoverage,
         List<Investigation> investigations,
+        List<InvestigationRecordConflict> investigationRecordConflicts,
         Coverage coverage,
         Relationships relationships,
         List<LogicalGroup> logicalGroups,
@@ -51,8 +53,21 @@ record AssessmentResponse(
     record Candidate(NodeRef node, CandidateAggregator.CandidateCategory category,
             CandidateAggregator.ContextCategory contextCategory,
             CandidateAggregator.D7_4Presentation presentation, boolean provisional, List<Support> support,
-            List<Reasoning> reasoning, List<PolicyRelationship> policyRelationships, String limitationText,
-            List<LimitationDto> limitations) {
+            List<Reasoning> reasoning, List<PolicyRelationship> policyRelationships,
+            List<SourceSummary> sourceSummaries, List<UnevaluatedConnectedCauses> unevaluatedConnectedCauses,
+            String limitationText, List<LimitationDto> limitations) {
+    }
+
+    record SourceSummary(Subject subject, List<Passage> passages) {
+    }
+
+    record Passage(String edgeId, int evidenceIndex) {
+    }
+
+    record UnevaluatedConnectedCauses(Subject subject, List<ConnectedCause> causes) {
+    }
+
+    record ConnectedCause(NodeRef node, List<String> edgeIds) {
     }
 
     record Support(CandidateAggregator.CandidateSupportKind kind, Subject subject, String edgeId,
@@ -66,15 +81,29 @@ record AssessmentResponse(
             EdgeEvaluationResult.ProcessingStatus processingStatus, String traceId) {
     }
 
+    record CauseCoverageDto(List<SupportableCauses> supportable, List<NodeRef> notEvaluated) {
+    }
+
+    record SupportableCauses(Subject subject, List<NodeRef> causes) {
+    }
+
     record Investigation(NodeRef node, Subject subject, List<InvestigationTarget> targets,
+            List<InvestigationRecord> records, List<RelatedResult> relatedResults,
             List<LimitationDto> limitations) {
     }
 
-    record InvestigationTarget(String targetNodeId, String edgeId, List<InvestigationRecord> records) {
+    record InvestigationTarget(String targetNodeId, String edgeId, InvestigationStatusCalculator.Status status,
+            List<InvestigationStatusCalculator.Reason> reasons) {
     }
 
-    record InvestigationRecord(String inputId, RecordClass classification, String explanation,
-            List<LimitationDto> limitations) {
+    record InvestigationRecord(String inputId, List<LimitationDto> limitations) {
+    }
+
+    record RelatedResult(String inputId, String edgeId) {
+    }
+
+    record InvestigationRecordConflict(NodeRef node, Subject subject, List<String> inputIds,
+            List<InvestigationStatusCalculator.ConflictKind> kinds) {
     }
 
     record Coverage(List<UnresolvedTargetDto> unresolvedTargets, List<Alternative> alternatives,
@@ -124,7 +153,7 @@ record AssessmentResponse(
     }
 
     record GraphEdge(String id, KnowledgeGraph.RelationshipType type, NodeRef source, NodeRef target,
-            String description, List<Evidence> evidence) {
+            String description, String shortDescription, List<Evidence> evidence) {
     }
 
     record Evidence(String sourceId, String document, Integer year, String sourceVersion, String locator,

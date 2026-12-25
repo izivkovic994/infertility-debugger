@@ -54,6 +54,10 @@ public final class InvestigationDiscoveryService {
             investigationIds = List.copyOf(investigationIds);
             covering = List.copyOf(covering);
         }
+
+        public List<String> coveredTargetIds() {
+            return covering.stream().map(status -> status.link().targetId()).distinct().sorted().toList();
+        }
     }
 
     /**

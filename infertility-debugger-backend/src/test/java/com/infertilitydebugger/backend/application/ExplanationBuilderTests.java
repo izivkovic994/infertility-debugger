@@ -12,6 +12,7 @@ import static com.infertilitydebugger.backend.application.AssessmentFixtures.syn
 import static com.infertilitydebugger.backend.application.AssessmentFixtures.traversal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,8 +44,7 @@ import com.infertilitydebugger.backend.casemodel.SubjectAttribution;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.RecordClass;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Authorization;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
@@ -80,6 +80,10 @@ class ExplanationBuilderTests {
     private CandidateAggregator aggregator;
     @Autowired
     private RelationshipEligibilityPolicy policy;
+    @Autowired
+    private CauseCoverage causes;
+    @Autowired
+    private CandidateCardBuilder cards;
 
     @TempDir
     Path directory;
@@ -274,7 +278,7 @@ class ExplanationBuilderTests {
         }
         Path file = directory.resolve("sources.json");
         Files.writeString(file, mapper.writeValueAsString(registry));
-        var limitedBuilder = new ExplanationBuilder(graph, mapping, SourceRegistry.load(mapper, file));
+        var limitedBuilder = new ExplanationBuilder(graph, mapping, SourceRegistry.load(mapper, file), causes, cards);
 
         AssessmentResult result = service.evaluate(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "OLIGOMENORRHEA", ONE)));
@@ -309,19 +313,22 @@ class ExplanationBuilderTests {
         InvestigationExplanation investigation = explanation.investigations().getFirst();
         assertEquals("PELVIC_ULTRASOUND", investigation.investigationId());
         assertEquals(Subject.PARTNER_ONE, investigation.subject());
-        var relationship = investigation.targets().getFirst();
-        assertEquals("ENDOMETRIOSIS", relationship.target().target().targetId());
-        assertEquals("E043", relationship.edge().id());
-        assertEquals("PELVIC_ULTRASOUND", relationship.edge().source());
-        assertEquals(relationship.edge().evidence(),
-                relationship.evidence().stream().map(evidence -> evidence.reference()).toList());
-        assertSame(ultrasound, relationship.records().getFirst().input());
-        assertEquals(RecordClass.POTENTIAL_GRAPH_COVERAGE, relationship.records().getFirst().classification());
-        assertTrue(codes(investigation.limitations()).contains(Code.NOT_AN_INSTRUCTION_TO_ORDER));
+        var question = investigation.questions().getFirst();
+        assertEquals("ENDOMETRIOSIS", question.link().targetId());
+        assertEquals("E043", question.link().edgeId());
+        assertEquals("PELVIC_ULTRASOUND", question.link().investigationId());
+        assertSame(ultrasound, investigation.records().getFirst().input());
+        assertEquals(Status.OUTSTANDING, question.status());
+        assertEquals(List.of(Code.NOT_AN_INSTRUCTION_TO_ORDER), codes(investigation.limitations()));
+        // The evidence of the link stays available with its relationship.
+        EdgeTrace link = explanation.edgeTraces().stream()
+                .filter(trace -> trace.edge().id().equals("E043")).findFirst().orElseThrow();
+        assertFalse(link.evidence().isEmpty());
+        assertEquals(link.edge().evidence(), link.evidence().stream().map(evidence -> evidence.reference()).toList());
         assertEquals(List.of(false), explanation.coverage().alternatives().stream()
                 .map(option -> option.tied()).toList());
-        assertEquals("E043", explanation.coverage().alternatives().getFirst().coveringEdges()
-                .getFirst().edge().id());
+        assertEquals("E043", explanation.coverage().alternatives().getFirst().covering()
+                .getFirst().link().edgeId());
     }
 
     @Test
@@ -337,13 +344,16 @@ class ExplanationBuilderTests {
     }
 
     @Test
-    void knownNotApplicableInvestigationStaysAsContextWithoutBecomingASuggestion() {
+    void knownNotApplicableInvestigationIsReturnedWithoutBecomingASuggestion() {
         AssessmentExplanation explanation = service.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE),
                 investigation("u1", "investigation.pelvic_ultrasound", ONE, Applicability.KNOWN_NOT_APPLICABLE,
                         Performance.NOT_PERFORMED, ResultAvailability.NO_RESULT_RECORD)));
 
-        assertTrue(explanation.investigations().isEmpty());
+        InvestigationExplanation ultrasound = explanation.investigations().getFirst();
+        assertEquals(Status.NOT_APPLICABLE, ultrasound.questions().getFirst().status());
+        assertTrue(ultrasound.limitations().isEmpty());
+        assertTrue(ultrasound.records().getFirst().limitations().isEmpty());
         assertEquals(InformationState.NOT_APPLICABLE, explanation.inputs().getLast().input().state());
         assertFalse(codes(explanation.inputs().getLast().limitations()).contains(Code.INFORMATION_NOT_ESTABLISHED));
         assertTrue(codes(explanation.coverage().limitations()).contains(Code.NO_COMPLETE_COVERAGE_COMBINATION));
@@ -354,8 +364,8 @@ class ExplanationBuilderTests {
         // V1 has one investigation per target, so a tie needs a synthetic second mapping.
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 entry("E043", "PELVIC_ULTRASOUND"), entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
-        var tiedService = new AssessmentService(graph, mapping, policy, engine, groupEvaluator, aggregator, catalog,
-                new InvestigationDiscoveryCoverageService(catalog, graph), builder);
+        var tiedService = SyntheticAssessments.service(catalog, graph, mapping, engine, groupEvaluator, aggregator,
+                policy, builder);
         AssessmentExplanation explanation = tiedService.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "REGULAR", ONE),
                 notPerformed("u1", "investigation.pelvic_ultrasound", ONE),
@@ -363,7 +373,7 @@ class ExplanationBuilderTests {
 
         assertEquals(List.of(List.of("PELVIC_ULTRASOUND"), List.of("TUBAL_PATENCY_ASSESSMENT")),
                 explanation.coverage().alternatives().stream()
-                        .map(option -> option.alternative().investigationIds()).toList());
+                        .map(option -> option.investigationIds()).toList());
         assertTrue(explanation.coverage().alternatives().stream().allMatch(option -> option.tied()));
         assertTrue(explanation.coverage().limitations().contains(Limitation.of(
                 Code.TARGET_WITHOUT_APPROVED_INVESTIGATION, "PARTNER_ONE", "OVULATORY_DYSFUNCTION")));
@@ -429,7 +439,12 @@ class ExplanationBuilderTests {
                 explanation.inputs().stream().map(trace -> trace.input().id()).toList());
         assertEquals(InformationState.NOT_APPLICABLE, explanation.inputs().get(1).input().state());
         assertNull(explanation.inputs().get(1).input().investigationLifecycle().performance());
-        assertTrue(explanation.investigations().isEmpty());
+        // The record belongs to partner two and does not answer the question of partner one.
+        assertEquals(List.of(Subject.PARTNER_ONE),
+                explanation.investigations().stream().map(InvestigationExplanation::subject).toList());
+        assertTrue(explanation.investigations().getFirst().records().isEmpty());
+        assertEquals(Status.APPLICABILITY_QUESTION,
+                explanation.investigations().getFirst().questions().getFirst().status());
     }
 
     private List<Code> recordCodes(Applicability applicability, Performance performance,
@@ -437,8 +452,10 @@ class ExplanationBuilderTests {
         AssessmentExplanation explanation = service.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), investigation("u1",
                         "investigation.pelvic_ultrasound", ONE, applicability, performance, availability)));
-        var record = explanation.investigations().getFirst().targets().getFirst().records().getFirst();
-        assertEquals(RecordClass.REQUIRES_CLARIFICATION, record.classification());
+        InvestigationExplanation ultrasound = explanation.investigations().getFirst();
+        assertNotEquals(Status.OUTSTANDING, ultrasound.questions().getFirst().status());
+        assertTrue(ultrasound.limitations().isEmpty());
+        var record = ultrasound.records().getFirst();
         assertTrue(explanation.coverage().alternatives().isEmpty());
         return codes(record.limitations());
     }

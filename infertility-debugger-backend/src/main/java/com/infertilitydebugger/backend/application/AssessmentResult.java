@@ -7,12 +7,17 @@ import java.util.Set;
 import com.infertilitydebugger.backend.casemodel.ClinicalCase;
 import com.infertilitydebugger.backend.casemodel.InputValidationResult;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Discovery;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RecordConflict;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
 import com.infertilitydebugger.backend.traversal.TraversalResult;
 
-/** Unmodified results of each reasoning component for one case. */
+/**
+ * Unmodified results of each reasoning component for one case.
+ *
+ * @param recordConflicts contradictory investigation records, whether or not a question is open
+ */
 public record AssessmentResult(
         ClinicalCase clinicalCase,
         InputValidationResult validation,
@@ -20,7 +25,8 @@ public record AssessmentResult(
         List<PartnerGroupResult> groupResults,
         CandidateAggregator.CandidateDifferential differential,
         List<UnresolvedTarget> unresolvedTargets,
-        InvestigationDiscoveryCoverageService.Result investigations) {
+        Discovery investigations,
+        List<RecordConflict> recordConflicts) {
 
     public AssessmentResult {
         Objects.requireNonNull(clinicalCase);
@@ -30,6 +36,7 @@ public record AssessmentResult(
         Objects.requireNonNull(differential);
         unresolvedTargets = List.copyOf(unresolvedTargets);
         Objects.requireNonNull(investigations);
+        recordConflicts = List.copyOf(recordConflicts);
     }
 
     /** A logical-group result evaluated only from this partner's edge results. */
@@ -44,14 +51,17 @@ public record AssessmentResult(
     /**
      * One partner's unresolved target and why it is relevant.
      *
-     * @param discoverable whether an approved investigation mapping exists for the target;
-     *        only discoverable targets take part in graph coverage
+     * @param discoverable whether an approved investigation link exists for the target and partner. Without
+     *        one the question is Not evaluable and takes no part in graph coverage.
      */
-    public record UnresolvedTarget(InvestigationDiscoveryCoverageService.Target target,
-            Set<Basis> bases, boolean discoverable) {
+    public record UnresolvedTarget(String targetId, Subject subject, Set<Basis> bases, boolean discoverable,
+            List<String> upstreamInputIds, List<String> upstreamEdgeIds) {
         public UnresolvedTarget {
-            Objects.requireNonNull(target);
+            Objects.requireNonNull(targetId);
+            Objects.requireNonNull(subject);
             bases = Set.copyOf(bases);
+            upstreamInputIds = List.copyOf(upstreamInputIds);
+            upstreamEdgeIds = List.copyOf(upstreamEdgeIds);
         }
 
         public enum Basis {

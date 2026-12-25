@@ -39,15 +39,16 @@ class VignetteAssessmentTests {
     }
 
     @Test
-    void onlyAuthorizedInvestigationsAreSuggestedAndNoneIsRepeated() throws IOException {
-        assertEquals(List.of("TUBAL_PATENCY_ASSESSMENT"), suggested(5));
-        assertEquals(List.of("PELVIC_ULTRASOUND", "SEMEN_ANALYSIS"), suggested(7));
-        assertEquals(List.of("SEMEN_ANALYSIS"), suggested(4));
-        for (int number : new int[] {1, 2, 3, 6}) {
-            assertEquals(List.of(), suggested(number), "vignette " + number);
+    void everyLinkedInvestigationHasItsStatusAndNoneIsSuggestedOrRepeated() throws IOException {
+        for (int number : new int[] {1, 2, 6}) {
+            assertEquals(List.of(), statuses(number), "vignette " + number);
         }
-        assertEquals("REQUIRES_CLARIFICATION",
-                response(5).at("/investigations/0/targets/0/records/0/classification").asString());
+        assertEquals(List.of("PROLACTIN_MEASUREMENT RECORD_UNCLEAR"), statuses(3));
+        assertEquals(List.of("OVARIAN_RESERVE_ASSESSMENT RECORD_UNCLEAR", "SEMEN_ANALYSIS APPLICABILITY_QUESTION"),
+                statuses(4));
+        assertEquals(List.of("TUBAL_PATENCY_ASSESSMENT RECORD_UNCLEAR"), statuses(5));
+        assertEquals(List.of("PELVIC_ULTRASOUND RECORD_UNCLEAR", "SEMEN_ANALYSIS APPLICABILITY_QUESTION"),
+                statuses(7));
     }
 
     @Test
@@ -93,7 +94,11 @@ class VignetteAssessmentTests {
             JsonNode response = new ApiClient(port).assess(exchanged);
             assertTrue(response.get("candidates").valueStream().map(item -> item.at("/node/id").asString())
                     .allMatch("HYPERPROLACTINEMIA"::equals));
-            assertEquals(0, response.get("investigations").size());
+            // Prolactin applies to both partners. Its recorded result makes the measurement unclear, not a suggestion.
+            assertEquals(number == 3 ? List.of("PARTNER_TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR") : List.of(),
+                    response.get("investigations").valueStream().map(item -> item.get("subject").asString() + " "
+                            + item.at("/node/id").asString() + " " + item.at("/targets/0/status").asString()).toList());
+            assertEquals(0, response.at("/coverage/alternatives").size());
             assertTrue(response.at("/relationships/reached").valueStream()
                     .noneMatch(item -> item.get("outcome").asString().equals("NOT_SATISFIED")));
             assertEquals(JsonMapper.builder().build().readTree(exchanged).at("/partnerTwo/inputs").size(),
@@ -133,9 +138,10 @@ class VignetteAssessmentTests {
                 .map(candidate -> candidate.at("/node/id").asString()).sorted().toList();
     }
 
-    private List<String> suggested(int number) throws IOException {
+    private List<String> statuses(int number) throws IOException {
         return response(number).get("investigations").valueStream()
-                .map(investigation -> investigation.at("/node/id").asString()).sorted().toList();
+                .flatMap(entry -> entry.get("targets").valueStream().map(target -> entry.at("/node/id").asString()
+                        + " " + target.get("status").asString())).sorted().toList();
     }
 
     private JsonNode response(int number) throws IOException {

@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-045 are **Complete**; TASK-046 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-046 are **Complete**; TASK-047 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-045 are Complete; TASK-046 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-046 are Complete; TASK-047 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1508,7 +1508,7 @@ The implementation already followed this decision and was not changed. Tests: `p
 
 ### TASK-046 — Switching the backend to the new response contract
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-25. See the completion record below.
 - **Objective:** Return the approved response.
 - **Description:** Connect TASK-043 to TASK-045 and remove the old classifications. Apply the amended semen analysis rule. Return `investigations`, `investigationRecordConflicts`, `causeCoverage`, `sourceSummaries`, `unevaluatedConnectedCauses` and `shortDescription`. Replace the legacy example of REST API contract Section 11.2 together with the test that reads it.
 - **Dependencies:** TASK-044 and TASK-045.
@@ -1525,6 +1525,78 @@ The implementation already followed this decision and was not changed. Tests: `p
 - **Completion evidence:** The list of replaced test expectations with the reason for each.
 - **Out of scope:** The request and error format, a parallel old format and frontend changes.
 - **Complexity:** Large.
+
+#### TASK-046 completion record
+
+**Files**
+
+- `AssessmentService`: opens the questions, applies the amended semen analysis rule and uses the status calculator and discovery service of TASK-043 and TASK-044.
+- `AssessmentResult`, `AssessmentExplanation`, `ExplanationBuilder`, `AssessmentConfiguration`: carry the statuses, conflicts, cards and cause coverage, and the limitations of records.
+- `AssessmentResponse`, `AssessmentResponseMapper`: the approved response format.
+- `InvestigationStatusCalculator`, `InvestigationDiscoveryService`, `InvestigationMappingConfiguration`: now used by the running application. The status rules are unchanged; two existing checks became accessible.
+- `InvestigationDiscoveryCoverageService` with the old classifications, and its test class: removed.
+- `InvestigationResponseTests` (new, 47 tests, 35 of them one for each case of TASK-041).
+- REST API contract: the example of Section 11.2, its status notes, the headings of Sections 11.2 and 11.6, and the order of the two questions in the example of Section 11.6.1.
+
+**Acceptance criteria**
+
+| Criterion | Test |
+|---|---|
+| 1 REST API contract criteria 18 and 39 | `all288ValidRecordsAreReturnedUnchangedWithTheApprovedStatusReasonsAndLimitations` |
+| 1 Criteria 40, 41, 42 | `orderDuplicatesAndDatesChangeNoStatusReasonOrConflict`, `contradictionsWithoutAnOpenQuestionAreReturnedAndCreateNothing`, `anAmhResultIsRelatedToTheOvarianReserveAssessmentOfItsOwnPartnerOnly` |
+| 1 Criteria 43, 45, 48 | `everyStoredCaseIsConsistent`; the checks in `ResponseAssertions` also run for most other API tests. Criterion 48 also: `InvestigationResultAssociationTests` (an invalid catalog is rejected when it is loaded) and `ApiFailureTests` (forced `500`) |
+| 1 Criteria 44, 46, 47 | `causeCoverageIsTheSameForEveryCase`, `theQuestionScopeIsRejected`, `twoQuestionsOfOneInvestigationKeepTheirOwnStatus` |
+| 2 Baseline | `RegressionBaselineTests`; its stored cases and approved differences are unchanged |
+| 3 Semen analysis | `theBackendGivesTheStoredResult` for the seven stored cases, `theRecordsTakenTogetherDecideWhetherTheQuestionIsOpen`, `theSemenQuestionIsOpenExactlyWhenTheRecordIsNeitherPerformedNorNotApplicable` |
+| 4 Records unchanged | `everyStoredCaseIsConsistent` and the test of the 288 records |
+| 5 Request format | `AssessmentRequestValidationTests` (unchanged), `theQuestionScopeIsRejected` |
+| 6 Example | `contractExampleProducesTheDocumentedResponse`; the examples of Section 11.6 are compared too |
+
+**Verification**
+
+- Complete backend suite: 615 tests, 0 failures, 0 errors, 0 skipped.
+- The semen analysis rule before and after was compared once in a separate copy, for all 288 valid records and all 82,944 ordered pairs of them. Every difference is one of the four approved situations, and none gives coverage.
+- 20 deliberate mistakes, made in a separate copy, were each detected by the tests.
+
+**Replaced test expectations**
+
+| Test | Before | Now | Reason |
+|---|---|---|---|
+| `AssessmentApiTests`, sections of the response | 12 properties | 14 properties | API contract 7.1 |
+| `AssessmentApiTests`, investigation without a record | No entry | Applicability question, no suggestion | API contract 7.5 |
+| `AssessmentApiTests` and `ExplanationBuilderTests`, applicable and not performed | `POTENTIAL_GRAPH_COVERAGE` | `OUTSTANDING` | API contract 7.5 |
+| `ExplanationBuilderTests`, unclear records | `REQUIRES_CLARIFICATION` | Not Outstanding, and no suggestion limitation. The record limitations are unchanged. | API contract 7.5, API-069 |
+| `ExplanationBuilderTests`, record marked not applicable | No entry | Not applicable, without a warning | API contract 7.5; decision 2 below |
+| `ExplanationBuilderTests`, record of the other partner only | No entry | Applicability question without a record | API contract 7.5 |
+| `AssessmentServiceTests`, input outside the catalog | No entry | Applicability question without a record | API contract 7.5 |
+| `PartnerEvaluationRuleTests`, unknown applicability | `REQUIRES_CLARIFICATION` | Applicability question | Next-Step Prioritization 3.1 |
+| `PartnerEvaluationRuleTests`, not performed beside a positive record | Question closed | Open, Record unclear | Next-Step Prioritization 3.0 (situation 1) |
+| `PartnerEligibilityTests`, raised prolactin of the Male partner | Measurement suggested | Record unclear | Next-Step Prioritization 3.1 (related result) |
+| `VignetteAssessmentTests`, prepared vignettes 3, 4, 5 and 7 | Suggested investigations | The status of each linked investigation; none is a suggestion | Next-Step Prioritization 3.1 |
+| `VignetteAssessmentTests`, vignette 3 with partners exchanged | No entry | Prolactin measurement of partner two, Record unclear | E025 applies to both partners; API contract 7.5 |
+| `AssessmentResponseTests`, contract example | Earlier format | Approved format | API contract 15 |
+
+The 17 tests of the removed service are covered by `InvestigationStatusCalculatorTests`, `InvestigationDiscoveryServiceTests` and `InvestigationLifecycleMatrixTests`. The check of the 14 links and blocked interpretations moved to `InvestigationDiscoveryServiceTests`.
+
+**Project Owner decisions (2026-12-25)**
+
+1. TASK-046 to TASK-051 are implemented on the branch `feature/investigation-status`, created from `12545be`. It joins `post-prototype` only after TASK-051 (D5).
+2. `PERFORMANCE_UNKNOWN` is returned for a record whose performance is recorded as unknown, or unanswered without anything in the record that shows performance. It is not returned for a record marked not applicable. `APPLICABILITY_UNKNOWN` is returned only for a recorded unknown. Neither changes a status, suggestion or coverage.
+3. Not applicable takes precedence over `PERFORMANCE_UNKNOWN`. Six of the 288 valid records are marked not applicable and also have performance recorded as unknown. They get no warning, and the recorded answers are returned unchanged (`aRecordMarkedNotApplicableHasNoPerformanceWarningAndKeepsTheUnknownAnswer`).
+4. Catalog order is the approved order within each partner. It has no clinical meaning. The example of Section 11.6.1 now shows E019 before E043, and the test compares the order too.
+5. `TIMING_NOT_RECORDED` is returned only for a record that states performed and has no `performedAt`. A result that alone shows performance does not cause it.
+6. The service tests of TASK-044 are enough for the mixed-partner case with the current graph and mappings. If a later graph or mapping change makes the case possible through the API, an API regression test is added with that change.
+7. The documentation cleanup stays in TASK-051 and covers the five specifications, the implementation plan, the README of the vignette reports and `CLAUDE.md`.
+
+**Accepted interpretation**
+
+- An investigation entry does not repeat the limitations of its records. `RESULT_INTERPRETATION_NOT_APPROVED` names the record only. Both follow the contract examples.
+
+**Limitations and later integration**
+
+- The frontend and the desktop package cannot read the new response until TASK-047. No installer is built and the vignette reports are not generated before then.
+- With graph 2.2.0, a question about hyperprolactinemia opens only through a prolactin result, so the measurement cannot be Outstanding for it. The mixed case of TASK-044 is therefore tested in the discovery service and not through the API.
+- `CLAUDE.md` still names the removed service. Status notes in five specifications, the implementation plan and the README of the vignette reports still say that the amendment is not implemented. TASK-051 covers this cleanup.
 
 ### TASK-047 — Showing investigation statuses in the frontend
 
@@ -1609,7 +1681,7 @@ The implementation already followed this decision and was not changed. Tests: `p
 
 - **Readiness:** Not started.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
-- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text.
+- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25).
 - **Dependencies:** TASK-048, TASK-049 and TASK-050.
 - **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.

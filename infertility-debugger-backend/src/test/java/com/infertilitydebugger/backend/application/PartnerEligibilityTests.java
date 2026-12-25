@@ -79,11 +79,12 @@ class PartnerEligibilityTests {
                         .containsAll(candidates(result)), candidates(result).toString());
                 assertTrue(result.groupResults().isEmpty());
                 assertEquals(Set.of("MALE_FACTOR_INFERTILITY"), result.unresolvedTargets().stream()
-                        .map(target -> target.target().targetId()).filter(id -> !id.equals("HYPERPROLACTINEMIA"))
+                        .map(target -> target.targetId()).filter(id -> !id.equals("HYPERPROLACTINEMIA"))
                         .collect(Collectors.toSet()));
-                assertEquals(!classification.equals("RAISED") ? Set.of("TWO SEMEN_ANALYSIS")
-                        : Set.of("TWO SEMEN_ANALYSIS", "TWO PROLACTIN_MEASUREMENT"), suggestions(result),
-                        classification);
+                // The recorded prolactin result makes the unperformed measurement unclear instead of a suggestion.
+                assertEquals(!classification.equals("RAISED") ? Set.of("TWO SEMEN_ANALYSIS OUTSTANDING")
+                        : Set.of("TWO SEMEN_ANALYSIS OUTSTANDING", "TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR"),
+                        investigations(result), classification);
                 assertTrue(result.traversal().evaluatedEdges().stream()
                         .allMatch(edge -> edge.derivedConceptResult() == null));
             }
@@ -94,9 +95,9 @@ class PartnerEligibilityTests {
     void maleFactorInfertilityIsNeverACandidateOrSuggestionForTheFemalePartner() {
         AssessmentResult result = service.evaluate(everything(ONE, "RAISED", "AMENORRHEA"));
         assertFalse(candidates(result).contains("MALE_FACTOR_INFERTILITY"));
-        assertFalse(suggestions(result).contains("ONE SEMEN_ANALYSIS"));
+        assertTrue(investigations(result).stream().noneMatch(entry -> entry.startsWith("ONE SEMEN_ANALYSIS")));
         assertTrue(result.unresolvedTargets().stream()
-                .noneMatch(target -> target.target().targetId().equals("MALE_FACTOR_INFERTILITY")));
+                .noneMatch(target -> target.targetId().equals("MALE_FACTOR_INFERTILITY")));
     }
 
     @Test
@@ -243,9 +244,9 @@ class PartnerEligibilityTests {
         return candidates.stream().map(CandidatePresentation::candidateNodeId).toList();
     }
 
-    private static Set<String> suggestions(AssessmentResult result) {
-        return result.investigations().records().stream()
-                .map(record -> name(record.subject()) + " " + record.mapping().investigationId())
+    private static Set<String> investigations(AssessmentResult result) {
+        return result.investigations().investigations().stream().flatMap(entry -> entry.questions().stream()
+                .map(question -> name(entry.subject()) + " " + entry.investigationId() + " " + question.status()))
                 .collect(Collectors.toSet());
     }
 

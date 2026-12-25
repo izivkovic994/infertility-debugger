@@ -37,7 +37,9 @@ import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.ResultAv
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
@@ -100,7 +102,7 @@ class AssessmentServiceTests {
         AssessmentResult onlyOne = service.evaluate(caseWith(one), traversal(
                 synthetic(graph, "E014", EvaluationOutcome.SATISFIED, one, List.of())));
         assertEquals(List.of("PCOS"), ids(onlyOne.differential().group1()));
-        assertEquals(List.of("E014"), onlyOne.unresolvedTargets().getFirst().target().upstreamEdgeIds());
+        assertEquals(List.of("E014"), onlyOne.unresolvedTargets().getFirst().upstreamEdgeIds());
     }
 
     @Test
@@ -124,10 +126,10 @@ class AssessmentServiceTests {
         assertTrue(result.differential().group1().isEmpty());
         assertTrue(ids(result.differential().group2()).contains("ENDOMETRIOSIS"));
         UnresolvedTarget target = result.unresolvedTargets().getFirst();
-        assertEquals("ENDOMETRIOSIS", target.target().targetId());
+        assertEquals("ENDOMETRIOSIS", target.targetId());
         assertEquals(Set.of(Basis.INDETERMINATE_RELATIONSHIP, Basis.GROUP_2_CANDIDATE), target.bases());
-        assertEquals(List.of("d1", "d2"), target.target().upstreamInputIds());
-        assertEquals(List.of("E052"), target.target().upstreamEdgeIds());
+        assertEquals(List.of("d1", "d2"), target.upstreamInputIds());
+        assertEquals(List.of("E052"), target.upstreamEdgeIds());
     }
 
     @Test
@@ -139,11 +141,12 @@ class AssessmentServiceTests {
                 notPerformed("u2", "investigation.pelvic_ultrasound", TWO)));
 
         assertEquals(1, result.unresolvedTargets().size());
-        assertEquals(Subject.PARTNER_ONE, result.unresolvedTargets().getFirst().target().subject());
+        assertEquals(Subject.PARTNER_ONE, result.unresolvedTargets().getFirst().subject());
         assertEquals(Set.of(Basis.GROUP_1_CANDIDATE), result.unresolvedTargets().getFirst().bases());
-        assertEquals(List.of("d1"), result.unresolvedTargets().getFirst().target().upstreamInputIds());
-        assertEquals(List.of("u1"), result.investigations().records().stream()
-                .map(record -> record.inputId()).toList());
+        assertEquals(List.of("d1"), result.unresolvedTargets().getFirst().upstreamInputIds());
+        assertEquals(1, result.investigations().investigations().size());
+        assertEquals(List.of("u1"), result.investigations().investigations().getFirst().records().stream()
+                .map(ClinicalInput::id).toList());
     }
 
     @Test
@@ -198,15 +201,15 @@ class AssessmentServiceTests {
     @Test
     void contradictoryRecordsAreRejectedBeforeTraversalAndDiscovery() {
         GraphTraversalEngine untouchedEngine = mock(GraphTraversalEngine.class);
-        InvestigationDiscoveryCoverageService untouchedDiscovery =
-                mock(InvestigationDiscoveryCoverageService.class);
+        InvestigationStatusCalculator untouchedCalculator = mock(InvestigationStatusCalculator.class);
+        InvestigationDiscoveryService untouchedDiscovery = mock(InvestigationDiscoveryService.class);
         MappingRegistry untouchedMapping = mock(MappingRegistry.class);
         var isolated = new AssessmentService(graph, untouchedMapping, policy, untouchedEngine, groupEvaluator, aggregator,
-                investigationCatalog, untouchedDiscovery, explanationBuilder);
+                investigationCatalog, untouchedCalculator, untouchedDiscovery, explanationBuilder);
 
         assertThrows(IllegalArgumentException.class, () -> isolated.evaluate(
                 caseWith(contradictory("investigation.pelvic_ultrasound", ONE))));
-        verifyNoInteractions(untouchedMapping, untouchedEngine, untouchedDiscovery);
+        verifyNoInteractions(untouchedMapping, untouchedEngine, untouchedCalculator, untouchedDiscovery);
     }
 
     @Test
@@ -232,7 +235,7 @@ class AssessmentServiceTests {
 
         assertTrue(ids(result.differential().group2()).contains("UNEXPLAINED_INFERTILITY"));
         assertEquals(List.of("PCOS"), result.unresolvedTargets().stream()
-                .map(target -> target.target().targetId()).toList());
+                .map(target -> target.targetId()).toList());
     }
 
     @Test
@@ -243,11 +246,12 @@ class AssessmentServiceTests {
                 notPerformed("u1", "investigation.pelvic_ultrasound", ONE)));
 
         assertEquals(List.of("ENDOMETRIOSIS", "OVULATORY_DYSFUNCTION"), result.unresolvedTargets().stream()
-                .map(target -> target.target().targetId()).toList());
+                .map(target -> target.targetId()).toList());
         assertEquals(List.of(true, false), result.unresolvedTargets().stream()
                 .map(UnresolvedTarget::discoverable).toList());
-        assertEquals("E043", result.investigations().records().getFirst().mapping().edgeId());
-        assertEquals(List.of(List.of("PELVIC_ULTRASOUND")), result.investigations().minimalAlternatives().stream()
+        assertEquals("E043", result.investigations().investigations().getFirst().questions().getFirst()
+                .link().edgeId());
+        assertEquals(List.of(List.of("PELVIC_ULTRASOUND")), result.investigations().alternatives().stream()
                 .map(alternative -> alternative.investigationIds()).toList());
     }
 
@@ -257,7 +261,10 @@ class AssessmentServiceTests {
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE),
                 notPerformed("u1", "PELVIC_ULTRASOUND", ONE)));
 
-        assertTrue(result.investigations().records().isEmpty());
+        var ultrasound = result.investigations().investigations().getFirst();
+        assertTrue(ultrasound.records().isEmpty());
+        assertEquals(Status.APPLICABILITY_QUESTION, ultrasound.questions().getFirst().status());
+        assertTrue(result.investigations().alternatives().isEmpty());
     }
 
     private static List<String> ids(List<CandidatePresentation> candidates) {

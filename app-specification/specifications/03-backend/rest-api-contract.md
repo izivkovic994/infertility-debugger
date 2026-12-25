@@ -4,8 +4,8 @@
 
 > **Which text applies**
 >
-> - **Target contract (normative):** Sections 1 to 10 as amended on 2026-12-24, with the examples of Section 11.6. This is the approved API. **It is not implemented yet.** The amendment changes only the response: Sections 5.7.4, 7.1, 7.4 to 7.6, 7.9 and 8.1.
-> - **Legacy format (not normative):** the example of Section 11.2. It shows what the running API and release 0.1.0 return today.
+> - **Target contract (normative):** Sections 1 to 10 as amended on 2026-12-24, with the examples of Sections 11.2 and 11.6. This is the approved API. The backend returns it since TASK-046, accepted on 2026-12-25. The amendment changes only the response: Sections 5.7.4, 7.1, 7.4 to 7.6, 7.9 and 8.1.
+> - **Earlier format (not normative):** release 0.1.0 returns the response as it was before the amendment, and the frontend reads it until TASK-047.
 >
 > If they differ, the target contract governs. Section 15 lists every difference.
 
@@ -730,13 +730,9 @@ CORS only controls which web pages a browser lets read the API. It does not make
 }
 ```
 
-### 11.2 LEGACY example: response of the current implementation, abridged
+### 11.2 Response, abridged
 
-> **Legacy example. Not the approved target contract.** It shows the response format before the amendment of 2026-12-24, as the running API and release 0.1.0 return it. Do not implement against it. In particular, `classification`, `explanation` and the records inside `targets` are removed in the target contract (Sections 7.5 and 15), and Section 11.6 shows the new form.
->
-> It stays here only because the backend test `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse` compares it with the real response. The task that implements the amendment shall replace this example and update that test in the same change as the API.
-
-This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them.
+This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23 and updated to the amended format on 2026-12-25; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them. The test `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse` compares this example with the real response.
 
 ```json
 {
@@ -880,6 +876,10 @@ This is engine output for the request above, arranged in the response shape. It 
         }
       ],
       "policyRelationships": [],
+      "sourceSummaries": [
+        {"subject": "PARTNER_ONE", "passages": [{"edgeId": "E052", "evidenceIndex": 0}]}
+      ],
+      "unevaluatedConnectedCauses": [],
       "limitations": [
         {
           "code": "PROVISIONAL_DECISION_SUPPORT_ONLY",
@@ -932,6 +932,8 @@ This is engine output for the request above, arranged in the response shape. It 
           "traceId": null
         }
       ],
+      "sourceSummaries": [],
+      "unevaluatedConnectedCauses": [],
       "limitations": [
         {
           "code": "PROVISIONAL_DECISION_SUPPORT_ONLY",
@@ -942,6 +944,36 @@ This is engine output for the request above, arranged in the response shape. It 
       ]
     }
   ],
+  "causeCoverage": {
+    "supportable": [
+      {
+        "subject": "PARTNER_ONE",
+        "causes": [
+          {"id": "PCOS", "name": "Polycystic ovary syndrome (PCOS)"},
+          {"id": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "name": "Functional hypothalamic amenorrhea (FHA)"},
+          {"id": "HYPERPROLACTINEMIA", "name": "Hyperprolactinemia"},
+          {"id": "DIMINISHED_OVARIAN_RESERVE", "name": "Diminished ovarian reserve"},
+          {"id": "ENDOMETRIOSIS", "name": "Endometriosis"},
+          {"id": "TUBAL_FACTOR_INFERTILITY", "name": "Tubal factor infertility"}
+        ]
+      },
+      {
+        "subject": "PARTNER_TWO",
+        "causes": [
+          {"id": "HYPERPROLACTINEMIA", "name": "Hyperprolactinemia"}
+        ]
+      }
+    ],
+    "notEvaluated": [
+      {"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"},
+      {"id": "DRUG_INDUCED_HYPERPROLACTINEMIA", "name": "Drug-induced hyperprolactinemia"},
+      {"id": "RENAL_FAILURE", "name": "Renal failure"},
+      {"id": "PROLACTINOMA", "name": "Prolactinoma"},
+      {"id": "CONGENITAL_ADRENAL_HYPERPLASIA", "name": "Congenital adrenal hyperplasia"},
+      {"id": "PREMATURE_OVARIAN_INSUFFICIENCY", "name": "Premature ovarian insufficiency (POI)"},
+      {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}
+    ]
+  },
   "investigations": [
     {
       "node": {"id": "PELVIC_ULTRASOUND", "name": "Pelvic ultrasound"},
@@ -950,16 +982,12 @@ This is engine output for the request above, arranged in the response shape. It 
         {
           "targetNodeId": "ENDOMETRIOSIS",
           "edgeId": "E043",
-          "records": [
-            {
-              "inputId": "p1-ultrasound",
-              "classification": "POTENTIAL_GRAPH_COVERAGE",
-              "explanation": "Graph-linked discovery only; result interpretation is not authorized.",
-              "limitations": []
-            }
-          ]
+          "status": "OUTSTANDING",
+          "reasons": []
         }
       ],
+      "records": [{"inputId": "p1-ultrasound", "limitations": []}],
+      "relatedResults": [],
       "limitations": [
         {
           "code": "NOT_AN_INSTRUCTION_TO_ORDER",
@@ -968,6 +996,7 @@ This is engine output for the request above, arranged in the response shape. It 
       ]
     }
   ],
+  "investigationRecordConflicts": [],
   "coverage": {
     "unresolvedTargets": [
       {
@@ -1122,6 +1151,7 @@ This is engine output for the request above, arranged in the response shape. It 
       "source": {"id": "DYSMENORRHEA", "name": "Dysmenorrhea"},
       "target": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"},
       "description": "Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition. Reasoning contribution: Represents symptom-level clinical relevance while preserving diagnostic uncertainty.",
+      "shortDescription": "Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition.",
       "evidence": [
         {
           "sourceId": "SRC-008",
@@ -1295,7 +1325,7 @@ With `"valueAsRecorded": "5,21"`, the response is `400`:
 }
 ```
 
-### 11.6 TARGET contract examples (approved 2026-12-24, not implemented)
+### 11.6 Further examples (approved 2026-12-24)
 
 These examples follow the normative Sections 7.4 to 7.6. They are hand-written, not engine output, and show only the parts named.
 
@@ -1311,14 +1341,14 @@ One pelvic ultrasound of partner one was performed. Two questions linked to it a
       "subject": "PARTNER_ONE",
       "targets": [
         {
-          "targetNodeId": "ENDOMETRIOSIS",
-          "edgeId": "E043",
+          "targetNodeId": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
+          "edgeId": "E019",
           "status": "PERFORMED",
           "reasons": []
         },
         {
-          "targetNodeId": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
-          "edgeId": "E019",
+          "targetNodeId": "ENDOMETRIOSIS",
+          "edgeId": "E043",
           "status": "PERFORMED",
           "reasons": []
         }
@@ -1535,6 +1565,6 @@ Closing any of these requires a separate approval. This contract amends no appro
 
 The request, its validation, the error format and all evaluation results are unchanged.
 
-**This is a breaking change.** The contract has one operation and no version in its path or body, and API-005 stays. The frontend is the only client, and the desktop package ships both parts together. Backend, frontend, stored test responses and reports therefore change in one step. The same step replaces the legacy example of Section 11.2 and updates the test that reads it. No parallel format is offered.
+**This is a breaking change.** The contract has one operation and no version in its path or body, and API-005 stays. The frontend is the only client, and the desktop package ships both parts together. Backend, frontend, stored test responses and reports therefore change in one step. The same step replaces the earlier example of Section 11.2 and updates the test that reads it. No parallel format is offered.
 
 The approval state of each part, and the version of the investigation catalog, are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).

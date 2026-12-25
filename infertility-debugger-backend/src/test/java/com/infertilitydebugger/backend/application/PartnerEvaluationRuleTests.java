@@ -9,6 +9,8 @@ import static com.infertilitydebugger.backend.application.AssessmentFixtures.not
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -19,12 +21,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget.Basis;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.InformationState;
+import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.Applicability;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.Performance;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle.ResultAvailability;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.Discovered;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.RecordClass;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Investigation;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.QuestionStatus;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Reason;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
+
+import tools.jackson.databind.node.StringNode;
 
 /** The approved narrow rule for a partner whose semen analysis has not been done. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
@@ -39,13 +46,13 @@ class PartnerEvaluationRuleTests {
     @Test
     void theSuggestionNamesTheMalePartner() {
         AssessmentResult result = service.evaluate(caseWith(TRYING, notPerformed("s", SEMEN, TWO)));
-        assertEquals(1, result.investigations().records().size());
-        Discovered suggestion = result.investigations().records().getFirst();
-        assertEquals("SEMEN_ANALYSIS", suggestion.mapping().investigationId());
+        assertEquals(1, result.investigations().investigations().size());
+        Investigation suggestion = result.investigations().investigations().getFirst();
+        assertEquals("SEMEN_ANALYSIS", suggestion.investigationId());
         assertEquals(TWO.subject(), suggestion.subject());
-        assertEquals(RecordClass.POTENTIAL_GRAPH_COVERAGE, suggestion.classification());
+        assertEquals(Status.OUTSTANDING, suggestion.questions().getFirst().status());
         assertEquals(Set.of(Basis.PARTNER_EVALUATION), result.unresolvedTargets().getFirst().bases());
-        assertEquals(List.of("s", "t"), suggestion.target().upstreamInputIds());
+        assertEquals(List.of("s", "t"), result.unresolvedTargets().getFirst().upstreamInputIds());
     }
 
     @Test
@@ -62,11 +69,53 @@ class PartnerEvaluationRuleTests {
     }
 
     @Test
-    void unknownApplicabilityAsksForClarification() {
-        AssessmentResult result = service.evaluate(caseWith(TRYING, investigation("s", SEMEN, TWO,
-                Applicability.UNKNOWN, Performance.NOT_PERFORMED, ResultAvailability.NO_RESULT_RECORD)));
-        assertEquals(RecordClass.REQUIRES_CLARIFICATION,
-                result.investigations().records().getFirst().classification());
+    void unknownApplicabilityStaysAnApplicabilityQuestion() {
+        assertOpen(Status.APPLICABILITY_QUESTION, List.of(), investigation("s", SEMEN, TWO,
+                Applicability.UNKNOWN, Performance.NOT_PERFORMED, ResultAvailability.NO_RESULT_RECORD));
+    }
+
+    /** The four situations of the amended rule. None of them is a suggestion. */
+    @Test
+    void theRecordsTakenTogetherDecideWhetherTheQuestionIsOpen() {
+        ClinicalInput notPerformed = notPerformed("s", SEMEN, TWO);
+        ClinicalInput performed = record("r", InformationState.MISSING_NOT_RECORDED, false,
+                Performance.PERFORMED, null);
+        ClinicalInput notApplicable = investigation("n", SEMEN, TWO, Applicability.KNOWN_NOT_APPLICABLE, null, null);
+        ClinicalInput result = finding("r", SEMEN, InformationState.POSITIVE, TWO);
+        for (List<ClinicalInput> contradiction : List.of(List.of(notPerformed, performed), List.of(notPerformed, result),
+                List.of(notPerformed, notApplicable), List.of(performed, notApplicable))) {
+            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.RECORDS_CONTRADICT),
+                    contradiction.toArray(ClinicalInput[]::new));
+            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.RECORDS_CONTRADICT),
+                    contradiction.reversed().toArray(ClinicalInput[]::new));
+        }
+        for (InformationState finding : List.of(InformationState.POSITIVE, InformationState.NEGATIVE)) {
+            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.PERFORMANCE_UNKNOWN),
+                    record("s", finding, false, Performance.UNKNOWN, null));
+        }
+        assertNone(TRYING, record("s", InformationState.UNKNOWN, true, null, null));
+        assertNone(TRYING, record("s", InformationState.NOT_ASSESSED, false, null,
+                Instant.parse("2026-12-01T00:00:00Z")));
+    }
+
+    private void assertOpen(Status status, List<Reason> reasons, ClinicalInput... records) {
+        List<ClinicalInput> inputs = new ArrayList<>(List.of(records));
+        inputs.add(TRYING);
+        AssessmentResult result = service.evaluate(caseWith(inputs.toArray(ClinicalInput[]::new)));
+        assertEquals(1, result.unresolvedTargets().size());
+        assertEquals(Set.of(Basis.PARTNER_EVALUATION), result.unresolvedTargets().getFirst().bases());
+        QuestionStatus question = result.investigations().investigations().getFirst().questions().getFirst();
+        assertEquals(status, question.status());
+        assertEquals(reasons, question.reasons());
+        assertTrue(result.investigations().alternatives().isEmpty());
+    }
+
+    private static ClinicalInput record(String id, InformationState state, boolean withValue,
+            Performance performance, Instant performedAt) {
+        ClinicalInput plain = finding(id, SEMEN, state, TWO);
+        return new ClinicalInput(id, SEMEN, state, withValue ? StringNode.valueOf("reported") : null, TWO,
+                plain.provenance(), null, null, null,
+                new InvestigationLifecycle(null, performance, null, performedAt));
     }
 
     @Test
@@ -87,7 +136,6 @@ class PartnerEvaluationRuleTests {
                 ResultAvailability.REPORT_UNAVAILABLE));
         assertNone(TRYING, investigation("s", SEMEN, TWO, Applicability.KNOWN_NOT_APPLICABLE,
                 Performance.NOT_PERFORMED, ResultAvailability.NO_RESULT_RECORD));
-        assertNone(TRYING, notPerformed("s", SEMEN, TWO), finding("r", SEMEN, InformationState.POSITIVE, TWO));
     }
 
     @Test
@@ -98,7 +146,7 @@ class PartnerEvaluationRuleTests {
 
     private void assertNone(ClinicalInput... inputs) {
         AssessmentResult result = service.evaluate(caseWith(inputs));
-        assertTrue(result.investigations().records().isEmpty());
+        assertTrue(result.investigations().investigations().isEmpty());
         assertTrue(result.unresolvedTargets().stream()
                 .noneMatch(target -> target.bases().contains(Basis.PARTNER_EVALUATION)));
     }

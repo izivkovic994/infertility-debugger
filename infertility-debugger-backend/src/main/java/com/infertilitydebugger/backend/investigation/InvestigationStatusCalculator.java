@@ -134,7 +134,7 @@ public final class InvestigationStatusCalculator {
     }
 
     /** The records of the investigation for this partner, unchanged and in input order. */
-    List<ClinicalInput> records(String investigationId, Subject partner, List<ClinicalInput> inputs) {
+    public List<ClinicalInput> records(String investigationId, Subject partner, List<ClinicalInput> inputs) {
         return inputs.stream().filter(input -> input.attribution().subject() == partner
                 && mapping.lookupGraphNodes(input).graphNodeTargets().contains(investigationId)).toList();
     }
@@ -162,11 +162,17 @@ public final class InvestigationStatusCalculator {
     }
 
     /** A given answer decides. Only without one does the record's own content count as evidence (D4). */
-    private static boolean performed(ClinicalInput record) {
+    public static boolean performed(ClinicalInput record) {
         if (performance(record) != null) return performance(record) == Performance.PERFORMED;
         InvestigationLifecycle lifecycle = record.investigationLifecycle();
-        return hasValueOrFinding(record) || lifecycle != null
-                && (lifecycle.resultAvailability() == ResultAvailability.AVAILABLE || lifecycle.performedAt() != null);
+        return recordsResult(record) || lifecycle != null && lifecycle.performedAt() != null;
+    }
+
+    /** Whether the investigation's own record contains a result (Clinical Input Model Section 13.2). */
+    public static boolean recordsResult(ClinicalInput record) {
+        InvestigationLifecycle lifecycle = record.investigationLifecycle();
+        return hasValueOrFinding(record)
+                || lifecycle != null && lifecycle.resultAvailability() == ResultAvailability.AVAILABLE;
     }
 
     private static boolean hasValueOrFinding(ClinicalInput input) {

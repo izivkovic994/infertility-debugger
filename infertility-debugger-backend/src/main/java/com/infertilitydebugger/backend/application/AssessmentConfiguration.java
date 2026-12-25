@@ -9,7 +9,8 @@ import org.springframework.core.io.ClassPathResource;
 
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
@@ -46,8 +47,14 @@ public class AssessmentConfiguration {
 
     @Bean
     ExplanationBuilder explanationBuilder(KnowledgeGraph graph, MappingRegistry mapping,
-            SourceRegistry sourceRegistry) {
-        return new ExplanationBuilder(graph, mapping, sourceRegistry);
+            SourceRegistry sourceRegistry, CauseCoverage coverage, CandidateCardBuilder cardBuilder) {
+        return new ExplanationBuilder(graph, mapping, sourceRegistry, coverage, cardBuilder);
+    }
+
+    @Bean
+    CandidateCardBuilder candidateCardBuilder(KnowledgeGraph graph, CauseCoverage coverage,
+            SourcePassageSelection selection) {
+        return new CandidateCardBuilder(graph, coverage, selection);
     }
 
     @Bean
@@ -69,8 +76,9 @@ public class AssessmentConfiguration {
     AssessmentService assessmentService(KnowledgeGraph graph, MappingRegistry mapping,
             RelationshipEligibilityPolicy policy, GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
             CandidateAggregator candidateAggregator, InvestigationTargetMappingCatalog investigationCatalog,
-            InvestigationDiscoveryCoverageService investigationService, ExplanationBuilder explanationBuilder) {
+            InvestigationStatusCalculator statusCalculator, InvestigationDiscoveryService discoveryService,
+            ExplanationBuilder explanationBuilder) {
         return new AssessmentService(graph, mapping, policy, traversalEngine, groupEvaluator, candidateAggregator,
-                investigationCatalog, investigationService, explanationBuilder);
+                investigationCatalog, statusCalculator, discoveryService, explanationBuilder);
     }
 }

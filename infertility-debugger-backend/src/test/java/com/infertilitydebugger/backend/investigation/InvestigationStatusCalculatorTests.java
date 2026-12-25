@@ -44,7 +44,7 @@ import tools.jackson.databind.node.StringNode;
 
 /** Uses the real catalog, input mapping and graph. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-class InvestigationStatusCalculatorTests {
+public class InvestigationStatusCalculatorTests {
     private static final String RESERVE = "investigation.ovarian_reserve_assessment";
     private static final String ULTRASOUND = "investigation.pelvic_ultrasound";
     private static final String TUBAL = "investigation.tubal_patency_assessment";
@@ -88,17 +88,13 @@ class InvestigationStatusCalculatorTests {
 
     @Test
     void all288ValidRecordsMatchTheApprovedTableWithAndWithoutARelatedResult() {
-        Map<String, String[]> table = new HashMap<>();
-        APPROVED.lines().map(line -> line.split("\\s*\\|\\s*"))
-                .forEach(cells -> table.put(cells[0] + "|" + cells[1] + "|" + cells[2], cells));
+        Map<String, String[]> table = approvedTable();
         assertEquals(18, table.size());
         List<ClinicalInput> valid = validRecords(RESERVE);
         assertEquals(288, valid.size());
         Map<String, Integer> counted = new HashMap<>();
         for (ClinicalInput record : valid) {
-            var life = record.investigationLifecycle();
-            String content = life.performance() != null ? "-" : showsNothing(record) ? "nothing" : "something";
-            String key = name(life.applicability()) + "|" + name(life.performance()) + "|" + content;
+            String key = rowOf(record);
             String[] row = table.get(key);
             counted.merge(key, 1, Integer::sum);
             assertEquals(row[4], text(status("E039", Subject.PARTNER_ONE, record)), record::toString);
@@ -106,6 +102,24 @@ class InvestigationStatusCalculatorTests {
             assertEquals(List.of(), calculator().conflicts(List.of(record, amh(ONE))));
         }
         table.forEach((key, row) -> assertEquals(Integer.parseInt(row[3]), counted.get(key), key));
+    }
+
+    /** The approved status and reasons of one record, separated by spaces. */
+    public static String approved(ClinicalInput record, boolean withRelatedResult) {
+        return approvedTable().get(rowOf(record))[withRelatedResult ? 5 : 4];
+    }
+
+    private static Map<String, String[]> approvedTable() {
+        Map<String, String[]> table = new HashMap<>();
+        APPROVED.lines().map(line -> line.split("\\s*\\|\\s*"))
+                .forEach(cells -> table.put(cells[0] + "|" + cells[1] + "|" + cells[2], cells));
+        return table;
+    }
+
+    private static String rowOf(ClinicalInput record) {
+        var life = record.investigationLifecycle();
+        String content = life.performance() != null ? "-" : showsNothing(record) ? "nothing" : "something";
+        return name(life.applicability()) + "|" + name(life.performance()) + "|" + content;
     }
 
     /** What a record without a performance answer may contain without showing that the test was done. */

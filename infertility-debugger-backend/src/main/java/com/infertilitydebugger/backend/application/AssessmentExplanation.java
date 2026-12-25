@@ -5,13 +5,17 @@ import java.util.Objects;
 
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
+import com.infertilitydebugger.backend.application.CandidateCardBuilder.PartnerCard;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.EvaluationContext;
 import com.infertilitydebugger.backend.casemodel.InputValidationIssue;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.CoverageAlternative;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.QuestionStatus;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RecordConflict;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RelatedResult;
 import com.infertilitydebugger.backend.mapping.GraphNodeLookupResult;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
@@ -28,7 +32,9 @@ public record AssessmentExplanation(
         List<InputTrace> inputs,
         List<InputValidationIssue> validationIssues,
         List<CandidateExplanation> candidates,
+        CausesExplanation causeCoverage,
         List<InvestigationExplanation> investigations,
+        List<RecordConflict> recordConflicts,
         CoverageExplanation coverage,
         List<EdgeTrace> edgeTraces,
         List<GroupTrace> groupTraces,
@@ -40,7 +46,9 @@ public record AssessmentExplanation(
         inputs = List.copyOf(inputs);
         validationIssues = List.copyOf(validationIssues);
         candidates = List.copyOf(candidates);
+        Objects.requireNonNull(causeCoverage);
         investigations = List.copyOf(investigations);
+        recordConflicts = List.copyOf(recordConflicts);
         Objects.requireNonNull(coverage);
         edgeTraces = List.copyOf(edgeTraces);
         groupTraces = List.copyOf(groupTraces);
@@ -82,6 +90,11 @@ public record AssessmentExplanation(
             evidence = List.copyOf(evidence);
             limitations = List.copyOf(limitations);
         }
+
+        /** The approved short text, or null if the relationship has none. */
+        public String shortDescription() {
+            return ShortDescription.of(edge).orElse(null);
+        }
     }
 
     public record GroupTrace(PartnerGroupResult group, List<EdgeTrace> reachedMembers,
@@ -110,14 +123,16 @@ public record AssessmentExplanation(
     /**
      * @param reasoning each subject's own results, never combined across subjects
      * @param policyRelationships the relationships behind a policy-presented couple candidate
+     * @param cards the card content of each partner, empty outside Group 1
      */
     public record CandidateExplanation(CandidateAggregator.CandidatePresentation presentation,
-            List<SubjectReasoning> reasoning, List<EdgeTrace> policyRelationships,
+            List<SubjectReasoning> reasoning, List<EdgeTrace> policyRelationships, List<PartnerCard> cards,
             List<Limitation> limitations) {
         public CandidateExplanation {
             Objects.requireNonNull(presentation);
             reasoning = List.copyOf(reasoning);
             policyRelationships = List.copyOf(policyRelationships);
+            cards = List.copyOf(cards);
             limitations = List.copyOf(limitations);
         }
     }
@@ -130,60 +145,54 @@ public record AssessmentExplanation(
         }
     }
 
-    /** One investigation for one partner, listed once however many targets it assesses. */
-    public record InvestigationExplanation(String investigationId, String investigationName,
-            Subject subject, List<TargetRelationship> targets, List<Limitation> limitations) {
+    /** Which causes this version can find support for. It says nothing about the case. */
+    public record CausesExplanation(List<PartnerCauses> supportable, List<KnowledgeGraph.GraphNode> notEvaluated) {
+        public CausesExplanation {
+            supportable = List.copyOf(supportable);
+            notEvaluated = List.copyOf(notEvaluated);
+        }
+    }
+
+    public record PartnerCauses(Subject subject, List<KnowledgeGraph.GraphNode> causes) {
+        public PartnerCauses {
+            Objects.requireNonNull(subject);
+            causes = List.copyOf(causes);
+        }
+    }
+
+    /**
+     * One investigation for one partner. It is a suggestion only for a question whose status is Outstanding.
+     *
+     * @param questions one status for each open question, never merged
+     * @param records every record of the investigation for this partner, also when none answers a question
+     * @param relatedResults results recorded elsewhere, which are not results of this investigation
+     */
+    public record InvestigationExplanation(String investigationId, Subject subject, List<QuestionStatus> questions,
+            List<InvestigationRecord> records, List<RelatedResult> relatedResults, List<Limitation> limitations) {
         public InvestigationExplanation {
             Objects.requireNonNull(investigationId);
             Objects.requireNonNull(subject);
-            targets = List.copyOf(targets);
+            questions = List.copyOf(questions);
+            records = List.copyOf(records);
+            relatedResults = List.copyOf(relatedResults);
             limitations = List.copyOf(limitations);
         }
     }
 
-    public record TargetRelationship(UnresolvedTarget target, KnowledgeGraph.GraphEdge edge,
-            List<InvestigationRecord> records, List<EvidenceTrace> evidence) {
-        public TargetRelationship {
-            Objects.requireNonNull(target);
-            Objects.requireNonNull(edge);
-            records = List.copyOf(records);
-            evidence = List.copyOf(evidence);
-        }
-    }
-
     /** The original record keeps applicability, performance, availability and result state separate. */
-    public record InvestigationRecord(ClinicalInput input,
-            InvestigationDiscoveryCoverageService.RecordClass classification, String explanation,
-            List<Limitation> limitations) {
+    public record InvestigationRecord(ClinicalInput input, List<Limitation> limitations) {
         public InvestigationRecord {
             Objects.requireNonNull(input);
-            Objects.requireNonNull(classification);
             limitations = List.copyOf(limitations);
         }
     }
 
     public record CoverageExplanation(List<UnresolvedTarget> unresolvedTargets,
-            List<CoverageOption> alternatives, List<Limitation> limitations) {
+            List<CoverageAlternative> alternatives, List<Limitation> limitations) {
         public CoverageExplanation {
             unresolvedTargets = List.copyOf(unresolvedTargets);
             alternatives = List.copyOf(alternatives);
             limitations = List.copyOf(limitations);
-        }
-    }
-
-    public record CoverageOption(InvestigationDiscoveryCoverageService.CoverageAlternative alternative,
-            List<EdgeEvidence> coveringEdges, boolean tied) {
-        public CoverageOption {
-            Objects.requireNonNull(alternative);
-            coveringEdges = List.copyOf(coveringEdges);
-        }
-    }
-
-    public record EdgeEvidence(KnowledgeGraph.GraphEdge edge, Subject subject, List<EvidenceTrace> evidence) {
-        public EdgeEvidence {
-            Objects.requireNonNull(edge);
-            Objects.requireNonNull(subject);
-            evidence = List.copyOf(evidence);
         }
     }
 

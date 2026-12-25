@@ -67,6 +67,15 @@ class InvestigationDiscoveryServiceTests {
     private RelationshipEligibilityPolicy policy;
 
     @Test
+    void theCatalogBlocksThreeLinksAndEveryResultInterpretation() {
+        assertEquals(14, catalog.entries().size());
+        assertTrue(catalog.entries().stream()
+                .allMatch(entry -> entry.resultInterpretationAuthorization() == Authorization.BLOCKED));
+        assertEquals(List.of("E021", "E032", "E033"), catalog.entries().stream()
+                .filter(entry -> entry.discoveryAuthorization() == Authorization.BLOCKED).map(Entry::edgeId).toList());
+    }
+
+    @Test
     void everyApprovedLinkIsFoundForItsPartnersOnlyAlsoWithoutARecord() {
         assertEquals(11, LINKS.lines().count());
         for (String line : LINKS.lines().toList()) {

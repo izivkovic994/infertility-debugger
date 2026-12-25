@@ -14,9 +14,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.infertilitydebugger.backend.application.AssessmentExplanation.CandidateExplanation;
+import com.infertilitydebugger.backend.application.AssessmentExplanation.CausesExplanation;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.CoverageExplanation;
-import com.infertilitydebugger.backend.application.AssessmentExplanation.CoverageOption;
-import com.infertilitydebugger.backend.application.AssessmentExplanation.EdgeEvidence;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.EdgeTrace;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.EvidenceTrace;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.GroupTrace;
@@ -25,22 +24,25 @@ import com.infertilitydebugger.backend.application.AssessmentExplanation.Investi
 import com.infertilitydebugger.backend.application.AssessmentExplanation.InvestigationRecord;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation.Code;
+import com.infertilitydebugger.backend.application.AssessmentExplanation.PartnerCauses;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.SubjectReasoning;
-import com.infertilitydebugger.backend.application.AssessmentExplanation.TargetRelationship;
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
+import com.infertilitydebugger.backend.application.CandidateCardBuilder.CandidateCard;
+import com.infertilitydebugger.backend.application.CandidateCardBuilder.PartnerCard;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.InformationState;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.CoverageAlternative;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.Discovered;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryCoverageService.RecordClass;
-import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Authorization;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.CoverageAlternative;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Investigation;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.mapping.MappingStatus;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidateCategory;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePresentation;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
@@ -55,18 +57,22 @@ public final class ExplanationBuilder {
     private static final List<Subject> SUBJECTS =
             List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO, Subject.COUPLE);
 
-    private final Map<String, KnowledgeGraph.GraphNode> nodes;
     private final Map<String, KnowledgeGraph.GraphEdge> edges;
     private final MappingRegistry mapping;
     private final SourceRegistry sources;
+    private final CandidateCardBuilder cardBuilder;
+    private final CausesExplanation causes;
 
-    public ExplanationBuilder(KnowledgeGraph graph, MappingRegistry mapping, SourceRegistry sources) {
-        this.nodes = graph.nodes().stream()
-                .collect(Collectors.toUnmodifiableMap(KnowledgeGraph.GraphNode::id, Function.identity()));
+    public ExplanationBuilder(KnowledgeGraph graph, MappingRegistry mapping, SourceRegistry sources,
+            CauseCoverage coverage, CandidateCardBuilder cardBuilder) {
         this.edges = graph.edges().stream().collect(Collectors.toMap(KnowledgeGraph.GraphEdge::id,
                 Function.identity(), (first, second) -> first, LinkedHashMap::new));
         this.mapping = Objects.requireNonNull(mapping);
         this.sources = Objects.requireNonNull(sources);
+        this.cardBuilder = Objects.requireNonNull(cardBuilder);
+        this.causes = new CausesExplanation(Stream.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO)
+                .map(partner -> new PartnerCauses(partner, coverage.supportable(partner))).toList(),
+                coverage.notEvaluated());
     }
 
     public AssessmentExplanation build(AssessmentResult assessment) {
@@ -83,16 +89,21 @@ public final class ExplanationBuilder {
         List<GroupTrace> groups = assessment.groupResults().stream()
                 .map(group -> groupTrace(group, reached)).toList();
         var differential = assessment.differential();
+        Map<String, List<PartnerCard>> cards = cardBuilder.build(assessment).stream()
+                .collect(Collectors.toMap(CandidateCard::candidateNodeId, CandidateCard::partners));
         List<CandidateExplanation> candidates = Stream.of(differential.group1(), differential.group2(),
                         differential.contextual()).flatMap(List::stream)
-                .map(candidate -> candidate(candidate, reached, groups, edgeTraces)).toList();
+                .map(candidate -> candidate(candidate, reached, groups, edgeTraces,
+                        candidate.category() == CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL
+                                ? cards.get(candidate.candidateNodeId()) : List.of())).toList();
 
         return new AssessmentExplanation(assessment.clinicalCase().id(),
                 assessment.clinicalCase().evaluationContext(),
                 assessment.clinicalCase().allInputs().stream()
                         .map(input -> inputTrace(input, assessment.traversal().traversedEdges())).toList(),
-                assessment.validation().issues(), candidates, investigations(assessment),
-                coverage(assessment), edgeTraces, groups, assessment.traversal().cycleBoundaries(),
+                assessment.validation().issues(), candidates, causes,
+                assessment.investigations().investigations().stream().map(this::investigation).toList(),
+                assessment.recordConflicts(), coverage(assessment), edgeTraces, groups, assessment.traversal().cycleBoundaries(),
                 List.of(Limitation.of(Code.PROVISIONAL_DECISION_SUPPORT_ONLY),
                         Limitation.of(Code.EVIDENCE_SOURCES_NOT_OPENED),
                         Limitation.of(Code.NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION)));
@@ -174,7 +185,8 @@ public final class ExplanationBuilder {
     }
 
     private static CandidateExplanation candidate(CandidatePresentation candidate,
-            Map<EdgeEvaluationResult, EdgeTrace> reached, List<GroupTrace> groups, List<EdgeTrace> allTraces) {
+            Map<EdgeEvaluationResult, EdgeTrace> reached, List<GroupTrace> groups, List<EdgeTrace> allTraces,
+            List<PartnerCard> cards) {
         List<EdgeTrace> candidateEdges = candidate.secondaryEdgeResults().stream().map(reached::get).toList();
         List<GroupTrace> candidateGroups = groups.stream()
                 .filter(group -> group.group().result().targetNodeId().equals(candidate.candidateNodeId()))
@@ -203,99 +215,64 @@ public final class ExplanationBuilder {
         }
         candidateGroups.forEach(group -> limitations.addAll(group.limitations()));
         policyRelationships.forEach(trace -> limitations.addAll(trace.limitations()));
-        return new CandidateExplanation(candidate, reasoning, policyRelationships, List.copyOf(limitations));
+        return new CandidateExplanation(candidate, reasoning, policyRelationships, cards, List.copyOf(limitations));
     }
 
-    private List<InvestigationExplanation> investigations(AssessmentResult assessment) {
-        Map<List<Object>, List<Discovered>> byInvestigation = assessment.investigations().records().stream()
-                .collect(Collectors.groupingBy(record -> List.of(record.subject(),
-                        record.mapping().investigationId()), LinkedHashMap::new, Collectors.toList()));
-        return byInvestigation.values().stream().map(records -> {
-            Discovered first = records.getFirst();
-            String investigationId = first.mapping().investigationId();
-            List<TargetRelationship> targets = records.stream()
-                    .collect(Collectors.groupingBy(record -> record.mapping().edgeId(),
-                            LinkedHashMap::new, Collectors.toList())).values().stream()
-                    .map(sameEdge -> targetRelationship(sameEdge, assessment)).toList();
-            Set<Limitation> limitations = new LinkedHashSet<>();
-            limitations.add(Limitation.of(Code.NOT_AN_INSTRUCTION_TO_ORDER, investigationId));
-            for (TargetRelationship target : targets) {
-                target.records().forEach(record -> limitations.addAll(record.limitations()));
-                limitations.addAll(evidenceLimitations(target.evidence()));
-            }
-            return new InvestigationExplanation(investigationId, nodes.get(investigationId).name(),
-                    first.subject(), targets, List.copyOf(limitations));
-        }).toList();
+    /** The limitations of a record stay on the record and are not repeated for the investigation. */
+    private InvestigationExplanation investigation(Investigation investigation) {
+        Set<Limitation> limitations = new LinkedHashSet<>();
+        if (investigation.questions().stream().anyMatch(question -> question.status() == Status.OUTSTANDING)) {
+            limitations.add(Limitation.of(Code.NOT_AN_INSTRUCTION_TO_ORDER, investigation.investigationId()));
+        }
+        investigation.questions().forEach(question -> limitations.addAll(
+                evidenceLimitations(evidence(edges.get(question.link().edgeId()).evidence()))));
+        return new InvestigationExplanation(investigation.investigationId(), investigation.subject(),
+                investigation.questions(), investigation.records().stream()
+                        .map(record -> new InvestigationRecord(record, recordLimitations(record))).toList(),
+                investigation.relatedResults(), List.copyOf(limitations));
     }
 
-    private TargetRelationship targetRelationship(List<Discovered> records, AssessmentResult assessment) {
-        Discovered first = records.getFirst();
-        UnresolvedTarget target = assessment.unresolvedTargets().stream()
-                .filter(candidate -> candidate.target().equals(first.target())).findFirst().orElseThrow();
-        KnowledgeGraph.GraphEdge edge = edges.get(first.mapping().edgeId());
-        return new TargetRelationship(target, edge, records.stream()
-                .map(record -> investigationRecord(record, assessment)).toList(), evidence(edge.evidence()));
-    }
-
-    private InvestigationRecord investigationRecord(Discovered record, AssessmentResult assessment) {
-        ClinicalInput input = assessment.clinicalCase().allInputs().stream()
-                .filter(candidate -> candidate.id().equals(record.inputId())
-                        && candidate.attribution().subject() == record.subject()
-                        && mapping.lookupGraphNodes(candidate).graphNodeTargets()
-                                .contains(record.mapping().investigationId()))
-                .findFirst().orElseThrow();
-        InvestigationLifecycle lifecycle = input.investigationLifecycle();
+    /** What the record leaves open. It never replaces a status or a reason, and a related result adds nothing. */
+    private static List<Limitation> recordLimitations(ClinicalInput input) {
+        InvestigationLifecycle lifecycle = input.investigationLifecycle() != null ? input.investigationLifecycle()
+                : new InvestigationLifecycle(null, null, null, null);
         List<Limitation> limitations = new ArrayList<>();
         if (lifecycle.applicability() == InvestigationLifecycle.Applicability.UNKNOWN) {
             limitations.add(Limitation.of(Code.APPLICABILITY_UNKNOWN, input.id()));
         }
-        if (lifecycle.performance() == null
-                || lifecycle.performance() == InvestigationLifecycle.Performance.UNKNOWN) {
+        // An unanswered question is not established either, unless the record itself settles it.
+        if (lifecycle.applicability() != InvestigationLifecycle.Applicability.KNOWN_NOT_APPLICABLE
+                && lifecycle.performance() != InvestigationLifecycle.Performance.NOT_PERFORMED
+                && !InvestigationStatusCalculator.performed(input)) {
             limitations.add(Limitation.of(Code.PERFORMANCE_UNKNOWN, input.id()));
         }
         if (lifecycle.resultAvailability() == InvestigationLifecycle.ResultAvailability.REPORT_UNAVAILABLE) {
             limitations.add(Limitation.of(Code.REPORT_UNAVAILABLE, input.id()));
         }
-        if (lifecycle.resultAvailability() == InvestigationLifecycle.ResultAvailability.AVAILABLE
-                && record.mapping().resultInterpretationAuthorization() != Authorization.APPROVED) {
-            limitations.add(Limitation.of(Code.RESULT_INTERPRETATION_NOT_APPROVED, input.id(),
-                    record.mapping().edgeId()));
+        if (InvestigationStatusCalculator.recordsResult(input)) {
+            limitations.add(Limitation.of(Code.RESULT_INTERPRETATION_NOT_APPROVED, input.id()));
         }
         if (lifecycle.performance() == InvestigationLifecycle.Performance.PERFORMED
                 && lifecycle.performedAt() == null) {
             limitations.add(Limitation.of(Code.TIMING_NOT_RECORDED, input.id()));
         }
-        return new InvestigationRecord(input, record.classification(), record.explanation(), limitations);
+        return limitations;
     }
 
     private CoverageExplanation coverage(AssessmentResult assessment) {
-        List<CoverageAlternative> alternatives = assessment.investigations().minimalAlternatives();
+        List<CoverageAlternative> alternatives = assessment.investigations().alternatives();
         List<Limitation> limitations = new ArrayList<>();
         limitations.add(Limitation.of(Code.GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY));
         for (UnresolvedTarget target : assessment.unresolvedTargets()) {
             if (!target.discoverable()) {
                 limitations.add(Limitation.of(Code.TARGET_WITHOUT_APPROVED_INVESTIGATION,
-                        target.target().subject().name(), target.target().targetId()));
+                        target.subject().name(), target.targetId()));
             }
         }
         if (alternatives.isEmpty() && !assessment.unresolvedTargets().isEmpty()) {
             limitations.add(Limitation.of(Code.NO_COMPLETE_COVERAGE_COMBINATION));
         }
-        return new CoverageExplanation(assessment.unresolvedTargets(), alternatives.stream()
-                .map(alternative -> new CoverageOption(alternative,
-                        coveringEdges(alternative, assessment.investigations().records()),
-                        alternatives.size() > 1)).toList(), limitations);
-    }
-
-    private List<EdgeEvidence> coveringEdges(CoverageAlternative alternative, List<Discovered> records) {
-        return records.stream()
-                .filter(record -> record.classification() == RecordClass.POTENTIAL_GRAPH_COVERAGE
-                        && alternative.investigationIds().contains(record.mapping().investigationId()))
-                .map(record -> List.<Object>of(record.mapping().edgeId(), record.subject())).distinct()
-                .map(key -> {
-                    KnowledgeGraph.GraphEdge edge = edges.get((String) key.getFirst());
-                    return new EdgeEvidence(edge, (Subject) key.getLast(), evidence(edge.evidence()));
-                }).toList();
+        return new CoverageExplanation(assessment.unresolvedTargets(), alternatives, limitations);
     }
 
     private List<EvidenceTrace> evidence(List<KnowledgeGraph.EvidenceReference> references) {

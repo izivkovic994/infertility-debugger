@@ -20,7 +20,7 @@ final class ResponseAssertions {
     private static final Set<String> EDGE_PROPERTIES = Set.of("edgeId", "edgeIds", "edgePath", "reachedEdgeIds",
             "upstreamEdgeIds");
     private static final Set<String> INPUT_PROPERTIES = Set.of("inputId", "originalInputIds",
-            "contributingInputIds", "excludedInputIds", "upstreamInputIds");
+            "contributingInputIds", "excludedInputIds", "upstreamInputIds", "inputIds");
 
     private ResponseAssertions() {
     }
@@ -52,6 +52,68 @@ final class ResponseAssertions {
             assertTrue(edge.at("/source/name").isString() && edge.at("/target/name").isString());
         });
         assertEdgePartition(response);
+        assertInvestigations(response);
+        assertCards(response);
+    }
+
+    /** REST API contract 7.5, 7.6 and API-069: questions, statuses, coverage and limitations agree. */
+    private static void assertInvestigations(JsonNode response) {
+        Set<String> withStatus = new TreeSet<>();
+        Set<String> outstanding = new HashSet<>();
+        Set<String> entries = new HashSet<>();
+        for (JsonNode entry : response.get("investigations")) {
+            String subject = entry.get("subject").asString();
+            assertTrue(entries.add(subject + entry.at("/node/id").asString()), "one entry per partner");
+            assertFalse(entry.get("targets").isEmpty());
+            List<String> statuses = texts(entry.get("targets"), "status");
+            entry.get("targets").forEach(target -> {
+                withStatus.add(subject + " " + target.get("targetNodeId").asString());
+                assertEquals(target.get("status").asString().equals("RECORD_UNCLEAR"), !target.get("reasons").isEmpty());
+                if (target.get("status").asString().equals("OUTSTANDING")) {
+                    outstanding.add(subject + " " + target.get("edgeId").asString());
+                }
+            });
+            assertEquals(statuses.contains("OUTSTANDING"),
+                    texts(entry.get("limitations"), "code").contains("NOT_AN_INSTRUCTION_TO_ORDER"));
+        }
+        Set<String> discoverable = new TreeSet<>();
+        response.at("/coverage/unresolvedTargets").forEach(target -> {
+            if (target.get("discoverable").asBoolean()) discoverable.add(target.get("subject").asString() + " "
+                    + target.at("/node/id").asString());
+        });
+        assertEquals(discoverable, withStatus);
+        for (JsonNode alternative : response.at("/coverage/alternatives")) {
+            alternative.get("coveringEdges").forEach(edge -> assertTrue(outstanding.contains(
+                    edge.get("subject").asString() + " " + edge.get("edgeId").asString())));
+        }
+    }
+
+    /** REST API contract 7.4 and 7.9. */
+    private static void assertCards(JsonNode response) {
+        for (JsonNode candidate : response.get("candidates")) {
+            boolean group1 = candidate.get("category").asString().startsWith("GROUP_1");
+            assertTrue(group1 || candidate.get("sourceSummaries").isEmpty()
+                    && candidate.get("unevaluatedConnectedCauses").isEmpty());
+            for (JsonNode summary : candidate.get("sourceSummaries")) {
+                assertFalse(summary.get("passages").isEmpty());
+                summary.get("passages").forEach(passage -> {
+                    JsonNode edge = response.get("graphEdges").valueStream()
+                            .filter(item -> item.get("id").equals(passage.get("edgeId"))).findFirst().orElseThrow();
+                    assertTrue(edge.get("evidence").has(passage.get("evidenceIndex").asInt()));
+                    assertTrue(edge.get("shortDescription").isString());
+                });
+            }
+            candidate.get("unevaluatedConnectedCauses").forEach(entry -> assertFalse(entry.get("causes").isEmpty()));
+        }
+        response.get("graphEdges").forEach(edge -> {
+            boolean supporting = List.of("supports", "indicates").contains(edge.get("type").asString().toLowerCase());
+            JsonNode text = edge.get("shortDescription");
+            assertTrue(supporting || text.isNull());
+            if (text.isString()) {
+                assertTrue(edge.get("description").asString().startsWith(text.asString()));
+                assertFalse(text.asString().contains("Reasoning contribution:"));
+            }
+        });
     }
 
     /** Every edge is either reached or unreached for each subject, never both. */

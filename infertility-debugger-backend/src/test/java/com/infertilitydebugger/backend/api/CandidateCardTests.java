@@ -190,7 +190,7 @@ class CandidateCardTests {
         return new AssessmentResult(real.clinicalCase(), real.validation(), new TraversalResult(traversal.paths(),
                 traversal.evaluatedEdges(), traversal.cycleBoundaries(), traversal.processingStatusByEdge(),
                 traversal.workItems(), edges), real.groupResults(), real.differential(), real.unresolvedTargets(),
-                real.investigations());
+                real.investigations(), real.recordConflicts());
     }
 
     @Test

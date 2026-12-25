@@ -71,7 +71,13 @@ final class AssessmentResponseMapper {
             var issues = map(explanation.validationIssues(), issue -> new ValidationIssue(issue.inputId(),
                     issue.field(), issue.code(), issue.message()));
             var candidates = map(explanation.candidates(), this::candidate);
+            var causes = explanation.causeCoverage();
+            var causeCoverage = new CauseCoverageDto(map(causes.supportable(), partner -> new SupportableCauses(
+                    partner.subject(), map(partner.causes(), cause -> node(cause.id())))),
+                    map(causes.notEvaluated(), cause -> node(cause.id())));
             var investigations = map(explanation.investigations(), this::investigation);
+            var conflicts = map(explanation.recordConflicts(), conflict -> new InvestigationRecordConflict(
+                    node(conflict.investigationId()), conflict.subject(), conflict.inputIds(), conflict.kinds()));
             var coverage = coverage(explanation.coverage());
             var relationships = relationships();
             var logicalGroups = map(explanation.groupTraces(), this::logicalGroup);
@@ -79,8 +85,8 @@ final class AssessmentResponseMapper {
                     edge(cycle.edgeId()), cycle.repeatedNodeId(), cycle.nodePath(), edges(cycle.edgePath())));
             // Last, because the conversions above collect the referenced edges.
             return new AssessmentResponse(explanation.caseId(), evaluationContext,
-                    limitations(explanation.limitations()), inputs, issues, candidates, investigations, coverage,
-                    relationships, logicalGroups, cycles, graphEdges());
+                    limitations(explanation.limitations()), inputs, issues, candidates, causeCoverage,
+                    investigations, conflicts, coverage, relationships, logicalGroups, cycles, graphEdges());
         }
 
         private InputUse inputUse(InputTrace trace) {
@@ -102,30 +108,37 @@ final class AssessmentResponseMapper {
                             map(reasoning.groups(), groupTraceIds::get))),
                     map(candidate.policyRelationships(), trace -> new PolicyRelationship(
                             edge(trace.edge().id()), trace.subject(), trace.status(), traceId(trace))),
+                    map(candidate.cards(), card -> new SourceSummary(card.subject(),
+                            map(card.passages(), passage -> new Passage(edge(passage.edgeId()),
+                                    passage.evidenceIndex())))),
+                    candidate.cards().stream().filter(card -> !card.connectedCauses().isEmpty())
+                            .map(card -> new UnevaluatedConnectedCauses(card.subject(),
+                                    map(card.connectedCauses(), connected -> new ConnectedCause(
+                                            node(connected.cause().id()), edges(connected.edgeIds()))))).toList(),
                     presentation.limitation(), limitations(candidate.limitations()));
         }
 
         private Investigation investigation(InvestigationExplanation investigation) {
             return new Investigation(node(investigation.investigationId()), investigation.subject(),
-                    map(investigation.targets(), target -> new InvestigationTarget(
-                            target.target().target().targetId(), edge(target.edge().id()),
-                            map(target.records(), record -> new InvestigationRecord(record.input().id(),
-                                    record.classification(), record.explanation(),
-                                    limitations(record.limitations()))))),
+                    map(investigation.questions(), question -> new InvestigationTarget(question.link().targetId(),
+                            edge(question.link().edgeId()), question.status(), question.reasons())),
+                    map(investigation.records(), record -> new InvestigationRecord(record.input().id(),
+                            limitations(record.limitations()))),
+                    map(investigation.relatedResults(), related -> new RelatedResult(related.inputId(),
+                            edge(related.association().edgeId()))),
                     limitations(investigation.limitations()));
         }
 
         private Coverage coverage(CoverageExplanation coverage) {
             return new Coverage(
                     map(coverage.unresolvedTargets(), unresolved -> new UnresolvedTargetDto(
-                            node(unresolved.target().targetId()), unresolved.target().subject(),
+                            node(unresolved.targetId()), unresolved.subject(),
                             unresolved.bases().stream().sorted().toList(), unresolved.discoverable(),
-                            unresolved.target().upstreamInputIds(),
-                            edges(unresolved.target().upstreamEdgeIds()))),
-                    map(coverage.alternatives(), option -> new Alternative(
-                            option.alternative().investigationIds(), option.alternative().coveredTargetIds(),
-                            map(option.coveringEdges(), covering -> new CoveringEdge(
-                                    edge(covering.edge().id()), covering.subject())), option.tied())),
+                            unresolved.upstreamInputIds(), edges(unresolved.upstreamEdgeIds()))),
+                    map(coverage.alternatives(), alternative -> new Alternative(
+                            alternative.investigationIds(), alternative.coveredTargetIds(),
+                            map(alternative.covering(), covering -> new CoveringEdge(
+                                    edge(covering.link().edgeId()), covering.subject())), alternative.tied())),
                     limitations(coverage.limitations()));
         }
 
@@ -182,7 +195,7 @@ final class AssessmentResponseMapper {
                     .forEach(trace -> definitions.computeIfAbsent(trace.edge().id(), id -> {
                         KnowledgeGraph.GraphEdge edge = trace.edge();
                         return new GraphEdge(id, edge.type(), node(edge.source()), node(edge.target()),
-                                edge.description(), map(trace.evidence(), this::evidence));
+                                edge.description(), trace.shortDescription(), map(trace.evidence(), this::evidence));
                     }));
             return List.copyOf(definitions.values());
         }
