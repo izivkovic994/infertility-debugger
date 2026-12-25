@@ -1441,7 +1441,7 @@ The implementation already followed this decision and was not changed. Tests: `p
 
 ### TASK-045 — Deriving the candidate-card and coverage information
 
-- **Readiness:** **Complete** on 2026-12-25; all six acceptance criteria are met. Accepted by the Project Owner on 2026-12-25, with the three interpretations recorded below. See the completion record below.
+- **Readiness:** **Complete** on 2026-12-25; all six acceptance criteria are met. Accepted by the Project Owner on 2026-12-25, with the four interpretations recorded below. See the completion record below.
 - **Objective:** Provide the content of the candidate cards and the coverage notice from the loaded artifacts.
 - **Description:** Short relationship descriptions, the approved evidence selection as a new backend resource (version 1.0.0), connected causes that are not evaluated, and the causes that can be evaluated for each partner.
 - **Dependencies:** TASK-041.
