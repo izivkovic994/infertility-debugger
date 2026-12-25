@@ -1,0 +1,269 @@
+{
+  "baselineCommit": "f8503c25483e96f5df3ec256079c8637ead99647",
+  "newProperties": [
+    {
+      "path": "/causeCoverage",
+      "requirement": "REST API contract 7.4.1, API-063"
+    },
+    {
+      "path": "/investigationRecordConflicts",
+      "requirement": "REST API contract 7.5.2, API-067"
+    },
+    {
+      "path": "/candidates/*/sourceSummaries",
+      "requirement": "REST API contract 7.4, API-062"
+    },
+    {
+      "path": "/candidates/*/unevaluatedConnectedCauses",
+      "requirement": "REST API contract 7.4, API-062"
+    },
+    {
+      "path": "/graphEdges/*/shortDescription",
+      "requirement": "REST API contract 7.9, API-068"
+    }
+  ],
+  "additionalGraphEdges": {
+    "requirement": "REST API contract 7.9 and 15",
+    "rule": "Only edges named in investigations, sourceSummaries or unevaluatedConnectedCauses."
+  },
+  "investigations": {
+    "requirement": "Next-Step Prioritization 3.1; REST API contract 7.5, API-064",
+    "rule": "Replaced as a whole. Each case lists the complete expected result."
+  },
+  "semenAnalysisSituations": [
+    {
+      "situation": 1,
+      "record": "Records contradict each other",
+      "before": "CLOSED",
+      "after": "OPEN",
+      "requirement": "Next-Step Prioritization 3.0 condition 2, 3.1 rule 2"
+    },
+    {
+      "situation": 2,
+      "record": "POSITIVE or NEGATIVE, with performance UNKNOWN",
+      "before": "CLOSED",
+      "after": "OPEN",
+      "requirement": "Next-Step Prioritization 3.0 condition 2, 3.1 rule 6"
+    },
+    {
+      "situation": 3,
+      "record": "A value with the state UNKNOWN, performance unanswered",
+      "before": "OPEN",
+      "after": "CLOSED",
+      "computedStatus": "PERFORMED",
+      "requirement": "Next-Step Prioritization 3.0 condition 2, 3.1 rule 3; Clinical Input Model 13.2 (D4)"
+    },
+    {
+      "situation": 4,
+      "record": "A performedAt time without a result, performance unanswered",
+      "before": "OPEN",
+      "after": "CLOSED",
+      "computedStatus": "PERFORMED",
+      "requirement": "Next-Step Prioritization 3.0 condition 2, 3.1 rule 3; Clinical Input Model 13.2 (D4)"
+    }
+  ],
+  "cases": {
+    "interface-vignette-1": {
+      "investigationsAfter": []
+    },
+    "interface-vignette-2": {
+      "investigationsAfter": []
+    },
+    "interface-vignette-3": {
+      "investigationsAfter": [
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
+    },
+    "interface-vignette-4": {
+      "investigationsAfter": [
+        {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-vignette-5": {
+      "investigationsAfter": [
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-vignette-6": {
+      "investigationsAfter": []
+    },
+    "interface-vignette-7": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-vignette-1-oligomenorrhea": {
+      "investigationsAfter": []
+    },
+    "interface-vignette-1-testosterone-unclassified": {
+      "investigationsAfter": [
+        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
+    },
+    "interface-vignette-2-amenorrhea": {
+      "investigationsAfter": []
+    },
+    "interface-vignette-4-semen-applicable": {
+      "investigationsAfter": [
+        {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": []}
+      ]
+    },
+    "interface-vignette-5-tubal-applicable": {
+      "investigationsAfter": [
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "OUTSTANDING", "reasons": []}
+      ]
+    },
+    "interface-vignette-7-ultrasound-applicable": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "OUTSTANDING", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-vignette-7-ultrasound-unknown": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-vignette-7-both-applicable": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "OUTSTANDING", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": []}
+      ]
+    },
+    "interface-pain-absent": {
+      "investigationsAfter": []
+    },
+    "interface-pain-conflicting": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-states-without-finding": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "interface-prolactin-with-range": {
+      "investigationsAfter": [
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
+    },
+    "interface-both-partners": {
+      "investigationsAfter": [
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_TWO", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": []}
+      ]
+    },
+    "interface-empty": {
+      "investigationsAfter": []
+    },
+    "prepared-vignette-1": {
+      "investigationsAfter": []
+    },
+    "prepared-vignette-2": {
+      "investigationsAfter": []
+    },
+    "prepared-vignette-3": {
+      "investigationsAfter": [
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
+    },
+    "prepared-vignette-4": {
+      "investigationsAfter": [
+        {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "prepared-vignette-5": {
+      "investigationsAfter": [
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]}
+      ]
+    },
+    "prepared-vignette-6": {
+      "investigationsAfter": []
+    },
+    "prepared-vignette-7": {
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "semen-performed-and-not-performed": {
+      "semenAnalysisSituation": 1,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]},
+        {"node": {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}, "subject": "PARTNER_TWO", "bases": ["PARTNER_EVALUATION"], "discoverable": true, "upstreamInputIds": ["s1", "s2", "t"], "upstreamEdgeIds": []}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "RECORD_UNCLEAR", "reasons": ["RECORDS_CONTRADICT"]}
+      ]
+    },
+    "semen-applicable-and-not-applicable": {
+      "semenAnalysisSituation": 1,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]},
+        {"node": {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}, "subject": "PARTNER_TWO", "bases": ["PARTNER_EVALUATION"], "discoverable": true, "upstreamInputIds": ["s1", "s2", "t"], "upstreamEdgeIds": []}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "RECORD_UNCLEAR", "reasons": ["RECORDS_CONTRADICT"]}
+      ]
+    },
+    "semen-performed-and-not-applicable": {
+      "semenAnalysisSituation": 1,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]},
+        {"node": {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}, "subject": "PARTNER_TWO", "bases": ["PARTNER_EVALUATION"], "discoverable": true, "upstreamInputIds": ["s1", "s2", "t"], "upstreamEdgeIds": []}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "RECORD_UNCLEAR", "reasons": ["RECORDS_CONTRADICT"]}
+      ]
+    },
+    "semen-positive-performance-unknown": {
+      "semenAnalysisSituation": 2,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]},
+        {"node": {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}, "subject": "PARTNER_TWO", "bases": ["PARTNER_EVALUATION"], "discoverable": true, "upstreamInputIds": ["s1", "t"], "upstreamEdgeIds": []}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]}
+      ]
+    },
+    "semen-negative-performance-unknown": {
+      "semenAnalysisSituation": 2,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]},
+        {"node": {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}, "subject": "PARTNER_TWO", "bases": ["PARTNER_EVALUATION"], "discoverable": true, "upstreamInputIds": ["s1", "t"], "upstreamEdgeIds": []}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]}
+      ]
+    },
+    "semen-value-with-unknown-state": {
+      "semenAnalysisSituation": 3,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    },
+    "semen-performed-at-only": {
+      "semenAnalysisSituation": 4,
+      "unresolvedTargetsAfter": [
+        {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "bases": ["GROUP_1_CANDIDATE"], "discoverable": true, "upstreamInputIds": ["d"], "upstreamEdgeIds": ["E052"]}
+      ],
+      "investigationsAfter": [
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
+    }
+  }
+}

@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. **Not started**; each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 is **Complete**; TASK-042 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **All eleven are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 is Complete; TASK-042 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1175,7 +1175,7 @@ The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **A
 
 ### TASK-041 — Recording the regression baseline
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Accepted by the Project Owner on 2026-12-25. See the completion record below.
 - **Objective:** Fix the current evaluation results before anything changes, and tell intended changes apart from unintended ones.
 - **Description:** Store request and result of 28 cases, the 21 interface scenarios and the seven prepared cases, plus the semen analysis cases below. Compare candidates, their groups, order, support and reasoning, relationship outcomes, logical groups, cited evidence, returned inputs, validation issues and open questions.
 - **Dependencies:** None.
@@ -1207,6 +1207,47 @@ The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **A
 - **Completion evidence:** The commit the baseline was taken from, the case list and the list of permitted differences.
 - **Out of scope:** Production code.
 - **Complexity:** Small.
+
+#### TASK-041 completion record
+
+**Baseline:** taken from commit `f8503c2` on `post-prototype`. Only backend tests and test resources were added.
+
+**Files,** under `infertility-debugger-backend/src/test/`
+
+- `java/com/infertilitydebugger/backend/api/RegressionBaseline.java`: the comparison.
+- `java/com/infertilitydebugger/backend/api/RegressionBaselineTests.java`: 134 tests.
+- `resources/regression-baseline/approved-differences.json`: the complete list of permitted differences, reviewed by the Project Owner.
+- `resources/regression-baseline/cases/`: 35 stored requests and responses.
+
+**Cases**
+
+- 21 interface scenarios: `vignette-1` to `vignette-7`, `vignette-1-oligomenorrhea`, `vignette-1-testosterone-unclassified`, `vignette-2-amenorrhea`, `vignette-4-semen-applicable`, `vignette-5-tubal-applicable`, `vignette-7-ultrasound-applicable`, `vignette-7-ultrasound-unknown`, `vignette-7-both-applicable`, `pain-absent`, `pain-conflicting`, `states-without-finding`, `prolactin-with-range`, `both-partners` and `empty`. Their files start with `interface-`.
+- Seven prepared cases: `prepared-vignette-1` to `prepared-vignette-7`.
+- Seven additional semen analysis cases: `semen-performed-and-not-performed`, `semen-applicable-and-not-applicable` and `semen-performed-and-not-applicable` (contradictory records); `semen-positive-performance-unknown` and `semen-negative-performance-unknown`; `semen-value-with-unknown-state`; `semen-performed-at-only`.
+
+**Acceptance criteria**
+
+| Criterion | Test in `RegressionBaselineTests` |
+|---|---|
+| 1 All cases match; each semen analysis situation has a case | `theBackendGivesTheStoredResult`, `exactlyThe28ScenariosAndTheSemenAnalysisCasesAreStored` |
+| 2 Changed candidates, order, support, outcomes or evidence fail, without exemptions | `aDeliberateChangeIsDetected`, `everySingleAlterationIsDetected`, `anAlteredRequestIsDetectedInTheInputsAndTheCandidates` |
+| 3 Permitted differences are listed; any other fails | `onlyThePropertiesOfTheApprovedContractMayBeAdded`, `theApprovedResponseIsAcceptedInFull`, `aWrongInvestigationStatusOrReasonIsDetected`, `anApprovedDifferenceBeforeTheNewResponseFormatFails` |
+| 4 A listed difference that does not occur fails | `anApprovedDifferenceThatDoesNotOccurFails` |
+| 5 None of the 28 cases needs a difference in its open questions | `onlyTheFourApprovedSituationsMayChangeAnOpenQuestion` |
+
+**Verification**
+
+- Complete backend suite: 438 tests, 0 failures, 0 errors, 0 skipped. 134 of them are new.
+- Six stored files were altered on disk: exactly those six cases failed. The files were restored and verified by checksum.
+- `theGraphAndThePreparedVignettesAreTheOriginalOnes` confirms the hashes of the graph, its schema and sources, and the seven case files.
+
+**Limitations: what later tasks must validate**
+
+| Not shown by this baseline | To be validated in |
+|---|---|
+| The contents of the new response properties. The baseline requires `causeCoverage`, `investigationRecordConflicts`, `sourceSummaries`, `unevaluatedConnectedCauses` and `shortDescription` to be present, but does not check their contents. | TASK-043 (record contradictions), TASK-045 (cards and coverage notice) and TASK-046 (the returned response) |
+| The computed status Performed for a semen analysis value with the state `UNKNOWN`, and for a `performedAt` time without a result. A closed question has no status in the response, so the baseline shows only that the question closes. | TASK-043, directly on the status component. TASK-046 confirms that the question closes. |
+| The comparison with a real response in the new format. Until that format exists, it is tested with constructed responses. The expected statuses were derived from the approved rules. | TASK-046 |
 
 ### TASK-042 — Adding result associations to the investigation catalog
 
