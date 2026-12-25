@@ -2,6 +2,7 @@ import { Component, computed, inject, output } from '@angular/core';
 
 import { CaseState } from '../case/case-state';
 import { SUBJECTS, subjectLabel } from '../model/case';
+import type { InvestigationLink } from '../shared/investigation-link';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { ResultPart } from './result-part';
@@ -16,7 +17,7 @@ import { M4, M8, PROVISIONAL, STALE } from './wording';
   templateUrl: './results.html',
 })
 export class Results {
-  readonly showCase = output<void>();
+  readonly followed = output<InvestigationLink>();
   protected readonly state = inject(CaseState);
   protected readonly text = { M4, M8, PROVISIONAL, STALE };
   protected readonly subjects = SUBJECTS.map((key) => ({

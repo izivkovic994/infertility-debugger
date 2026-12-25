@@ -1,4 +1,4 @@
-import type { InvestigationStatus, Outcome } from '../api/contract';
+import type { InvestigationRecordConflict, InvestigationStatus, Outcome } from '../api/contract';
 
 /** Approved messages M1-M17, without the withdrawn M3 (frontend specification, Section 38.2). */
 export const M1 =
@@ -38,6 +38,18 @@ export const M17_RELATED = (result: string) => `A related result is also recorde
 /** Approved with TASK-047. */
 export const NO_INVESTIGATION_RECORD =
   'Nothing is recorded about this investigation. Whether it applies and whether it was performed are unanswered.';
+
+/** What contradictory records disagree about, after M13 (FAR-095). Approved with TASK-048. */
+export const CONFLICT_KINDS: Readonly<
+  Record<InvestigationRecordConflict['kinds'][number], string>
+> = {
+  PERFORMANCE: 'The records disagree about whether it was performed.',
+  APPLICABILITY: 'The records disagree about whether it applies.',
+  PERFORMED_AND_NOT_APPLICABLE: 'The records show it both as performed and as not applicable.',
+};
+export const RESULT_IS_EVIDENCE =
+  'A result recorded with the investigation counts as evidence that it was performed.';
+export const GO_TO_QUESTIONS = 'Go to the investigation questions';
 
 /** Labels of the investigation statuses, in the order of Section 34. */
 export const STATUSES: readonly (readonly [InvestigationStatus, string])[] = [

@@ -4,6 +4,7 @@ import type { Candidate } from '../api/contract';
 import type { SubjectKey } from '../model/case';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
+import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import type { ResultView } from './result-view';
 import { isUnresolvedCoupleCandidate } from './result-view';
@@ -12,7 +13,7 @@ import { M10, M5, M6, OUTCOMES } from './wording';
 /** A concise explanation first, with the full reasoning available from it (FAR-004, FAR-020). */
 @Component({
   selector: 'app-candidate-card',
-  imports: [EvidenceList, LimitationList, RelationshipDetail],
+  imports: [EvidenceList, LimitationList, RecordList, RelationshipDetail],
   templateUrl: './candidate-card.html',
 })
 export class CandidateCard {

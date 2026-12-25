@@ -3,6 +3,7 @@ import type {
   CoverageAlternative,
   GraphEdge,
   Investigation,
+  InvestigationRecordConflict,
   InvestigationStatus,
   InvestigationTarget,
   Limitation,
@@ -21,7 +22,10 @@ import {
   subjectLabel,
 } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
+import type { InvestigationLink } from '../shared/investigation-link';
 import {
+  CONFLICT_KINDS,
+  GO_TO_QUESTIONS,
   issueText,
   limitationText,
   M10,
@@ -37,6 +41,7 @@ import {
   M2,
   M9,
   OUTCOMES,
+  RESULT_IS_EVIDENCE,
   STATUSES,
 } from './wording';
 
@@ -255,9 +260,9 @@ export class ResultView extends ResultSource {
     );
   }
 
-  /** Whether the backend asks if an investigation applies, for this question and person. */
-  asksApplicability(target: UnresolvedTarget): boolean {
-    return this.response.investigations.some(
+  /** The investigations of which the backend asks if they apply, for this question and person. */
+  applicabilityQuestions(target: UnresolvedTarget): Investigation[] {
+    return this.response.investigations.filter(
       (item) =>
         item.subject === target.subject &&
         item.targets.some(
@@ -265,6 +270,33 @@ export class ResultView extends ResultSource {
             link.targetNodeId === target.node.id && link.status === 'APPLICABILITY_QUESTION',
         ),
     );
+  }
+
+  link({ node, subject }: Investigation): InvestigationLink {
+    return { partner: subject, investigation: node.id };
+  }
+
+  /** The accessible name of a link, so that several of them can be told apart. */
+  linkName({ node, subject }: Investigation): string {
+    return `${GO_TO_QUESTIONS}: ${node.name} (${this.subject(subject)})`;
+  }
+
+  /** The returned contradictions that name at least one of these records. */
+  conflictsOf(records: readonly CaseRecord[]): InvestigationRecordConflict[] {
+    return this.response.investigationRecordConflicts.filter(({ inputIds }) =>
+      records.some(({ id }) => inputIds.includes(id)),
+    );
+  }
+
+  /** What the records disagree about, and why a result matters if one of them has it. */
+  conflictTexts({ inputIds, kinds }: InvestigationRecordConflict): string[] {
+    const concernsPerformance = kinds.some((kind) => kind !== 'APPLICABILITY');
+    return [
+      ...kinds.map((kind) => CONFLICT_KINDS[kind]),
+      ...(concernsPerformance && this.recordsOf(inputIds).some(resultIsEvidence)
+        ? [RESULT_IS_EVIDENCE]
+        : []),
+    ];
   }
 
   /** M2 and M10 as assigned in Sections 34 and 34.1. */
@@ -455,6 +487,15 @@ function recordsResult(investigation: Investigation): boolean {
   return investigation.records.some((record) =>
     record.limitations.some(({ code }) => code === 'RESULT_INTERPRETATION_NOT_APPROVED'),
   );
+}
+
+/**
+ * The record contains a result, and the doctor left the performance question unanswered. Only then
+ * does the result count (Clinical Input Model, Section 13.2). It explains a returned contradiction
+ * and never establishes one.
+ */
+function resultIsEvidence(record: CaseRecord): boolean {
+  return record.performance === null && (record.state === 'POSITIVE' || record.entry !== '');
 }
 
 /** The name of the input, with the entry if there is one. */

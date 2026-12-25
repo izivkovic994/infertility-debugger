@@ -5,8 +5,12 @@ import { RESPONSES } from '../../testing/responses';
 import { scenarioCase, SCENARIOS } from '../../testing/scenarios';
 import type { AssessmentResponse, Evidence, InvestigationTarget } from '../api/contract';
 import { CaseState } from '../case/case-state';
+import type { CaseRecord } from '../model/case';
+import type { InvestigationLink } from '../shared/investigation-link';
 import { Results } from './results';
 import {
+  CONFLICT_KINDS,
+  GO_TO_QUESTIONS,
   LIMITATIONS,
   limitationText,
   M1,
@@ -28,13 +32,17 @@ import {
   NO_INVESTIGATION_RECORD,
   OUTCOMES,
   PROVISIONAL,
+  RESULT_IS_EVIDENCE,
   STALE,
   STATUSES,
 } from './wording';
 
 interface Options {
+  followed?: (link: InvestigationLink) => void;
   stale?: boolean;
   response?: AssessmentResponse;
+  /** Changes the submitted records only. */
+  edit?: (record: CaseRecord) => CaseRecord;
 }
 
 class Rendered {
@@ -79,8 +87,9 @@ class Rendered {
   }
 }
 
-function render(name: string, { stale = false, response }: Options = {}): Rendered {
-  const submitted = scenarioCase(name);
+function render(name: string, { stale = false, response, followed, edit }: Options = {}): Rendered {
+  const scenario = scenarioCase(name);
+  const submitted = { ...scenario, records: scenario.records.map(edit ?? ((item) => item)) };
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -99,6 +108,7 @@ function render(name: string, { stale = false, response }: Options = {}): Render
     ],
   });
   const fixture = TestBed.createComponent(Results);
+  if (followed) fixture.componentInstance.followed.subscribe(followed);
   fixture.detectChanges();
   return new Rendered(fixture.nativeElement as HTMLElement);
 }
@@ -576,6 +586,145 @@ describe('results', () => {
     expect(concise(prolactin)).toContain(M14('Prolactin result'));
     const [ranged] = groups(render('prolactin-with-range'), FEMALE)['Record unclear'];
     expect(concise(ranged)).toContain(M14('Prolactin result, “5.20” ng/mL'));
+  });
+
+  it('leads from the open question and from its investigation, named for screen readers (FWF-076)', () => {
+    const links: InvestigationLink[] = [];
+    const page = render('vignette-7', { followed: (link) => links.push(link) });
+    for (const [label, name] of [
+      [FEMALE, 'Pelvic ultrasound'],
+      [MALE_PARTNER, 'Semen analysis'],
+    ]) {
+      const found = [
+        ...page.section(label).querySelectorAll<HTMLButtonElement>('button[aria-label]'),
+      ];
+      expect(found.map((button) => button.getAttribute('aria-label'))).toEqual([
+        `${GO_TO_QUESTIONS}: ${name} (${label})`,
+        `${GO_TO_QUESTIONS}: ${name} (${label})`,
+      ]);
+      expect(found.map(text)).toEqual([GO_TO_QUESTIONS, GO_TO_QUESTIONS]);
+      expect(found.map((button) => button.closest('app-investigation-card') !== null)).toEqual([
+        false,
+        true,
+      ]);
+      found.forEach((button) => button.click());
+    }
+    // The link carries the partner and the investigation, and nothing about the form.
+    const ultrasound = { partner: 'PARTNER_ONE', investigation: 'PELVIC_ULTRASOUND' };
+    const semen = { partner: 'PARTNER_TWO', investigation: 'SEMEN_ANALYSIS' };
+    expect(links).toEqual([ultrasound, ultrasound, semen, semen]);
+    // Only an Applicability question has the link.
+    for (const name of Object.keys(SCENARIOS)) {
+      for (const card of render(name).root.querySelectorAll('app-investigation-card')) {
+        expect(card.querySelector('button') !== null).toBe(
+          text(card).includes('This is a question, not a recommendation.'),
+        );
+      }
+    }
+  });
+
+  it('marks contradictory records without an open question at both records (RS-42, FAR-095)', () => {
+    const page = render('vignette-6-tubal-contradictory');
+    const warning = `${M13} ${CONFLICT_KINDS.PERFORMANCE} ${RESULT_IS_EVIDENCE}`;
+    const used = page.part(FEMALE, 'Use of recorded information');
+    const marked = [...used.querySelectorAll('.usage')].filter((item) => text(item).includes(M13));
+    expect(marked.map((item) => text(item.querySelector('strong')!))).toEqual([
+      'Tubal patency assessment',
+      'Tubal patency assessment',
+    ]);
+    for (const item of marked) expect(text(item)).toContain(warning);
+    expect(text(marked[0])).toContain('Performed Unanswered');
+    expect(text(marked[1])).toContain('Performed Not performed');
+    expect(text(page.part(FEMALE, 'Missing or uncertain information'))).toContain(warning);
+    // No question, status or suggestion appears for it.
+    const without = render('vignette-6');
+    for (const part of ['Investigations', 'Unresolved information']) {
+      expect(text(page.part(FEMALE, part))).toBe(text(without.part(FEMALE, part)));
+    }
+    expect(text(page.section(MALE_PARTNER))).not.toContain(M13);
+    const said = [...page.root.querySelectorAll('.record-conflict')].map(text).join(' ');
+    expect(said).not.toMatch(/\berror\b|\bmust\b|correct record|resolved in favou?r/i);
+    expect(page.root.querySelector('.record-conflict[role], .record-conflict .problem')).toBeNull();
+  });
+
+  it('shows the warning once below each list that contains such a record (FAR-095)', () => {
+    let lists = 0;
+    for (const name of Object.keys(SCENARIOS)) {
+      const conflicts = RESPONSES[name].investigationRecordConflicts;
+      const page = render(name);
+      if (!conflicts.length) expect(text(page.root)).not.toContain(M13);
+      for (const list of page.root.querySelectorAll('app-record-list')) {
+        const shown = [...list.querySelectorAll('.record-conflict')].map(text);
+        const named = conflicts.filter(({ node }) =>
+          [...list.querySelectorAll('li')].some((line) => text(line).startsWith(`${node.name} (`)),
+        );
+        expect(shown).toHaveLength(named.length);
+        named.forEach(({ node }, index) => {
+          expect(shown[index]).toMatch(new RegExp(`^${node.name} \\((Fem|M)ale partner\\): `));
+          expect(shown[index].split(M13)).toHaveLength(2);
+          lists++;
+        });
+      }
+    }
+    expect(lists).toBeGreaterThan(5);
+  });
+
+  it('says what the records disagree about, for every kind the backend returns (FAR-095)', () => {
+    const at = (name: string, label = FEMALE) => [
+      ...new Set(
+        [
+          ...render(name)
+            .part(label, 'Use of recorded information')
+            .querySelectorAll('.record-conflict'),
+        ].map(text),
+      ),
+    ];
+    expect(at('vignette-6-tubal-not-applicable')).toEqual([
+      `${M13} ${CONFLICT_KINDS.PERFORMED_AND_NOT_APPLICABLE} ${RESULT_IS_EVIDENCE}`,
+    ]);
+    expect(at('vignette-7-ultrasound-applicability-contradictory')).toEqual([
+      `${M13} ${CONFLICT_KINDS.APPLICABILITY}`,
+    ]);
+    // Performed was answered, so no result is needed to explain it.
+    expect(at('vignette-7-ultrasound-contradictory')).toEqual([
+      `${M13} ${CONFLICT_KINDS.PERFORMANCE}`,
+    ]);
+    expect(at('vignette-7-semen-contradictory', MALE_PARTNER)).toEqual([
+      `${M13} ${CONFLICT_KINDS.PERFORMANCE}`,
+    ]);
+    expect(at('vignette-7-semen-contradictory')).toEqual([]);
+
+    // The same contradiction, but the record with the result also answers "Performed".
+    const answered = render('vignette-6-tubal-contradictory', {
+      edit: (item) =>
+        item.concept === 'investigation.tubal_patency_assessment' && item.entry
+          ? { ...item, performance: 'PERFORMED' }
+          : item,
+    });
+    expect(text(answered.root)).toContain(CONFLICT_KINDS.PERFORMANCE);
+    expect(text(answered.root)).not.toContain(RESULT_IS_EVIDENCE);
+
+    // The text follows the returned kinds and records, also when the records would suggest others.
+    const response = structuredClone(RESPONSES['vignette-6-tubal-contradictory']);
+    const [conflict] = response.investigationRecordConflicts;
+    conflict.kinds = ['APPLICABILITY'];
+    const changed = render('vignette-6-tubal-contradictory', { response });
+    expect(text(changed.root)).toContain(CONFLICT_KINDS.APPLICABILITY);
+    expect(text(changed.root)).not.toContain(RESULT_IS_EVIDENCE);
+    response.investigationRecordConflicts = [];
+    expect(text(render('vignette-6-tubal-contradictory', { response }).root)).not.toContain(M13);
+  });
+
+  it('does not repeat M13 on a card, but says there what is contradictory', () => {
+    for (const [name, label] of [
+      ['vignette-7-ultrasound-contradictory', FEMALE],
+      ['vignette-7-semen-contradictory', MALE_PARTNER],
+    ]) {
+      const [card] = groups(render(name), label)['Record unclear'];
+      expect(text(card).split(M13)).toHaveLength(2);
+      expect(text(card).split(CONFLICT_KINDS.PERFORMANCE)).toHaveLength(2);
+      expect(text(card)).not.toContain(RESULT_IS_EVIDENCE);
+    }
   });
 
   it('gives each reason of an unclear record its own text, once (FAR-040)', () => {

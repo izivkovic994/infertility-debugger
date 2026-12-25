@@ -3,13 +3,14 @@ import { Component, computed, input } from '@angular/core';
 import type { Relationship } from '../api/contract';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
+import { RecordList } from './record-list';
 import type { ResultView } from './result-view';
 import { OUTCOMES } from './wording';
 
 /** One evaluated relationship: record, path, description, outcome, limitations and evidence. */
 @Component({
   selector: 'app-relationship-detail',
-  imports: [EvidenceList, LimitationList],
+  imports: [EvidenceList, LimitationList, RecordList],
   template: `
     @let item = relationship();
     @let result = view();
@@ -23,11 +24,7 @@ import { OUTCOMES } from './wording';
         {{ result.subject(item.subject) }}
       </p>
       <p class="hint">From:</p>
-      <ul>
-        @for (record of result.recordsOf(item.originalInputIds); track record.id) {
-          <li>{{ result.brief(record) }}</li>
-        }
-      </ul>
+      <app-record-list [view]="result" [records]="result.recordsOf(item.originalInputIds)" />
       @if (path()) {
         <p>Path in the graph: {{ path() }}</p>
       }

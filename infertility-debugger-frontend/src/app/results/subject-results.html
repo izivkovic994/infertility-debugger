@@ -72,11 +72,7 @@
         {{ view().subject(item.subject) }}. It is not a recorded finding and not a diagnosis.
       </p>
       <p>Derived from:</p>
-      <ul>
-        @for (record of view().recordsOf(item.originalInputIds); track record.id) {
-          <li>{{ view().brief(record) }}</li>
-        }
-      </ul>
+      <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
       <details>
         <summary>Relationship and evidence</summary>
         <app-relationship-detail [view]="view()" [relationship]="item" />
@@ -106,13 +102,15 @@
         }}
       </p>
       <p>Records behind it:</p>
-      <ul>
-        @for (record of view().recordsOf(target.upstreamInputIds); track record.id) {
-          <li>{{ view().brief(record) }}</li>
-        }
-      </ul>
-      @if (view().asksApplicability(target)) {
-        <button type="button" (click)="showCase.emit()">Go to the investigation questions</button>
+      <app-record-list [view]="view()" [records]="view().recordsOf(target.upstreamInputIds)" />
+      @for (investigation of view().applicabilityQuestions(target); track investigation.node.id) {
+        <button
+          type="button"
+          [attr.aria-label]="view().linkName(investigation)"
+          (click)="followed.emit(view().link(investigation))"
+        >
+          {{ text.GO_TO_QUESTIONS }}
+        </button>
       }
     </div>
   } @empty {
@@ -127,11 +125,7 @@
         {{ view().relationshipName(item.edgeId) }} ({{ view().subject(item.subject) }}):
         <span class="outcome">{{ outcomes.INDETERMINATE }}</span>
       </p>
-      <ul>
-        @for (record of view().recordsOf(item.originalInputIds); track record.id) {
-          <li>{{ view().brief(record) }}</li>
-        }
-      </ul>
+      <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
       <app-limitation-list [limitations]="item.limitations" />
       <details>
         <summary>Relationship and evidence</summary>
@@ -153,6 +147,7 @@
         </p>
       }
       <app-record-summary [record]="record" [subject]="view().recordSubject(record)" />
+      <app-record-conflicts [view]="view()" [records]="[record]" />
     </div>
   } @empty {
     <p>No record is marked as unknown, not recorded, not assessed or not applicable.</p>
@@ -172,7 +167,7 @@
       </p>
     }
     @for (entry of group.entries; track entry.investigation.node.id) {
-      <app-investigation-card [view]="view()" [entry]="entry" />
+      <app-investigation-card [view]="view()" [entry]="entry" (followed)="followed.emit($event)" />
     }
   }
   @if (notEvaluable().length) {
@@ -194,6 +189,7 @@
   @for (item of result.usage; track item.record.id) {
     <div class="record usage">
       <app-record-summary [record]="item.record" [subject]="view().recordSubject(item.record)" />
+      <app-record-conflicts [view]="view()" [records]="[item.record]" />
       <p>{{ item.description }}</p>
       @if (item.outcomes.length) {
         <ul>

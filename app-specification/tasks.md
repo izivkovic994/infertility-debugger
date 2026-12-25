@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-047 are **Complete**; TASK-048 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-048 are **Complete**; TASK-049 to TASK-051 are **Not started**. Each task needs its own authorization. |
 | 18 | UX 3a (no task yet) | Partner labels, sticky headings with scrolling and focus, and wording: UX-001, UX-002 and the wording part of UX-005 of [Clinical Input Forms](specifications/04-frontend/clinical-input-forms-amendment.md). **Planned after TASK-051.** That proposal must first be incorporated into the frontend specification. |
 | 19 | UX 3b (no task yet) | Field-specific controls, simplified states, origin and the investigation form: UX-003, UX-004, UX-006 and the form part of UX-005. **Planned after UX 3a.** The decision on separate inputs for weight, BMI and weight history is best made first. |
 
@@ -1147,7 +1147,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-047 are Complete; TASK-048 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-048 are Complete; TASK-049 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1682,7 +1682,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 ### TASK-048 — Adding applicability questions and record warnings
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-25; all five acceptance criteria are met. See the completion record below.
 - **Objective:** Let the doctor answer an Applicability question and see contradictory records.
 - **Description:** Open the matching investigation question for the right partner from the result. Show M13 at the records concerned wherever they are listed.
 - **Dependencies:** TASK-047.
@@ -1698,6 +1698,57 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 - **Completion evidence:** Browser results for vignettes 5, 6 and 7.
 - **Out of scope:** New input fields, question scope and changes of the form.
 - **Complexity:** Medium.
+
+#### TASK-048 completion record
+
+**Files** (`infertility-debugger-frontend/src`)
+
+- `app/shared/investigation-link.ts` (new): the link, which names only the partner and the investigation, and is used once.
+- `app/case/case-information.ts` and `.html`: open the only record, an empty form, or the choice between several records.
+- `app/case/record-editor.ts` and `.html`: move to "Does it apply?", only when opened through the link.
+- `app/results/record-conflicts.ts` (new): the warning about contradictory records.
+- `app/results/record-list.ts` (new): one-line records with the warning once below them. It replaces six copies of the same list.
+- `app/results/result-view.ts`, `wording.ts`, `results`, `subject-results`, `investigation-card.ts`, `candidate-card`, `relationship-detail.ts`: show the links and warnings.
+- `app/app.ts` and `.html`: lead from the result to the case information.
+- `app/model/input-catalog.ts`: the graph name of each of the eight investigations.
+- `testing/`: 5 scenarios with real responses. The 29 earlier responses are unchanged.
+- Tests: `app.spec.ts`, `results.spec.ts` and `input-catalog.spec.ts`.
+
+**Acceptance criteria**
+
+| Criterion | Evidence |
+|---|---|
+| 1 Right investigation and partner, nothing preselected | Tests with no record, one record, several records, and a record of the other partner; browser, vignettes 5 and 7 |
+| 2 No record before confirmation; cancelling changes nothing | Tests for cancelling, discarding and confirming, including that no request is sent; browser, vignette 5 |
+| 3 Only applicable and not performed gives a suggestion | Browser with the backend: unknown applicability and unanswered performance give none; both answers together give Outstanding |
+| 4 Warning without an open question | Tests for RS-42 and all three kinds on real responses; browser, vignette 6 |
+| 5 Link independent of the form | Test of the exact content of the link; graph names compared with the backend's mapping |
+
+**Verification**
+
+- Frontend: 103 tests, 0 failures. The production build succeeds.
+- Browser: Chrome with the running backend. The seven vignettes as loaded show the same statuses as before and no warning. The links, answers and warnings were checked in vignettes 5, 6 and 7, without a page error.
+- 21 deliberate mistakes were made in a separate copy. Two were not detected at first (a record of the other partner, and the explanatory sentence despite an answer), so a test was added for each. All 21 are detected now.
+- No earlier test expectation was changed.
+
+**Project Owner decisions (2026-12-25)**
+
+1. If exactly one record exists, it opens for correction with its answers unchanged.
+2. If several exist, none is selected: "Several records exist for this investigation. Choose the one to correct."
+3. After M13, the warning says what the records disagree about: "The records disagree about whether it was performed.", "The records disagree about whether it applies." or "The records show it both as performed and as not applicable." The sentence "A result recorded with the investigation counts as evidence that it was performed." follows only when such a result matters to the contradiction.
+4. The warning stands at each full record and once below each one-line list, only in Results. A card that shows M13 does not repeat it.
+5. The button "Go to the investigation questions" is at the open question and on the investigation card. Its accessible name adds the investigation and the partner.
+6. Only this link scrolls and moves the focus. General behavior belongs to UX 3a.
+7. The graph names of the investigations are kept in the input catalog of the frontend.
+
+**Accepted interpretations (Project Owner, 2026-12-25)**
+
+1. A card that shows M13 also says what the records disagree about, because FAR-095 requires it in every part that lists the records. M13 itself is not repeated.
+2. The explanatory sentence appears only when the investigation's own record contains a result and its performance question is unanswered. Without an open question, the response does not mark which record contains a result, so the frontend reads this from the submitted record. It does not calculate a status, a contradiction or a suggestion; these come only from the backend.
+3. The warning below a one-line list names the investigation and the partner, because such a list can contain several investigations.
+4. Case information changed only for the link and the choice between existing records. The warnings stay in Results.
+
+**For later work:** UX 3b may change the form, but must keep a place for "Does it apply?" that the link can open.
 
 ### TASK-049 — Presenting candidate cards and the coverage notice
 
@@ -1742,7 +1793,7 @@ The 17 tests of the removed service are covered by `InvestigationStatusCalculato
 
 - **Readiness:** Not started.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
-- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17.
+- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17. Also add the approved texts and display decisions of TASK-048.
 - **Dependencies:** TASK-048, TASK-049 and TASK-050.
 - **Specification references:** Next-Step Prioritization Section 16; all criteria the amendment added or changed.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.

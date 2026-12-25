@@ -26,6 +26,8 @@ export interface InputDefinition {
   /** Offers the state NEGATIVE (Section 19). */
   readonly allowsNegative: boolean;
   readonly mapped: boolean;
+  /** The graph node of an investigation, as the backend names it. Only investigations have one. */
+  readonly graphNode?: string;
 }
 
 export const OTHER_INFORMATION_KEY = 'other.information';
@@ -378,6 +380,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.ovarian_reserve_assessment',
+    graphNode: 'OVARIAN_RESERVE_ASSESSMENT',
     group: 'Investigations',
     name: 'Ovarian reserve assessment',
     description:
@@ -393,6 +396,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.ovulation_assessment',
+    graphNode: 'OVULATION_ASSESSMENT',
     group: 'Investigations',
     name: 'Ovulation assessment',
     description:
@@ -408,6 +412,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.androgen_assessment',
+    graphNode: 'ANDROGEN_ASSESSMENT',
     group: 'Investigations',
     name: 'Androgen assessment',
     description:
@@ -423,6 +428,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.prolactin_measurement',
+    graphNode: 'PROLACTIN_MEASUREMENT',
     group: 'Investigations',
     name: 'Prolactin measurement',
     description:
@@ -438,6 +444,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.thyroid_function_assessment',
+    graphNode: 'THYROID_FUNCTION_ASSESSMENT',
     group: 'Investigations',
     name: 'Thyroid function assessment',
     description:
@@ -453,6 +460,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.pelvic_ultrasound',
+    graphNode: 'PELVIC_ULTRASOUND',
     group: 'Investigations',
     name: 'Pelvic ultrasound',
     description:
@@ -468,6 +476,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.tubal_patency_assessment',
+    graphNode: 'TUBAL_PATENCY_ASSESSMENT',
     group: 'Investigations',
     name: 'Tubal patency assessment',
     description:
@@ -483,6 +492,7 @@ export const INPUTS: readonly InputDefinition[] = [
   },
   {
     key: 'investigation.semen_analysis',
+    graphNode: 'SEMEN_ANALYSIS',
     group: 'Investigations',
     name: 'Semen analysis',
     description:
@@ -519,6 +529,13 @@ const BY_KEY = new Map([...INPUTS, OTHER_INFORMATION].map((input) => [input.key,
 export function inputDefinition(key: string): InputDefinition {
   const definition = BY_KEY.get(key);
   if (!definition) throw new Error('Unknown clinical input');
+  return definition;
+}
+
+/** The input for an investigation that the backend names by its graph node. */
+export function investigationInput(graphNode: string): InputDefinition {
+  const definition = INPUTS.find((input) => input.graphNode === graphNode);
+  if (!definition) throw new Error('Unknown investigation');
   return definition;
 }
 

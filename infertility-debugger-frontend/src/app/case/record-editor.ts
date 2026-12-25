@@ -1,13 +1,16 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   input,
   linkedSignal,
   OnDestroy,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 
 import type { CaseRecord, RecordContent, SubjectKey } from '../model/case';
@@ -42,10 +45,13 @@ export class RecordEditor implements OnDestroy {
   readonly record = input<CaseRecord | null>(null);
   /** Errors the backend returned for this record. */
   readonly rejected = input<FieldMessages>({});
+  /** Opened from an Applicability question, so the view moves to “Does it apply?” (FWF-076). */
+  readonly linked = input(false);
   readonly confirmed = output<RecordContent>();
   readonly cancelled = output<void>();
 
   private readonly prompts = inject(Prompts);
+  private readonly applies = viewChild<ElementRef<HTMLSelectElement>>('applies');
   protected readonly origins = ORIGINS;
   protected readonly applicability = APPLICABILITY;
   protected readonly performance = PERFORMANCE;
@@ -91,6 +97,11 @@ export class RecordEditor implements OnDestroy {
   );
 
   constructor() {
+    afterNextRender(() => {
+      const question = this.linked() ? this.applies()?.nativeElement : undefined;
+      question?.scrollIntoView({ block: 'center' });
+      question?.focus({ preventScroll: true });
+    });
     effect(() => {
       const initial = this.initial();
       const draft = this.draft();

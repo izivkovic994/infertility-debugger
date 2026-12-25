@@ -4,6 +4,8 @@ import { CaseInformation } from './case/case-information';
 import { CaseState } from './case/case-state';
 import { StartCase } from './case/start-case';
 import { Results } from './results/results';
+import type { InvestigationLink } from './shared/investigation-link';
+import { FollowedLink } from './shared/investigation-link';
 import { Prompt, Prompts } from './shared/prompts';
 
 type Screen = 'case' | 'results';
@@ -16,6 +18,7 @@ type Screen = 'case' | 'results';
 export class App {
   protected readonly state = inject(CaseState);
   private readonly prompts = inject(Prompts);
+  private readonly followed = inject(FollowedLink);
   protected readonly screen = signal<Screen>('case');
   protected readonly starting = signal(false);
   protected readonly failureText = computed(() => {
@@ -35,6 +38,12 @@ export class App {
 
   protected async show(screen: Screen): Promise<void> {
     if (screen !== this.screen() && (await this.prompts.mayLeaveEdit())) this.screen.set(screen);
+  }
+
+  /** Results have no unfinished edit, so nothing can be lost here. */
+  protected openQuestion(link: InvestigationLink): void {
+    this.followed.follow(link);
+    this.screen.set('case');
   }
 
   protected async startAnother(): Promise<void> {

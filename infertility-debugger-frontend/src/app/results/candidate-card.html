@@ -31,11 +31,7 @@
   @for (basis of bases(); track $index) {
     <div class="basis">
       <p>Based on:</p>
-      <ul>
-        @for (record of basis.records; track record.id) {
-          <li>{{ result.brief(record) }}</li>
-        }
-      </ul>
+      <app-record-list [view]="result" [records]="basis.records" />
       @for (edge of basis.edges; track edge.id) {
         <p>
           {{ result.relationshipName(edge.id) }}:
@@ -47,11 +43,7 @@
   } @empty {
     @if (connected().length) {
       <p>Connected records:</p>
-      <ul>
-        @for (record of connected(); track record.id) {
-          <li>{{ result.brief(record) }}</li>
-        }
-      </ul>
+      <app-record-list [view]="result" [records]="connected()" />
     }
   }
 

@@ -6,6 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { RESPONSES } from '../testing/responses';
 import { App } from './app';
 import { CaseState } from './case/case-state';
+import { emptyContent } from './model/case';
+import { FollowedLink } from './shared/investigation-link';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -306,5 +308,233 @@ describe('App', () => {
     expect(root.querySelector('form')!.textContent).toContain(
       'but the investigation was not performed.',
     );
+  });
+
+  describe('the link from an Applicability question', () => {
+    const LINK = 'Go to the investigation questions';
+    const scrolled: Element[] = [];
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    beforeEach(() => {
+      scrolled.length = 0;
+      document.body.append(root);
+      // jsdom has no layout and does not implement this method.
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this);
+      };
+    });
+    afterEach(() => {
+      Element.prototype.scrollIntoView = scrollIntoView;
+      root.remove();
+    });
+
+    /** Answers with a stored response, in which an added record is named `added`. */
+    async function answer(scenario: string, added = 'added'): Promise<void> {
+      const request = http.expectOne(() => true);
+      const response = JSON.parse(
+        JSON.stringify(RESPONSES[scenario]).replaceAll('"added"', JSON.stringify(added)),
+      );
+      request.flush({ ...response, caseId: request.request.body.caseId });
+      await fixture.whenStable();
+    }
+    async function assessed(vignette: number): Promise<void> {
+      await click(`Vignette ${vignette}`);
+      await click('Assess this case');
+      await answer(`vignette-${vignette}`);
+      await click('Results');
+    }
+    /** Follows the link in the result section of this person, at the question or on the card. */
+    async function follow(person: string, place: '.question' | 'app-investigation-card') {
+      const found = [...section(person).querySelectorAll(place)].find((item) =>
+        item.querySelector('button'),
+      )!;
+      await click(LINK, found);
+    }
+    const value = (name: string) =>
+      root.querySelector<HTMLSelectElement | HTMLTextAreaElement>(`form [name="${name}"]`)!.value;
+    const applies = () => root.querySelector('select[name="applicability"]');
+
+    it.each(['.question', 'app-investigation-card'] as const)(
+      'opens an empty form at the question from %s (TASK-048, criterion 1)',
+      async (place) => {
+        await assessed(7);
+        const before = state.current();
+        await follow('Female partner', place);
+        expect(root.querySelectorAll('form')).toHaveLength(1);
+        expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
+          'Add: Pelvic ultrasound (Female partner)',
+        );
+        for (const name of ['applicability', 'performance', 'availability', 'origin', 'entry']) {
+          expect(value(name)).toBe('');
+        }
+        expect(root.querySelector('input:checked')).toBeNull();
+        expect(document.activeElement).toBe(applies());
+        expect(scrolled).toEqual([applies()]);
+        expect(state.current()).toBe(before);
+      },
+    );
+
+    it('opens the only record with its answers and adds nothing (criterion 1)', async () => {
+      await assessed(7);
+      const before = state.current()!;
+      await follow('Male partner', 'app-investigation-card');
+      expect(root.querySelectorAll('form')).toHaveLength(1);
+      expect(section('Male partner').querySelector('form h4')!.textContent).toBe(
+        'Correct: Semen analysis (Male partner)',
+      );
+      expect(value('applicability')).toBe('');
+      expect(value('performance')).toBe('NOT_PERFORMED');
+      expect(value('availability')).toBe('');
+      expect(value('context')).toBe('Partner not yet tested');
+      expect(document.activeElement).toBe(applies());
+
+      await select('applicability', 'APPLICABLE');
+      expect(state.current()).toBe(before);
+      await click('Confirm');
+      const after = state.current()!;
+      expect(after.records).toEqual(
+        before.records.map((item) =>
+          item.concept === 'investigation.semen_analysis'
+            ? { ...item, applicability: 'APPLICABLE' }
+            : item,
+        ),
+      );
+      const request = http.expectOne(() => true);
+      expect(request.request.body.partnerTwo.inputs).toHaveLength(1);
+      expect(request.request.body.partnerTwo.inputs[0].investigationLifecycle).toEqual({
+        applicability: 'APPLICABLE',
+        performance: 'NOT_PERFORMED',
+      });
+      request.error(new ProgressEvent('error'));
+      await fixture.whenStable();
+    });
+
+    it('lets the doctor choose between several records (criterion 1)', async () => {
+      state.start(7);
+      const [semen] = state.current()!.records.filter((item) => item.subject === 'male');
+      const { id: _, ...copy } = semen;
+      state.correct({ ...semen, applicability: 'APPLICABLE' });
+      state.add({ ...copy, applicability: 'UNKNOWN', performance: null, context: 'second' });
+      await fixture.whenStable();
+      await click('Assess this case');
+      await answer('vignette-7-semen-two-records', state.current()!.records.at(-1)!.id);
+      await click('Results');
+      const before = state.current();
+      await follow('Male partner', '.question');
+
+      expect(root.querySelector('form')).toBeNull();
+      const choice = section('Male partner').querySelector('[role="group"]')!;
+      expect(choice.textContent).toContain(
+        'Several records exist for this investigation. Choose the one to correct.',
+      );
+      expect(document.activeElement).toBe(choice);
+      const options = [...choice.querySelectorAll('.record')];
+      expect(options).toHaveLength(2);
+      await click('Correct this record', options[1]);
+      expect(root.querySelectorAll('form')).toHaveLength(1);
+      expect(value('context')).toBe('second');
+      expect(value('applicability')).toBe('UNKNOWN');
+      expect(document.activeElement).toBe(applies());
+      await click('Cancel', root.querySelector('form')!);
+      expect(state.current()).toBe(before);
+
+      await click('Results');
+      await follow('Male partner', '.question');
+      await click('Cancel', section('Male partner').querySelector('[role="group"]')!);
+      expect(root.querySelector('form, [role="group"]')).toBeNull();
+      expect(state.current()).toBe(before);
+    });
+
+    it('never opens the other partner’s record of the same investigation (criterion 1)', async () => {
+      await click('Start an empty case');
+      state.add({
+        ...emptyContent(),
+        concept: 'investigation.prolactin_measurement',
+        subject: 'male',
+        state: 'NOT_ASSESSED',
+        origin: 'UNRESOLVED',
+        context: 'his record',
+      });
+      for (const [partner, person, heading] of [
+        ['PARTNER_ONE', 'Female partner', 'Add: Prolactin measurement (Female partner)'],
+        ['PARTNER_TWO', 'Male partner', 'Correct: Prolactin measurement (Male partner)'],
+      ] as const) {
+        await click('Results');
+        TestBed.inject(FollowedLink).follow({ partner, investigation: 'PROLACTIN_MEASUREMENT' });
+        await click('Case information');
+        expect(root.querySelectorAll('form')).toHaveLength(1);
+        expect(section(person).querySelector('form h4')!.textContent).toBe(heading);
+        expect(value('context')).toBe(partner === 'PARTNER_TWO' ? 'his record' : '');
+      }
+    });
+
+    it('changes nothing and assesses nothing when cancelled or discarded (criterion 2)', async () => {
+      await assessed(5);
+      const before = state.current();
+      const result = state.result();
+      await follow('Female partner', '.question');
+      await click('Cancel', root.querySelector('form')!);
+      expect(root.querySelector('form')).toBeNull();
+
+      await click('Results');
+      await follow('Female partner', '.question');
+      await select('applicability', 'APPLICABLE');
+      await click('Cancel', root.querySelector('form')!);
+      expect(page()).toContain('Discard them?');
+      await click('Discard changes');
+      expect(root.querySelector('form')).toBeNull();
+      http.expectNone(() => true);
+      expect(state.current()).toBe(before);
+      expect(state.result()).toBe(result);
+      expect(state.stale()).toBe(false);
+    });
+
+    it('creates one record on confirmation and shows the new result (criteria 2, 3)', async () => {
+      await assessed(5);
+      const before = state.current()!.records;
+      await follow('Female partner', 'app-investigation-card');
+      await select('applicability', 'APPLICABLE');
+      // Nothing else is supplied, so the form still asks for a state and an origin.
+      await click('Confirm');
+      expect(state.current()!.records).toBe(before);
+      expect(page()).toContain('Choose a state.');
+      await select('performance', 'NOT_PERFORMED');
+      await pick('state', 'NOT_ASSESSED');
+      await select('origin', 'PATIENT_REPORTED');
+      await click('Confirm');
+      const added = state.current()!.records.at(-1)!;
+      expect(state.current()!.records).toEqual([...before, added]);
+      expect(added).toMatchObject({
+        concept: 'investigation.tubal_patency_assessment',
+        subject: 'female',
+        applicability: 'APPLICABLE',
+        performance: 'NOT_PERFORMED',
+      });
+      await click('Results');
+      expect(page()).toContain('Does not reflect the current case');
+      await answer('vignette-5-tubal-applicable', added.id);
+      const shown = section('Female partner').textContent!;
+      expect(shown).toContain('Recorded as applicable and not performed.');
+      expect(shown).not.toContain('Does it apply to the female partner?');
+      expect(buttons(section('Female partner')).map((item) => item.textContent!.trim())).toEqual(
+        [],
+      );
+    });
+
+    it('does not open the form again on returning to the case information', async () => {
+      await assessed(5);
+      await follow('Female partner', '.question');
+      await click('Results');
+      await click('Case information');
+      expect(root.querySelector('form')).toBeNull();
+      await click('Start or load another case');
+      await click('Back to the current case');
+      expect(root.querySelector('form')).toBeNull();
+      // Forms opened in any other way do not scroll or move the focus.
+      scrolled.length = 0;
+      await open('Female partner', 'Pelvic ultrasound');
+      expect(root.querySelector('form')).not.toBeNull();
+      expect(scrolled).toEqual([]);
+      expect(document.activeElement).not.toBe(applies());
+    });
   });
 });

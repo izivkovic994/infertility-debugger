@@ -2,14 +2,17 @@ import { Component, computed, input, output } from '@angular/core';
 
 import type { SubjectKey } from '../model/case';
 import { subjectLabel } from '../model/case';
+import type { InvestigationLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
 import { CandidateCard } from './candidate-card';
 import { InvestigationCard } from './investigation-card';
 import { LimitationList } from './limitation-list';
+import { RecordConflicts } from './record-conflicts';
+import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import { ResultPart } from './result-part';
 import type { ResultView } from './result-view';
-import { M1, M7, NOT_EVALUABLE, OUTCOMES, STATUSES } from './wording';
+import { GO_TO_QUESTIONS, M1, M7, NOT_EVALUABLE, OUTCOMES, STATUSES } from './wording';
 
 /** The result parts of the female partner, the male partner or the couple. */
 @Component({
@@ -18,6 +21,8 @@ import { M1, M7, NOT_EVALUABLE, OUTCOMES, STATUSES } from './wording';
     CandidateCard,
     InvestigationCard,
     LimitationList,
+    RecordConflicts,
+    RecordList,
     RecordSummary,
     RelationshipDetail,
     ResultPart,
@@ -28,10 +33,10 @@ export class SubjectResults {
   readonly view = input.required<ResultView>();
   readonly subject = input.required<SubjectKey>();
   readonly stale = input.required<boolean>();
-  readonly showCase = output<void>();
+  readonly followed = output<InvestigationLink>();
 
   protected readonly outcomes = OUTCOMES;
-  protected readonly text = { M1, M7, NOT_EVALUABLE };
+  protected readonly text = { GO_TO_QUESTIONS, M1, M7, NOT_EVALUABLE };
   protected readonly items = computed(() => this.view().of(this.subject()));
   protected readonly name = computed(() => subjectLabel(this.subject()).toLowerCase());
   /** Each status that was returned, in the order of Section 34. */

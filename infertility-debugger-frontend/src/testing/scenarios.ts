@@ -78,6 +78,41 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
       applicability: 'KNOWN_NOT_APPLICABLE',
     }),
   ],
+  // The result of vignette 6 leaves performance unanswered. No question is open (RS-42).
+  'vignette-6-tubal-contradictory': [
+    ...vignetteRecords(6),
+    notPerformed('investigation.tubal_patency_assessment', null),
+  ],
+  'vignette-6-tubal-not-applicable': [
+    ...vignetteRecords(6),
+    record('added', 'investigation.tubal_patency_assessment', 'female', {
+      state: 'NOT_APPLICABLE',
+      applicability: 'KNOWN_NOT_APPLICABLE',
+    }),
+  ],
+  'vignette-7-ultrasound-applicability-contradictory': [
+    ...vignetteRecords(7),
+    notPerformed('investigation.pelvic_ultrasound', 'APPLICABLE'),
+    {
+      ...ultrasound({ state: 'NOT_APPLICABLE', applicability: 'KNOWN_NOT_APPLICABLE' }),
+      id: 'added-2',
+    },
+  ],
+  'vignette-7-semen-contradictory': [
+    ...vignetteRecords(7),
+    record('added', 'investigation.semen_analysis', 'male', {
+      state: 'NOT_ASSESSED',
+      performance: 'PERFORMED',
+    }),
+  ],
+  // Two records, and still an Applicability question.
+  'vignette-7-semen-two-records': [
+    ...change(7, 'investigation.semen_analysis', { applicability: 'APPLICABLE' }),
+    record('added', 'investigation.semen_analysis', 'male', {
+      state: 'NOT_ASSESSED',
+      applicability: 'UNKNOWN',
+    }),
+  ],
   'pain-absent': [record('a', 'symptom.dysmenorrhea', 'female', { state: 'NEGATIVE' })],
   'pain-conflicting': [
     record('a', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),

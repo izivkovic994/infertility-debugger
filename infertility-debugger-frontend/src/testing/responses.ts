@@ -19,8 +19,13 @@ import vignette5 from './responses/vignette-5.json';
 import vignette5TubalApplicable from './responses/vignette-5-tubal-applicable.json';
 import vignette5TubalResult from './responses/vignette-5-tubal-result.json';
 import vignette6 from './responses/vignette-6.json';
+import vignette6TubalContradictory from './responses/vignette-6-tubal-contradictory.json';
+import vignette6TubalNotApplicable from './responses/vignette-6-tubal-not-applicable.json';
 import vignette7 from './responses/vignette-7.json';
 import vignette7BothApplicable from './responses/vignette-7-both-applicable.json';
+import vignette7SemenContradictory from './responses/vignette-7-semen-contradictory.json';
+import vignette7SemenTwoRecords from './responses/vignette-7-semen-two-records.json';
+import vignette7UltrasoundApplicabilityContradictory from './responses/vignette-7-ultrasound-applicability-contradictory.json';
 import vignette7UltrasoundApplicable from './responses/vignette-7-ultrasound-applicable.json';
 import vignette7UltrasoundContradictory from './responses/vignette-7-ultrasound-contradictory.json';
 import vignette7UltrasoundNotApplicable from './responses/vignette-7-ultrasound-not-applicable.json';
@@ -51,8 +56,14 @@ export const RESPONSES = {
   'vignette-5-tubal-applicable': vignette5TubalApplicable,
   'vignette-5-tubal-result': vignette5TubalResult,
   'vignette-6': vignette6,
+  'vignette-6-tubal-contradictory': vignette6TubalContradictory,
+  'vignette-6-tubal-not-applicable': vignette6TubalNotApplicable,
   'vignette-7': vignette7,
   'vignette-7-both-applicable': vignette7BothApplicable,
+  'vignette-7-semen-contradictory': vignette7SemenContradictory,
+  'vignette-7-semen-two-records': vignette7SemenTwoRecords,
+  'vignette-7-ultrasound-applicability-contradictory':
+    vignette7UltrasoundApplicabilityContradictory,
   'vignette-7-ultrasound-applicable': vignette7UltrasoundApplicable,
   'vignette-7-ultrasound-contradictory': vignette7UltrasoundContradictory,
   'vignette-7-ultrasound-not-applicable': vignette7UltrasoundNotApplicable,

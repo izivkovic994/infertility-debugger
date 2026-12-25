@@ -49,7 +49,7 @@
     @if (screen() === 'case') {
       <app-case-information [current]="current" />
     } @else {
-      <app-results (showCase)="show('case')" />
+      <app-results (followed)="openQuestion($event)" />
     }
   }
 </main>

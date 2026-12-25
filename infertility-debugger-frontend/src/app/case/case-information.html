@@ -35,11 +35,30 @@
           />
           <button type="button" (click)="cancel()">Cancel</button>
         </div>
+      } @else if (open.kind === 'choose') {
+        <div
+          #choice
+          class="editor"
+          tabindex="-1"
+          role="group"
+          [attr.aria-label]="open.definition.name + ' (' + section.label + ')'"
+        >
+          <h4>{{ open.definition.name }} ({{ section.label }})</h4>
+          <p>Several records exist for this investigation. Choose the one to correct.</p>
+          @for (record of open.records; track record.id) {
+            <div class="record">
+              <app-record-summary [record]="record" [subject]="section.label" />
+              <button type="button" (click)="choose(record)">Correct this record</button>
+            </div>
+          }
+          <button type="button" (click)="cancel()">Cancel</button>
+        </div>
       } @else if (open.kind === 'add') {
         <app-record-editor
           [heading]="heading(open)"
           [definition]="open.definition"
           [subject]="open.subject"
+          [linked]="open.linked ?? false"
           (confirmed)="confirmed($event)"
           (cancelled)="cancel()"
         />
@@ -54,6 +73,7 @@
             [subject]="open.subject"
             [record]="open.record"
             [rejected]="rejectedMessages(open)"
+            [linked]="open.linked ?? false"
             (confirmed)="confirmed($event)"
             (cancelled)="cancel()"
           />

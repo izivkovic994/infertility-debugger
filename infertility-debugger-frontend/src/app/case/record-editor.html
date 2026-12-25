@@ -55,7 +55,11 @@
       <div class="row">
         <label class="field">
           <span>Does it apply?</span>
-          <select name="applicability" (change)="choose('applicability', selected($event))">
+          <select
+            #applies
+            name="applicability"
+            (change)="choose('applicability', selected($event))"
+          >
             <option value="" [selected]="!item.applicability">Unanswered</option>
             @for (option of applicability; track option[0]) {
               <option [value]="option[0]" [selected]="item.applicability === option[0]">

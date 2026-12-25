@@ -1,6 +1,13 @@
 import mappingCatalog from '../../../../infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v2.json';
+import targetCatalog from '../../../../app-specification/investigation-target-mappings-v1.json';
 import { permitsSubject } from './case';
-import { isInvestigation, INPUTS, MAPPING_CATALOG_VERSION, searchInputs } from './input-catalog';
+import {
+  investigationInput,
+  isInvestigation,
+  INPUTS,
+  MAPPING_CATALOG_VERSION,
+  searchInputs,
+} from './input-catalog';
 import { inputDefinition } from './input-catalog';
 import { VIGNETTES } from './vignettes';
 
@@ -18,6 +25,27 @@ describe('input catalog', () => {
     expect(MAPPING_CATALOG_VERSION).toBe(catalog.catalogVersion);
     expect(INPUTS.map((input) => [input.key, input.mapped, input.scope]).sort()).toEqual(expected);
     expect(INPUTS).toHaveLength(COUNT);
+  });
+
+  it('names the graph node of each investigation as the backend maps it (TASK-048)', () => {
+    const catalog = mappingCatalog as unknown as {
+      graphNodeMappings: { inputKey: string; graphNodeTargets: string[] }[];
+    };
+    const expected = catalog.graphNodeMappings
+      .filter(({ inputKey }) => inputKey.startsWith('investigation.'))
+      .map(({ inputKey, graphNodeTargets }) => [inputKey, graphNodeTargets]);
+    expect(expected).toHaveLength(8);
+    expect(
+      INPUTS.filter((input) => input.graphNode)
+        .map((input) => [input.key, [input.graphNode]])
+        .sort(),
+    ).toEqual(expected.sort());
+    // Every investigation that the backend can link to a question leads to its own input.
+    const linked = new Set(targetCatalog.entries.map((entry) => entry.investigationId));
+    for (const node of linked) {
+      expect(expected).toContainEqual([investigationInput(node).key, [node]]);
+    }
+    expect(() => investigationInput('PELVIC')).toThrow();
   });
 
   it('finds every input by name and by each search term, always in the same order (CI-1, CI-3)', () => {
