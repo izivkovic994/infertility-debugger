@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-043 are **Complete**; TASK-044 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-044 are **Complete**; TASK-045 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-043 are Complete; TASK-044 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-044 are Complete; TASK-045 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1377,7 +1377,7 @@ Each `limitation` states what Clinical Input Model Section 13.2 says the result 
 
 ### TASK-044 — Discovering investigations and coverage by status
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete** on 2026-12-25; all five acceptance criteria are met. Accepted by the Project Owner on 2026-12-25. See the completion record below.
 - **Objective:** Build the investigation result from open questions instead of from records.
 - **Description:** One entry for each investigation and partner, a separate status for every open question, records and related results listed once, linked investigations without a record included, and coverage from Outstanding only.
 - **Dependencies:** TASK-043.
@@ -1393,6 +1393,51 @@ Each `limitation` states what Clinical Input Model Section 13.2 says the result 
 - **Completion evidence:** Unchanged API responses.
 - **Out of scope:** Replacing the service used by the running assessment; interpreting results.
 - **Complexity:** Medium.
+
+#### TASK-044 completion record
+
+**Files**
+
+- `InvestigationDiscoveryService` (new), backend `investigation` package. The running assessment does not use it yet.
+- `InvestigationStatusCalculator`: its method that selects the records of one investigation is now visible inside the package. Its behavior is unchanged.
+- `InvestigationDiscoveryServiceTests` (new), 12 tests of the rules.
+- `InvestigationDiscoveryBaselineTests` (new), 35 tests, one for each case of TASK-041.
+
+**Acceptance criteria**
+
+| Criterion | Test |
+|---|---|
+| 1 Two questions for one ultrasound | `aSharedInvestigationHasOneEntryWithAStatusForEachQuestion` |
+| 2 No approved link, no investigation | `anOpenQuestionWithoutAnApprovedLinkNamesNoInvestigation`, `notEvaluableIsNeitherAnAbsentQuestionNorAnError` |
+| 3 Only Outstanding, ties | `onlyOutstandingInvestigationsAreCoverage`, `coverageIsCompleteAndLeavesOutQuestionsThatAreNotEvaluable`, `equallySmallAlternativesStayTiedAndLargerOnesAreLeftOut` |
+| 4 No repeat of a performed ultrasound | `aPerformedUltrasoundIsNotSuggestedAgainForAnyQuestion` |
+| 5 Records and results unchanged | `theApprovedResultIsDiscovered` compares every input with the submitted one; the test of criterion 1 checks that the original record is returned |
+
+Further tests cover all 11 approved links for both partners, missing records, blocked links, partner separation, repeated questions and changed catalog links.
+
+**Verification**
+
+- Complete backend suite: 526 tests, 0 failures, 0 errors, 0 skipped. 47 of them are new.
+- API responses are unchanged: all 134 tests in `RegressionBaselineTests` pass.
+- For the approved open questions of all 35 cases, the result equals the approved one: every status and reason, every Not evaluable question and every coverage alternative.
+- 13 deliberate mistakes, made in a separate copy, were each detected by the new tests.
+
+**Project Owner decision on investigations shared by both partners (2026-12-25)**
+
+Next-Step Prioritization Section 8.1 counts distinct investigation nodes but does not mention two partners. The Project Owner decided:
+
+1. Coverage counts distinct graph investigation nodes. An investigation that both partners need, such as `PROLACTIN_MEASUREMENT`, counts once in a combination, not once for each partner.
+2. Each partner keeps their own question, applicability, status, records, related results and evidence. Counting the node once never means that one partner's investigation satisfies the other partner's need.
+3. If the investigation is Performed for one partner and Outstanding for the other, both statuses are kept. The first partner gets no repeat suggestion, and the second partner's question is not satisfied.
+4. **Consequence:** in this mixed situation there is no complete coverage combination, because combinations use only Outstanding investigations and must cover every open question with an approved link. The second partner's Outstanding investigation is still returned as an individual suggestion.
+
+The implementation already followed this decision and was not changed. Tests: `partnersStaySeparate` and `anInvestigationPerformedForOnePartnerStaysOutstandingForTheOther`.
+
+**Limitations and later integration**
+
+- The service receives the open questions. Opening and closing them, and using the service in the running assessment, belongs to TASK-046.
+- The causes that can or cannot be evaluated for each partner belong to TASK-045.
+- With the current catalog, each question has one investigation, so ties and two questions for one ultrasound are tested with synthetic links or questions.
 
 ### TASK-045 — Deriving the candidate-card and coverage information
 

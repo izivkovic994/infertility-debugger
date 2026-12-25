@@ -133,7 +133,8 @@ public final class InvestigationStatusCalculator {
         return List.copyOf(conflicts);
     }
 
-    private List<ClinicalInput> records(String investigationId, Subject partner, List<ClinicalInput> inputs) {
+    /** The records of the investigation for this partner, unchanged and in input order. */
+    List<ClinicalInput> records(String investigationId, Subject partner, List<ClinicalInput> inputs) {
         return inputs.stream().filter(input -> input.attribution().subject() == partner
                 && mapping.lookupGraphNodes(input).graphNodeTargets().contains(investigationId)).toList();
     }
