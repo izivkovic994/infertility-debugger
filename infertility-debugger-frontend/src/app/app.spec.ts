@@ -14,8 +14,15 @@ describe('App', () => {
   let root: HTMLElement;
   let http: HttpTestingController;
   let state: CaseState;
+  const scrolled: Element[] = [];
+  const scrollIntoView = Element.prototype.scrollIntoView;
 
   beforeEach(async () => {
+    scrolled.length = 0;
+    // jsdom has no layout and does not implement this method.
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -25,7 +32,10 @@ describe('App', () => {
     state = TestBed.inject(CaseState);
     await fixture.whenStable();
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    Element.prototype.scrollIntoView = scrollIntoView;
+    http.verify();
+  });
 
   const page = () => (root.textContent ?? '').replace(/\s+/g, ' ');
   const buttons = (within: Element = root) => [...within.querySelectorAll('button')];
@@ -312,20 +322,8 @@ describe('App', () => {
 
   describe('the link from an Applicability question', () => {
     const LINK = 'Go to the investigation questions';
-    const scrolled: Element[] = [];
-    const scrollIntoView = Element.prototype.scrollIntoView;
-    beforeEach(() => {
-      scrolled.length = 0;
-      document.body.append(root);
-      // jsdom has no layout and does not implement this method.
-      Element.prototype.scrollIntoView = function (this: Element) {
-        scrolled.push(this);
-      };
-    });
-    afterEach(() => {
-      Element.prototype.scrollIntoView = scrollIntoView;
-      root.remove();
-    });
+    beforeEach(() => document.body.append(root));
+    afterEach(() => root.remove());
 
     /** Answers with a stored response, in which an added record is named `added`. */
     async function answer(scenario: string, added = 'added'): Promise<void> {
@@ -361,7 +359,7 @@ describe('App', () => {
         await follow('Female partner', place);
         expect(root.querySelectorAll('form')).toHaveLength(1);
         expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
-          'Add: Pelvic ultrasound (Female partner)',
+          'Add: Pelvic ultrasound',
         );
         for (const name of ['applicability', 'performance', 'availability', 'origin', 'entry']) {
           expect(value(name)).toBe('');
@@ -379,7 +377,7 @@ describe('App', () => {
       await follow('Male partner', 'app-investigation-card');
       expect(root.querySelectorAll('form')).toHaveLength(1);
       expect(section('Male partner').querySelector('form h4')!.textContent).toBe(
-        'Correct: Semen analysis (Male partner)',
+        'Correct: Semen analysis',
       );
       expect(value('applicability')).toBe('');
       expect(value('performance')).toBe('NOT_PERFORMED');
@@ -455,8 +453,8 @@ describe('App', () => {
         context: 'his record',
       });
       for (const [partner, person, heading] of [
-        ['PARTNER_ONE', 'Female partner', 'Add: Prolactin measurement (Female partner)'],
-        ['PARTNER_TWO', 'Male partner', 'Correct: Prolactin measurement (Male partner)'],
+        ['PARTNER_ONE', 'Female partner', 'Add: Prolactin measurement'],
+        ['PARTNER_TWO', 'Male partner', 'Correct: Prolactin measurement'],
       ] as const) {
         await click('Results');
         TestBed.inject(FollowedLink).follow({ partner, investigation: 'PROLACTIN_MEASUREMENT' });
@@ -529,12 +527,214 @@ describe('App', () => {
       await click('Start or load another case');
       await click('Back to the current case');
       expect(root.querySelector('form')).toBeNull();
-      // Forms opened in any other way do not scroll or move the focus.
-      scrolled.length = 0;
+      // A form opened in any other way receives the focus itself, not one of its questions.
       await open('Female partner', 'Pelvic ultrasound');
-      expect(root.querySelector('form')).not.toBeNull();
+      expect(scrolled.at(-1)).toBe(root.querySelector('form'));
+      expect(document.activeElement).toBe(root.querySelector('form'));
+    });
+  });
+
+  describe('partner labels, scrolling and focus (TASK-052)', () => {
+    beforeEach(() => document.body.append(root));
+    afterEach(() => root.remove());
+    const PARTNERS = ['Female partner', 'Male partner', 'Couple'] as const;
+    const cards = (label: string) => [...section(label).querySelectorAll('article')];
+    const card = (label: string, input: string) =>
+      cards(label).find((item) => item.textContent!.includes(input))!;
+    const adder = (label: string) => section(label).querySelector('.panel-heading button')!;
+    /** The element was scrolled to last and has the focus. */
+    function expectFocus(element: Element | null | undefined, target = element): void {
+      expect(element).toBeTruthy();
+      expect(document.activeElement).toBe(element);
+      expect(scrolled.at(-1)).toBe(target);
+    }
+    async function fill(): Promise<void> {
+      await pick('state', 'POSITIVE');
+      await select('origin', 'OTHER');
+    }
+
+    it('names the partner only in the heading and in accessible names (criterion 1)', async () => {
+      for (const vignette of [1, 2, 3, 4, 5, 6, 7]) {
+        state.start(vignette);
+        await fixture.whenStable();
+        for (const label of PARTNERS) {
+          expect(section(label).querySelector('h2')!.textContent).toBe(label);
+          for (const item of cards(label)) {
+            expect(item.textContent).not.toMatch(/female partner|male partner|couple/i);
+            expect(item.getAttribute('aria-label')).toMatch(new RegExp(`.+, ${label}$`));
+          }
+        }
+        for (const button of root.querySelectorAll('section button')) {
+          const label = button.closest('section')!.getAttribute('aria-label')!;
+          const name = button.getAttribute('aria-label')!;
+          expect(name.startsWith(button.textContent!.trim())).toBe(true);
+          expect(name.endsWith(`, ${label}`)).toBe(true);
+        }
+      }
+      expect(buttons(card('Female partner', 'Age')).map((item) => item.ariaLabel)).toEqual([
+        'Correct Age, Female partner',
+        'Add another Age, Female partner',
+        'Remove Age, Female partner',
+      ]);
+      await click('Remove', card('Female partner', 'Age'));
+      expect(root.querySelector('.dialog')!.textContent).toContain('Age (Female partner)?');
+    });
+
+    it('does not repeat the partner in a list or a form, for all sections (criterion 1)', async () => {
+      await click('Start an empty case');
+      for (const label of PARTNERS) {
+        await click('Add information', section(label));
+        const list = section(label).querySelector('.editor')!;
+        expect(list.querySelector('h4')!.textContent).toBe('Add information');
+        expect(list.getAttribute('aria-label')).toBe(`Add information, ${label}`);
+        await click('Other information', section(label));
+        const form = section(label).querySelector('form')!;
+        expect(form.textContent).not.toContain(label);
+        expect(form.getAttribute('aria-label')).toBe(`Add: Other information, ${label}`);
+        expect(buttons(form).map((item) => item.ariaLabel)).toEqual([
+          `Confirm Other information, ${label}`,
+          `Cancel Other information, ${label}`,
+        ]);
+      }
+    });
+
+    it.each(PARTNERS)(
+      'opens the list and the form at the start of the section: %s (criterion 3)',
+      async (label) => {
+        await click('Vignette 1');
+        await click('Add information', section(label));
+        const list = section(label).querySelector('.editor')!;
+        expect(list.previousElementSibling).toBe(section(label).querySelector('.panel-heading'));
+        expectFocus(list.querySelector('input[type="search"]'), list);
+        // Used again while the list is open, it leads back to the list.
+        (document.activeElement as HTMLElement).blur();
+        await click('Add information', section(label));
+        expectFocus(section(label).querySelector('input[type="search"]'), list);
+
+        await click('Other information', list);
+        const form = section(label).querySelector('form')!;
+        expect(form.parentElement!.previousElementSibling).toBe(
+          section(label).querySelector('.panel-heading'),
+        );
+        expectFocus(form);
+        expect(form.querySelector('input:checked')).toBeNull();
+      },
+    );
+
+    it('opens a record at its place, also from another partner (criterion 3)', async () => {
+      await click('Vignette 4');
+      await click('Correct', card('Female partner', 'AMH result'));
+      expectFocus(root.querySelector('form'));
+      expect(root.querySelector('form')!.closest('article')).toBe(cards('Female partner')[2]);
+      await click('Correct', card('Male partner', 'Semen analysis'));
+      expect(root.querySelectorAll('form')).toHaveLength(1);
+      expectFocus(section('Male partner').querySelector('article form'));
+    });
+
+    it('opens the form for a further record of the same input with the focus (criterion 3)', async () => {
+      await click('Vignette 1');
+      await open('Female partner', 'Age');
+      expectFocus(section('Female partner').querySelector('form'));
+      expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
+      await fill();
+      await click('Confirm');
+      expect(
+        cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Age,')),
+      ).toHaveLength(2);
+      expectFocus(cards('Female partner').at(-1));
+      await click('Add another', card('Female partner', 'Testosterone'));
+      expectFocus(root.querySelector('form'));
+      await click('Cancel', root.querySelector('form')!);
+      expectFocus(card('Female partner', 'Testosterone'));
+    });
+
+    it.each(PARTNERS)(
+      'moves on after confirming and cancelling: %s (criterion 3)',
+      async (label) => {
+        await click('Start an empty case');
+        await click('Add information', section(label));
+        await click('Cancel', section(label));
+        expectFocus(adder(label));
+        await open(label, 'Other information');
+        await click('Cancel', section(label));
+        expectFocus(adder(label));
+        await open(label, 'Other information');
+        await fill();
+        await type('entry', 'first');
+        await click('Confirm');
+        expectFocus(cards(label)[0]);
+        await click('Correct', cards(label)[0]);
+        await type('entry', 'changed');
+        await click('Confirm');
+        expectFocus(cards(label)[0]);
+        expect(cards(label)[0].textContent).toContain('changed');
+        await click('Correct', cards(label)[0]);
+        await click('Cancel', section(label));
+        expectFocus(cards(label)[0]);
+      },
+    );
+
+    it('keeps the form and the focus when an unfinished edit is not discarded', async () => {
+      await click('Vignette 1');
+      await open('Female partner', 'Other information');
+      await type('entry', 'unfinished');
+      const form = root.querySelector('form')!;
+      scrolled.length = 0;
+      await click('Add information', section('Couple'));
+      await click('Cancel', root.querySelector('.dialog')!);
+      expect(root.querySelector('form')).toBe(form);
+      expect(root.querySelector('.picker')).toBeNull();
       expect(scrolled).toEqual([]);
-      expect(document.activeElement).not.toBe(applies());
+      await click('Add information', section('Couple'));
+      await click('Discard changes');
+      expect(root.querySelector('form')).toBeNull();
+      expectFocus(
+        section('Couple').querySelector('input[type="search"]'),
+        section('Couple').querySelector('.editor'),
+      );
+    });
+
+    it('moves to the next record, the previous one or "Add information" after removal', async () => {
+      await click('Vignette 4');
+      const remove = async (label: string, index: number) => {
+        await click('Remove', cards(label)[index]);
+        await click('Remove', root.querySelector('.dialog')!);
+      };
+      const action = (item: Element) => item.querySelector('.actions button');
+      const [first, second, third] = cards('Female partner');
+      await click('Remove', second);
+      await click('Cancel', root.querySelector('.dialog')!);
+      expectFocus(second);
+      await remove('Female partner', 1);
+      expect(cards('Female partner')).not.toContain(second);
+      expect(cards('Female partner').slice(0, 2)).toEqual([first, third]);
+      expectFocus(action(third));
+      await remove('Female partner', cards('Female partner').length - 1);
+      expectFocus(action(cards('Female partner').at(-1)!));
+      await remove('Male partner', 0);
+      expectFocus(adder('Male partner'));
+    });
+
+    it('leads from a returned error to the form (criteria 1, 3)', async () => {
+      await click('Vignette 4');
+      await click('Assess this case');
+      const error = { code: 'INVALID_VALUE', path: null, inputId: 'r4', rule: null, message: '' };
+      http
+        .expectOne(() => true)
+        .flush(
+          { code: 'VALIDATION_FAILED', message: '', errors: [error] },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await fixture.whenStable();
+      await click('Case information');
+      const [link] = buttons(root.querySelector('section.failure')!);
+      expect(link.ariaLabel).toBe('Go to this record: Semen analysis, Male partner');
+      for (let time = 0; time < 2; time++) {
+        (document.activeElement as HTMLElement).blur();
+        link.click();
+        await fixture.whenStable();
+        expectFocus(section('Male partner').querySelector('article form'));
+      }
     });
   });
 });

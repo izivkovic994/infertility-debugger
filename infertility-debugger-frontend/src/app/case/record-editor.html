@@ -1,6 +1,13 @@
 @let item = draft();
 @let message = messages();
-<form class="editor" novalidate (submit)="$event.preventDefault(); confirm()">
+<form
+  #form
+  class="editor"
+  tabindex="-1"
+  [attr.aria-label]="heading() + ', ' + partner()"
+  novalidate
+  (submit)="$event.preventDefault(); confirm()"
+>
   <h4>{{ heading() }}</h4>
   <p class="hint">{{ definition().description }}</p>
   @if (other()) {
@@ -270,8 +277,10 @@
   }
 
   <div class="actions">
-    <button type="submit" class="primary">Confirm</button>
-    <button type="button" (click)="cancelled.emit()">Cancel</button>
+    <button type="submit" class="primary" [attr.aria-label]="'Confirm ' + name()">Confirm</button>
+    <button type="button" [attr.aria-label]="'Cancel ' + name()" (click)="cancelled.emit()">
+      Cancel
+    </button>
     @if (blocked()) {
       <span class="problem">Not confirmed yet. See the messages above.</span>
     }

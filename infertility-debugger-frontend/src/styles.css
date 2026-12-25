@@ -270,6 +270,29 @@ dt {
 section.subject-section {
   border-top: 4px solid var(--accent);
 }
+/* The heading of a section in Case information stays visible until the next one replaces it. */
+.subject-section.panel > .panel-heading {
+  margin: -0.85rem -1rem 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border-radius: 8px 8px 0 0;
+}
+.subject-section.panel > .panel-heading h2 {
+  margin: 0;
+}
+/* In a very low or strongly enlarged window, it scrolls with the page to leave room for the form. */
+@media (min-height: 30rem) {
+  .subject-section.panel > .panel-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-bottom: 1px solid var(--line);
+  }
+  /* Whatever is scrolled to or focused in a section stays below its heading. */
+  .subject-section.panel :is(article, form, .editor, button, input, select, textarea) {
+    scroll-margin-top: 5rem;
+  }
+}
 section.subject-section:not(.panel) {
   padding-top: 0.75rem;
   margin-top: 1.75rem;
@@ -302,6 +325,7 @@ section.subject-section:not(.panel) {
 .overlay {
   position: fixed;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   background: rgb(20 30 40 / 45%);

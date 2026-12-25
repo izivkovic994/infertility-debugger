@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). All are **Not started** and come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 is **Complete**; TASK-053 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). All are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 is Complete; TASK-053 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -1950,7 +1950,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 | Order | Task | Depends on | Complexity |
 |---|---|---|---|
 | 1 | TASK-052 Case Information: partner labels and sticky headings | TASK-049 (Complete); merged amendment | Medium |
-| 2 | TASK-053 Record cards and their actions | TASK-052 | Medium |
+| 2 | TASK-053 Record cards and their actions | TASK-052 (Complete) | Medium |
 | 3 | TASK-054 Wording and "Reference details" | TASK-053 | Medium |
 | 4 | TASK-055 Visibility and structure of the results | TASK-054 | High |
 | 5 | TASK-056 Form for simple fields | TASK-055; review of the body-weight question | High |
@@ -1960,7 +1960,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### TASK-052 — Case Information: partner labels and sticky headings
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. See the completion record below.
 - **Objective:** Let the doctor always see whose information is shown and add to it from anywhere.
 - **Description:** Remove the repeated partner labels in Case Information, keep the section heading and "Add information" in view, and bring an opened form into view with the focus.
 - **Dependencies:** TASK-049 (Complete); merged amendment.
@@ -1971,6 +1971,42 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 - **Completion evidence:** Screenshots of a long case while scrolling, in both widths.
 - **Out of scope:** Icons, wording, fields of the form, sticky headings in the results.
 - **Complexity:** Medium.
+
+#### TASK-052 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**Changed files** (in `infertility-debugger-frontend/`)
+
+- `src/app/case/case-information.html` and `.ts`: no repeated partner label; accessible names with the partner; scrolling and focus after opening, confirming, cancelling and removing.
+- `src/app/case/record-editor.html` and `.ts`, `src/app/case/input-picker.ts`: the opened form or list comes into view and receives the focus. A followed link still leads to "Does it apply?".
+- `src/app/shared/record-summary.ts`: the partner label is optional. The results still show it.
+- `src/app/shared/bring-into-view.ts` (new): scrolls to an element and gives it the focus.
+- `src/styles.css`: sticky section headings in Case Information only.
+- `src/app/app.spec.ts`: 13 new tests.
+
+**Acceptance criteria**
+
+| Criterion | Verified by |
+|---|---|
+| 1 The partner is not repeated in a section, and is still named in error lists, removal questions and accessible names | Tests with all seven vignettes and all three sections |
+| 2 Heading and action stay, and the next heading replaces them | Browser, all three sections, at 1256 × 900, 420 × 800 and 1256 × 500 pixels |
+| 3 Every row of Section 3.1 | Tests, and the browser by mouse and keyboard in the same sizes. **Except W14**, which belongs to TASK-053 |
+
+**Verification**
+
+- Complete frontend suite: 146 tests pass. The production build succeeds.
+- 165 browser checks with the real backend pass, including the link with no record, one record and several. All seven vignettes are assessed.
+- 14 deliberate mistakes were detected: 12 in a separate copy by the tests and 2 in the styles by the browser check.
+
+**Changed test expectations:** four form headings no longer name the partner (FCI-110). The check that a form opened without a link does not take the focus is reversed, because FCI-113 requires the focus.
+
+**Implementation details and limits**
+
+1. Below a window height of 30rem (480 pixels at the normal text size), the heading scrolls with the page.
+2. The specimen statement still names the partner, as FCI-022 requires.
+3. When the doctor cancels the question about discarding changes, the form and its content stay, but the focus does not return to the form. This was so before, and Section 3.1 does not cover it.
+4. An enlargement of 200 % was simulated by a smaller window.
 
 ### TASK-053 — Record cards and their actions
 

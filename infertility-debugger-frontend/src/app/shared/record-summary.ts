@@ -21,7 +21,9 @@ import { inputDefinition, isInvestigation } from '../model/input-catalog';
     @let item = record();
     <p class="record-title">
       <strong>{{ definition().name }}</strong>
-      <span class="subject">{{ subject() }}</span>
+      @if (subject()) {
+        <span class="subject">{{ subject() }}</span>
+      }
     </p>
     <dl class="facts">
       <div>
@@ -95,7 +97,8 @@ import { inputDefinition, isInvestigation } from '../model/input-catalog';
 })
 export class RecordSummary {
   readonly record = input.required<CaseRecord>();
-  readonly subject = input.required<string>();
+  /** Left out inside a section whose heading already states it (FCI-110). */
+  readonly subject = input('');
 
   protected readonly definition = computed(() => inputDefinition(this.record().concept));
   protected readonly state = computed(() => {

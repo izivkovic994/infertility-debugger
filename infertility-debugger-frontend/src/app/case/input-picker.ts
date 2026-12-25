@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
 import type { SubjectKey } from '../model/case';
 import { permitsSubject } from '../model/case';
@@ -11,7 +11,12 @@ import { OTHER_INFORMATION, searchInputs } from '../model/input-catalog';
   template: `
     <label class="field">
       <span>Search clinical inputs</span>
-      <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" />
+      <input
+        #search
+        type="search"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
     </label>
     @if (groups().length === 0) {
       <p role="status">
@@ -49,6 +54,7 @@ export class InputPicker {
   readonly subject = input.required<SubjectKey>();
   readonly chosen = output<InputDefinition>();
 
+  private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   protected readonly other = OTHER_INFORMATION;
   protected readonly query = signal('');
   protected readonly groups = computed(() => {
@@ -63,4 +69,9 @@ export class InputPicker {
     }
     return groups;
   });
+
+  /** The search field, the first control of the list, receives the focus when the list opens. */
+  firstControl(): HTMLElement {
+    return this.search().nativeElement;
+  }
 }

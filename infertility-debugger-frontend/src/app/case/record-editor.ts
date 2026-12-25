@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   Component,
   computed,
   effect,
@@ -29,6 +28,7 @@ import type { InputDefinition } from '../model/input-catalog';
 import { isInvestigation, OTHER_INFORMATION_KEY } from '../model/input-catalog';
 import type { FieldMessages } from '../model/record-validation';
 import { confirmationProblems } from '../model/record-validation';
+import { bringIntoView } from '../shared/bring-into-view';
 import { Prompts } from '../shared/prompts';
 
 /** Enters or corrects one record. No answer sets or suggests another one. */
@@ -52,6 +52,7 @@ export class RecordEditor implements OnDestroy {
 
   private readonly prompts = inject(Prompts);
   private readonly applies = viewChild<ElementRef<HTMLSelectElement>>('applies');
+  private readonly form = viewChild.required<ElementRef<HTMLFormElement>>('form');
   protected readonly origins = ORIGINS;
   protected readonly applicability = APPLICABILITY;
   protected readonly performance = PERFORMANCE;
@@ -74,6 +75,9 @@ export class RecordEditor implements OnDestroy {
       ? subjectLabel(this.subject()).toLowerCase()
       : null,
   );
+  /** The section heading states the partner, so only accessible names repeat it (FCI-110). */
+  protected readonly partner = computed(() => subjectLabel(this.subject()));
+  protected readonly name = computed(() => `${this.definition().name}, ${this.partner()}`);
   protected readonly entryLabel = computed(() => {
     const definition = this.definition();
     if (this.other()) return 'Information, in your own words';
@@ -97,11 +101,6 @@ export class RecordEditor implements OnDestroy {
   );
 
   constructor() {
-    afterNextRender(() => {
-      const question = this.linked() ? this.applies()?.nativeElement : undefined;
-      question?.scrollIntoView({ block: 'center' });
-      question?.focus({ preventScroll: true });
-    });
     effect(() => {
       const initial = this.initial();
       const draft = this.draft();
@@ -110,6 +109,13 @@ export class RecordEditor implements OnDestroy {
       );
       this.prompts.unfinishedEdit.set(changed);
     });
+  }
+
+  /** Brings the form into view with the focus, or “Does it apply?” when a link led here. */
+  reveal(): void {
+    const question = this.linked() ? this.applies()?.nativeElement : undefined;
+    if (question) bringIntoView(question, 'center');
+    else bringIntoView(this.form().nativeElement);
   }
 
   ngOnDestroy(): void {

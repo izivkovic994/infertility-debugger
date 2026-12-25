@@ -8,7 +8,13 @@
           @if (item.record; as record) {
             <strong>{{ definitionName(record) }} ({{ label(record.subject) }}):</strong>
             {{ item.text }}
-            <button type="button" (click)="correct(record)">Go to this record</button>
+            <button
+              type="button"
+              [attr.aria-label]="actionName('Go to this record:', record.concept, record.subject)"
+              (click)="correct(record)"
+            >
+              Go to this record
+            </button>
           } @else {
             <strong>The case as a whole:</strong> {{ item.text }}
           }
@@ -22,18 +28,36 @@
   <section class="panel subject-section" [attr.aria-label]="section.label">
     <div class="panel-heading">
       <h2>{{ section.label }}</h2>
-      <button type="button" (click)="pick(section.subject)">Add information</button>
+      <button
+        #adder
+        type="button"
+        [attr.aria-label]="'Add information, ' + section.label"
+        (click)="pick(section.subject)"
+      >
+        Add information
+      </button>
     </div>
     @let open = edit();
     @if (open && open.subject === section.subject) {
       @if (open.kind === 'pick') {
-        <div class="editor">
-          <h4>Add information ({{ section.label }})</h4>
+        <div
+          #list
+          class="editor"
+          role="group"
+          [attr.aria-label]="'Add information, ' + section.label"
+        >
+          <h4>Add information</h4>
           <app-input-picker
             [subject]="section.subject"
             (chosen)="chosen(section.subject, $event)"
           />
-          <button type="button" (click)="cancel()">Cancel</button>
+          <button
+            type="button"
+            [attr.aria-label]="'Cancel adding information, ' + section.label"
+            (click)="cancel()"
+          >
+            Cancel
+          </button>
         </div>
       } @else if (open.kind === 'choose') {
         <div
@@ -41,17 +65,31 @@
           class="editor"
           tabindex="-1"
           role="group"
-          [attr.aria-label]="open.definition.name + ' (' + section.label + ')'"
+          [attr.aria-label]="open.definition.name + ', ' + section.label"
         >
-          <h4>{{ open.definition.name }} ({{ section.label }})</h4>
+          <h4>{{ open.definition.name }}</h4>
           <p>Several records exist for this investigation. Choose the one to correct.</p>
           @for (record of open.records; track record.id) {
             <div class="record">
-              <app-record-summary [record]="record" [subject]="section.label" />
-              <button type="button" (click)="choose(record)">Correct this record</button>
+              <app-record-summary [record]="record" />
+              <button
+                type="button"
+                [attr.aria-label]="
+                  actionName('Correct this record:', record.concept, record.subject)
+                "
+                (click)="choose(record)"
+              >
+                Correct this record
+              </button>
             </div>
           }
-          <button type="button" (click)="cancel()">Cancel</button>
+          <button
+            type="button"
+            [attr.aria-label]="actionName('Cancel', open.definition.key, section.subject)"
+            (click)="cancel()"
+          >
+            Cancel
+          </button>
         </div>
       } @else if (open.kind === 'add') {
         <app-record-editor
@@ -65,7 +103,13 @@
       }
     }
     @for (record of section.records; track record.id) {
-      <article class="record">
+      <article
+        #card
+        class="record"
+        tabindex="-1"
+        [id]="cardId(record.id)"
+        [attr.aria-label]="actionName('', record.concept, record.subject)"
+      >
         @if (open && open.kind === 'correct' && open.record.id === record.id) {
           <app-record-editor
             [heading]="heading(open)"
@@ -78,14 +122,32 @@
             (cancelled)="cancel()"
           />
         } @else {
-          <app-record-summary [record]="record" [subject]="section.label" />
+          <app-record-summary [record]="record" />
           @if (note(record)) {
             <p class="hint">{{ note(record) }}</p>
           }
           <div class="actions">
-            <button type="button" (click)="correct(record)">Correct</button>
-            <button type="button" (click)="another(record)">Add another</button>
-            <button type="button" (click)="remove(record)">Remove</button>
+            <button
+              type="button"
+              [attr.aria-label]="actionName('Correct', record.concept, record.subject)"
+              (click)="correct(record)"
+            >
+              Correct
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="actionName('Add another', record.concept, record.subject)"
+              (click)="another(record)"
+            >
+              Add another
+            </button>
+            <button
+              type="button"
+              [attr.aria-label]="actionName('Remove', record.concept, record.subject)"
+              (click)="remove(record)"
+            >
+              Remove
+            </button>
           </div>
         }
       </article>
