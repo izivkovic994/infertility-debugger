@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 and TASK-042 are **Complete**; TASK-043 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-043 are **Complete**; TASK-044 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 and TASK-042 are Complete; TASK-043 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-043 are Complete; TASK-044 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1311,7 +1311,7 @@ Each `limitation` states what Clinical Input Model Section 13.2 says the result 
 
 ### TASK-043 — Calculating investigation statuses and record contradictions
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete** on 2026-12-25; all eight acceptance criteria are met. Accepted by the Project Owner on 2026-12-25. See the completion record below.
 - **Objective:** Implement the approved status rules as a separate, tested component.
 - **Description:** Determine the five statuses of a linked investigation with their precedence and reasons, own results as evidence of performance, related results, and the three kinds of contradiction.
 - **Dependencies:** TASK-042.
@@ -1330,6 +1330,50 @@ Each `limitation` states what Clinical Input Model Section 13.2 says the result 
 - **Completion evidence:** The table and how it was produced.
 - **Out of scope:** Connecting the component to the assessment. The sixth status, Not evaluable, comes from a missing link and belongs to TASK-044.
 - **Complexity:** Medium.
+
+#### TASK-043 completion record
+
+**Files**
+
+- `InvestigationStatusCalculator` (new), backend `investigation` package. The running assessment does not use it yet.
+- `InvestigationStatusCalculatorTests` (new), 16 tests of the rules.
+- `InvestigationStatusBaselineTests` (new), 8 tests with the cases of TASK-041.
+
+**The table and how it was produced:** `InvestigationStatusCalculatorTests.APPROVED` has 18 rows. It was written by hand from Next-Step Prioritization Section 3.1 and Clinical Input Model Section 13.2. Each row gives the status and reasons with and without a related result, and the number of valid records it covers. These numbers were counted from the table in REST API contract Section 5.7.3. The test applies the rows to all 288 valid records and checks the numbers.
+
+**Acceptance criteria**
+
+| Criterion | Test |
+|---|---|
+| 1 All 288 records, with and without a related result | `all288ValidRecordsMatchTheApprovedTableWithAndWithoutARelatedResult` |
+| 2 Every reason, in order | The same test, `contradictionsAreUnclearAndNamedByKind` |
+| 3 Order, duplicates and dates | `orderDuplicatesAndDatesChangeNothing`: every pair of the 288 records |
+| 4 "Tubes open" | `aResultInTheOwnRecordShowsPerformanceOnlyWhileTheAnswerIsMissing` |
+| 5 Performed without a result | `aPerformedInvestigationWithoutARecordedResultIsPerformed` |
+| 6 Own record and related result | The tests of criteria 1 and 4, `eachApprovedAssociationMakesOnlyItsOwnInvestigationUnclear` |
+| 7 `POSITIVE` and `NEGATIVE` | `positiveAndNegativeAlwaysGiveTheSameStatus` |
+| 8 Partners | `onePartnersRecordsAndResultsNeverAffectTheOther` |
+
+**Limitation of TASK-041 resolved:** `theSemenAnalysisSituationsHaveTheApprovedStatus` checks the computed status of all seven semen analysis cases, including Performed for situations 3 and 4. All 39 investigation statuses that TASK-041 lists for the stored cases are calculated with the same reasons.
+
+**Verification**
+
+- Complete backend suite: 479 tests, 0 failures, 0 errors, 0 skipped. 24 of them are new.
+- API responses are unchanged: all 134 tests in `RegressionBaselineTests` pass.
+- 14 deliberate mistakes in the rules, made in a separate copy, were each detected by the new tests.
+
+**Interpretations accepted by the Project Owner on 2026-12-25**
+
+1. An unanswered performance field beside an explicit "not performed" record does not prevent Outstanding. Records are combined before a rule is applied, so `PERFORMANCE_NOT_RECORDED` applies only if a record says applicable and no record answers or shows performance.
+2. When applicability records contradict each other and performance is unanswered, both reasons are kept: `RECORDS_CONTRADICT` and `PERFORMANCE_NOT_RECORDED`.
+3. A result in the investigation's own record can contradict another record that says "not performed". The conflict is preserved and reported, not silently resolved.
+
+**Limitations and later integration**
+
+- The calculator is implemented and tested, but not connected to the running assessment. The API response is unchanged at this stage.
+- Not evaluable belongs to TASK-044, because it is the outcome of an open question without an approved investigation link.
+- Opening and closing questions in the running assessment, including the semen analysis question, belongs to TASK-046.
+- In Version 1, all open questions of one partner that share an investigation get the same status (Next-Step Prioritization Section 3.1). Each status is still calculated separately and keeps its own question.
 
 ### TASK-044 — Discovering investigations and coverage by status
 
