@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/source-passage-selection-v1.schema.json",
+  "title": "Source passages shown on candidate cards",
+  "description": "References to graph evidence only. The passages stay in the knowledge graph and are never copied here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["selectionVersion", "authority", "relationships"],
+  "properties": {
+    "selectionVersion": { "const": "1.0.0" },
+    "authority": { "const": "Explainability and Clinical Safety Section 3.6" },
+    "relationships": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/relationship" }
+    }
+  },
+  "$defs": {
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edgeId", "evidence"],
+      "properties": {
+        "edgeId": { "type": "string", "pattern": "^E[0-9]{3}$" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/evidenceReference" }
+        }
+      }
+    },
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "locator"],
+      "properties": {
+        "sourceId": { "type": "string", "pattern": "^SRC-[0-9]{3}$" },
+        "locator": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

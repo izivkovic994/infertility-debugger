@@ -30,6 +30,22 @@ public final class ConditionEvaluator {
         this.vocabulary = Objects.requireNonNull(vocabulary);
     }
 
+    /**
+     * Whether the edge has at least one condition and all of them can be executed: supported operators, each
+     * mapped to an input. It uses no patient data and gives no outcome.
+     */
+    public boolean canExecute(KnowledgeGraph.GraphEdge edge) {
+        return edge.conditions() != null && !edge.conditions().isEmpty() && edge.conditions().stream()
+                .allMatch(condition -> registry.lookupConditionField(edge.id(), condition.field())
+                        .filter(mapping -> switch (condition.operator()) {
+                            case PRESENT -> true;
+                            case ONE_OF -> completePolicy(edge.conditionOutcomePolicy())
+                                    && mapping.valuePath() != null && vocabulary != null
+                                    && vocabulary.definition(mapping.inputKey(), mapping.valuePath()) != null;
+                            default -> false;
+                        }).isPresent());
+    }
+
     public EvaluationOutcome evaluate(KnowledgeGraph.GraphEdge edge, Subject subject,
             List<ClinicalInput> inputs, List<ClinicalInput> contributing, List<ClinicalInput> excluded) {
         if (edge.conditions() == null || edge.conditions().isEmpty()) return EvaluationOutcome.UNSUPPORTED;

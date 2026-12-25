@@ -34,7 +34,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-044 are **Complete**; TASK-045 to TASK-051 are **Not started**. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-045 are **Complete**; TASK-046 to TASK-051 are **Not started**. Each task needs its own authorization. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1145,7 +1145,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-044 are Complete; TASK-045 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-045 are Complete; TASK-046 to TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -1441,7 +1441,7 @@ The implementation already followed this decision and was not changed. Tests: `p
 
 ### TASK-045 — Deriving the candidate-card and coverage information
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete** on 2026-12-25; all six acceptance criteria are met. Accepted by the Project Owner on 2026-12-25, with the three interpretations recorded below. See the completion record below.
 - **Objective:** Provide the content of the candidate cards and the coverage notice from the loaded artifacts.
 - **Description:** Short relationship descriptions, the approved evidence selection as a new backend resource (version 1.0.0), connected causes that are not evaluated, and the causes that can be evaluated for each partner.
 - **Dependencies:** TASK-041.
@@ -1458,6 +1458,53 @@ The implementation already followed this decision and was not changed. Tests: `p
 - **Completion evidence:** The derived lists and texts, and unchanged API responses.
 - **Out of scope:** API and interface changes; any rule in code that names a condition.
 - **Complexity:** Large.
+
+#### TASK-045 completion record
+
+**Files**
+
+- `CauseCoverage` (new), backend `application` package: which causes can find support for each partner, and the supporting relationships.
+- `ShortDescription` (new): the short relationship description.
+- `SourcePassageSelection` (new), with the resource `explanations/source-passage-selection-v1.json` (version 1.0.0) and its schema: the approved evidence for each supporting relationship, as references only.
+- `CandidateCardBuilder` (new): the content of the Group 1 cards for each partner. The running assessment does not use it yet.
+- `AssessmentConfiguration`: loads the coverage and the selection at startup, because criterion 2 requires startup to fail.
+- `ConditionEvaluator`, backend `reasoning` package: new method `canExecute`, so that the supported operators stay defined in one place. The evaluation is unchanged.
+- `CauseCoverageTests` (new, 7 tests), `SourcePassageSelectionTests` (new, 8 tests) and `CandidateCardTests` (new, 42 tests, 35 of them one for each case of TASK-041).
+
+**Acceptance criteria**
+
+| Criterion | Test |
+|---|---|
+| 1 The 12 relationships, texts and evidence | `theLoadedArtifactsGiveTheApprovedCauses`, `theTwelveRelationshipsHaveTheApprovedText`, `theTwelveRelationshipsHaveTheApprovedEvidence` |
+| 2 Startup failures; the other 13 need no entry | `entriesMustBeExactlyTheSupportingRelationships`, `eachReferenceMustMatchExactlyOneCompleteRecord`, `aMalformedDescriptionOfTheTwelveIsRejected`, `theApplicationDoesNotStartWithAMalformedDescription`, `otherRelationshipsNeverHaveAPartialText` |
+| 3 No conditions, no support | `aRelationshipWithoutConditionsNeverMakesACauseSupportable` |
+| 4 Six, one and seven causes in graph order | `theLoadedArtifactsGiveTheApprovedCauses`, `theListsFollowTheOrderOfTheGraphNodes` |
+| 5 Changed graph or policy | `CauseCoverageTests` |
+| 6 Only POI, only on PCOS and FHA cards | `storedCases`, `onlyARecordThatSupportsTheCardConnectsACause`, `onlyAnUnsupportedRelationshipOfTheSamePartnerConnectsACause`, `partnersStaySeparate` |
+
+**Verification**
+
+- Complete backend suite: 583 tests, 0 failures, 0 errors, 0 skipped. 57 of them are new.
+- API responses are unchanged: all 134 tests in `RegressionBaselineTests` pass.
+- For all 35 cases, the cards are the stored Group 1 candidates in their order, and the supporting records of each partner equal the stored ones.
+- 17 deliberate mistakes, made in a separate copy, were each detected by the new tests.
+
+**Project Owner decisions (2026-12-25)**
+
+1. A cause that is not evaluated has no reason field. For a connected cause, the reason stays in the existing result of its relationship. The API contract and the approved wording are unchanged.
+2. An identical passage with the same citation is returned once per card and partner, by the backend, for the first supporting relationship in graph order. Every relationship keeps its own evidence in the detailed reasoning.
+
+**Interpretations accepted by the Project Owner (2026-12-25)**
+
+- `canExecute` stays in the `reasoning` package, so that the supported condition operators are defined in one place.
+- Unexplained infertility is left out because the eligibility policy marks it as an unresolved couple-level target. No code names it.
+- A relationship from an investigation cannot give support, because the evaluator treats an investigation as context and not as a result. In graph 2.2.0 this changes nothing.
+- The citation of a passage is its source, document, year, version and locator.
+
+**Limitations and later integration**
+
+- The API properties `causeCoverage`, `sourceSummaries`, `unevaluatedConnectedCauses` and `shortDescription` belong to TASK-046.
+- The texts of the notice and of the connected-cause line belong to TASK-049.
 
 ### TASK-046 — Switching the backend to the new response contract
 

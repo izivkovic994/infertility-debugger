@@ -1,0 +1,79 @@
+{
+  "selectionVersion": "1.0.0",
+  "authority": "Explainability and Clinical Safety Section 3.6",
+  "relationships": [
+    {
+      "edgeId": "E011",
+      "evidence": [
+        { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" }
+      ]
+    },
+    {
+      "edgeId": "E012",
+      "evidence": [
+        { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" }
+      ]
+    },
+    {
+      "edgeId": "E013",
+      "evidence": [
+        { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" },
+        { "sourceId": "SRC-003", "locator": "PDF p. 4, printed p. 1030; hormonal testing" }
+      ]
+    },
+    {
+      "edgeId": "E015",
+      "evidence": [
+        { "sourceId": "SRC-007", "locator": "PDF p. 4, printed p. 1658; diagnostic framework" }
+      ]
+    },
+    {
+      "edgeId": "E016",
+      "evidence": [
+        { "sourceId": "SRC-007", "locator": "PDF p. 4, printed p. 1658; diagnostic framework" }
+      ]
+    },
+    {
+      "edgeId": "E017",
+      "evidence": [
+        { "sourceId": "SRC-007", "locator": "PDF p. 4, printed p. 1658; diagnostic framework" }
+      ]
+    },
+    {
+      "edgeId": "E026",
+      "evidence": [
+        { "sourceId": "SRC-011", "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1" }
+      ]
+    },
+    {
+      "edgeId": "E052",
+      "evidence": [
+        { "sourceId": "SRC-008", "locator": "PDF p. 9, printed p. 9; Chapter I, Recommendation 1; qualification at PDF p. 22, printed p. 22" }
+      ]
+    },
+    {
+      "edgeId": "E053",
+      "evidence": [
+        { "sourceId": "SRC-008", "locator": "PDF p. 9, printed p. 9; Chapter I, Recommendation 1; qualification at PDF p. 22, printed p. 22" }
+      ]
+    },
+    {
+      "edgeId": "E055",
+      "evidence": [
+        { "sourceId": "SRC-003", "locator": "PDF p. 5, printed p. 1031; Ovarian Reserve" }
+      ]
+    },
+    {
+      "edgeId": "E056",
+      "evidence": [
+        { "sourceId": "SRC-006", "locator": "PDF p. 34, printed p. 34; tubal-patency justification" }
+      ]
+    },
+    {
+      "edgeId": "E057",
+      "evidence": [
+        { "sourceId": "SRC-006", "locator": "PDF p. 46, printed p. 46; Laparoscopy, justification" }
+      ]
+    }
+  ]
+}
