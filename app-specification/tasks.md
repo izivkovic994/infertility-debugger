@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060 and TASK-061 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061 and TASK-062 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2708,7 +2708,7 @@ These results agree with the table worked out by hand in Frontend Specification 
 
 ### TASK-062 — Explanations and further information
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-062-completion-record).
 - **Objective:** Provide everything the doctor needs to understand a result.
 - **Description:** Add the information of amendment Sections 5.2 and 6 to the assessment explanation, and adapt the cards and the coverage notice to counted groups and to causes to consider. These parts only describe results.
 - **Dependencies:** TASK-061.
@@ -2728,6 +2728,65 @@ These results agree with the table worked out by hand in Frontend Specification 
 - **Completion evidence:** One example of each part.
 - **Out of scope:** The response format.
 - **Complexity:** Medium.
+
+#### TASK-062 completion record
+
+Implemented on 2026-12-26. The graph, the approved data files, the seven case files, the stored regression cases and the frontend are unchanged. One specification example was corrected, see below.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `application/FurtherInformation` and `FurtherInformationBuilder` (new): missing classifications, the work-up without a record, and the notes that apply. They are derived from the finished assessment.
+- `application/GuidelineNotes` (new), with `resources/explanations/guideline-notes-v1.json` and its schema: the conditions and sources of G1 to G4. A reference that does not fit the graph, mappings, vocabulary or source registry stops the start.
+- `application/ExplanationBuilder` and `AssessmentExplanation`: the criterion of each partner, the results that do not fit, and the range comparison beside its record.
+- `application/CandidateCardBuilder`: a finding that does not count at the recorded age is no longer a basis of the card. A cause to consider has its own card content, apart from supported causes.
+- `application/CauseCoverage`: causes that can only be considered are separate from causes that can find support.
+- `mapping/VocabularyRegistry`: keeps the choices in the order of the vocabulary. `reasoning/ConditionEvaluator.recordedAs`: a note reads a classification by the same rule as a condition.
+- No relationship, group, cause, input or vignette is named in this code.
+
+**Corrected example.** Explainability Section 3.9, PCOS in vignette 1, left out the recorded excess hair growth, which supports PCOS through E014. The finding and its passage are added, with the statement that excess hair growth and raised testosterone are one feature. It stays three of three features, and two of three without the menstrual classification. The Project Owner requested this correction with TASK-062.
+
+**Verification:** the complete backend suite passes: 811 tests, none skipped. All 35 stored responses are unchanged.
+
+| Criterion | Tests (`FurtherInformationTests`, unless another class is named) |
+|---|---|
+| 1 | `everyVignetteAsLoadedNamesItsUnclassifiedEntries` (the seven rows of 44.4), `onlyACauseThatTheOtherRecordsStillAllowIsNamed`, `anEntryThatCouldWithholdASuggestedTestNamesTheFindingOfThatTest`, `theChoicesAreCompleteAndTheEntryKeepsItsPartner` |
+| 2 | `anyChoiceRemovesTheEntryAlsoUnclear`, `aRangeComparisonThatDecidesTheConditionNeedsNoClassification`, `anUnclassifiedRecordBesideAContradictionChangesNothing` |
+| 3 | `theCriterionNamesPresentOpenAbsentAndNotCountedFeatures`, `aFindingThatDoesNotCountIsNeverABasisOfTheCard` |
+| 4 | `theWorkupListsOnlyPartsWithoutARecord` |
+| 5 | The four tests `noteG1…` to `noteG4…`; `GuidelineNotesTests` |
+| 6 | `thyroidDysfunctionCanOnlyBeConsidered`; `CauseCoverageTests.theLoadedArtifactsGiveTheApprovedCauses` and `onlyThePolicyLimitMakesACauseConsiderOnly` |
+| 7 | `everyPassageBelongsToARelationshipOfItsOwnCard`; `CandidateCardTests`; `SourcePassageSelectionTests` |
+| 8 | `theExplanationChangesNoResult`; `RegressionBaselineTests` |
+
+**One example of each part**
+
+| Part | Example |
+|---|---|
+| Missing classification | Vignette 2 as loaded: the menstrual pattern concerns PCOS, FHA and ovulatory dysfunction. TSH concerns thyroid dysfunction |
+| Criterion | Age 17, raised testosterone, polycystic ovaries: two required; androgen excess present; ovulatory dysfunction open; polycystic ovaries not counted |
+| Cause to consider | Age 30, raised testosterone alone: PCOS to consider, with E015 as its basis and no support |
+| Result that does not fit | Open tubes beside a tubal factor that rests on an ectopic pregnancy |
+| Work-up without a record | Only the age recorded: ovulation assessment, tubal patency, pelvic ultrasound, and semen analysis for the Male partner |
+| Notes | Regular periods without an ovulation record: G1. Oligomenorrhea alone: G2 and G4. Irregular periods: G3 |
+| Coverage notice | Seven causes can find support for the Female partner; thyroid dysfunction can only be considered; two causes for the Male partner |
+
+**Changed expectations.** `CauseCoverageTests` expects thyroid dysfunction as consider-only instead of supportable (Explainability 3.8). `CandidateCardTests` uses the new name `basis` for the same content. Constructors were adapted in two other test classes. No test was weakened or disabled.
+
+**Details not stated by a specification**
+
+1. A cause is named only if a choice could still change one of its relationships with the other recorded facts. In vignette 1, FHA is not named, because no LH or estradiol is recorded. A cause that this version cannot evaluate is never named.
+2. A classification that could withhold a suggested test names the finding of that test. This is the mapping-catalog part of MCR-006.
+3. If the laboratory gives only one limit, the comparison can leave two classifications possible. The entry is then named only if these two differ in effect.
+4. An explicit "unknown" or "not performed" is a record. "Not recorded" is not.
+5. The conditions of the notes are stored as a data file, so that no code names a clinical concept. The texts stay in the amendment record.
+
+**Clinical Input Model 13.2.** The sentence there says that the relationship of each result association has approved discovery. The table and the catalog also link the uterine report to pelvic ultrasound through E040, which is context only. TASK-062 does not authorize a change, so nothing was changed. The code follows the table and the catalog: a uterine report counts as a record of the ultrasound, as vignette 6 needs. If the sentence were to prevail instead, vignette 6 would list pelvic ultrasound as a part without a record. The Project Owner decides which one is corrected.
+
+**For later tasks**
+
+1. Until TASK-063, the API returns none of these new parts. Its `causeCoverage` still lists thyroid dysfunction among the supportable causes, because the format has no other place for it. This interim state must not be released.
+2. A missing classification can concern a cause that is already supported, such as PCOS in vignette 1. The text "{Cause} cannot be evaluated yet" does not fit that case. The frontend task needs to use "This assessment can be completed." there.
+3. "What is already established" (MCR-001) is not a separate part, because contract 16.2 has no field for it. It can be read from the records of the relationships concerned.
 
 ### TASK-063 — API: required age and the new response
 

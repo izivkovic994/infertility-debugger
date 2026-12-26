@@ -25,7 +25,9 @@ import com.infertilitydebugger.backend.application.AssessmentExplanation.Investi
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation.Code;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.PartnerCauses;
+import com.infertilitydebugger.backend.application.AssessmentExplanation.PartnerCriterion;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.SubjectReasoning;
+import com.infertilitydebugger.backend.application.AssessmentResult.NotFittingResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
 import com.infertilitydebugger.backend.application.CandidateCardBuilder.CandidateCard;
@@ -42,7 +44,6 @@ import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculat
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.mapping.MappingStatus;
-import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidateCategory;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePresentation;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
@@ -62,17 +63,20 @@ public final class ExplanationBuilder {
     private final SourceRegistry sources;
     private final CandidateCardBuilder cardBuilder;
     private final CausesExplanation causes;
+    private final FurtherInformationBuilder furtherInformation;
 
     public ExplanationBuilder(KnowledgeGraph graph, MappingRegistry mapping, SourceRegistry sources,
-            CauseCoverage coverage, CandidateCardBuilder cardBuilder) {
+            CauseCoverage coverage, CandidateCardBuilder cardBuilder, FurtherInformationBuilder furtherInformation) {
         this.edges = graph.edges().stream().collect(Collectors.toMap(KnowledgeGraph.GraphEdge::id,
                 Function.identity(), (first, second) -> first, LinkedHashMap::new));
         this.mapping = Objects.requireNonNull(mapping);
         this.sources = Objects.requireNonNull(sources);
         this.cardBuilder = Objects.requireNonNull(cardBuilder);
         this.causes = new CausesExplanation(Stream.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO)
-                .map(partner -> new PartnerCauses(partner, coverage.supportable(partner))).toList(),
+                .map(partner -> new PartnerCauses(partner, coverage.supportable(partner),
+                        coverage.considerOnly(partner))).toList(),
                 coverage.notEvaluated());
+        this.furtherInformation = Objects.requireNonNull(furtherInformation);
     }
 
     public AssessmentExplanation build(AssessmentResult assessment) {
@@ -89,27 +93,30 @@ public final class ExplanationBuilder {
         List<GroupTrace> groups = assessment.groupResults().stream()
                 .map(group -> groupTrace(group, reached)).toList();
         var differential = assessment.differential();
-        Map<String, List<PartnerCard>> cards = cardBuilder.build(assessment).stream()
+        Map<String, List<PartnerCard>> cards = Stream.concat(cardBuilder.build(assessment).stream(),
+                        cardBuilder.toConsider(assessment).stream())
                 .collect(Collectors.toMap(CandidateCard::candidateNodeId, CandidateCard::partners));
         List<CandidateExplanation> candidates = Stream.of(differential.group1(), differential.group2(),
                         differential.contextual()).flatMap(List::stream)
                 .map(candidate -> candidate(candidate, reached, groups, edgeTraces,
-                        candidate.category() == CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL
-                                ? cards.get(candidate.candidateNodeId()) : List.of())).toList();
+                        cards.getOrDefault(candidate.candidateNodeId(), List.of()),
+                        assessment.notFitting())).toList();
 
         return new AssessmentExplanation(assessment.clinicalCase().id(),
                 assessment.clinicalCase().evaluationContext(),
                 assessment.clinicalCase().allInputs().stream()
-                        .map(input -> inputTrace(input, assessment.traversal().traversedEdges())).toList(),
+                        .map(input -> inputTrace(input, assessment)).toList(),
                 assessment.validation().issues(), candidates, causes,
                 assessment.investigations().investigations().stream().map(this::investigation).toList(),
-                assessment.recordConflicts(), coverage(assessment), edgeTraces, groups, assessment.traversal().cycleBoundaries(),
+                assessment.recordConflicts(), coverage(assessment), edgeTraces, groups,
+                assessment.traversal().cycleBoundaries(),
+                furtherInformation.build(assessment),
                 List.of(Limitation.of(Code.PROVISIONAL_DECISION_SUPPORT_ONLY),
                         Limitation.of(Code.EVIDENCE_SOURCES_NOT_OPENED),
                         Limitation.of(Code.NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION)));
     }
 
-    private InputTrace inputTrace(ClinicalInput input, List<TraversedEdge> traversedEdges) {
+    private InputTrace inputTrace(ClinicalInput input, AssessmentResult assessment) {
         var lookup = mapping.lookupGraphNodes(input);
         List<Limitation> limitations = new ArrayList<>();
         if (lookup.status() == MappingStatus.UNMAPPED) {
@@ -123,10 +130,12 @@ public final class ExplanationBuilder {
         if (isNotEstablished(input)) {
             limitations.add(Limitation.of(Code.INFORMATION_NOT_ESTABLISHED, input.id()));
         }
-        List<String> reachedEdgeIds = traversedEdges.stream()
+        List<String> reachedEdgeIds = assessment.traversal().traversedEdges().stream()
                 .filter(traversed -> traversed.workItem().originalInputs().contains(input))
                 .map(traversed -> traversed.result().edgeId()).distinct().sorted().toList();
-        return new InputTrace(input, lookup, reachedEdgeIds, limitations);
+        return new InputTrace(input, lookup, reachedEdgeIds, assessment.rangeComparisons().stream()
+                .filter(comparison -> comparison.comparison().inputId().equals(input.id())).findFirst().orElse(null),
+                limitations);
     }
 
     private EdgeTrace reachedTrace(TraversedEdge traversed, Map<EdgeEvaluationResult, EdgeTrace> reached) {
@@ -193,7 +202,7 @@ public final class ExplanationBuilder {
 
     private static CandidateExplanation candidate(CandidatePresentation candidate,
             Map<EdgeEvaluationResult, EdgeTrace> reached, List<GroupTrace> groups, List<EdgeTrace> allTraces,
-            List<PartnerCard> cards) {
+            List<PartnerCard> cards, List<NotFittingResult> notFitting) {
         List<EdgeTrace> candidateEdges = candidate.secondaryEdgeResults().stream().map(reached::get).toList();
         List<GroupTrace> candidateGroups = groups.stream()
                 .filter(group -> group.group().result().targetNodeId().equals(candidate.candidateNodeId()))
@@ -222,7 +231,13 @@ public final class ExplanationBuilder {
         }
         candidateGroups.forEach(group -> limitations.addAll(group.limitations()));
         policyRelationships.forEach(trace -> limitations.addAll(trace.limitations()));
-        return new CandidateExplanation(candidate, reasoning, policyRelationships, cards, List.copyOf(limitations));
+        List<PartnerCriterion> criteria = candidateGroups.stream().map(GroupTrace::group)
+                .filter(group -> group.result().criterion() != null)
+                .map(group -> new PartnerCriterion(group.subject(), group.result().groupId(),
+                        group.result().outcome(), group.result().criterion())).distinct().toList();
+        return new CandidateExplanation(candidate, reasoning, policyRelationships, cards, criteria,
+                notFitting.stream().filter(result -> result.candidateNodeId().equals(candidate.candidateNodeId()))
+                        .toList(), List.copyOf(limitations));
     }
 
     /** The limitations of a record stay on the record and are not repeated for the investigation. */

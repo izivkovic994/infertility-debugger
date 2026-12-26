@@ -38,7 +38,7 @@ import tools.jackson.databind.node.ObjectNode;
 class CauseCoverageTests {
     /** Until TASK-062 thyroid dysfunction, which can only be raised for consideration, is in the same list. */
     private static final List<String> FEMALE = List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-            "THYROID_DYSFUNCTION", "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "ENDOMETRIOSIS",
+            "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "ENDOMETRIOSIS",
             "TUBAL_FACTOR_INFERTILITY", "UTERINE_FACTOR_INFERTILITY");
     private static final List<String> MALE = List.of("HYPERPROLACTINEMIA", "MALE_FACTOR_INFERTILITY");
     private static final List<String> NOT_EVALUATED = List.of("DRUG_INDUCED_HYPERPROLACTINEMIA", "RENAL_FAILURE",
@@ -65,6 +65,8 @@ class CauseCoverageTests {
     void theLoadedArtifactsGiveTheApprovedCauses() {
         assertEquals(FEMALE, supportable(started, Subject.PARTNER_ONE));
         assertEquals(MALE, supportable(started, Subject.PARTNER_TWO));
+        assertEquals(List.of("THYROID_DYSFUNCTION"), considerOnly(started, Subject.PARTNER_ONE));
+        assertTrue(considerOnly(started, Subject.PARTNER_TWO).isEmpty());
         assertEquals(NOT_EVALUATED, notEvaluated(started));
         assertEquals(SUPPORTING, supporting(started));
         assertFalse(started.causes().stream().anyMatch(cause -> cause.id().equals("UNEXPLAINED_INFERTILITY")));
@@ -89,6 +91,21 @@ class CauseCoverageTests {
         var empty = changedGraph(graph -> edge(graph, "E066").putArray("conditions"));
         assertEquals(List.of("HYPERPROLACTINEMIA"),
                 supportable(coverage(empty, mapping, policy), Subject.PARTNER_TWO));
+    }
+
+    @Test
+    void onlyThePolicyLimitMakesACauseConsiderOnly() throws IOException {
+        // Without its only condition, the cause cannot be evaluated at all.
+        var withoutCondition = coverage(changedGraph(graph -> edge(graph, "E064").remove("conditions")), mapping,
+                policy);
+        assertTrue(considerOnly(withoutCondition, Subject.PARTNER_ONE).isEmpty());
+        assertTrue(notEvaluated(withoutCondition).contains("THYROID_DYSFUNCTION"));
+
+        var withoutLimit = coverage(graph, mapping, changedPolicy(Set.of("E064"), edge -> new EdgePolicy(
+                edge.edgeId(), edge.sourceNodeId(), edge.targetNodeId(), edge.evaluationScope(), edge.disposition(),
+                edge.eligiblePartners(), edge.eligibleAttributionCombinations(), edge.coupleTargetStatus(), null)));
+        assertTrue(considerOnly(withoutLimit, Subject.PARTNER_ONE).isEmpty());
+        assertTrue(supportable(withoutLimit, Subject.PARTNER_ONE).contains("THYROID_DYSFUNCTION"));
     }
 
     @Test
@@ -119,7 +136,7 @@ class CauseCoverageTests {
         var coverage = coverage(changed, new MappingCatalog(mapping.catalogVersion(), mapping.description(),
                 mapping.graphNodeMappings(), fields), policy);
 
-        assertEquals(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "THYROID_DYSFUNCTION",
+        assertEquals(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                 "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "PREMATURE_OVARIAN_INSUFFICIENCY",
                 "ENDOMETRIOSIS", "TUBAL_FACTOR_INFERTILITY", "UTERINE_FACTOR_INFERTILITY"), supportable(coverage, Subject.PARTNER_ONE));
         assertFalse(notEvaluated(coverage).contains("PREMATURE_OVARIAN_INSUFFICIENCY"));
@@ -205,6 +222,10 @@ class CauseCoverageTests {
 
     private static List<String> supportable(CauseCoverage coverage, Subject partner) {
         return coverage.supportable(partner).stream().map(KnowledgeGraph.GraphNode::id).toList();
+    }
+
+    private static List<String> considerOnly(CauseCoverage coverage, Subject partner) {
+        return coverage.considerOnly(partner).stream().map(KnowledgeGraph.GraphNode::id).toList();
     }
 
     private static List<String> notEvaluated(CauseCoverage coverage) {

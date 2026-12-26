@@ -200,17 +200,21 @@ These cards use the records of the prepared cases for vignettes 1 and 2. They sh
 >
 > **Based on**
 >
+> - Excess hair growth (hirsutism): "excess hair growth". "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion."
 > - Testosterone result: raised (total testosterone). Recorded as Raised. "Adult pathway; assess with source-recommended methods and assay-specific reference ranges."
 > - Menstrual pattern: "Periods every 35 to 60 days". Recorded as Oligomenorrhea. *Chosen when the case was prepared; a doctor must confirm it.* "One possible PCOS feature; it is not sufficient by itself."
 > - Polycystic ovarian morphology: "polycystic ovarian morphology in both ovaries" (transvaginal ultrasound). "PCOM is one criterion only; PCOM alone must not establish PCOS."
 >
 > **What the source says**
 >
-> "Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion." (SRC-007, PDF p. 4)
+> - "Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion." (SRC-007, PDF p. 4)
+> - "Clinical hyperandrogenism guidance identifies hirsutism as relevant and cautions that isolated acne is a weak predictor." (SRC-007, PDF p. 6)
 >
 > *POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded.*
 
-The vignette states only "Periods every 35 to 60 days". Oligomenorrhea is an interpretation made when the case was prepared, not a stated or established fact. The application never derives it from the cycle length (CIN-019). Until a doctor confirms it, the support that rests on it is conditional on that confirmation, and an explanation or report shall say so. Without the classification, as when the vignette is loaded in the application, the menstrual line and the POI line are absent. The candidate then rests on the testosterone result and the ovarian morphology alone, which are two of three features.
+Excess hair growth and the raised testosterone are one feature, androgen excess (LG001). The four findings are therefore three features, not four. The recorded acne is not part of the basis.
+
+The vignette states only "Periods every 35 to 60 days". Oligomenorrhea is an interpretation made when the case was prepared, not a stated or established fact. The application never derives it from the cycle length (CIN-019). Until a doctor confirms it, the support that rests on it is conditional on that confirmation, and an explanation or report shall say so. Without the classification, as when the vignette is loaded in the application, the menstrual line and the POI line are absent. The candidate then rests on excess hair growth, the testosterone result and the ovarian morphology, which are two of three features.
 
 **FHA, vignette 2**
 

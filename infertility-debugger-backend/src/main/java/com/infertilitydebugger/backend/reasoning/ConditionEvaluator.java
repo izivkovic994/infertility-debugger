@@ -141,9 +141,13 @@ public final class ConditionEvaluator {
         if (records.isEmpty() || vocabulary == null) return false;
         return vocabulary.definitions(records.getFirst().concept()).stream()
                 .filter(definition -> definition.recognizedValues().equals(RangeComparison.CLASSIFICATIONS))
-                .anyMatch(definition -> evaluateOneOf(records, definition.valuePath(),
-                        RangeComparison.Position.BELOW.possibleClassifications(), new ArrayList<>())
-                        == EvaluationOutcome.SATISFIED);
+                .anyMatch(definition -> recordedAs(records, definition.valuePath(),
+                        RangeComparison.Position.BELOW.possibleClassifications()));
+    }
+
+    /** Whether the records of one input, taken together, establish one of these classifications. */
+    public boolean recordedAs(List<ClinicalInput> records, String valuePath, Set<String> values) {
+        return evaluateOneOf(records, valuePath, values, new ArrayList<>()) == EvaluationOutcome.SATISFIED;
     }
 
     private EvaluationOutcome evaluateOneOf(List<ClinicalInput> matching, String valuePath, Set<String> qualifying,

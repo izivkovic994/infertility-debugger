@@ -85,7 +85,7 @@ class CandidateCardTests {
                     expected.add(support.get("subject").asString() + " " + input.asString())));
             TreeSet<String> actual = new TreeSet<>();
             for (PartnerCard card : cards.get(index).partners()) {
-                for (EdgeEvaluationResult result : card.supporting()) {
+                for (EdgeEvaluationResult result : card.basis()) {
                     for (ClinicalInput input : result.contributingInputs()) {
                         assertEquals(card.subject(), input.attribution().subject());
                         actual.add(card.subject() + " " + input.id());
@@ -110,7 +110,7 @@ class CandidateCardTests {
         assertEquals(List.of("E014 [v1-4]", "E015 [v1-8]", "E016 [v1-2]", "E017 [v1-7]"), basis(card));
         // One passage for all four, and the passage about hirsutism. Each relationship keeps its own evidence.
         assertEquals(List.of("E014/0", "E014/1"), passages(card));
-        for (EdgeEvaluationResult result : card.supporting()) {
+        for (EdgeEvaluationResult result : card.basis()) {
             var edge = graph.edges().stream().filter(item -> item.id().equals(result.edgeId())).findFirst().orElseThrow();
             assertEquals(edge.evidence(), result.graphEdge().evidence());
         }
@@ -120,7 +120,7 @@ class CandidateCardTests {
     void thePreparedFhaCardMatchesSection39() {
         PartnerCard card = card(assessRequest(RegressionBaseline.stored("prepared-vignette-2").get("request").toString()),
                 FHA, Subject.PARTNER_ONE);
-        assertEquals(List.of("E011", "E013"), card.supporting().stream().map(EdgeEvaluationResult::edgeId).toList());
+        assertEquals(List.of("E011", "E013"), card.basis().stream().map(EdgeEvaluationResult::edgeId).toList());
         // The passage that E011 and E013 share is shown once, and the second passage of E013 stays.
         assertEquals(List.of("E011/0", "E013/1"), passages(card));
         // The existing results hold the reason.
@@ -243,7 +243,7 @@ class CandidateCardTests {
     }
 
     private static List<String> basis(PartnerCard card) {
-        return card.supporting().stream().map(result -> result.edgeId() + " "
+        return card.basis().stream().map(result -> result.edgeId() + " "
                 + result.contributingInputs().stream().map(ClinicalInput::id).toList()).toList();
     }
 

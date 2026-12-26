@@ -22,9 +22,12 @@ import com.infertilitydebugger.backend.application.AssessmentExplanation.InputTr
 import com.infertilitydebugger.backend.application.AssessmentExplanation.InvestigationExplanation;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
+import com.infertilitydebugger.backend.application.AssessmentExplanation.PartnerCauses;
+import com.infertilitydebugger.backend.application.CandidateCardBuilder.PartnerCard;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidateCategory;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 
 /**
@@ -34,8 +37,10 @@ import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 final class AssessmentResponseMapper {
 
     private final Map<String, NodeRef> nodes;
+    private final List<KnowledgeGraph.GraphNode> graphOrder;
 
     AssessmentResponseMapper(KnowledgeGraph graph) {
+        this.graphOrder = List.copyOf(graph.nodes());
         this.nodes = graph.nodes().stream().collect(Collectors.toUnmodifiableMap(
                 KnowledgeGraph.GraphNode::id, node -> new NodeRef(node.id(), node.name())));
     }
@@ -73,7 +78,7 @@ final class AssessmentResponseMapper {
             var candidates = map(explanation.candidates(), this::candidate);
             var causes = explanation.causeCoverage();
             var causeCoverage = new CauseCoverageDto(map(causes.supportable(), partner -> new SupportableCauses(
-                    partner.subject(), map(partner.causes(), cause -> node(cause.id())))),
+                    partner.subject(), causes(partner))),
                     map(causes.notEvaluated(), cause -> node(cause.id())));
             var investigations = map(explanation.investigations(), this::investigation);
             var conflicts = map(explanation.recordConflicts(), conflict -> new InvestigationRecordConflict(
@@ -89,6 +94,12 @@ final class AssessmentResponseMapper {
                     investigations, conflicts, coverage, relationships, logicalGroups, cycles, graphEdges());
         }
 
+        /** The format has no separate place yet for causes that can only be considered (TASK-063). */
+        private List<NodeRef> causes(PartnerCauses partner) {
+            return graphOrder.stream().filter(node -> partner.causes().contains(node)
+                    || partner.considerOnly().contains(node)).map(cause -> node(cause.id())).toList();
+        }
+
         private InputUse inputUse(InputTrace trace) {
             var mapping = trace.mapping();
             return new InputUse(ClinicalCaseMapper.toDto(trace.input()),
@@ -99,6 +110,9 @@ final class AssessmentResponseMapper {
 
         private Candidate candidate(CandidateExplanation candidate) {
             var presentation = candidate.presentation();
+            // The contract gives passages for Group 1 only.
+            var cards = presentation.category() == CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL
+                    ? candidate.cards() : List.<PartnerCard>of();
             return new Candidate(node(presentation.candidateNodeId()), presentation.category(),
                     presentation.contextCategory(), presentation.d7_4Presentation(), presentation.provisional(),
                     map(presentation.supportTraces(), support -> new Support(support.kind(), support.subject(),
@@ -108,10 +122,10 @@ final class AssessmentResponseMapper {
                             map(reasoning.groups(), groupTraceIds::get))),
                     map(candidate.policyRelationships(), trace -> new PolicyRelationship(
                             edge(trace.edge().id()), trace.subject(), trace.status(), traceId(trace))),
-                    map(candidate.cards(), card -> new SourceSummary(card.subject(),
+                    map(cards, card -> new SourceSummary(card.subject(),
                             map(card.passages(), passage -> new Passage(edge(passage.edgeId()),
                                     passage.evidenceIndex())))),
-                    candidate.cards().stream().filter(card -> !card.connectedCauses().isEmpty())
+                    cards.stream().filter(card -> !card.connectedCauses().isEmpty())
                             .map(card -> new UnevaluatedConnectedCauses(card.subject(),
                                     map(card.connectedCauses(), connected -> new ConnectedCause(
                                             node(connected.cause().id()), edges(connected.edgeIds()))))).toList(),

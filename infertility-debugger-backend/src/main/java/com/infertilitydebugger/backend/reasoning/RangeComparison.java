@@ -20,7 +20,7 @@ import tools.jackson.databind.node.NumericNode;
 public record RangeComparison(String inputId, Position position, Reason reason,
         boolean differsFromClassification) {
     /** The values with which a laboratory result is classified. */
-    static final Set<String> CLASSIFICATIONS = Set.of("LOW", "NORMAL", "RAISED");
+    public static final Set<String> CLASSIFICATIONS = Set.of("LOW", "NORMAL", "RAISED");
 
     public enum Position {
         BELOW("LOW"),

@@ -1,0 +1,50 @@
+{
+  "notesVersion": "1.0.0",
+  "authority": "Amendment of 2026-12-26, Section 6.3",
+  "notes": [
+    {
+      "id": "G1",
+      "edgeId": "E058",
+      "recorded": {
+        "inputKey": "history.menstrual_pattern",
+        "valuePath": "/classification",
+        "anyOf": ["REGULAR"]
+      },
+      "withoutRecordOf": ["investigation.ovulation_assessment", "lab.progesterone_result"],
+      "sourceReferences": ["SRC-002", "SRC-001", "SRC-006", "SRC-003"]
+    },
+    {
+      "id": "G2",
+      "edgeId": "E018",
+      "recorded": {
+        "inputKey": "history.menstrual_pattern",
+        "valuePath": "/classification",
+        "anyOf": ["AMENORRHEA", "OLIGOMENORRHEA"]
+      },
+      "withoutRecordOf": [
+        "lab.testosterone_result",
+        "symptom.hirsutism",
+        "investigation.hydroxyprogesterone_measurement"
+      ],
+      "sourceReferences": ["SRC-003", "SRC-010"]
+    },
+    {
+      "id": "G3",
+      "edgeId": "E058",
+      "recorded": {
+        "inputKey": "history.menstrual_pattern",
+        "valuePath": "/classification",
+        "anyOf": ["IRREGULAR"]
+      },
+      "whileSuggested": true,
+      "sourceReferences": ["SRC-003", "SRC-002"]
+    },
+    {
+      "id": "G4",
+      "edgeId": "E032",
+      "whileSuggested": true,
+      "relevantThrough": "E063",
+      "sourceReferences": ["SRC-002", "SRC-003"]
+    }
+  ]
+}

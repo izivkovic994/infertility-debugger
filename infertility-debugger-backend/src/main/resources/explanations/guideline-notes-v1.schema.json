@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/guideline-notes-v1.schema.json",
+  "title": "When a note about differing guidelines is shown",
+  "description": "Presentation only. The texts are defined in the amendment record and are never copied here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notesVersion", "authority", "notes"],
+  "properties": {
+    "notesVersion": { "const": "1.0.0" },
+    "authority": { "const": "Amendment of 2026-12-26, Section 6.3" },
+    "notes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/note" } }
+  },
+  "$defs": {
+    "edgeId": { "type": "string", "pattern": "^E[0-9]{3}$" },
+    "texts": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "edgeId", "sourceReferences"],
+      "anyOf": [{ "required": ["recorded"] }, { "required": ["whileSuggested"] }],
+      "dependentRequired": { "relevantThrough": ["whileSuggested"] },
+      "properties": {
+        "id": { "type": "string", "pattern": "^G[0-9]+$" },
+        "edgeId": {
+          "description": "The relationship between the investigation and its question. It decides for which partner the note can apply.",
+          "$ref": "#/$defs/edgeId"
+        },
+        "recorded": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inputKey", "valuePath", "anyOf"],
+          "properties": {
+            "inputKey": { "type": "string", "minLength": 1 },
+            "valuePath": { "type": "string", "minLength": 1 },
+            "anyOf": { "$ref": "#/$defs/texts" }
+          }
+        },
+        "withoutRecordOf": { "$ref": "#/$defs/texts" },
+        "whileSuggested": { "const": true },
+        "relevantThrough": {
+          "description": "The relationship through which the investigation became relevant.",
+          "$ref": "#/$defs/edgeId"
+        },
+        "sourceReferences": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^SRC-[0-9]{3}$" }
+        }
+      }
+    }
+  }
+}

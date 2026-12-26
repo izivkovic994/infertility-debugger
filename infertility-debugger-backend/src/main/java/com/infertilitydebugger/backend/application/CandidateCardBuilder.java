@@ -17,14 +17,15 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph.GraphNode;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePresentation;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator.LogicalGroupEvaluationResult;
 
 /**
- * Collects the content of the Group 1 cards (Explainability Sections 3.6 and 3.7) from an evaluated case. It
+ * Collects the content of the cards (Explainability Sections 3.2, 3.6 and 3.7) from an evaluated case. It
  * evaluates nothing, and never changes a candidate, its group or its order.
  */
 public final class CandidateCardBuilder {
 
-    /** @param partners one entry for each partner whose own records support the candidate */
+    /** @param partners one entry for each partner whose own records support the candidate, or raise it */
     public record CandidateCard(String candidateNodeId, List<PartnerCard> partners) {
         public CandidateCard {
             partners = List.copyOf(partners);
@@ -32,13 +33,14 @@ public final class CandidateCardBuilder {
     }
 
     /**
-     * @param supporting every supporting result of this partner with its records and complete evidence, also
-     *        when it counts through a logical group or its passage is shown for another relationship
+     * @param basis every result of this partner that supports the candidate, or raises it for consideration, with
+     *        its records and complete evidence. It is included also when it counts through a logical group or its
+     *        passage is shown for another relationship, but not if it does not count at the recorded age.
      */
-    public record PartnerCard(Subject subject, List<EdgeEvaluationResult> supporting, List<Passage> passages,
+    public record PartnerCard(Subject subject, List<EdgeEvaluationResult> basis, List<Passage> passages,
             List<ConnectedCause> connectedCauses) {
         public PartnerCard {
-            supporting = List.copyOf(supporting);
+            basis = List.copyOf(basis);
             passages = List.copyOf(passages);
             connectedCauses = List.copyOf(connectedCauses);
         }
@@ -59,6 +61,8 @@ public final class CandidateCardBuilder {
         }
     }
 
+    private static final List<Subject> PARTNERS = List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO);
+
     private final KnowledgeGraph graph;
     private final CauseCoverage coverage;
     private final SourcePassageSelection selection;
@@ -72,26 +76,42 @@ public final class CandidateCardBuilder {
     /** One card for each Group 1 candidate, in the order of the group. */
     public List<CandidateCard> build(AssessmentResult assessment) {
         return assessment.differential().group1().stream().map(candidate -> new CandidateCard(
-                candidate.candidateNodeId(), List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO).stream()
-                        .map(partner -> card(candidate, partner, assessment))
-                        .filter(card -> !card.supporting().isEmpty()).toList())).toList();
+                candidate.candidateNodeId(), PARTNERS.stream().map(partner -> {
+                    List<EdgeEvaluationResult> basis = basis(candidate, partner);
+                    return new PartnerCard(partner, basis, passages(basis),
+                            connectedCauses(basis, partner, assessment));
+                }).filter(card -> !card.basis().isEmpty()).toList())).toList();
     }
 
-    private PartnerCard card(CandidatePresentation candidate, Subject partner, AssessmentResult assessment) {
-        // Read from the results: the support list names a logical group instead of its member relationships.
-        List<EdgeEvaluationResult> supporting = inGraphOrder(candidate.secondaryEdgeResults().stream()
+    /**
+     * One card for each cause to consider. Its basis is a present feature or a result that only raises
+     * consideration, and is not support. Section 3.7 names connected causes on Group 1 cards only.
+     */
+    public List<CandidateCard> toConsider(AssessmentResult assessment) {
+        return assessment.differential().group2().stream().filter(CandidatePresentation::toConsider)
+                .map(candidate -> new CandidateCard(candidate.candidateNodeId(), PARTNERS.stream()
+                        .map(partner -> new PartnerCard(partner, basis(candidate, partner),
+                                passages(basis(candidate, partner)), List.of()))
+                        .filter(card -> !card.basis().isEmpty()).toList())).toList();
+    }
+
+    /** Read from the results: the support list names a logical group instead of its member relationships. */
+    private List<EdgeEvaluationResult> basis(CandidatePresentation candidate, Subject partner) {
+        List<LogicalGroupEvaluationResult> counted = candidate.logicalGroupResults().stream()
+                .filter(group -> group.criterion() != null).toList();
+        return inGraphOrder(candidate.secondaryEdgeResults().stream()
                 .filter(result -> result.evaluatedSubject() == partner
                         && result.outcome() == EvaluationOutcome.SATISFIED)
+                .filter(result -> counted.stream().noneMatch(group -> group.reachedEdgeResults().contains(result))
+                        || counted.stream().anyMatch(group -> group.presentEdgeResults().contains(result)))
                 .toList(), coverage.supportingRelationships());
-        return new PartnerCard(partner, supporting, passages(supporting),
-                connectedCauses(supporting, partner, assessment));
     }
 
     /** An identical passage with the same citation is given once, for the first relationship in graph order. */
-    private List<Passage> passages(List<EdgeEvaluationResult> supporting) {
+    private List<Passage> passages(List<EdgeEvaluationResult> basis) {
         List<Passage> passages = new ArrayList<>();
         Set<List<Object>> shown = new HashSet<>();
-        for (EdgeEvaluationResult result : supporting) {
+        for (EdgeEvaluationResult result : basis) {
             for (int index : selection.evidenceIndexes(result.edgeId())) {
                 EvidenceReference evidence = result.graphEdge().evidence().get(index);
                 if (shown.add(Arrays.asList(evidence.passageSummary(), evidence.sourceId(), evidence.document(),
@@ -115,7 +135,7 @@ public final class CandidateCardBuilder {
                         && traversed.workItem().originalInputIds().stream().anyMatch(supportingRecords::contains))
                 .map(traversed -> traversed.result()).toList(), graph.edges());
         return coverage.causes().stream()
-                .filter(cause -> !coverage.canFindSupport(cause.id(), partner))
+                .filter(cause -> !coverage.canEvaluate(cause.id(), partner))
                 .map(cause -> new ConnectedCause(cause, unsupported.stream()
                         .filter(result -> result.graphEdge().target().equals(cause.id())).toList()))
                 .filter(connected -> !connected.relationships().isEmpty()).toList();

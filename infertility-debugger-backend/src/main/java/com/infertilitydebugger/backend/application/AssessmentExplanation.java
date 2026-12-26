@@ -3,6 +3,8 @@ package com.infertilitydebugger.backend.application;
 import java.util.List;
 import java.util.Objects;
 
+import com.infertilitydebugger.backend.application.AssessmentResult.LaboratoryComparison;
+import com.infertilitydebugger.backend.application.AssessmentResult.NotFittingResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
 import com.infertilitydebugger.backend.application.CandidateCardBuilder.PartnerCard;
@@ -19,6 +21,8 @@ import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculat
 import com.infertilitydebugger.backend.mapping.GraphNodeLookupResult;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
+import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator.Criterion;
 import com.infertilitydebugger.backend.traversal.CycleBoundary;
 import com.infertilitydebugger.backend.traversal.TraversalWorkItem;
 
@@ -39,6 +43,7 @@ public record AssessmentExplanation(
         List<EdgeTrace> edgeTraces,
         List<GroupTrace> groupTraces,
         List<CycleBoundary> cycleBoundaries,
+        FurtherInformation furtherInformation,
         List<Limitation> limitations) {
 
     public AssessmentExplanation {
@@ -53,12 +58,17 @@ public record AssessmentExplanation(
         edgeTraces = List.copyOf(edgeTraces);
         groupTraces = List.copyOf(groupTraces);
         cycleBoundaries = List.copyOf(cycleBoundaries);
+        Objects.requireNonNull(furtherInformation);
         limitations = List.copyOf(limitations);
     }
 
-    /** One original input, retained even when it is unmapped or was not used by any path. */
-    public record InputTrace(ClinicalInput input, GraphNodeLookupResult mapping,
-            List<String> reachedEdgeIds, List<Limitation> limitations) {
+    /**
+     * One original input, retained even when it is unmapped or was not used by any path.
+     *
+     * @param rangeComparison beside the record and never part of it, or null if it is no laboratory result
+     */
+    public record InputTrace(ClinicalInput input, GraphNodeLookupResult mapping, List<String> reachedEdgeIds,
+            LaboratoryComparison rangeComparison, List<Limitation> limitations) {
         public InputTrace {
             Objects.requireNonNull(input);
             Objects.requireNonNull(mapping);
@@ -123,17 +133,32 @@ public record AssessmentExplanation(
     /**
      * @param reasoning each subject's own results, never combined across subjects
      * @param policyRelationships the relationships behind a policy-presented couple candidate
-     * @param cards the card content of each partner, empty outside Group 1
+     * @param cards the card content of each partner, only for Group 1 and for a cause to consider
+     * @param criteria the counted criteria of the cause, for each partner with a reached member
+     * @param notFitting recorded results that do not support this cause. They are not evidence against it.
      */
     public record CandidateExplanation(CandidateAggregator.CandidatePresentation presentation,
             List<SubjectReasoning> reasoning, List<EdgeTrace> policyRelationships, List<PartnerCard> cards,
-            List<Limitation> limitations) {
+            List<PartnerCriterion> criteria, List<NotFittingResult> notFitting, List<Limitation> limitations) {
         public CandidateExplanation {
             Objects.requireNonNull(presentation);
             reasoning = List.copyOf(reasoning);
             policyRelationships = List.copyOf(policyRelationships);
             cards = List.copyOf(cards);
+            criteria = List.copyOf(criteria);
+            notFitting = List.copyOf(notFitting);
             limitations = List.copyOf(limitations);
+        }
+    }
+
+    /** Not satisfied means that the criterion is not met on the recorded findings. It excludes nothing. */
+    public record PartnerCriterion(Subject subject, String groupId, EvaluationOutcome outcome,
+            Criterion criterion) {
+        public PartnerCriterion {
+            Objects.requireNonNull(subject);
+            Objects.requireNonNull(groupId);
+            Objects.requireNonNull(outcome);
+            Objects.requireNonNull(criterion);
         }
     }
 
@@ -145,7 +170,7 @@ public record AssessmentExplanation(
         }
     }
 
-    /** Which causes this version can find support for. It says nothing about the case. */
+    /** Which causes this version can evaluate. It says nothing about the case. */
     public record CausesExplanation(List<PartnerCauses> supportable, List<KnowledgeGraph.GraphNode> notEvaluated) {
         public CausesExplanation {
             supportable = List.copyOf(supportable);
@@ -153,10 +178,16 @@ public record AssessmentExplanation(
         }
     }
 
-    public record PartnerCauses(Subject subject, List<KnowledgeGraph.GraphNode> causes) {
+    /**
+     * @param causes the causes that can find support
+     * @param considerOnly the causes that a result can only raise for consideration
+     */
+    public record PartnerCauses(Subject subject, List<KnowledgeGraph.GraphNode> causes,
+            List<KnowledgeGraph.GraphNode> considerOnly) {
         public PartnerCauses {
             Objects.requireNonNull(subject);
             causes = List.copyOf(causes);
+            considerOnly = List.copyOf(considerOnly);
         }
     }
 

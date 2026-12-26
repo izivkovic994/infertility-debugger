@@ -3,6 +3,7 @@ package com.infertilitydebugger.backend.mapping;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -65,7 +66,7 @@ public final class VocabularyRegistryLoader {
                     throw new IllegalArgumentException("duplicate vocabulary field-definition pair "
                             + inputKey + valuePath);
                 }
-                Set<String> values = new HashSet<>();
+                Set<String> values = new LinkedHashSet<>();
                 for (JsonNode value : entry.path("recognizedValues")) values.add(value.asString());
                 Set<String> inconclusive = new HashSet<>();
                 for (JsonNode value : entry.path("inconclusiveValues")) inconclusive.add(value.asString());

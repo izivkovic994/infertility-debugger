@@ -1,5 +1,7 @@
 package com.infertilitydebugger.backend.mapping;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -9,7 +11,10 @@ import java.util.stream.Collectors;
 
 /** Machine-readable recognized values owned by the Clinical Input Model. */
 public final class VocabularyRegistry {
-    /** @param inconclusiveValues recognized values that record an unclear finding */
+    /**
+     * @param recognizedValues in the order of the vocabulary
+     * @param inconclusiveValues recognized values that record an unclear finding
+     */
     public record FieldDefinition(
             String inputKey,
             String valuePath,
@@ -22,7 +27,8 @@ public final class VocabularyRegistry {
             Objects.requireNonNull(valuePath);
             Objects.requireNonNull(expectedValueType);
             Objects.requireNonNull(vocabularyId);
-            recognizedValues = Set.copyOf(Objects.requireNonNull(recognizedValues));
+            recognizedValues = Collections.unmodifiableSet(
+                    new LinkedHashSet<>(Objects.requireNonNull(recognizedValues)));
             inconclusiveValues = Set.copyOf(Objects.requireNonNull(inconclusiveValues));
         }
     }

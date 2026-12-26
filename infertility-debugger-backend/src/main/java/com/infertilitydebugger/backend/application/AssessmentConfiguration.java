@@ -14,6 +14,7 @@ import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculat
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.mapping.VocabularyRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
@@ -47,8 +48,25 @@ public class AssessmentConfiguration {
 
     @Bean
     ExplanationBuilder explanationBuilder(KnowledgeGraph graph, MappingRegistry mapping,
-            SourceRegistry sourceRegistry, CauseCoverage coverage, CandidateCardBuilder cardBuilder) {
-        return new ExplanationBuilder(graph, mapping, sourceRegistry, coverage, cardBuilder);
+            SourceRegistry sourceRegistry, CauseCoverage coverage, CandidateCardBuilder cardBuilder,
+            FurtherInformationBuilder furtherInformation) {
+        return new ExplanationBuilder(graph, mapping, sourceRegistry, coverage, cardBuilder, furtherInformation);
+    }
+
+    @Bean
+    FurtherInformationBuilder furtherInformationBuilder(KnowledgeGraph graph, RelationshipEligibilityPolicy policy,
+            VocabularyRegistry vocabulary, ConditionEvaluator conditions, GraphTraversalEngine traversalEngine,
+            InvestigationStatusCalculator statusCalculator, CauseCoverage coverage, GuidelineNotes notes) {
+        return new FurtherInformationBuilder(graph, policy, vocabulary, conditions, traversalEngine,
+                statusCalculator, coverage, notes);
+    }
+
+    @Bean
+    GuidelineNotes guidelineNotes(ObjectMapper mapper, KnowledgeGraph graph, MappingRegistry mapping,
+            VocabularyRegistry vocabulary, SourceRegistry sourceRegistry) {
+        return GuidelineNotes.load(mapper, new ClassPathResource("explanations/guideline-notes-v1.json"),
+                new ClassPathResource("explanations/guideline-notes-v1.schema.json"), graph, mapping, vocabulary,
+                sourceRegistry);
     }
 
     @Bean

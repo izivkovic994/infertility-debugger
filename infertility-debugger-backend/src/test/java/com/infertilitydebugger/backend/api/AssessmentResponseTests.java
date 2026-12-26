@@ -16,6 +16,7 @@ import com.infertilitydebugger.backend.application.AssessmentService;
 import com.infertilitydebugger.backend.application.CandidateCardBuilder;
 import com.infertilitydebugger.backend.application.CauseCoverage;
 import com.infertilitydebugger.backend.application.ExplanationBuilder;
+import com.infertilitydebugger.backend.application.FurtherInformationBuilder;
 import com.infertilitydebugger.backend.application.SyntheticAssessments;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
@@ -64,6 +65,8 @@ class AssessmentResponseTests {
     private CauseCoverage causes;
     @Autowired
     private CandidateCardBuilder cards;
+    @Autowired
+    private FurtherInformationBuilder furtherInformation;
 
     @Test
     void contractExampleProducesTheDocumentedResponse() throws IOException {
@@ -198,7 +201,7 @@ class AssessmentResponseTests {
                 plain.validationIssues(), plain.candidates(), plain.causeCoverage(), plain.investigations(),
                 plain.recordConflicts(), plain.coverage(), plain.edgeTraces(), plain.groupTraces(),
                 List.of(new CycleBoundary("E002", "PCOS", List.of("PCOS", "X"), List.of("E001"))),
-                plain.limitations()));
+                plain.furtherInformation(), plain.limitations()));
 
         assertConsistent(response);
         assertEquals("[{\"edgeId\":\"E002\",\"repeatedNodeId\":\"PCOS\",\"nodePath\":[\"PCOS\",\"X\"],"
@@ -224,7 +227,7 @@ class AssessmentResponseTests {
         JsonNode registered = map(SyntheticAssessments.equalResults(graph, service, builder));
         JsonNode unregistered = map(SyntheticAssessments.equalResults(graph, service,
                 new ExplanationBuilder(graph, mapping, SourceRegistry.load(ApiJson.MAPPER, empty),
-                        causes, cards)));
+                        causes, cards, furtherInformation)));
 
         assertTrue(unregistered.at("/graphEdges/0/evidence/0/registry").isNull());
         assertEquals("SOURCE_NOT_REGISTERED",

@@ -89,6 +89,8 @@ class ExplanationBuilderTests {
     private CauseCoverage causes;
     @Autowired
     private CandidateCardBuilder cards;
+    @Autowired
+    private FurtherInformationBuilder furtherInformation;
 
     @TempDir
     Path directory;
@@ -283,7 +285,8 @@ class ExplanationBuilderTests {
         }
         Path file = directory.resolve("sources.json");
         Files.writeString(file, mapper.writeValueAsString(registry));
-        var limitedBuilder = new ExplanationBuilder(graph, mapping, SourceRegistry.load(mapper, file), causes, cards);
+        var limitedBuilder = new ExplanationBuilder(graph, mapping, SourceRegistry.load(mapper, file), causes, cards,
+                furtherInformation);
 
         AssessmentResult result = service.evaluate(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "OLIGOMENORRHEA", ONE)));
