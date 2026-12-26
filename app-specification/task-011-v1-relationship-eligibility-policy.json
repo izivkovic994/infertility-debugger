@@ -26,7 +26,7 @@
                         "Unknown applicability is Indeterminate; unsupported eligibility semantics are Unsupported or unresolved; known inapplicability is Not evaluable. None is Not satisfied.",
                         "Graph prose is not executable thresholds/algorithms unless separately approved semantics establish it."
                     ],
-    "policyVersion":  "1.1.0",
+    "policyVersion":  "1.2.0",
     "authority":  "Graph remains the sole runtime medical knowledge source. This policy governs subject applicability and eligibility only; it does not replace or modify graph knowledge.",
     "partnerEligibilityApproval":  {
         "approvedBy":  "Project Owner",
@@ -37,16 +37,6 @@
         "PARTNER_TWO":  "MALE_PARTNER"
     },
     "partnerSpecificConcepts":  [
-        {
-            "nodeId":  "OVARY",
-            "eligiblePartner":  "PARTNER_ONE",
-            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
-        },
-        {
-            "nodeId":  "FALLOPIAN_TUBES",
-            "eligiblePartner":  "PARTNER_ONE",
-            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
-        },
         {
             "nodeId":  "OVARIAN_FUNCTION",
             "eligiblePartner":  "PARTNER_ONE",
@@ -88,6 +78,11 @@
             "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
         },
         {
+            "nodeId":  "TUBAL_OCCLUSION_FINDING",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
             "nodeId":  "PCOS",
             "eligiblePartner":  "PARTNER_ONE",
             "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
@@ -114,6 +109,11 @@
         },
         {
             "nodeId":  "TUBAL_FACTOR_INFERTILITY",
+            "eligiblePartner":  "PARTNER_ONE",
+            "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
+        },
+        {
+            "nodeId":  "UTERINE_FACTOR_INFERTILITY",
             "eligiblePartner":  "PARTNER_ONE",
             "basis":  "The approved graph defines this concept through the female reproductive system or as a condition of it."
         },
@@ -153,6 +153,11 @@
             "basis":  "The approved graph defines this concept as male reproductive evaluation."
         },
         {
+            "nodeId":  "ABNORMAL_SEMEN_FINDING",
+            "eligiblePartner":  "PARTNER_TWO",
+            "basis":  "The approved graph defines this concept as male reproductive evaluation."
+        },
+        {
             "nodeId":  "SEMEN_ANALYSIS",
             "eligiblePartner":  "PARTNER_TWO",
             "basis":  "The approved graph defines this concept as male reproductive evaluation."
@@ -174,7 +179,7 @@
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Irregular cycles, oligomenorrhea, or amenorrhea may establish an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Reasoning contribution: Flags when ovulatory dysfunction warrants consideration or further evaluation.",
+                      "qualification":  "General medical context: Irregular menstrual patterns, oligomenorrhea, or amenorrhea may indicate an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Machine-evaluable trigger: E001 is satisfied only when the mapped input contains a consistent, explicitly clinician-recorded classification of OLIGOMENORRHEA or AMENORRHEA. A recognized regular or other/ambiguous classification does not satisfy the condition and leaves the edge indeterminate under its condition-outcome policy. Missing, unknown, incomplete, or conflicting classifications remain indeterminate; unrecognized classifications are unsupported. The application does not classify raw measurements. A satisfied result is an intermediate finding, not a PCOS diagnosis.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -194,7 +199,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Irregular cycles, oligomenorrhea, or amenorrhea may establish an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Reasoning contribution: Flags when ovulatory dysfunction warrants consideration or further evaluation.",
+                      "graphDescription":  "General medical context: Irregular menstrual patterns, oligomenorrhea, or amenorrhea may indicate an ovulatory-pattern abnormality; regular cycles do not establish all aspects of fertility. Machine-evaluable trigger: E001 is satisfied only when the mapped input contains a consistent, explicitly clinician-recorded classification of OLIGOMENORRHEA or AMENORRHEA. A recognized regular or other/ambiguous classification does not satisfy the condition and leaves the edge indeterminate under its condition-outcome policy. Missing, unknown, incomplete, or conflicting classifications remain indeterminate; unrecognized classifications are unsupported. The application does not classify raw measurements. A satisfied result is an intermediate finding, not a PCOS diagnosis.",
                       "relationshipType":  "indicates",
                       "targetNodeId":  "OVULATORY_DYSFUNCTION",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -385,7 +390,7 @@
                                            "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
                                            "year":  2017,
                                            "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 1420ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1421; FHA history and clinical presentation",
+                                           "locator":  "PDF pp. 8–9, printed pp. 1420–1421; FHA history and clinical presentation",
                                            "passage_summary":  "The guideline asks about recent/current weight changes and describes weight loss and menstrual disturbance in the relevant FHA context; it does not make BMI alone diagnostic.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1210/jc.2017-00131",
@@ -562,64 +567,20 @@
                       "sourceNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "crossPartnerException":  false,
                       "clinicalRole":  "Patient-evidence",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E009",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA, MENSTRUAL_PATTERN.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE"
-                                                          ],
-                      "qualification":  "Amenorrhea or menstrual disturbance is part of the described FHA presentation; the vignette\u0027s reported duration must be preserved. Reasoning contribution: Connects FHA to the relevant observed menstrual pattern.",
-                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-010",
-                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2017,
-                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF pp. 4, 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ10; printed pp. 1416, 1420ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1422; FHA definition and evaluation",
-                                           "passage_summary":  "FHA is described with amenorrhea/menstrual disturbance and anovulatory function; the guideline treats FHA as requiring evaluation rather than an inference from one symptom.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2017-00131",
-                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Amenorrhea or menstrual disturbance is part of the described FHA presentation; the vignette\u0027s reported duration must be preserved. Reasoning contribution: Connects FHA to the relevant observed menstrual pattern.",
-                      "relationshipType":  "involves",
-                      "targetNodeId":  "MENSTRUAL_PATTERN",
-                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV07"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Patient-evidence",
                       "eligibilityDisposition":  "UNRESOLVED",
                       "readiness":  {
                                         "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E010",
-                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
                       "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA, OVULATORY_DYSFUNCTION.",
                       "eligibleAttributionCombinations":  [
 
                                                           ],
-                      "qualification":  "Source describes FHA as involving anovulation/ovulatory dysfunction; this alone is not diagnostic. Reasoning contribution: Distinguishes the reproductive effect from the patient\u0027s menstrual observation.",
+                      "qualification":  "FHA is a form of chronic anovulation and therefore a possible cause of ovulatory dysfunction; ovulatory dysfunction alone does not establish FHA. Reasoning contribution: Lists FHA among the possible causes of established ovulatory dysfunction and distinguishes the reproductive effect from the patient\u0027s menstrual observation.",
                       "remainingLimitation":  "No scope metadata; no independent PDF recheck in this environment. Owner approval is required only for any exception or added scope rule, not for the graph relationship itself.",
                       "evidence":  [
                                        {
@@ -627,7 +588,7 @@
                                            "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
                                            "year":  2017,
                                            "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF pp. 4, 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ10; printed pp. 1416, 1420ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1422; FHA definition and evaluation",
+                                           "locator":  "PDF pp. 4, 8–10; printed pp. 1416, 1420–1422; FHA definition and evaluation",
                                            "passage_summary":  "FHA is described with amenorrhea/menstrual disturbance and anovulatory function; the guideline treats FHA as requiring evaluation rather than an inference from one symptom.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1210/jc.2017-00131",
@@ -639,8 +600,8 @@
                                     "evaluation":  "UNRESOLVED",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Source describes FHA as involving anovulation/ovulatory dysfunction; this alone is not diagnostic. Reasoning contribution: Distinguishes the reproductive effect from the patient\u0027s menstrual observation.",
-                      "relationshipType":  "involves",
+                      "graphDescription":  "FHA is a form of chronic anovulation and therefore a possible cause of ovulatory dysfunction; ovulatory dysfunction alone does not establish FHA. Reasoning contribution: Lists FHA among the possible causes of established ovulatory dysfunction and distinguishes the reproductive effect from the patient\u0027s menstrual observation.",
+                      "relationshipType":  "may_contribute_to",
                       "targetNodeId":  "OVULATORY_DYSFUNCTION",
                       "assessmentRationale":  "Graph and cited relationship support the medical link, but do not expressly establish a patient subject or eligible attribution combination. Apply only after a subject context is established under the approved policy; otherwise retain as unresolved.",
                       "conditions":  [
@@ -690,74 +651,21 @@
                       "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
                       "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV08"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "FSH",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Patient-evidence",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "Suitable same-person result required; graph qualification must be met/interpreted under approved semantics; numeric prose is not executable; analyte presence alone does not establish FHA/POI.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E012",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "Partner-specific concept: FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE"
-                                                          ],
-                      "qualification":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
-                      "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-010",
-                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2017,
-                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF p. 10, printed p. 1422; recommendation 2.4 evidence",
-                                           "passage_summary":  "Characteristic profile includes low/low-normal LH, normal FSH usually higher than LH, and estradiol below 50 pg/mL; the passage expressly states that no single estradiol value confirms FHA.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2017-00131",
-                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
-                      "relationshipType":  "supports",
-                      "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-                      "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
-                      "conditions":  [
-                                         {
-                                             "field":  "fsh_classification",
-                                             "operator":  "one_of",
-                                             "value":  [
-                                                           "NORMAL"
-                                                       ]
-                                         },
-                                         {
-                                             "field":  "estradiol_classification",
-                                             "operator":  "one_of",
-                                             "value":  [
-                                                           "LOW"
-                                                       ]
-                                         },
-                                         {
-                                             "field":  "menstrual_classification",
-                                             "operator":  "one_of",
-                                             "value":  [
-                                                           "AMENORRHEA"
-                                                       ]
-                                         }
-                                     ],
+                          {
+                              "field":  "lh_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "LOW"
+                              ]
+                          },
+                          {
+                              "field":  "menstrual_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "AMENORRHEA"
+                              ]
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV08"
                                                       ]
@@ -790,6 +698,17 @@
                                            "status":  "VERIFIED",
                                            "doi":  "10.1210/jc.2017-00131",
                                            "url":  "https://doi.org/10.1210/jc.2017-00131"
+                                       },
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 4, printed p. 1030; hormonal testing",
+                                           "passage_summary":  "In amenorrhea, serum FSH and estradiol can distinguish premature ovarian insufficiency (FSH above 25 IU/L) from hypothalamic amenorrhea (low or normal FSH and low estradiol).",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
                                        }
                                    ],
                       "scope":  {
@@ -802,10 +721,32 @@
                       "targetNodeId":  "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
                       "conditions":  [
-
-                                     ],
+                          {
+                              "field":  "estradiol_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "LOW"
+                              ]
+                          },
+                          {
+                              "field":  "fsh_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "LOW",
+                                  "NORMAL"
+                              ]
+                          },
+                          {
+                              "field":  "menstrual_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "AMENORRHEA"
+                              ]
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
-                                                          "EV08"
+                                                          "EV08",
+                                                          "EV57"
                                                       ]
                   },
                   {
@@ -818,12 +759,14 @@
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E014",
-                      "eligiblePartners":  ["PARTNER_ONE"],
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
                       "partnerEligibilityBasis":  "Partner-specific concept: PCOS.",
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis.",
+                      "qualification":  "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis. Structured condition: hirsutism recorded as present.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -842,7 +785,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.3.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.3.3",
+                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.3.1–1.3.3",
                                            "passage_summary":  "Clinical hyperandrogenism guidance identifies hirsutism as relevant and cautions that isolated acne is a weak predictor.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -854,12 +797,15 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis.",
+                      "graphDescription":  "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis. Structured condition: hirsutism recorded as present.",
                       "relationshipType":  "supports",
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
-
+                                         {
+                                             "field":  "hirsutism",
+                                             "operator":  "present"
+                                         }
                                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV09",
@@ -900,7 +846,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.2.9",
+                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1–1.2.9",
                                            "passage_summary":  "Recommends total/free testosterone for biochemical hyperandrogenism, assay-quality considerations, and considering alternative causes including congenital adrenal hyperplasia.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -917,8 +863,14 @@
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
-
-                                     ],
+                          {
+                              "field":  "testosterone_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "RAISED"
+                              ]
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV09",
                                                           "EV11"
@@ -964,8 +916,15 @@
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
-
-                                     ],
+                          {
+                              "field":  "menstrual_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "OLIGOMENORRHEA",
+                                  "AMENORRHEA"
+                              ]
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV09"
                                                       ]
@@ -1004,7 +963,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.4.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.4.4",
+                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.4.1–1.4.4",
                                            "passage_summary":  "Describes ultrasound use and PCOM assessment; the original recommendation table was visually checked.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -1021,8 +980,11 @@
                       "targetNodeId":  "PCOS",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
-
-                                     ],
+                          {
+                              "field":  "polycystic_ovarian_morphology",
+                              "operator":  "present"
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV09",
                                                           "EV12"
@@ -1051,7 +1013,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.2.9",
+                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1–1.2.9",
                                            "passage_summary":  "Recommends total/free testosterone for biochemical hyperandrogenism, assay-quality considerations, and considering alternative causes including congenital adrenal hyperplasia.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -1097,7 +1059,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.4.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.4.4",
+                                           "locator":  "PDF p. 6, printed p. 1660; Table 4, recommendations 1.4.1–1.4.4",
                                            "passage_summary":  "Describes ultrasound use and PCOM assessment; the original recommendation table was visually checked.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -1143,7 +1105,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 7, printed p. 1661; Table 4, recommendations 1.5.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.5.7",
+                                           "locator":  "PDF p. 7, printed p. 1661; Table 4, recommendations 1.5.1–1.5.7",
                                            "passage_summary":  "AMH may define PCOM in adults instead of ultrasound, with specified interpretive limits; it is not an additional criterion to ultrasound.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -1164,52 +1126,6 @@
                                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV13"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "ANDROGEN_ASSESSMENT",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Investigation/assessment",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E021",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE"
-                                                          ],
-                      "qualification":  "17-hydroxyprogesterone is indicated when late-onset CAH is suspected; this is not a universal screen. Reasoning contribution: Represents an evidenced alternative-cause investigation.",
-                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-010",
-                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2017,
-                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF p. 2, printed p. 1414; recommendation 2.4",
-                                           "passage_summary":  "Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2017-00131",
-                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "17-hydroxyprogesterone is indicated when late-onset CAH is suspected; this is not a universal screen. Reasoning contribution: Represents an evidenced alternative-cause investigation.",
-                      "relationshipType":  "assesses",
-                      "targetNodeId":  "CONGENITAL_ADRENAL_HYPERPLASIA",
-                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV14"
                                                       ]
                   },
                   {
@@ -1235,7 +1151,7 @@
                                            "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
                                            "year":  2023,
                                            "source_version":  "2023 International Evidence-based Guideline recommendations paper",
-                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.2.9",
+                                           "locator":  "PDF p. 5, printed p. 1659; Table 4, recommendations 1.2.1–1.2.9",
                                            "passage_summary":  "Recommends total/free testosterone for biochemical hyperandrogenism, assay-quality considerations, and considering alternative causes including congenital adrenal hyperplasia.",
                                            "status":  "VERIFIED",
                                            "doi":  "10.1093/humrep/dead156",
@@ -1252,8 +1168,14 @@
                       "targetNodeId":  "BIOCHEMICAL_HYPERANDROGENISM",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
-
-                                     ],
+                          {
+                              "field":  "testosterone_classification",
+                              "operator":  "one_of",
+                              "value":  [
+                                  "RAISED"
+                              ]
+                          }
+                      ],
                       "evidenceInventoryReferences":  [
                                                           "EV11"
                                                       ]
@@ -1313,53 +1235,6 @@
                                         "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
                                         "patientOutcomeNotImplied":  true
                                     },
-                      "edgeId":  "E024",
-                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
-                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
-                                                          ],
-                      "qualification":  "Measurement evaluates the analyte; stress and assay context affect interpretation. Reasoning contribution: Connects the test to the measured hormone without assigning a result.",
-                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-011",
-                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2011,
-                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
-                                           "passage_summary":  "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2010-1692",
-                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Measurement evaluates the analyte; stress and assay context affect interpretation. Reasoning contribution: Connects the test to the measured hormone without assigning a result.",
-                      "relationshipType":  "assesses",
-                      "targetNodeId":  "PROLACTIN",
-                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV15"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "PROLACTIN_MEASUREMENT",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Investigation/assessment",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
                       "edgeId":  "E025",
                       "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
                       "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
@@ -1367,7 +1242,7 @@
                                                               "PARTNER_ONE_TO_PARTNER_ONE",
                                                               "PARTNER_TWO_TO_PARTNER_TWO"
                                                           ],
-                      "qualification":  "A single serum result above the applicable upper limit can establish the biochemical condition when obtained without excessive venipuncture stress; do not invent a value for ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“mildly elevated.ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Reasoning contribution: Supports appropriate interpretation and follow-up of the reported result.",
+                      "qualification":  "A single serum result above the applicable upper limit can establish the biochemical condition when obtained without excessive venipuncture stress; do not invent a value for “mildly elevated.” Reasoning contribution: Supports appropriate interpretation and follow-up of the reported result.",
                       "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
@@ -1386,7 +1261,7 @@
                                            "document":  "Fertility problems: assessment and treatment",
                                            "year":  2026,
                                            "source_version":  "Guideline NG257",
-                                           "locator":  "PDF p. 27, printed p. 27; recommendations 1.18.11ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.18.12",
+                                           "locator":  "PDF p. 27, printed p. 27; recommendations 1.18.11–1.18.12",
                                            "passage_summary":  "Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.nice.org.uk/guidance/NG257"
@@ -1397,7 +1272,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "A single serum result above the applicable upper limit can establish the biochemical condition when obtained without excessive venipuncture stress; do not invent a value for ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“mildly elevated.ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â Reasoning contribution: Supports appropriate interpretation and follow-up of the reported result.",
+                      "graphDescription":  "A single serum result above the applicable upper limit can establish the biochemical condition when obtained without excessive venipuncture stress; do not invent a value for “mildly elevated.” Reasoning contribution: Supports appropriate interpretation and follow-up of the reported result.",
                       "relationshipType":  "assesses",
                       "targetNodeId":  "HYPERPROLACTINEMIA",
                       "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
@@ -1407,145 +1282,6 @@
                       "evidenceInventoryReferences":  [
                                                           "EV15",
                                                           "EV18"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "ELEVATED_PROLACTIN",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Patient-evidence",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E026",
-                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
-                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE",
-                                                              "PARTNER_TWO_TO_PARTNER_TWO"
-                                                          ],
-                      "qualification":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
-                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-011",
-                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2011,
-                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
-                                           "passage_summary":  "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2010-1692",
-                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
-                      "relationshipType":  "indicates",
-                      "targetNodeId":  "HYPERPROLACTINEMIA",
-                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV15"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "HYPERPROLACTINEMIA",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Patient-evidence",
-                      "eligibilityDisposition":  "UNRESOLVED",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E027",
-                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
-                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
-                      "eligibleAttributionCombinations":  [
-
-                                                          ],
-                      "qualification":  "Association only; galactorrhea neither proves hyperprolactinemia nor establishes its cause. Reasoning contribution: Preserves the reported symptom as associated evidence, not a diagnosis.",
-                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-011",
-                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2011,
-                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF pp. 2ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ3, printed pp. 274ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ275; Introduction/natural history",
-                                           "passage_summary":  "Describes galactorrhea and reproductive effects; the reported menstrual associations are not proof of cause or diagnosis in an individual.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2010-1692",
-                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "UNRESOLVED",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Association only; galactorrhea neither proves hyperprolactinemia nor establishes its cause. Reasoning contribution: Preserves the reported symptom as associated evidence, not a diagnosis.",
-                      "relationshipType":  "associated_with",
-                      "targetNodeId":  "GALACTORRHEA",
-                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV16"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "HYPERPROLACTINEMIA",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Patient-evidence",
-                      "eligibilityDisposition":  "UNRESOLVED",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E028",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "Partner-specific concept: MENSTRUAL_PATTERN.",
-                      "eligibleAttributionCombinations":  [
-
-                                                          ],
-                      "qualification":  "Source reports menstrual disturbances including oligomenorrhea/amenorrhea; this does not establish causation in an individual. Reasoning contribution: Connects the menstrual presentation to the differential without overclaiming causality.",
-                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-011",
-                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2011,
-                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF pp. 2ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ3, printed pp. 274ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ275; Introduction/natural history",
-                                           "passage_summary":  "Describes galactorrhea and reproductive effects; the reported menstrual associations are not proof of cause or diagnosis in an individual.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2010-1692",
-                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "UNRESOLVED",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Source reports menstrual disturbances including oligomenorrhea/amenorrhea; this does not establish causation in an individual. Reasoning contribution: Connects the menstrual presentation to the differential without overclaiming causality.",
-                      "relationshipType":  "associated_with",
-                      "targetNodeId":  "MENSTRUAL_PATTERN",
-                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV16"
                                                       ]
                   },
                   {
@@ -1690,136 +1426,59 @@
                       "sourceNodeId":  "THYROID_FUNCTION_ASSESSMENT",
                       "crossPartnerException":  false,
                       "clinicalRole":  "Investigation/assessment",
-                      "eligibilityDisposition":  "UNRESOLVED",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
                       "readiness":  {
                                         "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
                                         "patientOutcomeNotImplied":  true
                                     },
                       "edgeId":  "E032",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "The cited recommendation 1.18.12 of SRC-002 addresses thyroid testing of women and people with female reproductive organs only.",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-002 and SRC-003 address thyroid testing of women only.",
                       "eligibleAttributionCombinations":  [
-
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; this is not a universal infertility test. Reasoning contribution: Maps relevant symptoms to a source-supported investigation.",
-                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
+                      "qualification":  "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; ASRM counts oligo-ovulation or anovulation among the symptoms that justify a TSH test. This is not a universal infertility test, and a normal result does not exclude every thyroid condition. Reasoning contribution: Maps a thyroid cause that is relevant in the case to a source-supported investigation.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
                       "evidence":  [
                                        {
                                            "source_id":  "SRC-002",
                                            "document":  "Fertility problems: assessment and treatment",
                                            "year":  2026,
                                            "source_version":  "Guideline NG257",
-                                           "locator":  "PDF p. 27, printed p. 27; recommendations 1.18.11ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ1.18.12",
+                                           "locator":  "PDF p. 27, printed p. 27; recommendations 1.18.11–1.18.12",
                                            "passage_summary":  "Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.nice.org.uk/guidance/NG257"
+                                       },
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 4, printed p. 1030; Hormonal testing",
+                                           "passage_summary":  "Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
                                        }
                                    ],
                       "scope":  {
                                     "target":  "PERSON",
-                                    "evaluation":  "UNRESOLVED",
+                                    "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; this is not a universal infertility test. Reasoning contribution: Maps relevant symptoms to a source-supported investigation.",
+                      "graphDescription":  "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; ASRM counts oligo-ovulation or anovulation among the symptoms that justify a TSH test. This is not a universal infertility test, and a normal result does not exclude every thyroid condition. Reasoning contribution: Maps a thyroid cause that is relevant in the case to a source-supported investigation.",
                       "relationshipType":  "assesses",
                       "targetNodeId":  "THYROID_DYSFUNCTION",
-                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
                       "conditions":  [
 
                                      ],
                       "evidenceInventoryReferences":  [
-                                                          "EV18"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "THYROID_FUNCTION_ASSESSMENT",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Investigation/assessment",
-                      "eligibilityDisposition":  "UNRESOLVED",
-                      "readiness":  {
-                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E033",
-                      "eligiblePartners":  ["PARTNER_ONE", "PARTNER_TWO"],
-                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
-                      "eligibleAttributionCombinations":  [
-
-                                                          ],
-                      "qualification":  "TSH is a component of the stated thyroid/preconception assessment; a normal result does not imply every thyroid condition has been excluded. Reasoning contribution: Connects the investigation to the reported analyte while preserving result limits.",
-                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-006",
-                                           "document":  "ESHRE evidence-based guideline on unexplained infertility",
-                                           "year":  2023,
-                                           "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 9, printed p. 9; recommendations 27ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ28",
-                                           "passage_summary":  "TSH measurement is good practice in pre-conception care; no additional thyroid evaluation is recommended when TSH is within the normal range.",
-                                           "status":  "VERIFIED",
-                                           "url":  "https://www.eshre.eu/guideline/UI"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "UNRESOLVED",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "TSH is a component of the stated thyroid/preconception assessment; a normal result does not imply every thyroid condition has been excluded. Reasoning contribution: Connects the investigation to the reported analyte while preserving result limits.",
-                      "relationshipType":  "assesses",
-                      "targetNodeId":  "TSH",
-                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV19"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "DRUG_INDUCED_HYPERPROLACTINEMIA",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Mechanistic/explanatory",
-                      "eligibilityDisposition":  "STRUCTURAL_ONLY",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E034",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
-                      "eligibleAttributionCombinations":  [
-
-                                                          ],
-                      "qualification":  "Source describes antipsychotic-related prolactin elevation suppressing pulsatile GnRH release; do not generalize the mechanism to every medication or cause. Reasoning contribution: Represents a specifically qualified route connecting medication-related prolactin elevation with reproductive-axis suppression.",
-                      "remainingLimitation":  "No approved generic patient-state interpretation for this edge is established by graph structure alone. A future precise application rule would need authority and approval.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-010",
-                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-                                           "year":  2017,
-                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
-                                           "locator":  "PDF p. 7, printed p. 1419; FHA discussion of medication effects",
-                                           "passage_summary":  "In the described antipsychotic context, prolactin elevation suppresses pulsatile GnRH release; the original two-column page was visually checked.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1210/jc.2017-00131",
-                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "UNRESOLVED",
-                                    "evaluation":  "UNRESOLVED",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "Source describes antipsychotic-related prolactin elevation suppressing pulsatile GnRH release; do not generalize the mechanism to every medication or cause. Reasoning contribution: Represents a specifically qualified route connecting medication-related prolactin elevation with reproductive-axis suppression.",
-                      "relationshipType":  "inhibits",
-                      "targetNodeId":  "GNRH",
-                      "assessmentRationale":  "Graph describes a mechanism, anatomy/physiology relation, or relationship whose target is not a directly observed patient result. Preserve it for explanation/context; do not emit a separate patient-specific outcome merely from the edge.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV27"
+                                                          "EV18",
+                                                          "EV55"
                                                       ]
                   },
                   {
@@ -1883,7 +1542,7 @@
                       "eligibleAttributionCombinations":  [
                                                               "PARTNER_ONE_TO_PARTNER_ONE"
                                                           ],
-                      "qualification":  "FSH above 25 IU/L in the source-defined clinical context; repeat after 4ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ6 weeks only if diagnostic uncertainty. Reasoning contribution: Represents the biochemical criterion without treating a vague ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“elevatedÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â result as meeting the threshold.",
+                      "qualification":  "FSH above 25 IU/L in the source-defined clinical context; repeat after 4–6 weeks only if diagnostic uncertainty. Reasoning contribution: Represents the biochemical criterion without treating a vague “elevated” result as meeting the threshold.",
                       "remainingLimitation":  "Result, relevant context and supported qualification semantics are required; no automatic threshold logic is authorized.",
                       "evidence":  [
                                        {
@@ -1903,7 +1562,7 @@
                                     "evaluation":  "PERSON",
                                     "source":  "PERSON"
                                 },
-                      "graphDescription":  "FSH above 25 IU/L in the source-defined clinical context; repeat after 4ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ6 weeks only if diagnostic uncertainty. Reasoning contribution: Represents the biochemical criterion without treating a vague ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“elevatedÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â result as meeting the threshold.",
+                      "graphDescription":  "FSH above 25 IU/L in the source-defined clinical context; repeat after 4–6 weeks only if diagnostic uncertainty. Reasoning contribution: Represents the biochemical criterion without treating a vague “elevated” result as meeting the threshold.",
                       "relationshipType":  "indicates",
                       "targetNodeId":  "PREMATURE_OVARIAN_INSUFFICIENCY",
                       "assessmentRationale":  "This is a medically relevant hormone-to-condition/diagnosis evidence relationship, not merely a mechanism. Candidate for the same explicitly identified partner only. Preserve the graph qualification and result context; do not infer FHA/POI from analyte identity.",
@@ -2132,7 +1791,7 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 8, printed p. 8; recommendations 6ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9",
+                                           "locator":  "PDF p. 8, printed p. 8; recommendations 6–9",
                                            "passage_summary":  "The recommendations describe tubal assessment, method choice, and limits; the original recommendation table was visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
@@ -2208,7 +1867,7 @@
                                            "document":  "Diagnosis and treatment of infertility in men",
                                            "year":  2020,
                                            "source_version":  "Original publication 2020; amended 2024",
-                                           "locator":  "PDF p. 2, ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“Guideline statements ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Assessment,ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â statements 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ3 (printed page not displayed)",
+                                           "locator":  "PDF p. 2, “Guideline statements — Assessment,” statements 1–3 (printed page not displayed)",
                                            "passage_summary":  "AUA/ASRM recommends concurrent partner assessment and one or more semen analyses.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.auanet.org/guidelines-and-quality/guidelines/male-infertility"
@@ -2257,7 +1916,7 @@
                                            "document":  "ESHRE guideline: Endometriosis",
                                            "year":  2022,
                                            "source_version":  "2022 ESHRE guideline",
-                                           "locator":  "PDF p. 29, printed p. 29; Recommendations 5ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ7",
+                                           "locator":  "PDF p. 29, printed p. 29; Recommendations 5–7",
                                            "passage_summary":  "Recommends imaging (ultrasound or MRI) in diagnostic work-up and states negative imaging does not exclude endometriosis, particularly superficial peritoneal disease; original page visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/Guideline/Endometriosis"
@@ -2356,8 +2015,8 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9; recommendations table",
-                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9 were visually checked.",
+                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8–9, printed pp. 8–9; recommendations table",
+                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8–9 were visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
                                        },
@@ -2377,7 +2036,7 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 8, printed p. 8; recommendations 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ2",
+                                           "locator":  "PDF p. 8, printed p. 8; recommendations 1–2",
                                            "passage_summary":  "Regular menstrual cycles form an initial ovulatory assessment route; progesterone testing is not routine for clearly regular cycles but may be used when indicated.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
@@ -2425,8 +2084,8 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9; recommendations table",
-                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9 were visually checked.",
+                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8–9, printed pp. 8–9; recommendations table",
+                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8–9 were visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
                                        },
@@ -2446,7 +2105,7 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 8, printed p. 8; recommendations 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ2",
+                                           "locator":  "PDF p. 8, printed p. 8; recommendations 1–2",
                                            "passage_summary":  "Regular menstrual cycles form an initial ovulatory assessment route; progesterone testing is not routine for clearly regular cycles but may be used when indicated.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
@@ -2494,8 +2153,8 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9; recommendations table",
-                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9 were visually checked.",
+                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8–9, printed pp. 8–9; recommendations table",
+                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8–9 were visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
                                        }
@@ -2540,8 +2199,8 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9; recommendations table",
-                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9 were visually checked.",
+                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8–9, printed pp. 8–9; recommendations table",
+                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8–9 were visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
                                        }
@@ -2586,8 +2245,8 @@
                                            "document":  "ESHRE evidence-based guideline on unexplained infertility",
                                            "year":  2023,
                                            "source_version":  "2023 ESHRE guideline",
-                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9, printed pp. 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9; recommendations table",
-                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ9 were visually checked.",
+                                           "locator":  "PDF p. 5, printed p. 5; Introduction; PDF pp. 8–9, printed pp. 8–9; recommendations table",
+                                           "passage_summary":  "Defines UI as diagnosis by exclusion after standard investigations and lists ovulatory, tubal, uterine, and male assessment recommendations. Pages 8–9 were visually checked.",
                                            "status":  "VERIFIED",
                                            "url":  "https://www.eshre.eu/guideline/UI"
                                        }
@@ -2599,98 +2258,6 @@
                       "relationshipType":  "supports",
                       "evidenceInventoryReferences":  [
                                                           "EV26"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "OVARIAN_FUNCTION",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Mechanistic/explanatory",
-                      "eligibilityDisposition":  "STRUCTURAL_ONLY",
-                      "readiness":  {
-                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E050",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "Partner-specific concept: OVARIAN_FUNCTION, OVARY.",
-                      "eligibleAttributionCombinations":  [
-
-                                                          ],
-                      "qualification":  "Limited to the source-defined relationship between ovarian activity/function and the ovary; this does not add a general ovarian physiology model. Reasoning contribution: Connects the retained ovary node to the distinct ovarian-function concept.",
-                      "remainingLimitation":  "No approved generic patient-state interpretation for this edge is established by graph structure alone. A future precise application rule would need authority and approval.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-009",
-                                           "document":  "Evidence-based guideline: premature ovarian insufficiency",
-                                           "year":  2024,
-                                           "source_version":  "2024 evidence-based guideline",
-                                           "locator":  "PDF p. 4, printed p. 4; definition and diagnostic recommendations",
-                                           "passage_summary":  "POI is defined by loss of ovarian activity; the passage treats ovarian activity as the relevant function. It does not establish a general ovarian physiology model.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1093/hropen/hoae065",
-                                           "url":  "https://doi.org/10.1093/hropen/hoae065"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "UNRESOLVED",
-                                    "evaluation":  "UNRESOLVED",
-                                    "source":  "UNRESOLVED"
-                                },
-                      "graphDescription":  "Limited to the source-defined relationship between ovarian activity/function and the ovary; this does not add a general ovarian physiology model. Reasoning contribution: Connects the retained ovary node to the distinct ovarian-function concept.",
-                      "relationshipType":  "involves",
-                      "targetNodeId":  "OVARY",
-                      "assessmentRationale":  "Graph describes a mechanism, anatomy/physiology relation, or relationship whose target is not a directly observed patient result. Preserve it for explanation/context; do not emit a separate patient-specific outcome merely from the edge.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV30"
-                                                      ]
-                  },
-                  {
-                      "sourceNodeId":  "TUBAL_PATENCY_ASSESSMENT",
-                      "crossPartnerException":  false,
-                      "clinicalRole":  "Investigation/assessment",
-                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
-                      "readiness":  {
-                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
-                                        "patientOutcomeNotImplied":  true
-                                    },
-                      "edgeId":  "E051",
-                      "eligiblePartners":  ["PARTNER_ONE"],
-                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_PATENCY_ASSESSMENT, FALLOPIAN_TUBES.",
-                      "eligibleAttributionCombinations":  [
-                                                              "PARTNER_ONE_TO_PARTNER_ONE"
-                                                          ],
-                      "qualification":  "HSG and HyCoSy assess tubal patency; method and result remain patient data. This edge does not imply obstruction or fertility impact. Reasoning contribution: Connects the retained tubal anatomy node to the investigation without treating risk history as disease.",
-                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
-                      "evidence":  [
-                                       {
-                                           "source_id":  "SRC-003",
-                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
-                                           "year":  2026,
-                                           "source_version":  "2026 committee opinion",
-                                           "locator":  "PDF p. 7, printed p. 1033; tubal patency",
-                                           "passage_summary":  "HSG and HyCoSy assess tubal patency; method and result must be distinguished.",
-                                           "status":  "VERIFIED",
-                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
-                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
-                                       }
-                                   ],
-                      "scope":  {
-                                    "target":  "PERSON",
-                                    "evaluation":  "PERSON",
-                                    "source":  "PERSON"
-                                },
-                      "graphDescription":  "HSG and HyCoSy assess tubal patency; method and result remain patient data. This edge does not imply obstruction or fertility impact. Reasoning contribution: Connects the retained tubal anatomy node to the investigation without treating risk history as disease.",
-                      "relationshipType":  "assesses",
-                      "targetNodeId":  "FALLOPIAN_TUBES",
-                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
-                      "conditions":  [
-
-                                     ],
-                      "evidenceInventoryReferences":  [
-                                                          "EV31"
                                                       ]
                   },
                   {
@@ -3013,9 +2580,800 @@
                       "evidenceInventoryReferences":  [
                                                           "EV39"
                                                       ]
+                  },
+                  {
+                      "sourceNodeId":  "OVULATION_ASSESSMENT",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Investigation/assessment",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E058",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATION_ASSESSMENT, OVULATORY_DYSFUNCTION.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Ovulation tests can clarify ovulatory function when the menstrual history is irregular or unclear. They are not required when the history is clearly normal or clearly abnormal, for example in recorded oligomenorrhea or amenorrhea. Method, timing and result remain patient data. Reasoning contribution: Connects ovulation testing to the open question of ovulatory dysfunction, separately from the process of ovulation in E002. Structured condition: menstrual pattern recorded as irregular or as other or ambiguous.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 2, printed p. 1028; Ovulatory function; also PDF p. 7, printed p. 1033; Table 4",
+                                           "passage_summary":  "Ovulation tests are not required to confirm ovulation but may be used when the menstrual history is indeterminate. Additional ovulation testing is not required when the history is clearly abnormal or normal.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       },
+                                       {
+                                           "source_id":  "SRC-002",
+                                           "document":  "Fertility problems: assessment and treatment",
+                                           "year":  2026,
+                                           "source_version":  "Guideline NG257",
+                                           "locator":  "PDF p. 26, printed p. 26; recommendation 1.18.8",
+                                           "passage_summary":  "Offer a blood test to measure serum progesterone in prolonged irregular menstrual cycles, timed later in the cycle and repeated weekly until the next cycle starts if needed.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.nice.org.uk/guidance/NG257"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Ovulation tests can clarify ovulatory function when the menstrual history is irregular or unclear. They are not required when the history is clearly normal or clearly abnormal, for example in recorded oligomenorrhea or amenorrhea. Method, timing and result remain patient data. Reasoning contribution: Connects ovulation testing to the open question of ovulatory dysfunction, separately from the process of ovulation in E002. Structured condition: menstrual pattern recorded as irregular or as other or ambiguous.",
+                      "relationshipType":  "assesses",
+                      "targetNodeId":  "OVULATORY_DYSFUNCTION",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "menstrual_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "IRREGULAR",
+                                                           "OTHER_OR_AMBIGUOUS"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV41",
+                                                          "EV42"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "GALACTORRHEA",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E060",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE",
+                                               "PARTNER_TWO"
+                                           ],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE",
+                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                          ],
+                      "qualification":  "Raises consideration of hyperprolactinemia only; galactorrhea neither proves hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without symptoms. Reasoning contribution: Makes the recorded symptom usable as supporting evidence. Structured condition: galactorrhea recorded as present.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-011",
+                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2011,
+                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 2, printed p. 274; Introduction",
+                                           "passage_summary":  "Regardless of its cause, hyperprolactinemia may result in hypogonadism, infertility and galactorrhea, or may remain asymptomatic.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2010-1692",
+                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
+                                       },
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 4, printed p. 1030; Hormonal testing",
+                                           "passage_summary":  "Prolactin is not part of the routine infertility evaluation but is indicated in the setting of galactorrhea, oligomenorrhea or amenorrhea.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Raises consideration of hyperprolactinemia only; galactorrhea neither proves hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without symptoms. Reasoning contribution: Makes the recorded symptom usable as supporting evidence. Structured condition: galactorrhea recorded as present.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "HYPERPROLACTINEMIA",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "galactorrhea",
+                                             "operator":  "present"
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV43",
+                                                          "EV44"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "HYPERPROLACTINEMIA",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "UNRESOLVED",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E061",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATORY_DYSFUNCTION.",
+                      "eligibleAttributionCombinations":  [
+
+                                                          ],
+                      "qualification":  "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual. Reasoning contribution: Lists hyperprolactinemia among the causes to look for when ovulatory dysfunction is established.",
+                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 2, printed p. 1028; Ovulatory function",
+                                           "passage_summary":  "Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "UNRESOLVED",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual. Reasoning contribution: Lists hyperprolactinemia among the causes to look for when ovulatory dysfunction is established.",
+                      "relationshipType":  "may_contribute_to",
+                      "targetNodeId":  "OVULATORY_DYSFUNCTION",
+                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
+                      "conditions":  [
+
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV45"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "DRUG_INDUCED_HYPERPROLACTINEMIA",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "UNRESOLVED",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E062",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE",
+                                               "PARTNER_TWO"
+                                           ],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
+                      "eligibleAttributionCombinations":  [
+
+                                                          ],
+                      "qualification":  "A possible cause only; no medication history is presumed, and the graph contains no test for it. Reasoning contribution: Names medication as a cause to exclude when prolactin is raised.",
+                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-011",
+                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2011,
+                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 3, printed p. 275; recommendation 2.1",
+                                           "passage_summary":  "Recommends excluding medication use, renal failure, hypothyroidism and parasellar tumors in symptomatic nonphysiological hyperprolactinemia.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2010-1692",
+                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
+                                       },
+                                       {
+                                           "source_id":  "SRC-011",
+                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2011,
+                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 4, printed p. 276; Table 1 and adjacent text",
+                                           "passage_summary":  "Table lists prolactinoma, chronic renal failure, hypothyroidism/thyroid failure, and pharmacological causes; adjacent text states that thyroid-failure-related hyperprolactinemia can reverse with thyroid treatment.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2010-1692",
+                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "UNRESOLVED",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "A possible cause only; no medication history is presumed, and the graph contains no test for it. Reasoning contribution: Names medication as a cause to exclude when prolactin is raised.",
+                      "relationshipType":  "may_contribute_to",
+                      "targetNodeId":  "HYPERPROLACTINEMIA",
+                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
+                      "conditions":  [
+
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV46",
+                                                          "EV17"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "THYROID_DYSFUNCTION",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "UNRESOLVED",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E063",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATORY_DYSFUNCTION.",
+                      "eligibleAttributionCombinations":  [
+
+                                                          ],
+                      "qualification":  "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual, and nonspecific symptoms do not establish thyroid disease. Reasoning contribution: Lists thyroid dysfunction among the causes to look for when ovulatory dysfunction is established.",
+                      "remainingLimitation":  "Avoid converting association/contribution or assessment into causal/proven/positive patient status. Scope and outcome semantics remain unresolved.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 2, printed p. 1028; Ovulatory function",
+                                           "passage_summary":  "Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "UNRESOLVED",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual, and nonspecific symptoms do not establish thyroid disease. Reasoning contribution: Lists thyroid dysfunction among the causes to look for when ovulatory dysfunction is established.",
+                      "relationshipType":  "may_contribute_to",
+                      "targetNodeId":  "OVULATORY_DYSFUNCTION",
+                      "assessmentRationale":  "The graph describes a qualified association, possible contribution, or indication/assessment, but evidence does not by itself establish that both endpoints apply to the same evaluated partner or provide an executable patient-state rule. Preserve direction and qualifications.",
+                      "conditions":  [
+
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV45"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "TSH",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E064",
+                      "contributionLimit":  "CONSIDERATION_ONLY",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "The cited passage of SRC-010 concerns functional hypothalamic amenorrhea in women only.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "A TSH result outside its laboratory range raises consideration of thyroid dysfunction only. It does not confirm thyroid disease; the source interprets TSH together with free T4, which is not part of this graph. Reasoning contribution: Links a recorded TSH result to the thyroid differential. It is not evidence for PCOS. Structured condition: TSH recorded as low or raised.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-010",
+                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2017,
+                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 10, printed p. 1422; recommendation 2.4 evidence",
+                                           "passage_summary":  "If TSH is low, a diagnostic assessment for thyrotoxicosis should be considered, especially if free T4 is high. If TSH is high and free T4 is low or low-normal, clinicians must consider subclinical hypothyroidism or hypothyroidism.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2017-00131",
+                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "A TSH result outside its laboratory range raises consideration of thyroid dysfunction only. It does not confirm thyroid disease; the source interprets TSH together with free T4, which is not part of this graph. Reasoning contribution: Links a recorded TSH result to the thyroid differential. It is not evidence for PCOS. Structured condition: TSH recorded as low or raised.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "THYROID_DYSFUNCTION",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "tsh_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "LOW",
+                                                           "RAISED"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV47"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "TUBAL_OCCLUSION_FINDING",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E065",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: TUBAL_OCCLUSION_FINDING, TUBAL_FACTOR_INFERTILITY.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Raises a tubal factor on the basis of a demonstrated occlusion, distinct from risk history. It does not establish that the occlusion causes the infertility; a proximal occlusion suggested by HSG or laparoscopy may need confirmation. Reasoning contribution: Lets a recorded tubal result inform the tubal differential. Structured condition: the tubal patency result recorded as blocked on one side or on both sides.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 7, printed p. 1033; Tubal patency",
+                                           "passage_summary":  "Tubal disease is an important cause of infertility. HSG can document proximal or distal tubal occlusion.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       },
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 8, printed p. 1034; Tubal patency, continued",
+                                           "passage_summary":  "Selective tubal cannulation confirms or excludes a proximal tubal occlusion suggested by HSG or laparoscopy with chromopertubation.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Raises a tubal factor on the basis of a demonstrated occlusion, distinct from risk history. It does not establish that the occlusion causes the infertility; a proximal occlusion suggested by HSG or laparoscopy may need confirmation. Reasoning contribution: Lets a recorded tubal result inform the tubal differential. Structured condition: the tubal patency result recorded as blocked on one side or on both sides.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "TUBAL_FACTOR_INFERTILITY",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "tubal_patency_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "ONE_SIDE_BLOCKED",
+                                                           "BOTH_SIDES_BLOCKED"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV48",
+                                                          "EV49"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "ABNORMAL_SEMEN_FINDING",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E066",
+                      "eligiblePartners":  [
+                                               "PARTNER_TWO"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: ABNORMAL_SEMEN_FINDING, MALE_FACTOR_INFERTILITY.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                          ],
+                      "qualification":  "Raises consideration of a male factor only. Semen parameters vary between tests, one abnormal analysis should be repeated, and semen results alone do not show whether a man is fertile. No specific male condition is identified. Reasoning contribution: Lets a recorded semen result inform the male-factor differential. Structured condition: the semen analysis result recorded as outside the WHO reference.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-004",
+                                           "document":  "Diagnosis and treatment of infertility in men",
+                                           "year":  2020,
+                                           "source_version":  "Original publication 2020; amended 2024",
+                                           "locator":  "PDF p. 13; discussion of semen analysis (printed page 13)",
+                                           "passage_summary":  "The consistent presence of abnormal semen parameters suggests the presence of a male factor. At least two semen analyses a month apart are important, especially if the first is abnormal. Fertility cannot be predicted from semen parameters alone.",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.auanet.org/guidelines-and-quality/guidelines/male-infertility"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Raises consideration of a male factor only. Semen parameters vary between tests, one abnormal analysis should be repeated, and semen results alone do not show whether a man is fertile. No specific male condition is identified. Reasoning contribution: Lets a recorded semen result inform the male-factor differential. Structured condition: the semen analysis result recorded as outside the WHO reference.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "MALE_FACTOR_INFERTILITY",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "semen_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "OUTSIDE_WHO_REFERENCE"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV50"
+                                                      ],
+                      "sourceAttributionRule":  "Actual specimen provider; never infer from MALE_FACTOR_INFERTILITY or partner labels."
+                  },
+                  {
+                      "sourceNodeId":  "UTERINE_STRUCTURAL_FINDING",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E067",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: UTERINE_STRUCTURAL_FINDING, UTERINE_FACTOR_INFERTILITY.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "Raises a uterine factor as a possible cause only when the doctor has recorded that the finding affects the uterine cavity. It does not establish that the finding causes the infertility. A fibroid or its location in report text alone has no effect. Reasoning contribution: Lets a classified uterine finding inform the differential without attributing infertility to it. Structured condition: the uterine finding recorded as affecting the cavity.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 6, printed p. 1032; Uterine abnormalities",
+                                           "passage_summary":  "Acquired abnormalities of the uterine cavity, such as endometrial polyps, submucous myomas and synechiae, may impact reproduction. The wording is conditional and does not establish a cause in an individual.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Raises a uterine factor as a possible cause only when the doctor has recorded that the finding affects the uterine cavity. It does not establish that the finding causes the infertility. A fibroid or its location in report text alone has no effect. Reasoning contribution: Lets a classified uterine finding inform the differential without attributing infertility to it. Structured condition: the uterine finding recorded as affecting the cavity.",
+                      "relationshipType":  "supports",
+                      "targetNodeId":  "UTERINE_FACTOR_INFERTILITY",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "uterine_finding_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "AFFECTS_CAVITY"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV51"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "PROLACTIN",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Patient-evidence",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E068",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE",
+                                               "PARTNER_TWO"
+                                           ],
+                      "partnerEligibilityBasis":  "Neither concept is partner-specific and the cited evidence is not limited to one partner.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE",
+                                                              "PARTNER_TWO_TO_PARTNER_TWO"
+                                                          ],
+                      "qualification":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-011",
+                                           "document":  "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2011,
+                                           "source_version":  "2011 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
+                                           "passage_summary":  "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2010-1692",
+                                           "url":  "https://doi.org/10.1210/jc.2010-1692"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Result must exceed the applicable upper limit and be interpreted with the source\u0027s sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition\u0027s etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
+                      "relationshipType":  "indicates",
+                      "targetNodeId":  "HYPERPROLACTINEMIA",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "prolactin_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "RAISED"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV15"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "HYDROXYPROGESTERONE_MEASUREMENT",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Investigation/assessment",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E069",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-003, SRC-007 and SRC-010 concern women only.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "17-hydroxyprogesterone is measured to look for nonclassic (late-onset) congenital adrenal hyperplasia when androgen excess is present; it is not a universal screen. Reasoning contribution: Represents an evidenced investigation of an alternative cause of androgen excess. Structured condition: testosterone recorded as raised against its own laboratory range.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-003",
+                                           "document":  "Fertility evaluation of infertile women: a committee opinion",
+                                           "year":  2026,
+                                           "source_version":  "2026 committee opinion",
+                                           "locator":  "PDF p. 4, printed p. 1030; Hormonal testing",
+                                           "passage_summary":  "In oligomenorrhea or anovulation with clinical signs of androgen excess, additional screening for 21-hydroxylase deficient nonclassic adrenal hyperplasia should be performed.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1016/j.fertnstert.2026.08.686",
+                                           "url":  "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+                                       },
+                                       {
+                                           "source_id":  "SRC-007",
+                                           "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
+                                           "year":  2023,
+                                           "source_version":  "2023 International Evidence-based Guideline recommendations paper",
+                                           "locator":  "PDF p. 21, printed p. 1675; Figure 1, Algorithm 1",
+                                           "passage_summary":  "Exclusion of other causes in the PCOS algorithm, including after biochemical hyperandrogenism, means TSH, prolactin, 17-OH progesterone and FSH.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1093/humrep/dead156",
+                                           "url":  "https://doi.org/10.1093/humrep/dead156"
+                                       },
+                                       {
+                                           "source_id":  "SRC-010",
+                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2017,
+                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 2, printed p. 1414; recommendation 2.4",
+                                           "passage_summary":  "Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2017-00131",
+                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "17-hydroxyprogesterone is measured to look for nonclassic (late-onset) congenital adrenal hyperplasia when androgen excess is present; it is not a universal screen. Reasoning contribution: Represents an evidenced investigation of an alternative cause of androgen excess. Structured condition: testosterone recorded as raised against its own laboratory range.",
+                      "relationshipType":  "assesses",
+                      "targetNodeId":  "CONGENITAL_ADRENAL_HYPERPLASIA",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "testosterone_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "RAISED"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV52",
+                                                          "EV53",
+                                                          "EV14"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "GONADOTROPIN_MEASUREMENT",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Investigation/assessment",
+                      "eligibilityDisposition":  "ELIGIBLE_PERSON",
+                      "readiness":  {
+                                        "summary":  "May identify/refer to an assessment; identity or performance is not a result. Target evaluation needs an actual recorded result with graph qualifications.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E070",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "Partner-specific concept: OVULATORY_DYSFUNCTION.",
+                      "eligibleAttributionCombinations":  [
+                                                              "PARTNER_ONE_TO_PARTNER_ONE"
+                                                          ],
+                      "qualification":  "One blood test with two results, FSH and LH, for irregular menstrual cycles. It is not a routine test in regular cycles and does not itself identify a cause. Reasoning contribution: Connects the gonadotropin measurement to the question why cycles are irregular. Structured condition: menstrual pattern recorded as oligomenorrhea, amenorrhea or irregular.",
+                      "remainingLimitation":  "Use graph-authored age, assay, method, indication, and result qualifications; prose is not executable. Other partner data cannot satisfy or oppose this person result.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-002",
+                                           "document":  "Fertility problems: assessment and treatment",
+                                           "year":  2026,
+                                           "source_version":  "Guideline NG257",
+                                           "locator":  "PDF p. 27, printed p. 27; recommendation 1.18.10",
+                                           "passage_summary":  "Offer women with irregular menstrual cycles a blood test to measure serum gonadotrophins (FSH and luteinising hormone).",
+                                           "status":  "VERIFIED",
+                                           "url":  "https://www.nice.org.uk/guidance/NG257"
+                                       },
+                                       {
+                                           "source_id":  "SRC-007",
+                                           "document":  "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
+                                           "year":  2023,
+                                           "source_version":  "2023 International Evidence-based Guideline recommendations paper",
+                                           "locator":  "PDF p. 5, printed p. 1659; recommendation 1.1.1; also PDF p. 21, printed p. 1675; Figure 1, Algorithm 1",
+                                           "passage_summary":  "Irregular cycles are defined, from 3 years after menarche to perimenopause, as shorter than 21 or longer than 35 days or fewer than 8 per year, and as more than 90 days for any one cycle; infrequent and absent periods are therefore irregular cycles. Exclusion of other causes in the PCOS algorithm names FSH. LH is not named.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1093/humrep/dead156",
+                                           "url":  "https://doi.org/10.1093/humrep/dead156"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "PERSON",
+                                    "evaluation":  "PERSON",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "One blood test with two results, FSH and LH, for irregular menstrual cycles. It is not a routine test in regular cycles and does not itself identify a cause. Reasoning contribution: Connects the gonadotropin measurement to the question why cycles are irregular. Structured condition: menstrual pattern recorded as oligomenorrhea, amenorrhea or irregular.",
+                      "relationshipType":  "assesses",
+                      "targetNodeId":  "OVULATORY_DYSFUNCTION",
+                      "assessmentRationale":  "Graph edge/inventory defines an individual finding, analyte, symptom, or investigation/target context. Evaluate only for the explicitly attributed same partner when the input/result context supports this exact edge; never infer identity from node labels. Investigation identity/performance alone is not a result.",
+                      "conditions":  [
+                                         {
+                                             "field":  "menstrual_classification",
+                                             "operator":  "one_of",
+                                             "value":  [
+                                                           "OLIGOMENORRHEA",
+                                                           "AMENORRHEA",
+                                                           "IRREGULAR"
+                                                       ]
+                                         }
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV54",
+                                                          "EV56"
+                                                      ]
+                  },
+                  {
+                      "sourceNodeId":  "HYPERPROLACTINEMIA",
+                      "crossPartnerException":  false,
+                      "clinicalRole":  "Mechanistic/explanatory",
+                      "eligibilityDisposition":  "STRUCTURAL_ONLY",
+                      "readiness":  {
+                                        "summary":  "Requires mapped evidence and qualified result; no outcome inferred from concept alone.",
+                                        "patientOutcomeNotImplied":  true
+                                    },
+                      "edgeId":  "E071",
+                      "eligiblePartners":  [
+                                               "PARTNER_ONE"
+                                           ],
+                      "partnerEligibilityBasis":  "The cited passages of SRC-010 concern functional hypothalamic amenorrhea only.",
+                      "eligibleAttributionCombinations":  [
+
+                                                          ],
+                      "qualification":  "Source describes hyperprolactinemia suppressing pulsatile GnRH release, in the context of antipsychotic medication. It is a mechanism, not evidence about an individual patient. Reasoning contribution: Represents how raised prolactin disturbs the reproductive axis.",
+                      "remainingLimitation":  "No approved generic patient-state interpretation for this edge is established by graph structure alone. A future precise application rule would need authority and approval.",
+                      "evidence":  [
+                                       {
+                                           "source_id":  "SRC-010",
+                                           "document":  "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+                                           "year":  2017,
+                                           "source_version":  "2017 Endocrine Society Clinical Practice Guideline",
+                                           "locator":  "PDF p. 7, printed p. 1419; FHA discussion of medication effects",
+                                           "passage_summary":  "In the discussion of antipsychotic medication, prolactin rises because dopamine inhibition is reduced; the resulting hyperprolactinemia then suppresses pulsatile GnRH release.",
+                                           "status":  "VERIFIED",
+                                           "doi":  "10.1210/jc.2017-00131",
+                                           "url":  "https://doi.org/10.1210/jc.2017-00131"
+                                       }
+                                   ],
+                      "scope":  {
+                                    "target":  "UNRESOLVED",
+                                    "evaluation":  "UNRESOLVED",
+                                    "source":  "PERSON"
+                                },
+                      "graphDescription":  "Source describes hyperprolactinemia suppressing pulsatile GnRH release, in the context of antipsychotic medication. It is a mechanism, not evidence about an individual patient. Reasoning contribution: Represents how raised prolactin disturbs the reproductive axis.",
+                      "relationshipType":  "inhibits",
+                      "targetNodeId":  "GNRH",
+                      "assessmentRationale":  "Graph describes a mechanism, anatomy/physiology relation, or relationship whose target is not a directly observed patient result. Preserve it for explanation/context; do not emit a separate patient-specific outcome merely from the edge.",
+                      "conditions":  [
+
+                                     ],
+                      "evidenceInventoryReferences":  [
+                                                          "EV27"
+                                                      ]
                   }
               ],
-    "graphVersion":  "2.2.0",
+    "graphVersion":  "3.0.0",
+    "groupAgeRules":  [
+        {
+            "groupId":  "LG006",
+            "inputKey":  "person.age",
+            "unit":  "years",
+            "adultMinimumAge":  18,
+            "boundaryBasis":  "PROJECT_CONVENTION",
+            "boundaryStatement":  "Operational convention set by the Project Owner on 2026-12-26. No approved source states this age.",
+            "adult":  {
+                "countedMembers":  ["LG001", "E016", "E017"],
+                "requiredCount":  2
+            },
+            "belowMinimumAge":  {
+                "countedMembers":  ["LG001", "E016"],
+                "requiredCount":  2
+            },
+            "criteriaSource":  {
+                "sourceId":  "SRC-007",
+                "locator":  "PDF p. 4, printed p. 1658; diagnostic criteria",
+                "passageSummary":  "Adults need two of three features. Adolescents need both hyperandrogenism and ovulatory dysfunction; ultrasound and AMH are not recommended. The passage states no age."
+            }
+        }
+    ],
     "coupleAggregation":  {
                               "rule":  "No sufficient-completion rule, mandatory assessment list, threshold, or aggregation algorithm is defined. Keep target outcome unresolved until approved authority defines it.",
                               "missingOrUnavailableIsNormal":  false,

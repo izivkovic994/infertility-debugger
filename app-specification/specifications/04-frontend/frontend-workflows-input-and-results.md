@@ -6,6 +6,8 @@
 
 > **Amended on 2026-12-25** by the Project Owner: the doctor-facing user experience, UX-001 to UX-009. Approved and **not implemented**, except the texts in use since TASK-049. Section 43 lists every changed item. The complete text, field table, traceability and criteria are in the [UX amendment](clinical-input-forms-amendment.md).
 
+> **Amended on 2026-12-26** by the Project Owner: classifications, range comparison, suggestions, counted criteria and further texts. Approved as a specification, **not implemented**. Section 44 lists every changed item and governs where an older sentence differs.
+
 ## 1. Purpose and ownership
 
 This specification defines what a doctor can do in the Version 1 frontend and how the application behaves in response. It describes observable behavior. It does not define components, layout, visual design, clinical rules or mappings.
@@ -41,7 +43,7 @@ In the **Source** columns, "P1" to "P6" are items 1 to 6 of the Project Owner di
 | FWF-002 | The frontend shall not perform medical reasoning. It shall not derive, rank, score or filter candidates or suggestions, interpret a laboratory value, or infer a finding. | REQ-008, REQ-015; plan Section 8 |
 | FWF-003 | The frontend shall hold the current case and the latest assessment result in application state only. It shall not write case or result data to browser storage, URLs, files, or any service other than the assessment API. | API-003; REQ-028; plan Section 10; D1 |
 | FWF-004 | No workflow step shall convert one information state into another. Unknown, missing or not recorded, not assessed and not applicable shall remain distinguishable. | Constitution Article IV; REQ-004, REQ-005; CIN-004 to CIN-006 |
-| FWF-005 | Incomplete, unmapped or unsupported information shall not prevent an assessment and shall not be silently discarded. | API-023, API-025; CIN-009, CIN-014 |
+| FWF-005 | Apart from the required age of the Female partner (FWF-092), incomplete, unmapped or unsupported information shall not prevent an assessment and shall not be silently discarded. | API-023, API-025; CIN-009, CIN-014 |
 
 ## 3. Workflow overview
 
@@ -54,7 +56,8 @@ In the **Source** columns, "P1" to "P6" are items 1 to 6 of the Project Owner di
 | ID | Requirement | Source |
 |---|---|---|
 | FWF-006 | In an open case, the doctor shall be able to move between case information and results at any time. Moving between them shall not change the case, discard a confirmed change, or start an assessment. An unfinished edit shall not be discarded without the doctor's confirmation. | Owner |
-| FWF-007 | The doctor shall be able to start an assessment of an incomplete case, including one without any records. | REQ-002; API-013, API-023 |
+| FWF-007 | The doctor shall be able to start an assessment of an incomplete case, including one with only the age of the Female partner. | REQ-002; API-013, API-023, API-077 |
+| FWF-092 | An assessment shall start only when a usable age of the Female partner is recorded. Without it, W15 shall name what is missing and lead to the age field, and nothing shall be sent. All other information can be recorded first, in any order. | Project Owner decision, 2026-12-26; CIN-025 |
 
 ## 4. Case lifecycle
 
@@ -111,7 +114,7 @@ The Project Owner replaced the earlier partner-identification step with fixed ro
 | FWF-040 | Subjects in an assessment response or error shall be translated through the same mapping, and never from the order of entries. | P3, P4; PCC-015 |
 | FWF-041 | Doctor-facing labels shall not be sent to the backend. The frontend shall not create a `reportedPartnerLabel` from them, because that field preserves wording from a source record. | REST API contract Section 5.4; API-014 |
 | FWF-042 | A section shall offer the inputs of Section 18. Being offered shall not be presented as relevance or applicability, and a section shall not preselect or interpret clinical information. | P2; PCC-017 |
-| FWF-046 | No section shall be prepopulated with clinical inputs, and an input that was not recorded shall not be shown as expected or outstanding. Facts stated in a loaded vignette are records of that vignette, not prepopulated inputs. | Availability; D1; CIN-004 |
+| FWF-046 | No section shall be prepopulated with clinical inputs, and an input that was not recorded shall not be shown as expected or outstanding, except the required age of the Female partner. Facts stated in a loaded vignette are records of that vignette, not prepopulated inputs. | Availability; D1; CIN-004 |
 
 The backend uses the same fixed roles (PCC-005, API-014) and decides which relationships apply to each partner (GES-048). The interface does not check or repeat that decision.
 
@@ -168,7 +171,7 @@ Whether an assessment is in progress, and whether the latest attempt failed, are
 
 ## 8. Investigation applicability
 
-An investigation is suggested only when the doctor recorded that it applies and was not performed (status Outstanding). Without an answer, the result asks whether the linked investigation applies (Applicability question). This is expected, particularly for a newly loaded vignette. The question is not a suggestion, and the investigation is not shown as expected or outstanding (FWF-046).
+An investigation is suggested when it is relevant and nothing recorded settles it (status Outstanding). A missing or unknown record does not hide it; the reason names it. The answers below refine or remove a suggestion. (Changed on 2026-12-26; until then a suggestion needed the answers "applies" and "not performed".)
 
 | ID | Requirement | Source |
 |---|---|---|
@@ -178,7 +181,7 @@ An investigation is suggested only when the doctor recorded that it applies and 
 | FWF-073 | Whether an investigation was performed shall be a separate question. Neither answer shall be derived from the other or from a result. A derived status (Section 34) does not change either answer. | D3; NSP-006; Project Owner decision, 2026-12-24 |
 | FWF-074 | Semen analysis shall be recorded under the Male partner, who provides the specimen. | P2; PCC-007; Clinical Input Model Section 13.1 |
 | FWF-075 | An unresolved target without an Outstanding investigation shall not be presented as a suggestion or as something to do. | D3; API-055 |
-| FWF-076 | An Applicability question shall name the investigation and the partner the backend returned, and shall lead to the unanswered applicability question of that investigation. Nothing shall be preselected, and no record shall be created until the doctor confirms one. The application shall not imply that an answer will produce a suggestion, and shall not name an investigation for a target unless the backend returned that link. | API-020, API-055; NSP-003; Project Owner decision, 2026-12-24 |
+| FWF-076 | A suggestion shall name the investigation and the partner the backend returned, and shall lead to the investigation questions. Nothing shall be preselected, and no record shall be created until the doctor confirms one. An unanswered or unknown applicability shall be shown as such. The application shall not name an investigation for a target unless the backend returned it. | D3; API-020; NSP-037 |
 | FWF-077 | Contradictory answers shall not be corrected automatically. They are reported as validation errors (Section 9). | API-018 |
 
 | Doctor's position | Recorded as |
@@ -227,7 +230,7 @@ The exact wording is not approved (Section 13).
 
 ## 11. Acceptance criteria
 
-1. A doctor can start an empty case and can load each of the seven vignettes, and can assess an incomplete or empty case. **FWF-007, FWF-010, FWF-011**
+1. A doctor can start an empty case and can load each of the seven vignettes, and can assess an incomplete case as soon as the age of the Female partner is recorded. **FWF-007, FWF-010, FWF-011, FWF-092**
 2. Editing a loaded vignette and loading it again shows its original content. **FWF-012**
 3. A loaded vignette contains only stated facts. Unstated facts have no record, and no applicability is recorded. **FWF-015 to FWF-018**
 4. Replacing or clearing a case with records asks for confirmation. Cancelling changes nothing; confirming leaves no record, association or result from the previous case. **FWF-019, FWF-020**
@@ -242,7 +245,7 @@ The exact wording is not approved (Section 13).
 13. After a confirmed change the previous result is identified as stale before any response arrives. **FWF-064, FWF-065**
 14. When responses arrive out of order, or after the case was replaced, only a response for the current revision of the current case is shown. **FWF-066, FWF-067**
 15. For each investigation and partner, unanswered, unknown, applicable and not applicable can be recorded and told apart. None is preselected, and performance is asked separately. **FWF-070 to FWF-073**
-16. When a result has unresolved targets but no Outstanding investigation, no suggestion appears. An Applicability question appears only where the backend returned one, leads to the unanswered question with nothing preselected, and does not promise a suggestion. **FWF-075, FWF-076**
+16. When a result has unresolved targets but no Outstanding investigation, no suggestion appears. A suggestion without a record says "No record of this investigation." and leads to the unanswered questions with nothing preselected. **FWF-075, FWF-076**
 17. A validation failure keeps all information, shows every returned error, and leads to the affected record where one is identified. **FWF-080, FWF-084, FWF-085**
 18. When the backend is unavailable or returns `500`, the case is kept, an existing result stays marked as stale where the case has changed, and no clinical result is implied. No retry is sent until the doctor starts one, and it contains the current case. **FWF-080, FWF-081, FWF-084, FWF-087**
 19. A case with unmapped inputs and unsupported outcomes is shown as a completed assessment. **FWF-005, FWF-082**
@@ -257,14 +260,15 @@ The exact wording is not approved (Section 13).
 28. Changing only a backend message text, with the same codes, does not change application behavior. **FWF-083**
 29. Withdrawn with the label choices.
 30. For each application-problem code in Section 9.2, the message does not ask the doctor to change clinical information. An unrecognized status or code is handled like `INTERNAL_ERROR`. **FWF-084**
-31. A new empty case contains no clinical input, and no unrecorded input is shown as expected or outstanding. **FWF-042, FWF-046**
+31. A new empty case contains no clinical input, and no unrecorded input is shown as expected or outstanding, except the age of the Female partner. **FWF-042, FWF-046, FWF-092**
+32. Without the age of the Female partner, no request is sent, and W15 leads to the field. An age of the Male partner does not change this. Each vignette can be assessed as loaded. **FWF-092, FCI-130**
 
 ## 12. V1 limitations
 
 - **Couples covered.** The interface represents a couple of one female and one male partner. Other couples cannot be represented in V1.
 - **Unknown person.** Information cannot be recorded without an established person. When it is not known whom a finding concerns, the doctor clarifies it first or records it as Other information under Couple.
 - **Doctor-facing labels are not in API data.** The backend receives and returns only the neutral identifiers. Any future saved or exported output must translate them with the mapping in Section 5. This belongs to TASK-026 and TASK-027.
-- **No suggestions without applicability.** A vignette shows applicability questions but no suggested next action until the doctor records that an investigation applies and was not performed.
+- **Suggestions without a record.** A vignette can show suggestions as loaded. Each says what is not recorded. The vignettes themselves state no applicability.
 - **Question scope.** The doctor cannot record which question an earlier investigation addressed (Clinical Input Model Section 13.3). An earlier ultrasound that did not look for endometriosis leaves that question open without a suggestion.
 - **No history.** Corrected and removed content and earlier results cannot be recovered.
 
@@ -323,13 +327,13 @@ In the **Source** column, "I1" to "I4" and "A1" to "A10" are Project Owner decis
 | FCI-122 | Input keys, codes, graph terms and mapping status are not shown in the form. Uncertainty, limitations, conflicting records and the origin are never hidden for the sake of simplicity. | U6 |
 | FCI-123 | The same entered information gives the same assessment as before. Section 13.4 of the UX amendment lists the only differences in the request. A loaded vignette gives an unchanged request. | Compatibility |
 
-The control, choices, unit, range and origin level of each of the 32 inputs and of Other information are in Section 7.3 of the [UX amendment](clinical-input-forms-amendment.md). The table there is binding.
+The control, choices, unit, range and origin level of each input and of Other information are in Section 7.3 of the [UX amendment](clinical-input-forms-amendment.md). The table there is binding.
 
 ## 16. Input presentation table
 
-The table supplies wording and grouping only. The authoritative inputs, scopes and mappings remain in the clinical input mapping catalog, version 2.2.0. Columns **Scope** and **Graph mapping** repeat that catalog for reference. On 2026-12-23, after this section was approved, the catalog mapped inputs 2, 3 and 24 under the Project Owner authorization for TASK-036; only the version and those three entries were updated here.
+The table supplies wording and grouping only. The authoritative inputs, scopes and mappings remain in the clinical input mapping catalog, version 3.0.0. Columns **Scope** and **Graph mapping** repeat that catalog for reference. On 2026-12-23, after this section was approved, the catalog mapped inputs 2, 3 and 24 under the Project Owner authorization for TASK-036; only the version and those three entries were updated here.
 
-- **Value:** `N` number or text; `C` optional recorded classification (Section 20.1); `T` text; `M` menstrual details and classification (Section 21).
+- **Value:** `N` number or text; `C` optional recorded classification (Sections 20.1 and 20.2); `T` text; `M` menstrual details and classification (Section 21).
 - **Wording:** the set of state labels in Section 19: `F` finding, `R` result, `I` information, `P` pregnancy test.
 
 | # | Input key | Group | Name | Description | Search terms | Scope | Value | Wording | Graph mapping |
@@ -341,7 +345,7 @@ The table supplies wording and grouping only. The authoritative inputs, scopes a
 | 5 | `symptom.deep_dyspareunia` | Symptoms and signs | Deep pain during intercourse (deep dyspareunia) | Reported deep pain with intercourse. | deep dyspareunia; pain during intercourse; painful intercourse | Person | T | F | Yes |
 | 6 | `symptom.galactorrhea` | Symptoms and signs | Milky nipple discharge (galactorrhea) | Reported galactorrhea. | galactorrhea; galactorrhoea; nipple discharge; milky discharge | Person | T | F | Yes |
 | 7 | `symptom.acne` | Symptoms and signs | Acne | Reported acne. | acne | Person | T | F | No |
-| 8 | `symptom.hirsutism` | Symptoms and signs | Excess hair growth (hirsutism) | Reported hirsutism. | hirsutism; excess hair; hair growth | Person | T | F | No |
+| 8 | `symptom.hirsutism` | Symptoms and signs | Excess hair growth (hirsutism) | Reported hirsutism. | hirsutism; excess hair; hair growth | Person | T | F | Yes |
 | 9 | `person.age` | Background | Age | Reported age of this person. | age; years old | Person | N | I | No |
 | 10 | `couple.trying_duration` | Background | Time trying to conceive | Reported time for which the couple has been trying to conceive. | trying; trying to conceive; duration | Couple | N | I | No |
 | 11 | `context.body_weight` | Background | Body weight, BMI or weight history | Reported body weight, BMI, or change in weight. | weight; BMI; body mass index; weight gain; weight loss | Person | N | I | Yes |
@@ -351,27 +355,29 @@ The table supplies wording and grouping only. The authoritative inputs, scopes a
 | 15 | `lab.estradiol_result` | Laboratory results | Estradiol result | Reported estradiol result. | estradiol; oestradiol; E2 | Person | N, C | R | Yes |
 | 16 | `lab.amh_result` | Laboratory results | AMH result | Reported anti-Müllerian hormone result. | AMH; anti-Müllerian hormone; anti-Mullerian hormone | Person | N, C | R | Yes |
 | 17 | `lab.prolactin_result` | Laboratory results | Prolactin result | Reported prolactin result. | prolactin; PRL | Person | N, C | R | Yes |
-| 18 | `lab.tsh_result` | Laboratory results | TSH result | Reported thyroid-stimulating hormone result. | TSH; thyroid-stimulating hormone | Person | N | R | Yes |
+| 18 | `lab.tsh_result` | Laboratory results | TSH result | Reported thyroid-stimulating hormone result. | TSH; thyroid-stimulating hormone | Person | N, C | R | Yes |
 | 19 | `lab.testosterone_result` | Laboratory results | Testosterone result | Reported testosterone result. | testosterone; total testosterone | Person | N, C | R | Yes |
 | 20 | `lab.progesterone_result` | Laboratory results | Progesterone result | Reported progesterone result. | progesterone; mid-luteal progesterone | Person | N | R | No |
 | 21 | `test.pregnancy_result` | Other results | Pregnancy test result | Reported result of a pregnancy test for this person. | pregnancy test | Person | T | P | No |
 | 22 | `assessment.antral_follicle_count` | Other results | Antral follicle count | Reported antral follicle count. | AFC; antral follicles; follicle count | Person | N | R | No |
 | 23 | `imaging.pcom_report` | Imaging reports | Polycystic ovarian morphology | Imaging report about polycystic ovarian morphology. This is an imaging finding, not a diagnosis of PCOS. | PCOM; polycystic ovarian morphology; polycystic ovaries | Person | T | F | Yes |
-| 24 | `imaging.uterine_structural_report` | Imaging reports | Uterine structural findings | Reported structural findings on imaging of the uterus. | uterus; uterine; fibroid | Person | T | R | Yes |
+| 24 | `imaging.uterine_structural_report` | Imaging reports | Uterine structural findings | Reported structural findings on imaging of the uterus. | uterus; uterine; fibroid | Person | T, C | R | Yes |
 | 25 | `investigation.ovarian_reserve_assessment` | Investigations | Ovarian reserve assessment | Record of an ovarian reserve assessment: whether it applies, was performed, and has a result. | ovarian reserve | Person | T | R | Yes |
 | 26 | `investigation.ovulation_assessment` | Investigations | Ovulation assessment | Record of an ovulation assessment: whether it applies, was performed, and has a result. | ovulation | Person | T | R | Yes |
 | 27 | `investigation.androgen_assessment` | Investigations | Androgen assessment | Record of a named androgen assessment: whether it applies, was performed, and has a result. | androgen; androgens | Person | T | R | Yes |
 | 28 | `investigation.prolactin_measurement` | Investigations | Prolactin measurement | Record of a prolactin measurement as an investigation: whether it applies, was performed, and has a result. | prolactin measurement; prolactin test | Person | T | R | Yes |
 | 29 | `investigation.thyroid_function_assessment` | Investigations | Thyroid function assessment | Record of a thyroid function assessment: whether it applies, was performed, and has a result. | thyroid; thyroid function; thyroid test | Person | T | R | Yes |
 | 30 | `investigation.pelvic_ultrasound` | Investigations | Pelvic ultrasound | Record of a pelvic ultrasound: whether it applies, was performed, and has a result. | ultrasound; pelvic ultrasound; transvaginal ultrasound; TVUS | Person | T | R | Yes |
-| 31 | `investigation.tubal_patency_assessment` | Investigations | Tubal patency assessment | Record of a tubal patency assessment: whether it applies, was performed, and has a result. | tubes; fallopian tubes; hysterosalpingography; HSG; HyCoSy | Person | T | R | Yes |
-| 32 | `investigation.semen_analysis` | Investigations | Semen analysis | Record of a semen analysis for the person who provides the specimen: whether it applies, was performed, and has a result. | semen; sperm; semen analysis | Specimen provider | T | R | Yes |
+| 31 | `investigation.tubal_patency_assessment` | Investigations | Tubal patency assessment | Record of a tubal patency assessment: whether it applies, was performed, and has a result. | tubes; fallopian tubes; hysterosalpingography; HSG; HyCoSy | Person | T, C | R | Yes |
+| 32 | `investigation.semen_analysis` | Investigations | Semen analysis | Record of a semen analysis for the person who provides the specimen: whether it applies, was performed, and has a result. | semen; sperm; semen analysis | Specimen provider | T, C | R | Yes |
+| 33 | `investigation.gonadotropin_measurement` | Investigations | FSH and LH measurement | Record of a blood test for FSH and LH: whether it applies, was performed, and has a result. | FSH; LH; gonadotropins; follicle-stimulating hormone; luteinizing hormone | Person | T | R | Yes |
+| 34 | `investigation.hydroxyprogesterone_measurement` | Investigations | 17-hydroxyprogesterone measurement | Record of a blood test for 17-hydroxyprogesterone: whether it applies, was performed, and has a result. | 17-OH progesterone; 17-OHP; 17-hydroxyprogesterone | Person | T | R | Yes |
 
 "Other information" is not part of this table (Section 23).
 
 | ID | Requirement | Source |
 |---|---|---|
-| FCI-002 | The interface shall offer exactly the 32 inputs in this table, and Other information. It shall not offer graph nodes, conditions, diagnoses, or derived findings as inputs. | I1, C10; plan Section 8; CIN-008 |
+| FCI-002 | The interface shall offer exactly the 34 inputs in this table, and Other information. It shall not offer graph nodes, conditions, diagnoses, or derived findings as inputs. | I1, C10; plan Section 8; CIN-008 |
 | FCI-003 | Presentation data shall be kept separate from the mapping catalog and the knowledge graph and shall not change either. Its input keys shall match the catalog version it names exactly; a difference shall be detected before the application is delivered. | I1, C7 |
 | FCI-004 | Names, descriptions and search terms shall help the doctor find an input. They shall not define thresholds, suggest a diagnosis, or state which results an investigation contains. | I1; Constitution Article II; mapping catalog restrictions |
 | FCI-005 | Groups shall be for orientation only and shall not be used as clinical categories. | C7 |
@@ -411,7 +417,7 @@ The catalog has no male-specific input other than semen analysis, and no input f
 | FCI-020 | An input shall be recorded only in the sections this table permits. The backend accepts a record under the other partner but evaluates nothing from it, so the frontend shall prevent it. | P2; A7; mapping catalog; GES-050 |
 | FCI-021 | A section shall list only its own inputs. An input of another section shall not appear there, not even as unavailable. | P2 |
 | FCI-022 | Before a semen analysis is confirmed, the interface shall say that the record states that the male partner provides the specimen. | A7; P2; PCC-007 |
-| FCI-023 | Each of the 32 inputs shall have exactly one of these groups, and every built-in vignette record shall fit its section. | P2 |
+| FCI-023 | Each of the 34 inputs shall have exactly one of these groups, and every built-in vignette record shall fit its section. | P2 |
 
 ### 18.1 Section headings, scrolling and focus (added 2026-12-25)
 
@@ -547,7 +553,7 @@ If a value is present and the doctor chooses Not tested, Not assessed or Not app
 | FCI-041 | If the entry could be read as two different numbers, such as `1,234`, the application shall ask the doctor to clarify it. It shall not choose a reading or discard the entry. | API-056; CIN-014 |
 | FCI-042 | The doctor shall be able to record a unit and a reference range only where the table below offers them. For a laboratory result, both are optional and kept as entered: lower limit, upper limit, unit and range text. | CIN-010; API-057; U5 |
 | FCI-043 | A laboratory number without a unit or reference range shall be recordable and shall be submitted. The interface shall state neutrally that none was entered (FAR-111). It shall not say so for any other input. | A2; CIN-012, CIN-015; API-017; H2 |
-| FCI-044 | The application shall not convert, round, or complete a value, unit or range, compare a value with its range, or describe a value as normal, abnormal, high or low. A classification recorded by the doctor (Section 20.1) is shown as recorded and is not such a description. | A2; CIN-011, CIN-017; API-053 |
+| FCI-044 | The application shall not convert, round, or complete a value, unit or range, or describe a value as normal, abnormal, high or low. It shall show the comparison with the entered range only as the backend returned it (Section 44.2). A classification recorded by the doctor (Section 20.1) is shown as recorded and is not such a description. | A2; CIN-011, CIN-017; API-053 |
 | FCI-045 | No entry shall be rejected or questioned because it seems clinically implausible. | CIN-017 |
 
 **Units and reference ranges by input (added 2026-12-25)**
@@ -561,11 +567,11 @@ If a value is present and the doctor chooses Not tested, Not assessed or Not app
 | Antral follicle count | None; it is a count | None |
 | All others | None | None |
 
-An age is one number in years; another entry cannot be confirmed, and its plausibility is not judged. A new time trying to conceive needs a number and a unit, unless the doctor chooses Unknown. The application never reads a duration from text. An existing entry such as "14 months" stays as it is and still counts as recorded.
+An age is one number in years, greater than 0; another entry cannot be confirmed, and its plausibility is not judged. It is required for the Female partner (FCI-130). A new time trying to conceive needs a number and a unit, unless the doctor chooses Unknown. The application never reads a duration from text. An existing entry such as "14 months" stays as it is and still counts as recorded.
 
 ### 20.1 Recorded classification of a laboratory result
 
-Applies to the LH, FSH, estradiol, AMH, prolactin and testosterone results, the inputs whose classification an approved relationship uses.
+Applies to the LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results, the inputs whose classification an approved relationship uses.
 
 | Shown as | Submitted as |
 |---|---|
@@ -578,10 +584,20 @@ Applies to the LH, FSH, estradiol, AMH, prolactin and testosterone results, the 
 |---|---|---|
 | FCI-054 | For these results the doctor shall be able to record how the laboratory or a clinician described the result: Low, Normal or Raised. The result shall be Not classified until the doctor chooses. Not classified shall not prevent confirmation. | Project Owner decision, 2026-12-23 |
 | FCI-055 | Only the doctor shall select a classification. The entry, including words such as "low", its unit and its reference range shall not set, suggest or change it. | Project Owner decision, 2026-12-23; CIN-017 |
-| FCI-056 | The choice shall be labeled "How was this result described?" and explained next to it: "Choose what the laboratory or clinician reported. The application does not compare the value with the reference range, and this choice is not a diagnosis." No threshold or definition shall be added. | Project Owner decision, 2026-12-23; Constitution Article II |
+| FCI-056 | The choice shall be labeled "How was this result described?" and explained next to it: "Choose what the laboratory or clinician reported. If you choose nothing, the application may use the comparison with the entered range. This choice is not a diagnosis." No threshold or definition shall be added. | Project Owner decision, 2026-12-23; Constitution Article II |
 | FCI-057 | The result as entered, its unit and its reference range shall be kept and shown separately from the classification. When a classification is recorded, the submitted value shall be an object with the unchanged entry as `reportedDetails` and the choice as `classification`. Otherwise FCI-040 applies. | Project Owner decision, 2026-12-23; CIN-011; contract Section 5.6 |
 | FCI-058 | A description other than the three, such as "low-normal", shall stay in the entry, and the result shall stay Not classified. | Project Owner decision, 2026-12-23 |
 | FCI-059 | The doctor shall be able to record a separate origin for the classification when it differs from the origin of the result. | As FCI-053 |
+
+### 20.2 Recorded classification of tubes, semen and uterus (added 2026-12-26)
+
+| Input | Choices | Submitted as |
+|---|---|---|
+| Tubal patency assessment | Open; One side blocked; Both sides blocked; Unclear | `OPEN`; `ONE_SIDE_BLOCKED`; `BOTH_SIDES_BLOCKED`; `UNCLEAR` |
+| Semen analysis | Within the WHO reference; Outside the WHO reference; Unclear | `WITHIN_WHO_REFERENCE`; `OUTSIDE_WHO_REFERENCE`; `UNCLEAR` |
+| Uterine structural findings | Affects the cavity; Does not affect the cavity; Unclear | `AFFECTS_CAVITY`; `DOES_NOT_AFFECT_CAVITY`; `UNCLEAR` |
+
+FCI-055, FCI-057 and FCI-059 apply. For the two investigations the choice is offered only with an entered result, inside the same record. Unclear is an answer and differs from Not classified.
 
 ## 21. Menstrual pattern
 
@@ -592,6 +608,7 @@ A menstrual pattern record holds free-text details and an optional classificatio
 | Oligomenorrhea | `OLIGOMENORRHEA` |
 | Amenorrhea | `AMENORRHEA` |
 | Regular | `REGULAR` |
+| Irregular (added 2026-12-26) | `IRREGULAR` |
 | Other or ambiguous | `OTHER_OR_AMBIGUOUS` |
 | Not classified | `classification` omitted |
 
@@ -599,7 +616,7 @@ A menstrual pattern record holds free-text details and an optional classificatio
 |---|---|---|
 | FCI-050 | Only the doctor shall select a classification. Cycle length, duration or details shall not set, suggest or change it. | A1; CIN-019 |
 | FCI-051 | Not classified shall be shown as such and shall not be treated as a classification. It shall not prevent confirmation. | CIN-019; Clinical Input Model Section 6.1 |
-| FCI-052 | The interface shall not add thresholds or definitions to the four classifications. | CIN-017; Constitution Article II |
+| FCI-052 | The interface shall not add thresholds or definitions to the classifications. | CIN-017; Constitution Article II |
 | FCI-053 | The doctor shall be able to record a separate origin for the classification when it differs from the origin of the details. | Clinical Input Model Section 6.1; contract Section 5.2 |
 
 ## 22. Origin, method and timing
@@ -656,7 +673,7 @@ A menstrual pattern record holds free-text details and an optional classificatio
 
 ## 24. Investigations
 
-Each of the eight investigation inputs can hold these separate answers. The state is not asked; the form sets it under Section 24.1.
+Each of the ten investigation inputs can hold these separate answers. The state is not asked; the form sets it under Section 24.1.
 
 | Question | Answers | Submitted as |
 |---|---|---|
@@ -668,7 +685,7 @@ Each of the eight investigation inputs can hold these separate answers. The stat
 | ID | Requirement | Source |
 |---|---|---|
 | FCI-080 | These questions shall be asked separately. An answer or a result shall not set, suggest or change another answer. The first three may stay unanswered, and an unanswered question shall be omitted from the request. | D3; NSP-006; API-060 |
-| FCI-081 | Applicability, performance and report questions shall be offered only for the eight investigation inputs. | Clinical Input Model Section 13.1; contract Section 5.7 |
+| FCI-081 | Applicability, performance and report questions shall be offered only for the ten investigation inputs. | Clinical Input Model Section 13.1; contract Section 5.7 |
 | FCI-082 | Recording a result under another input shall not create or change an investigation record, and recording an investigation shall not create or change a result under another input. The interface may show a result as related to an investigation when the backend returned it as related. It shall never present it as proof that the investigation was performed or that a question was assessed. | A5; NSP-034; Project Owner decision, 2026-12-24 |
 | FCI-083 | Contradictory answers to the investigation questions shall be kept as entered and reported as described in Section 9. The interface shall not correct them. Contradictions between a state and a value follow FCI-038. | FWF-077; API-018; C2 |
 
@@ -699,14 +716,14 @@ The API requires a state in every record. For an investigation it describes only
 
 Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the exact request of each situation and the status the backend derives from it.
 
-**The way from an Applicability question to its answer** (FWF-076) shall keep these properties whenever the form changes:
+**The way from a suggestion to its questions** (FWF-076) shall keep these properties whenever the form changes:
 
 1. The link names only the partner and the investigation. It names no control of the form.
 2. "Does it apply?" stays a visible question of every investigation form. It is not placed under "More" or "Source and details".
 3. Following the link opens the investigation of the right partner and puts the focus on "Does it apply?". Nothing is preselected.
 4. With no record it opens an empty form, with one record that record, and with several the choice between them.
 5. No record exists before the doctor confirms one, and cancelling changes nothing.
-6. Only the answers "applies" and "not performed" together can lead to a suggestion. The application promises none.
+6. "Not applicable", "Performed" or a result removes the suggestion. Deleting that record brings it back.
 7. The warning about contradictory records stays at every place that lists them.
 
 ## 25. Editing records
@@ -730,6 +747,7 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 | ID | Requirement | Source |
 |---|---|---|
 | FCI-095 | A new record shall be confirmed only when it contains an entry or an explicit answer that fits the input (W12), no ambiguous number (FCI-041) and no contradiction under FCI-038. An age needs a number, and a time trying to conceive a number with its unit or the answer Unknown. An origin is never required. Nothing else shall prevent confirmation. An existing record may always be confirmed with the content it already had. | API-013 to API-015; I2, I4, C2; API-056; U2, F2, F4; FCI-118 |
+| FCI-130 | The age field of the Female partner shall be marked as required, in words. This partner shall have one age record: it can be edited, but not added a second time or removed. Unknown shall not be offered. The age of the Male partner stays optional and shall be labeled as his. | Project Owner decision, 2026-12-26; CIN-025, PCC-018 |
 | FCI-096 | When a record cannot be confirmed, the interface shall say why, next to the field concerned, and shall keep everything entered. | CIN-014; FWF-006 |
 | FCI-097 | A validation error from the backend shall be shown at the field its `path` identifies, using the input's name and the subject's label. | API-036; FWF-040, FWF-084 |
 
@@ -766,6 +784,7 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 | W12 | Nothing entered | Enter the information or choose an answer. |
 | W13 | Limitation about progesterone in the result | This version does not use a progesterone result to evaluate possible causes. |
 | W14 | The field already has a record for this subject | {Field} is already recorded for the {partner}. This adds another record and does not replace the existing one. |
+| W15 | The age of the Female partner is missing | Enter the age of the Female partner to start the assessment. |
 
 W3 and W4 depend only on the returned `upstreamInputIds`.
 
@@ -914,7 +933,7 @@ These rules apply to every row:
 
 These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 26 and 42 of the [UX amendment](clinical-input-forms-amendment.md), Section 16, also belong to this section.
 
-- **CI-1** Exactly the 32 inputs and Other information can be browsed. Each input is found by its name and by each of its search terms. No graph node, condition or diagnosis is offered. **FCI-002, FCI-010**
+- **CI-1** Exactly the 34 inputs and Other information can be browsed. Each input is found by its name and by each of its search terms. No graph node, condition or diagnosis is offered. **FCI-002, FCI-010**
 - **CI-2** The input keys in the presentation data equal those of the mapping catalog version it names. Removing or adding a key on one side is detected. Neither the catalog nor the graph is changed. **FCI-003**
 - **CI-3** The same search in the same section gives the same inputs in the same order in an empty case, after loading each vignette and after an assessment, without a recommendation. **FCI-011, FCI-012**
 - **CI-4** A search without a match selects nothing, shows W11. **FCI-013, FCI-014**
@@ -931,7 +950,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 - **CI-15** Every record the doctor creates, including a further record and Other information, starts with the origin Not established, can be confirmed with it, and is then submitted as `UNRESOLVED`. No other origin is preselected or suggested, whatever is entered. The origin can always be changed. **FCI-060, FCI-061, FCI-095, FCI-119 to FCI-121**
 - **CI-16** A date entered without a time is shown and submitted unchanged as text, and the request contains no timestamp for it. **FCI-062 to FCI-064**
 - **CI-17** Other information is submitted unchanged and returned as `OUT_OF_CONTRACT`. The privacy warning and the statement that it is not used in the assessment are visible. Two separate records can be kept. **FCI-070 to FCI-075**
-- **CI-18** Answering any one investigation question leaves the others unanswered. The three investigation questions appear only for the eight investigation inputs. **FCI-080, FCI-081**
+- **CI-18** Answering any one investigation question leaves the others unanswered. The three investigation questions appear only for the ten investigation inputs. **FCI-080, FCI-081**
 - **CI-19** Recording a prolactin result creates no prolactin measurement, and the reverse. The result may be named as related, with the statement that it does not show that the complete investigation was performed. **FCI-082**
 - **CI-20** Contradictory investigation answers stay as entered and lead to the errors the backend returns, shown at the field concerned with the input's name and the subject's label. **FCI-083, FCI-097**
 - **CI-21** Edit opens the current content and changes only the edited fields of that record. Adding the same field again opens an empty record with W14, and no function copies a record. Remove asks first and deletes one record. The input of a record cannot be changed. **FCI-090 to FCI-092, FCI-128**
@@ -942,7 +961,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 - **CI-26** A record with a value and the state Nothing recorded, Not assessed or Not applicable cannot be confirmed. The interface names the contradiction and keeps both the state and the value. **FCI-038**
 - **CI-27** "Does not apply" for an investigation is submitted with the state `NOT_APPLICABLE` and accepted. "Report available" is not offered, and an existing record that contains it keeps it. A result entered together with "Not performed" or "Does not apply" is kept, and the form asks which is right. If the record is confirmed anyway, the backend's error is shown and nothing is lost. **FCI-039**
 - **CI-28** An age is submitted as `POSITIVE` and shown as "Recorded". The words positive and abnormal do not appear for it. **FCI-046**
-- **CI-29** The classification is offered for exactly the six results in Section 20.1, with the label and explanation of FCI-056, and starts as Not classified. Entering "low", or a number outside its reference range, leaves it Not classified, and the record can be confirmed. **FCI-054 to FCI-056**
+- **CI-29** The classification is offered for exactly the seven results in Section 20.1, with the label and explanation of FCI-056, and starts as Not classified. Entering "low", or a number outside its reference range, leaves it Not classified, and the record can be confirmed. **FCI-054 to FCI-056**
 - **CI-30** `5.20` with a unit, a range and Raised is submitted with `reportedDetails` `5.20`, `classification` `RAISED`, and the unit and range as entered. Changing or removing the classification leaves the entry unchanged. **FCI-057, FCI-059**
 - **CI-31** "low-normal" is kept as entered and submitted without a classification. **FCI-058**
 
@@ -950,7 +969,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 
 ### 28.1 Limitations
 
-- Not every mapped input leads to an evaluated relationship in V1. Those with an approved condition are menstrual pattern, dysmenorrhea, deep dyspareunia, chlamydia treatment, ectopic pregnancy, polycystic ovarian morphology and the six results in Section 20.1.
+- Not every mapped input leads to an evaluated relationship in V1. Those with an approved condition are menstrual pattern, dysmenorrhea, deep dyspareunia, chlamydia treatment, ectopic pregnancy, polycystic ovarian morphology, galactorrhea, hirsutism, the seven results in Section 20.1 and the three in Section 20.2.
 - No vignette has a menstrual classification, so the relationship that depends on it stays indeterminate until the doctor selects one.
 - The backend also reports a missing unit and reference range for numbers such as an age or a follicle count. The interface shows these notes only for laboratory results (FAR-111).
 - The privacy warning cannot prevent a doctor from entering identifying information in free text.
@@ -986,7 +1005,7 @@ A result begins with the statements that concern everyone. Three sections follow
 2. For each of the three subjects, the first six parts of the table, each only with content. If no cause is supported, M21 or M22 stands there (FAR-103). M21 does not replace the causes listed as related or needing clarification.
 3. For the whole assessment, the last three parts of the table.
 
-In an empty case, each of the three sections contains only M22.
+A case with only the age of the Female partner shows M21 for her and M22 for the Male partner. An empty case is not assessed (FWF-092).
 
 | Part | Content | Response property |
 |---|---|---|
@@ -1056,7 +1075,7 @@ Unknown, Not assessed, Not tested and Not applicable are answers of the doctor. 
 | FAR-100 | **Every record shall appear at least once in the results of its own section, with its entry and its state, without opening "Reference details".** | UX-009; ECS-025 |
 | FAR-101 | "Other recorded information" shall list every record that this version did not use (W1, W4 to W8), and every other record that appears in no other part of its section. Each has one line and one text. An evaluated record without a cause to stand under is shown with M25, M26 or M27. | UX-009; FAR-060 |
 | FAR-102 | A part without content shall be left out together with its heading. An absence shall never be shown as a normal or reassuring result. | UX-009; replaces FAR-003 |
-| FAR-103 | For a partner or the couple without a supported cause, M21 or M22 shall be shown once. M22 is used for the couple only if the whole case is empty. | TASK-049 |
+| FAR-103 | For a partner or the couple without a supported cause, M21 or M22 shall be shown once. M22 is not used for the couple, because an empty case is not assessed (FWF-092). | TASK-049 |
 | FAR-104 | These statements shall stay visible for every result without opening anything, each once: the provisional statement, M8, M20, and M1 whenever no investigation is Outstanding for anyone. | FAR-045, FAR-062, FAR-094; FWF-090 |
 | FAR-105 | "Questions still open" shall have one entry for each returned open question. It names the question, why it is open as far as the response says so, the records behind it, and what the doctor can do (Section 30.3). An `INDETERMINATE` outcome belongs to the entry of its target. If its target has no entry, it has an entry of its own. | UX-009; FAR-031, FAR-050 |
 | FAR-106 | The complete explanation of an open question shall appear once. A card of a possible cause may refer to it in one line. Investigations stay a separate part, because a question is not a suggestion. | UX-009; FAR-001, FAR-041 |
@@ -1075,8 +1094,8 @@ Section 12.5 of the [UX amendment](clinical-input-forms-amendment.md) records wh
 | The record behind the question is not classified | M28 | — |
 | The records differ | M30 | — |
 | The record says Unknown | The state label and M29 | — |
-| Applicability question | M12 | "Go to the investigation questions" |
-| Record unclear | M13, M14 or M15. M30 is not shown in addition to M13, which already says that the records contradict each other and that none is preferred. | — |
+| No record, unknown or not performed | M31 | "Go to the investigation questions" |
+| Record unclear | M13. M30 is not shown in addition to M13, which already says that the records contradict each other and that none is preferred. | — |
 | No investigation can be named | M2 | None; the decision is the doctor's |
 
 No text says that an answer will lead to support or to a suggestion (FWF-076). A reason is stated only if a returned code or the record itself states it.
@@ -1176,10 +1195,11 @@ Amended on 2026-12-24. The backend returns one status for each investigation, pe
 
 | Shown as | Returned as | Text |
 |---|---|---|
-| Outstanding | `OUTSTANDING` | M11 |
-| Applicability question | `APPLICABILITY_QUESTION` | M12 |
-| Record unclear | `RECORD_UNCLEAR` | One text for each returned reason: M13 for `RECORDS_CONTRADICT`, M14 for `RELATED_RESULT_RECORDED`, M15 for `PERFORMANCE_UNKNOWN` or `PERFORMANCE_NOT_RECORDED` (once) |
+| Outstanding | `OUTSTANDING` | M31, with one reason text for each returned reason |
+| Record unclear | `RECORD_UNCLEAR` | M13 |
 | Performed | `PERFORMED` | M16 |
+| Result recorded | `RESULT_RECORDED` | M14 |
+| Withheld | `WITHHELD` | M32 |
 | Not applicable | `NOT_APPLICABLE` | M17 |
 
 An entry of `unresolvedTargets` with `discoverable` `false` (API-071) has no investigation. It is shown under "Questions still open" with M2, and no investigation is named. A question without an entry is not open.
@@ -1239,7 +1259,7 @@ M3 is withdrawn. The status and its text now say what is not established.
 | FAR-061 | Records that establish no finding shall be shown with their own state label. Unknown, Nothing recorded or No result recorded, Not assessed or Not tested, and Not applicable shall not be merged into one label. | ECS-015, ECS-016, ECS-019 |
 | FAR-065 | A record that an investigation was not performed shall be named among the missing information with its person, whatever its status is. It shall not be described as a finding about that person. | ECS-019; NSP-003; proposed; amended 2026-12-24 |
 | FAR-062 | Information that was never recorded shall not be listed as missing for a person. The interface shall state once, for the whole result, that information that was not recorded is not treated as normal or negative. | FWF-046, FWF-056; CIN-006; statement proposed |
-| FAR-063 | A value shall be shown as entered, next to its unit and reference range as entered. The application shall not mark it as normal, abnormal, high, low, inside or outside the range. A classification recorded by the doctor shall be shown separately, labeled as recorded. | FCI-044; API-053; CIN-017 |
+| FAR-063 | A value shall be shown as entered, next to its unit and reference range as entered. The application shall not mark it as normal, abnormal, high or low. The returned range comparison is shown with the texts of Section 44.2. A classification recorded by the doctor shall be shown separately, labeled as recorded. | FCI-044; API-053; CIN-017 |
 | FAR-064 | Entries in `validationIssues` shall be stated neutrally as facts about the record, only as FAR-111 states. They shall not be presented as errors or as something the doctor must supply. | API-017; FWF-082; REST API contract Section 7.3; H2 |
 
 ## 37. Evidence and identifiers
@@ -1314,11 +1334,11 @@ Approved on 2026-12-24. `{…}` is replaced by returned names or the recorded re
 
 | ID | Shown for | Text |
 |---|---|---|
-| M11 | Outstanding | Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it. |
-| M12 | Applicability question | {Test} is linked to this question. Does it apply to the {partner}? This is a question, not a recommendation. |
+| M11 | Outstanding, until the amendment of 2026-12-26 is implemented | Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it. *Then replaced by M31.* |
+| M12 | Withdrawn on 2026-12-26 with its status | {Test} is linked to this question. Does it apply to the {partner}? This is a question, not a recommendation. |
 | M13 | Record unclear: contradiction; data-consistency warning | The records for this investigation contradict each other. All are shown, and none is preferred. |
-| M14 | Record unclear: related result | A related result is recorded: {result}. It does not show that the complete investigation was performed, or that this question was assessed. |
-| M15 | Record unclear: performance | It is not established whether this investigation was performed. |
+| M14 | Result recorded | A related result is recorded: {result}. It does not show that the complete investigation was performed. |
+| M15 | Withdrawn on 2026-12-26; replaced by the reasons of M31 | It is not established whether this investigation was performed. |
 | M16 | Performed | Recorded as performed. This does not establish that this question was assessed. This version does not interpret the result recorded with this investigation. |
 | M17 | Not applicable | Recorded as not applicable. *With a related result, also:* A related result is also recorded: {result}. |
 | M18a | Candidate card | Provisional. Not a diagnosis. |
@@ -1331,7 +1351,7 @@ Approved on 2026-12-25.
 | ID | Shown for | Text |
 |---|---|---|
 | M21 | A person or the couple with records, but without a supported cause | The recorded information does not support any cause this application can currently evaluate for the {Female partner, Male partner, couple}. This does not exclude any cause. |
-| M22 | A person without records; the couple if the whole case is empty | No patient information has been recorded for the {Female partner, Male partner, couple}. |
+| M22 | A person without records | No patient information has been recorded for the {Female partner, Male partner, couple}. |
 | M23 | A cause that cannot be assessed | This cause cannot currently be assessed by the application. |
 | M24 | A cause that was evaluated and is not supported | The recorded information does not support this cause in this assessment. This does not exclude it. |
 | M25 | A condition that is not met | {Finding}: the recorded information does not meet the condition for supporting {cause}. |
@@ -1340,6 +1360,21 @@ Approved on 2026-12-25.
 | M28 | An open question whose record is not classified | No classification is recorded. If a clinician has assigned one, you can add it to this record. |
 | M29 | An open question whose record says Unknown | You can edit this record when you have more information. |
 | M30 | Records that differ, except contradictory investigation records (M13) | These records differ. You can review them under Case information. The application has not chosen between them. |
+
+Approved on 2026-12-26, not implemented.
+
+| ID | Shown for | Text |
+|---|---|---|
+| M31 | Outstanding | {Reasons.} It is linked to this question: {question}. Suggestions for your decision, not instructions to order a test. |
+| M32 | Withheld | Not suggested while {FSH or estradiol} is recorded as low. The cited source describes the evaluation of PCOS with normal FSH and estradiol. This does not exclude PCOS, and it does not mean that the test was done or can never be useful. The decision is yours. |
+| M33 | Missing classification | {Cause} cannot be evaluated yet. Classify {record}: {entry}. This assessment can be completed. |
+| M34 | Result that does not fit | {Result} is recorded. It does not support this cause. |
+| M35 | Work-up without a record | No record: {parts}. This is an overview, not a suggestion to order a test. |
+| M36 | Safeguard: a returned result without a usable age | The age decides which PCOS criteria apply. No usable age is recorded for the {partner}, so PCOS is at most to consider. |
+| M37 | PCOS criterion, under 18 years | The criteria for adolescents are used, because the recorded age is {age}: androgen excess and ovulatory dysfunction must both be present. *If recorded:* Polycystic ovaries are recorded, but do not count. *Always:* The limit of 18 years is a convention of this application, not of the cited source. This does not exclude PCOS. |
+| M38 | PCOS criterion, from 18 years | The criteria for adults are used, because the recorded age is {age}: two of three features. The limit of 18 years is a convention of this application, not of the cited source. |
+
+The reasons of M31, the range comparison texts, the PCOS texts and the guideline notes G1 to G4 are defined once, in the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) and Differential Ranking Section 11.
 
 In M19, `{Cause}` is the abbreviation at the end of the graph name, or the complete name if there is none. For POI the text is: "POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded."
 
@@ -1368,7 +1403,7 @@ M4 applies to FAR-012, M5 to FAR-016, M6 to causes this version cannot evaluate 
 
 ## 39. Results of the seven vignettes
 
-These tables record what the backend returned on 2026-12-23 with graph 2.2.0. They are the basis for checking the presentation, not a clinical validation. Unexplained infertility appears among the candidates requiring clarification in every vignette, by policy, and is left out of the tables. The column names were updated on 2026-12-25; the results were not.
+These tables record what the backend returned on 2026-12-23 with graph 2.2.0. They do not describe the amendment of 2026-12-26; its expected results are in Section 44.4. They are the basis for checking the presentation, not a clinical validation. Unexplained infertility appears among the candidates requiring clarification in every vignette, by policy, and is left out of the tables. The column names were updated on 2026-12-25; the results were not.
 
 ### 39.1 As loaded under Section 26
 
@@ -1438,9 +1473,9 @@ These criteria are numbered separately from Sections 11 and 27. Criteria 21 and 
 - **RS-16** The five outcomes and not reached have different texts, and different labels in "Reference details". In vignette 1, the open question about ovulatory dysfunction shows the menstrual record, Not classified and M28, without a cause that no code states. **FAR-030, FAR-031, FAR-105**
 - **RS-17** An unsupported relationship is described as a limit of the application. Relationships that were not reached appear only in "Reference details". **FAR-032, FAR-033**
 - **RS-18** After pelvic ultrasound is recorded in vignette 7 as applicable and not performed, one suggestion appears with its question, relationship, evidence and separate investigation facts, and the statement that it is not an instruction. It contains none of the words excluded by FAR-042. **FAR-040, FAR-042**
-- **RS-19** With applicability answered as unknown instead, no suggestion appears. The investigation is shown as an Applicability question with M12. **FAR-041**
+- **RS-19** With applicability recorded as unknown instead, the suggestion stays and says so. With Not applicable it disappears. **FAR-041, NSP-037**
 - **RS-20** Several suggestions appear as parallel, and none proposes a repeat. **FAR-043, FAR-044**
-- **RS-21** For every vignette as loaded, M1 is visible once without opening detail. M2 appears for the questions without an approved link, and the statuses of Section 39.1 appear for the others. Vignettes 1, 2 and 6 name no investigation. **FAR-045 to FAR-047**
+- **RS-21** M1 is visible once without opening detail for every case without an Outstanding investigation, such as vignettes 2 and 6. M2 appears for the questions without an approved link. **FAR-045 to FAR-047**
 - **RS-22** Every open question is shown once with its records, under its subject. All tied alternatives are shown as tied. After tubal patency assessment is recorded in vignette 5 as applicable and not performed, one combination is shown for Tubal factor infertility, and Ovulatory dysfunction is named as not covered. In RS-18, the suggestion is shown although no complete combination exists. Without any combination the part is left out, and every investigation, status and open question stays visible. No text calls the options the best, smallest or right set of tests. **FAR-050 to FAR-053, FAR-109**
 - **RS-23** Every record of every vignette appears at least once in its section with its entry and state, without opening "Reference details". A record that was not used has its text from Section 36. In vignette 1, the testosterone result supports PCOS with "Raised" labeled as recorded; after its classification is removed, it is shown with M9. **FAR-060, FAR-063, FAR-100, FAR-101**
 - **RS-24** Records with each of the four states that establish no finding have four different labels. No unrecorded input is listed as missing, and M8 appears once. **FAR-061, FAR-062**
@@ -1458,7 +1493,7 @@ These criteria are numbered separately from Sections 11 and 27. Criteria 21 and 
 - **RS-36** A record of the Male partner whose relationships do not apply to him, such as a raised testosterone result or a chlamydia history, is shown with W7. No condition of the Female partner is named in his section. **FAR-006, FAR-060**
 - **RS-37** Every graph-supported card of the seven vignettes shows the content and order of FAR-092 without opening detail. The Tubal factor infertility card keeps its risk-history statement. The complete description and all evidence are in "Reference details". No card text contains "Reasoning contribution". **FAR-019, FAR-020, FAR-092**
 - **RS-38** In vignette 1, after the doctor classifies the menstrual pattern as Oligomenorrhea, the card shows "Periods every 35 to 60 days" as reported and Oligomenorrhea as the recorded classification. Then the PCOS card names POI with M19. POI stays among the related causes and appears in no other group, question or suggestion. As loaded, the card does not name it. **FAR-014, FAR-093**
-- **RS-39** M20 is visible above the candidates in every result, including an empty case. A stored response with a changed `causeCoverage` changes the notice. **FAR-094**
+- **RS-39** M20 is visible above the candidates in every result, including a case with only the age. A stored response with a changed `causeCoverage` changes the notice. **FAR-094**
 - **RS-40** Each of the five statuses is shown with its own label and text, and a question without an investigation with M2. Vignette 4 as loaded shows ovarian reserve assessment as Record unclear and names the AMH result, and does not call it performed or outstanding. **FAR-040, FAR-041**
 - **RS-41** A tubal patency assessment with a result, unanswered performance and an open question is shown as Performed, with the performance question unanswered and no repeat suggested. **FAR-040, FAR-044**
 - **RS-42** In vignette 6, adding a tubal patency assessment recorded as not performed shows M13 at both records. No question, status or suggestion appears for it. **FAR-095**
@@ -1471,12 +1506,12 @@ These criteria are numbered separately from Sections 11 and 27. Criteria 21 and 
 ### 41.1 Limitations
 
 - **Findings against a candidate.** The assignment asks for findings for and against each cause. V1 has no approved rule for contradiction, so the interface can show only conditions that were not met.
-- **Laboratory values and reference ranges.** The assignment says that laboratory results are judged against the reference range. In V1 the doctor records that judgment as Low, Normal or Raised. The application compares no number with a range.
+- **Laboratory values and reference ranges.** The assignment says that laboratory results are judged against the reference range. In V1 the doctor records that judgment as Low, Normal or Raised. The comparison with the entered range is specified (2026-12-26), but not implemented.
 - **Ovulatory dysfunction after a Regular pattern.** A menstrual pattern classified as Regular leaves the relationship to ovulatory dysfunction undetermined under the approved rule, so the question stays open. A progesterone result has no approved mapping and does not settle it. The interface says so.
 - **Few conditions for the Male partner.** The approved graph and sources hold little about men. For him, V1 can only list hyperprolactinemia and male-factor infertility. The absence of other conditions does not exclude them.
-- **Next actions.** As loaded, no vignette leads to a suggestion. A suggestion needs a record that the investigation applies and was not performed. The result asks this where an approved link exists.
+- **Next actions.** Until the amendment of 2026-12-26 is implemented, no vignette leads to a suggestion as loaded.
 - **Earlier investigations.** The application cannot tell which question an earlier investigation addressed, and it does not suggest a repeat.
-- **Ranking.** The ranking consists of the two ordered groups. Candidates inside a group are tied, such as FHA and PCOS in vignette 2.
+- **Ranking.** The ranking consists of the two ordered groups. Candidates inside a group are tied.
 
 These limits come from approved specifications and artifacts. This contribution presents them and does not remove them.
 
@@ -1578,3 +1613,65 @@ The seven vignettes and their 62 records are unchanged. No applicability, perfor
 | New sections | 15.2, 18.1, 19.5, 24.1, 25.3, 25.4, 30.1 to 30.3, 38.3 |
 
 **Unchanged:** the 32 inputs, their keys and sections, the 62 vignette records with their codes and values, the request format, the statuses, the groups and their order, and all backend specifications.
+
+## 44. Amendment of 2026-12-26: classifications, ranges, suggestions and criteria
+
+**Approved as a specification by the Project Owner. Not implemented, and without an implementation task.** The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) holds the rules. The current application still behaves as described before this amendment.
+
+### 44.1 Changed items
+
+| Kind | Items |
+|---|---|
+| Changed requirements | FWF-005, FWF-007, FWF-046, FWF-076, FCI-002, FCI-023, FCI-044, FCI-052, FCI-056, FCI-081, FAR-063 |
+| New requirements | FWF-092, FCI-130, FAR-112 to FAR-117 |
+| Changed criteria | Section 11 items 1, 16 and 31; CI-1, CI-18, CI-29; RS-19, RS-21, RS-39 |
+| New criteria | Section 11 item 32; RS-46 to RS-51 |
+| Texts | M31 to M38 and W15 added; M14 changed; M11, M12 and M15 replaced or withdrawn |
+| Changed sections | 8, 16, 20.1, 21, 24, 24.1, 28.1, 30.3, 34, 38.2, 39, 41.1 |
+| New section | 20.2 |
+
+The two new inputs need no vignette record. The seven vignettes and their 62 records are unchanged.
+
+### 44.2 Presentation
+
+| ID | Requirement | Source |
+|---|---|---|
+| FAR-112 | The returned range comparison shall be shown beside the value, apart from the doctor's classification, in the words Below, Within or Above reference range. If it was used for a cause, the text shall say so. | RRC-003, RRC-008, RRC-012 |
+| FAR-113 | A cause with a counted criterion shall name its present and open features. Below the required number it shall be called "to consider", not supported. The same applies to a cause in `consideration`, and to a criterion whose age group is not established (M36). The card shall say which criteria were used, with M37 or M38, and name features that do not count. | DR-039, DR-042; GES-054; CCR-005, CCR-007 |
+| FAR-114 | A missing classification shall be shown with M33 near the top of the partner's results. It shall lead to the record, and shall not state which choice leads to which cause. | MCR-001 to MCR-006 |
+| FAR-115 | A result that does not fit shall be shown with M34 on the card of the cause. | DR-041 |
+| FAR-116 | M35 and the guideline notes shall be shown apart from the suggestions. | Amendment record Sections 6.2 and 6.3 |
+| FAR-117 | Relevant investigations that are not suggested shall stay visible with their reason, closed by default if there are several. | NSR-009 |
+
+### 44.3 Criteria
+
+- **RS-46** A card or suggestion never shows the words Normal, Low or Raised for a comparison. **FAR-112**
+- **RS-47** M33 disappears after any choice, including Unclear, and no choice is preselected. **FAR-114**
+- **RS-48** Correcting "Both sides blocked" to "Open" in vignette 5 removes the occlusion from the card, keeps the risk history and shows M34. **FAR-115**
+- **RS-49** M35 names no test as due. **FAR-116**
+- **RS-50** With TSH recorded as raised in vignette 3, thyroid dysfunction appears as to consider, below the supported hyperprolactinemia. Neither "supported" nor "diagnosis of" is used for it. **FAR-113**
+- **RS-51** A stored response whose `ageGroup` is `NOT_ESTABLISHED` shows PCOS as "to consider" with its reason, also with two or three features. One with `ADOLESCENT` shows M37 and names polycystic ovaries as not counted, and one with `ADULT` shows M38. **FAR-113**
+
+### 44.4 Expected results of the seven vignettes
+
+**Worked out by hand from the approved rules. Not output of the application and not tested.**
+
+| # | As loaded | After the doctor's classification |
+|---|---|---|
+| 1 | PCOS supported, 2 of 3 features. Next: 17-hydroxyprogesterone | Infrequent: 3 of 3. Also thyroid function, prolactin, FSH and LH |
+| 2 | No supported cause. FHA cannot be evaluated yet | Absent: FHA supported; PCOS to consider, 1 of 3. No suggestion, with reasons |
+| 3 | Hyperprolactinemia supported. Next: thyroid function | Irregular: also FSH and LH, ovulation assessment |
+| 4 | Diminished ovarian reserve supported. Next: semen analysis | Regular: note G1 |
+| 5 | Tubal factor supported by risk history. Next: tubal patency assessment | Regular: unchanged |
+| 6 | No supported cause. The uterine finding needs a classification | Affects the cavity: uterine factor as a possible cause. No suggestion |
+| 7 | Endometriosis supported by symptoms. Next: pelvic ultrasound, semen analysis | Regular: unchanged |
+
+The records are stored without these classifications, so M33 names them as loaded (MCR-001). The words "normal" or "open" in a report are not read:
+
+| # | Entries without a classification |
+|---|---|
+| 1, 3, 5 | Menstrual pattern; partner's semen analysis |
+| 2 | Menstrual pattern; TSH; partner's semen analysis |
+| 4 | Menstrual pattern |
+| 6 | Menstrual pattern; uterine finding; tubal patency; partner's semen analysis |
+| 7 | Menstrual pattern; tubal patency |

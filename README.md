@@ -121,7 +121,11 @@ The frontend sends the complete case to `POST http://127.0.0.1:8080/api/assessme
 
 ### The knowledge graph
 
-The authoritative graph is [`fertility-knowledge-graph/fertility-knowledge-graph.json`](fertility-knowledge-graph/fertility-knowledge-graph.json): version 2.2.0, with 52 nodes and 57 relationships.
+The authoritative graph is [`fertility-knowledge-graph/fertility-knowledge-graph.json`](fertility-knowledge-graph/fertility-knowledge-graph.json): version 3.0.0, with 54 nodes and 59 relationships.
+
+**Deviation from the assignment.** The assignment asks for 25 to 50 typed edges. The graph has 59 and does not meet this limit. Duplicates and relationships without clinical content were removed. Each remaining one cites a passage of an approved source, and removing more would delete such knowledge only to reach the number. The reasons are in [graph decision D-034](fertility-knowledge-graph/specs/decisions.md).
+
+> **Specified, not implemented:** the code still requires graph 2.2.0. With graph 3.0.0 and its new mapping files the backend does not start until the approved changes are implemented. The instructions and results in this README describe the application with graph 2.2.0, as in commit `077c30c`.
 
 1. The backend reads the file once, at startup. The path is `app.graph.path` in [`application.properties`](infertility-debugger-backend/src/main/resources/application.properties), relative to `infertility-debugger-backend`. The environment variable `INFERTILITY_DEBUGGER_GRAPH_PATH` overrides it.
 2. It checks the graph against its [schema](fertility-knowledge-graph/data/graph.schema.json) and [source registry](fertility-knowledge-graph/data/sources.json), and against the approved version and counts.

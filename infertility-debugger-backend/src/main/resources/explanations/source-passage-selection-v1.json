@@ -1,5 +1,5 @@
 {
-  "selectionVersion": "1.0.0",
+  "selectionVersion": "1.1.0",
   "authority": "Explainability and Clinical Safety Section 3.6",
   "relationships": [
     {
@@ -9,16 +9,17 @@
       ]
     },
     {
-      "edgeId": "E012",
-      "evidence": [
-        { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" }
-      ]
-    },
-    {
       "edgeId": "E013",
       "evidence": [
         { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" },
         { "sourceId": "SRC-003", "locator": "PDF p. 4, printed p. 1030; hormonal testing" }
+      ]
+    },
+    {
+      "edgeId": "E014",
+      "evidence": [
+        { "sourceId": "SRC-007", "locator": "PDF p. 4, printed p. 1658; diagnostic framework" },
+        { "sourceId": "SRC-007", "locator": "PDF p. 6, printed p. 1660; Table 4, recommendations 1.3.1–1.3.3" }
       ]
     },
     {
@@ -37,12 +38,6 @@
       "edgeId": "E017",
       "evidence": [
         { "sourceId": "SRC-007", "locator": "PDF p. 4, printed p. 1658; diagnostic framework" }
-      ]
-    },
-    {
-      "edgeId": "E026",
-      "evidence": [
-        { "sourceId": "SRC-011", "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1" }
       ]
     },
     {
@@ -73,6 +68,43 @@
       "edgeId": "E057",
       "evidence": [
         { "sourceId": "SRC-006", "locator": "PDF p. 46, printed p. 46; Laparoscopy, justification" }
+      ]
+    },
+    {
+      "edgeId": "E060",
+      "evidence": [
+        { "sourceId": "SRC-011", "locator": "PDF p. 2, printed p. 274; Introduction" }
+      ]
+    },
+    {
+      "edgeId": "E064",
+      "evidence": [
+        { "sourceId": "SRC-010", "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence" }
+      ]
+    },
+    {
+      "edgeId": "E065",
+      "evidence": [
+        { "sourceId": "SRC-003", "locator": "PDF p. 7, printed p. 1033; Tubal patency" },
+        { "sourceId": "SRC-003", "locator": "PDF p. 8, printed p. 1034; Tubal patency, continued" }
+      ]
+    },
+    {
+      "edgeId": "E066",
+      "evidence": [
+        { "sourceId": "SRC-004", "locator": "PDF p. 13; discussion of semen analysis (printed page 13)" }
+      ]
+    },
+    {
+      "edgeId": "E067",
+      "evidence": [
+        { "sourceId": "SRC-003", "locator": "PDF p. 6, printed p. 1032; Uterine abnormalities" }
+      ]
+    },
+    {
+      "edgeId": "E068",
+      "evidence": [
+        { "sourceId": "SRC-011", "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1" }
       ]
     }
   ]

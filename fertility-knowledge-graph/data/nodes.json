@@ -12,18 +12,6 @@
     "description": "Pituitary structure in the hormonal-axis and prolactin scope."
   },
   {
-    "id": "OVARY",
-    "name": "Ovary",
-    "type": "anatomy",
-    "description": "Ovarian structure for function, morphology, reserve assessment, and POI coverage."
-  },
-  {
-    "id": "FALLOPIAN_TUBES",
-    "name": "Fallopian tubes",
-    "type": "anatomy",
-    "description": "Tubal structure for patency and tubal-factor assessment."
-  },
-  {
     "id": "OVARIAN_FUNCTION",
     "name": "Ovarian function",
     "type": "physiology",
@@ -81,7 +69,7 @@
     "id": "PROLACTIN",
     "name": "Prolactin",
     "type": "hormone",
-    "description": "Analyte kept distinct from an elevated result, hyperprolactinemia, and identification of a cause."
+    "description": "Analyte kept distinct from hyperprolactinemia and from identification of a cause. Whether a result is raised is recorded with the result."
   },
   {
     "id": "TSH",
@@ -126,12 +114,6 @@
     "description": "Imaging finding, distinct from PCOS."
   },
   {
-    "id": "ELEVATED_PROLACTIN",
-    "name": "Elevated prolactin",
-    "type": "finding",
-    "description": "Abnormal result, distinct from prolactin as an analyte, hyperprolactinemia as a condition, and its cause."
-  },
-  {
     "id": "GALACTORRHEA",
     "name": "Galactorrhea",
     "type": "finding",
@@ -168,6 +150,18 @@
     "description": "Structural observation category for the reported fibroid and its cavity relationship. The exact lesion and location remain patient-data details; no subtype or causal effect is implied."
   },
   {
+    "id": "TUBAL_OCCLUSION_FINDING",
+    "name": "Tubal occlusion finding",
+    "type": "finding",
+    "description": "Occlusion of one or both tubes demonstrated by a tubal assessment and recorded by the doctor; distinct from risk history and from tubal factor infertility."
+  },
+  {
+    "id": "ABNORMAL_SEMEN_FINDING",
+    "name": "Abnormal semen finding",
+    "type": "finding",
+    "description": "Semen analysis result recorded by the doctor as outside the WHO reference; distinct from the investigation, from individual semen parameters and from male-factor infertility."
+  },
+  {
     "id": "PCOS",
     "name": "Polycystic ovary syndrome (PCOS)",
     "type": "diagnosis",
@@ -189,7 +183,7 @@
     "id": "HYPERPROLACTINEMIA",
     "name": "Hyperprolactinemia",
     "type": "condition",
-    "description": "Condition distinct from the prolactin analyte, elevated result, and specific cause."
+    "description": "Condition distinct from the prolactin analyte, a raised result, and specific cause."
   },
   {
     "id": "DRUG_INDUCED_HYPERPROLACTINEMIA",
@@ -238,6 +232,12 @@
     "name": "Tubal factor infertility",
     "type": "condition",
     "description": "Tubal-related infertility concept; historical risk alone does not establish current tubal disease."
+  },
+  {
+    "id": "UTERINE_FACTOR_INFERTILITY",
+    "name": "Uterine factor infertility",
+    "type": "condition",
+    "description": "Uterine-related infertility concept; a structural finding alone does not establish it as the cause."
   },
   {
     "id": "MALE_FACTOR_INFERTILITY",
@@ -298,6 +298,18 @@
     "name": "Semen analysis",
     "type": "investigation",
     "description": "Male-factor assessment concept; an untested partner remains unassessed."
+  },
+  {
+    "id": "GONADOTROPIN_MEASUREMENT",
+    "name": "FSH and LH measurement",
+    "type": "investigation",
+    "description": "One blood test with two results, FSH and LH, for irregular cycles; distinct from ovarian reserve assessment."
+  },
+  {
+    "id": "HYDROXYPROGESTERONE_MEASUREMENT",
+    "name": "17-hydroxyprogesterone measurement",
+    "type": "investigation",
+    "description": "Targeted blood test for nonclassic congenital adrenal hyperplasia; distinct from the general androgen assessment."
   },
   {
     "id": "CHLAMYDIA_INFECTION_HISTORY",

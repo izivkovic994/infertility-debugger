@@ -3,7 +3,7 @@
 **Version:** 0.4.0  
 **Status:** Approved canonical node inventory for serialization  
 **Scope:** Nodes only; no edges, logical groups, or patient records  
-**Approved count:** 52 (maximum: 55, D-033)
+**Approved count:** 54 (maximum: 55, D-033; content: D-034)
 
 ## 1. Purpose and status
 
@@ -23,14 +23,12 @@ The original PDFs were not modified. This document does not approve or encode ed
 
 The tables below are the sole canonical approved node set. Vignette references use `V1`–`V7` from [vignettes.md](./vignettes.md) and are coverage references, not evidence. The source IDs in the last column are inherited source suggestions, not citations; passage-level results are in Section 4.
 
-### 3.1. Anatomy (4)
+### 3.1. Anatomy (2)
 
 | Node ID | Canonical name | Type | Definition and purpose | Vignettes | Candidate source IDs (not passage evidence) |
 |---|---|---|---|---|---|
 | `HYPOTHALAMUS` | Hypothalamus | `anatomy` | Hypothalamic structure in the specified reproductive hormonal scope. | V2 | SRC-010 |
 | `PITUITARY_GLAND` | Pituitary gland | `anatomy` | Pituitary structure in the hormonal-axis and prolactin scope. | V2, V3 | SRC-010, SRC-011 |
-| `OVARY` | Ovary | `anatomy` | Ovarian structure for function, morphology, reserve assessment, and POI coverage. | V1, V4 | SRC-003, SRC-007, SRC-009, SRC-010 |
-| `FALLOPIAN_TUBES` | Fallopian tubes | `anatomy` | Tubal structure for patency and tubal-factor assessment. | V5, V6, V7 | SRC-002, SRC-003, SRC-006 |
 
 ### 3.2. Physiology (4)
 
@@ -50,11 +48,11 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `FSH` | Follicle-stimulating hormone (FSH) | `hormone` | Gonadotropin concept kept separate from LH and ovarian-reserve diagnoses. | V2, V4 | SRC-003, SRC-009, SRC-010 |
 | `ESTRADIOL` | Estradiol | `hormone` | Hormone concept relevant to the FHA and POI scope. | V2, V4 | SRC-003, SRC-009, SRC-010 |
 | `AMH` | Anti-Müllerian hormone (AMH) | `hormone` | Analyte kept distinct from ovarian-reserve interpretation and PCOS diagnosis. | V4, V7 | SRC-003, SRC-007, SRC-009 |
-| `PROLACTIN` | Prolactin | `hormone` | Analyte kept distinct from an elevated result, hyperprolactinemia, and identification of a cause. | V2, V3 | SRC-002, SRC-003, SRC-010, SRC-011 |
+| `PROLACTIN` | Prolactin | `hormone` | Analyte kept distinct from hyperprolactinemia and from identification of a cause. Whether a result is raised is recorded with the result. | V2, V3 | SRC-002, SRC-003, SRC-010, SRC-011 |
 | `TSH` | Thyroid-stimulating hormone (TSH) | `hormone` | Analyte present in the vignette and thyroid-related scope; other thyroid test details remain part of the assessment/input data. | V2 | SRC-002, SRC-003, SRC-010, SRC-011 |
 | `TESTOSTERONE` | Testosterone | `hormone` | Analyte relevant to the reported biochemical androgen finding. | V1 | SRC-007, SRC-010 |
 
-### 3.4. Findings and observations (12)
+### 3.4. Findings and observations (11)
 
 | Node ID | Canonical name | Type | Definition and purpose | Vignettes | Candidate source IDs (not passage evidence) |
 |---|---|---|---|---|---|
@@ -63,7 +61,6 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `CLINICAL_HYPERANDROGENISM` | Clinical hyperandrogenism | `finding` | Clinical diagnostic feature. Hirsutism and acne remain distinct patient-data details; acne in isolation must not be treated as equivalent to the feature. | V1 | SRC-007 |
 | `BIOCHEMICAL_HYPERANDROGENISM` | Biochemical hyperandrogenism | `finding` | Lab-derived feature kept distinct from clinical hyperandrogenism and from the testosterone analyte. | V1 | SRC-007 |
 | `POLYCYSTIC_OVARIAN_MORPHOLOGY` | Polycystic ovarian morphology (PCOM) | `finding` | Imaging finding, distinct from PCOS. | V1 | SRC-007 |
-| `ELEVATED_PROLACTIN` | Elevated prolactin | `finding` | Abnormal result, distinct from prolactin as an analyte, hyperprolactinemia as a condition, and its cause. | V3 | SRC-011 |
 | `GALACTORRHEA` | Galactorrhea | `finding` | Reported symptom relevant to the hyperprolactinemia vignette. | V3 | SRC-011 |
 | `DYSMENORRHEA` | Dysmenorrhea | `finding` | Painful menstruation, represented as a patient finding that may prompt consideration of endometriosis but is not diagnostic. | V7 | SRC-008 |
 | `DEEP_DYSPAREUNIA` | Deep dyspareunia | `finding` | Deep pain with intercourse, represented as a patient finding that may prompt consideration of endometriosis but is not diagnostic. | V7 | SRC-008 |
@@ -78,7 +75,7 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `PCOS` | Polycystic ovary syndrome (PCOS) | `diagnosis` | Diagnosis distinct from PCOM and from individual clinical or biochemical features. | V1 | SRC-007, SRC-003 |
 | `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA` | Functional hypothalamic amenorrhea (FHA) | `diagnosis` | Diagnosis distinct from amenorrhea, BMI, exercise history, and compatible laboratory findings. | V2 | SRC-010 |
 | `THYROID_DYSFUNCTION` | Thyroid dysfunction | `condition` | Differential condition; nonspecific symptoms alone do not establish it. | V2, V3 | SRC-002, SRC-003, SRC-010, SRC-011 |
-| `HYPERPROLACTINEMIA` | Hyperprolactinemia | `condition` | Condition distinct from the prolactin analyte, elevated result, and specific cause. | V2, V3 | SRC-011 |
+| `HYPERPROLACTINEMIA` | Hyperprolactinemia | `condition` | Condition distinct from the prolactin analyte, a raised result, and specific cause. | V2, V3 | SRC-011 |
 | `DRUG_INDUCED_HYPERPROLACTINEMIA` | Drug-induced hyperprolactinemia | `condition` | Source-named possible cause category, distinct from hyperprolactinemia as a finding/condition and from a specific medication history. | V3 | SRC-011 |
 | `RENAL_FAILURE` | Renal failure | `condition` | Source-named condition considered in the differential evaluation of elevated prolactin; no patient-specific disease is presumed. | V3 | SRC-011 |
 | `PROLACTINOMA` | Prolactinoma | `condition` | Specific possible diagnosis kept distinct so that elevated prolactin does not imply it automatically. | V3 | SRC-011 |
@@ -103,7 +100,7 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `TUBAL_PATENCY_ASSESSMENT` | Tubal patency assessment | `investigation` | Investigation concept covering methods such as those named in the vignettes; method and result remain patient-data details. | V5, V6, V7 | SRC-002, SRC-003 |
 | `SEMEN_ANALYSIS` | Semen analysis | `investigation` | Male-factor assessment concept; an untested partner remains unassessed. | V1, V2, V3, V4, V5, V6, V7 | SRC-004, SRC-005, SRC-006, SRC-002, SRC-003 |
 
-**Total: 52 approved nodes** (4 anatomy, 4 physiology, 8 hormones, 14 findings, 14 conditions/diagnoses, 8 investigations), including the two in Section 3.7. The maximum is 55, not a target. The source column above is not evidence; see the verified passage references below.
+**Total: 54 approved nodes** (2 anatomy, 4 physiology, 8 hormones, 15 findings, 15 conditions/diagnoses, 10 investigations), including those in Sections 3.7 and 3.8. The maximum is 55, not a target. The source column above is not evidence; see the verified passage references below.
 
 ### 3.7. Added by D-033 (2 findings)
 
@@ -112,14 +109,26 @@ The tables below are the sole canonical approved node set. Vignette references u
 | `CHLAMYDIA_INFECTION_HISTORY` | History of chlamydia infection | `finding` | Reported past chlamydia infection. A risk history only; it does not establish current infection, tubal damage or tubal obstruction. | V5 | SRC-006 p. 34 |
 | `ECTOPIC_PREGNANCY_HISTORY` | History of ectopic pregnancy | `finding` | Reported previous ectopic pregnancy. A risk history only; it does not establish its location, how it was treated, tubal damage or tubal obstruction. | V5 | SRC-002 p. 28; SRC-006 p. 46 |
 
+### 3.8. Added by D-034 (5)
+
+| Node ID | Canonical name | Type | Definition and purpose | Vignettes | Candidate source IDs (not passage evidence) |
+|---|---|---|---|---|---|
+| `TUBAL_OCCLUSION_FINDING` | Tubal occlusion finding | `finding` | Occlusion of one or both tubes demonstrated by a tubal assessment and recorded by the doctor; distinct from risk history and from tubal factor infertility. | V5 | SRC-003 |
+| `ABNORMAL_SEMEN_FINDING` | Abnormal semen finding | `finding` | Semen analysis result recorded by the doctor as outside the WHO reference; distinct from the investigation, from individual semen parameters and from male-factor infertility. | V4, V7 | SRC-004 |
+| `UTERINE_FACTOR_INFERTILITY` | Uterine factor infertility | `condition` | Uterine-related infertility concept; a structural finding alone does not establish it as the cause. | V6 | SRC-003 |
+| `HYDROXYPROGESTERONE_MEASUREMENT` | 17-hydroxyprogesterone measurement | `investigation` | Targeted blood test for nonclassic congenital adrenal hyperplasia; distinct from the general androgen assessment. | V1 | SRC-003, SRC-007, SRC-010 |
+| `GONADOTROPIN_MEASUREMENT` | FSH and LH measurement | `investigation` | One blood test with two results, FSH and LH, for irregular cycles; distinct from ovarian reserve assessment. | V1, V2, V3 | SRC-002, SRC-007 |
+
+D-034 removed `OVARY`, `FALLOPIAN_TUBES` and `ELEVATED_PROLACTIN`. The first two had one edge each: E050 had no clinical content, and E051 duplicated E041; the third is now the raised result of `PROLACTIN` (E068).
+
 ## 4. Node-by-node passage review
 
 Each candidate was compared with an opened passage in the local original PDFs. `VERIFIED` means the examined passage supports the node concept and stated definition at this inventory stage. It does not verify any edge, causal relationship, diagnostic combination, or future reasoning rule.
 
 ### 4.1. Reconciliation summary
 
-- **Active approved inventory:** 52 nodes, below the maximum of 55.
-- **Retained and connected:** `OVARY` and `FALLOPIAN_TUBES`.
+- **Active approved inventory:** 54 nodes, below the maximum of 55.
+- **Removed by D-034:** `OVARY`, `FALLOPIAN_TUBES` and `ELEVATED_PROLACTIN`. Section 5 keeps the earlier assessment as history.
 - **Removed by decision D-030:** `PREGNANCY_TEST`, `THYROID_GLAND`, and `UTERUS`. Pregnancy status remains a patient-input fact; thyroid dysfunction/assessment and uterine structural findings/pelvic ultrasound retain the relevant reasoning concepts.
 - **Added and passage-verified:** `DYSMENORRHEA`, `DEEP_DYSPAREUNIA`, and the narrowly scoped `HPA_AXIS_ACTIVATION`. The symptoms are distinct findings and are not diagnostic. The HPA concept represents only the SRC-010 relationship in FHA.
 - **Added by D-033:** `CHLAMYDIA_INFECTION_HISTORY` and `ECTOPIC_PREGNANCY_HISTORY`, as separate risk-history findings. The combined `TUBAL_RISK_HISTORY` stays removed.
@@ -132,8 +141,6 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 |---|---|---|---|
 | `HYPOTHALAMUS` | VERIFIED | NVE-01 | |
 | `PITUITARY_GLAND` | VERIFIED | NVE-02, NVE-15 | |
-| `OVARY` | VERIFIED | NVE-05, NVE-12, NVE-17 | |
-| `FALLOPIAN_TUBES` | VERIFIED | NVE-07 | |
 | `OVARIAN_FUNCTION` | VERIFIED | NVE-05 | |
 | `OVULATION` | VERIFIED | NVE-08 | |
 | `ENERGY_IMBALANCE` | VERIFIED | NVE-09 | |
@@ -150,7 +157,6 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 | `CLINICAL_HYPERANDROGENISM` | VERIFIED | NVE-12 | |
 | `BIOCHEMICAL_HYPERANDROGENISM` | VERIFIED | NVE-11 | |
 | `POLYCYSTIC_OVARIAN_MORPHOLOGY` | VERIFIED | NVE-12 | |
-| `ELEVATED_PROLACTIN` | VERIFIED | NVE-14 | |
 | `GALACTORRHEA` | VERIFIED | NVE-15 | |
 | `DYSMENORRHEA` | VERIFIED | NVE-28 | Finding that may prompt consideration of endometriosis; not diagnostic. |
 | `DEEP_DYSPAREUNIA` | VERIFIED | NVE-29 | Finding that may prompt consideration of endometriosis; not diagnostic. |
@@ -158,6 +164,8 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 | `ENERGY_AVAILABILITY_CONTEXT` | VERIFIED | NVE-19 | |
 | `HPA_AXIS_ACTIVATION` | VERIFIED | NVE-30 | FHA-scoped activation associated with reduced GnRH drive; no generalized HPA model is implied. |
 | `UTERINE_STRUCTURAL_FINDING` | VERIFIED | NVE-06 | |
+| `TUBAL_OCCLUSION_FINDING` | VERIFIED | NVE-32 | |
+| `ABNORMAL_SEMEN_FINDING` | VERIFIED | NVE-33 | |
 | `PCOS` | VERIFIED | NVE-13 | |
 | `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA` | VERIFIED | NVE-27 | |
 | `THYROID_DYSFUNCTION` | VERIFIED | NVE-08, NVE-16 | |
@@ -170,6 +178,7 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 | `PREMATURE_OVARIAN_INSUFFICIENCY` | VERIFIED | NVE-05 | |
 | `ENDOMETRIOSIS` | VERIFIED | NVE-21 | |
 | `TUBAL_FACTOR_INFERTILITY` | VERIFIED | NVE-07 | |
+| `UTERINE_FACTOR_INFERTILITY` | VERIFIED | NVE-06 | |
 | `MALE_FACTOR_INFERTILITY` | VERIFIED | NVE-23 | |
 | `UNEXPLAINED_INFERTILITY` | VERIFIED | NVE-22 | The node concept is supported; any diagnostic combination or required work-up remains for separate verification. |
 | `THYROID_FUNCTION_ASSESSMENT` | VERIFIED | NVE-03, NVE-25 | |
@@ -180,6 +189,8 @@ Each candidate was compared with an opened passage in the local original PDFs. `
 | `PELVIC_ULTRASOUND` | VERIFIED | NVE-06, NVE-12 | |
 | `TUBAL_PATENCY_ASSESSMENT` | VERIFIED | NVE-07, NVE-20 | |
 | `SEMEN_ANALYSIS` | VERIFIED | NVE-23, NVE-24 | |
+| `HYDROXYPROGESTERONE_MEASUREMENT` | VERIFIED | NVE-34 | |
+| `GONADOTROPIN_MEASUREMENT` | VERIFIED | NVE-35 | |
 
 | Retired candidate | Status | Passage reference | Disposition |
 |---|---|---|---|
@@ -227,10 +238,16 @@ Page references use the PDF page first and the printed page in parentheses where
 | NVE-29 | SRC-008 — `SRC-008_ESHRE_Endometriosis_Guideline_2022.pdf` | PDF p. 9 (printed p. 9), Chapter I, Recommendation 1: deep dyspareunia is among the listed symptoms for which clinicians should consider endometriosis. The recommendation supports consideration, not diagnosis; symptom-only prediction is described as weak and incomplete in the justification on PDF p. 22 (printed p. 22). |
 | NVE-30 | SRC-010 — `SRC-010_Endocrine_Society_Hypothalamic_Amenorrhea_2017.pdf` | PDF p. 4 (printed p. 1416), Background, and PDF p. 8 (printed p. 1420), recommendation 1.3 Evidence: HPA-axis activation is closely linked with reduced GnRH drive in FHA; the source also describes the final common pathway as suppression of GnRH drive. Supports only the FHA-context concept, not a general HPA-axis model. |
 | NVE-31 | SRC-006 — `SRC-006_ESHRE_Unexplained_Infertility_Guideline_2023.pdf` | PDF p. 34 (printed p. 34), Tubal patency, recommendation 8 supporting text: past chlamydia infection is named among high-risk histories for tubal occlusion; the same passage distinguishes pelvic surgery, including salpingectomy for ectopic pregnancy. Supports retaining the histories as separate patient inputs, not a standalone history node or proof of current obstruction. |
+| NVE-32 | SRC-003 — `SRC-003_ASRM_Fertility_Evaluation_Women_2026.pdf` | PDF p. 7 (printed p. 1033), tubal patency: HSG can document proximal or distal tubal occlusion. Supports `TUBAL_OCCLUSION_FINDING`. |
+| NVE-33 | SRC-004 — `SRC-004_AUA_ASRM_Male_Infertility_Guideline_2024.pdf` | PDF p. 13, discussion of semen analysis: consistently abnormal semen parameters suggest a male factor. Supports `ABNORMAL_SEMEN_FINDING`. |
+| NVE-34 | SRC-003 — `SRC-003_ASRM_Fertility_Evaluation_Women_2026.pdf`; SRC-007 — `SRC-007_International_PCOS_Guideline_2023.pdf`; SRC-010 — `SRC-010_Endocrine_Society_Hypothalamic_Amenorrhea_2017.pdf` | SRC-003 PDF p. 4 (printed p. 1030), screening for 21-hydroxylase deficiency; SRC-007 PDF p. 21 (printed p. 1675), Algorithm 1, names 17-OH progesterone; SRC-010 PDF p. 2 (printed p. 1414), recommendation 2.4. Supports `HYDROXYPROGESTERONE_MEASUREMENT`. |
+| NVE-35 | SRC-002 — `SRC-002_NICE_NG257_Fertility_Problems_2026.pdf` | PDF p. 27 (printed p. 27), recommendation 1.18.10: one blood test for serum gonadotrophins (FSH and LH) with irregular menstrual cycles. Supports `GONADOTROPIN_MEASUREMENT`. |
 
 ## 5. Assessment of the preliminary 35 nodes
 
-The [fertility-graph-v0.1.json](../fertility-graph-v0.1.json) is a preliminary concept source, not a schema-valid inventory. It contains 35 nodes and 4 edges; its node properties use `label` rather than the finalized required `name` and omit `description`. Many node types are outside the finalized vocabulary. This inventory review does not modify or validate its edges.
+This section is the original assessment. Nodes removed later by D-034 are still named here.
+
+The [fertility-graph-v0.1.json](../data/fertility-graph-v0.1.json) is a preliminary concept source, not a schema-valid inventory. It contains 35 nodes and 4 edges; its node properties use `label` rather than the finalized required `name` and omit `description`. Many node types are outside the finalized vocabulary. This inventory review does not modify or validate its edges.
 
 | Preliminary node ID | Review outcome | Proposed node or rationale |
 |---|---|---|
@@ -299,40 +316,40 @@ This matrix describes concept coverage only. It does not create evidence or rela
 
 | Vignette | Relevant concepts | Candidate node IDs | Remaining node-coverage gaps |
 |---|---|---|---|
-| V1 | Irregular/prolonged cycles, ovulatory dysfunction, clinical and biochemical androgen findings, acne/hirsutism distinction, PCOM, PCOS, relevant alternative endocrine assessment, partner semen result | `MENSTRUAL_PATTERN`, `OVULATORY_DYSFUNCTION`, `CLINICAL_HYPERANDROGENISM`, `BIOCHEMICAL_HYPERANDROGENISM`, `TESTOSTERONE`, `POLYCYSTIC_OVARIAN_MORPHOLOGY`, `PCOS`, `ANDROGEN_ASSESSMENT`, `THYROID_DYSFUNCTION`, `CONGENITAL_ADRENAL_HYPERPLASIA`, `SEMEN_ANALYSIS` | Alternative causes remain unexcluded; LG002 is not retained as a complete PCOS rule. Hirsutism and acne remain patient-data values. |
-| V2 | Amenorrhea, exercise/weight/energy context, hypothalamic-pituitary-ovarian concepts, LH/FSH/estradiol, pregnancy, prolactin and thyroid assessment, FHA and HPA-axis relationship | `MENSTRUAL_PATTERN`, `BODY_WEIGHT_CONTEXT`, `ENERGY_AVAILABILITY_CONTEXT`, `ENERGY_IMBALANCE`, `HYPOTHALAMUS`, `PITUITARY_GLAND`, `GNRH`, `HPA_AXIS_ACTIVATION`, `LH`, `FSH`, `OVARIAN_FUNCTION`, `OVULATION`, `OVARY`, `ESTRADIOL`, `PROLACTIN`, `PROLACTIN_MEASUREMENT`, `TSH`, `THYROID_FUNCTION_ASSESSMENT`, `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA`, `SEMEN_ANALYSIS` | Pregnancy result remains patient data; the negative result is known in this vignette. FHA remains a diagnosis of exclusion and no complete FHA logical group is proposed. |
-| V3 | Irregular cycles, elevated prolactin, galactorrhea, thyroid differential, avoid presuming prolactinoma | `MENSTRUAL_PATTERN`, `ELEVATED_PROLACTIN`, `PROLACTIN`, `PROLACTIN_MEASUREMENT`, `GALACTORRHEA`, `PITUITARY_GLAND`, `THYROID_DYSFUNCTION`, `THYROID_FUNCTION_ASSESSMENT`, `HYPERPROLACTINEMIA`, `PROLACTINOMA`, `DRUG_INDUCED_HYPERPROLACTINEMIA`, `RENAL_FAILURE`, `SEMEN_ANALYSIS` | Cause, exact prolactin value, and sampling conditions remain unknown. Removed thyroid anatomy does not affect the thyroid-dysfunction differential. |
-| V4 | Regular but shortened cycles, AMH/FSH/AFC results, ovarian reserve versus POI, untested partner | `MENSTRUAL_PATTERN`, `AMH`, `FSH`, `OVARIAN_RESERVE_ASSESSMENT`, `OVARIAN_FUNCTION`, `OVARY`, `DIMINISHED_OVARIAN_RESERVE`, `PREMATURE_OVARIAN_INSUFFICIENCY`, `MALE_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | AFC values, age, and cycle details remain patient-data values rather than nodes. The ovarian-reserve concept and its distinction from POI are supported; any diagnostic combination remains unverified for graph rules. |
-| V5 | Regular cycles, ovulation assessment, chlamydia/ectopic histories, tubal assessment, semen result | `MENSTRUAL_PATTERN`, `OVULATION`, `OVULATION_ASSESSMENT`, `FALLOPIAN_TUBES`, `TUBAL_PATENCY_ASSESSMENT`, `TUBAL_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | Histories are separate patient inputs; SRC-006 identifies past chlamydia infection among high-risk histories and SRC-002 identifies previous ectopic pregnancy as relevant. Neither proves obstruction; patency remains unassessed. |
-| V6 | Heavy bleeding, ovulation, HSG patency result, fibroid and cavity relation, semen result | `MENSTRUAL_PATTERN`, `OVULATION`, `OVULATION_ASSESSMENT`, `FALLOPIAN_TUBES`, `TUBAL_PATENCY_ASSESSMENT`, `UTERINE_STRUCTURAL_FINDING`, `PELVIC_ULTRASOUND`, `SEMEN_ANALYSIS` | The structural finding and ultrasound remain represented without a separate uterus node. Heavy bleeding and lesion location remain patient data; no causal attribution is made. |
-| V7 | Dysmenorrhea/deep dyspareunia, suspected endometriosis, ovulation, AMH, patent tubes, untested partner | `DYSMENORRHEA`, `DEEP_DYSPAREUNIA`, `ENDOMETRIOSIS`, `OVULATION`, `OVULATION_ASSESSMENT`, `AMH`, `OVARIAN_RESERVE_ASSESSMENT`, `FALLOPIAN_TUBES`, `TUBAL_PATENCY_ASSESSMENT`, `MALE_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | Both symptoms support consideration only, not diagnosis. Pelvic ultrasound is relevant but unreported; negative imaging would not exclude all endometriosis. Partner remains unassessed. |
+| V1 | Irregular/prolonged cycles, ovulatory dysfunction, clinical and biochemical androgen findings, acne/hirsutism distinction, PCOM, PCOS, relevant alternative endocrine assessment, partner semen result | `MENSTRUAL_PATTERN`, `OVULATORY_DYSFUNCTION`, `CLINICAL_HYPERANDROGENISM`, `BIOCHEMICAL_HYPERANDROGENISM`, `TESTOSTERONE`, `POLYCYSTIC_OVARIAN_MORPHOLOGY`, `PCOS`, `ANDROGEN_ASSESSMENT`, `HYDROXYPROGESTERONE_MEASUREMENT`, `GONADOTROPIN_MEASUREMENT`, `THYROID_DYSFUNCTION`, `CONGENITAL_ADRENAL_HYPERPLASIA`, `SEMEN_ANALYSIS` | Alternative causes remain unexcluded; LG002 is not retained as a complete PCOS rule. Hirsutism and acne remain patient-data values. |
+| V2 | Amenorrhea, exercise/weight/energy context, hypothalamic-pituitary-ovarian concepts, LH/FSH/estradiol, pregnancy, prolactin and thyroid assessment, FHA and HPA-axis relationship | `MENSTRUAL_PATTERN`, `BODY_WEIGHT_CONTEXT`, `ENERGY_AVAILABILITY_CONTEXT`, `ENERGY_IMBALANCE`, `HYPOTHALAMUS`, `PITUITARY_GLAND`, `GNRH`, `HPA_AXIS_ACTIVATION`, `LH`, `FSH`, `OVARIAN_FUNCTION`, `OVULATION`, `ESTRADIOL`, `PROLACTIN`, `PROLACTIN_MEASUREMENT`, `TSH`, `THYROID_FUNCTION_ASSESSMENT`, `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA`, `SEMEN_ANALYSIS` | Pregnancy result remains patient data; the negative result is known in this vignette. FHA remains a diagnosis of exclusion and no complete FHA logical group is proposed. |
+| V3 | Irregular cycles, elevated prolactin, galactorrhea, thyroid differential, avoid presuming prolactinoma | `MENSTRUAL_PATTERN`, `PROLACTIN`, `PROLACTIN_MEASUREMENT`, `GALACTORRHEA`, `PITUITARY_GLAND`, `THYROID_DYSFUNCTION`, `THYROID_FUNCTION_ASSESSMENT`, `OVULATORY_DYSFUNCTION`, `OVULATION_ASSESSMENT`, `GONADOTROPIN_MEASUREMENT`, `HYPERPROLACTINEMIA`, `PROLACTINOMA`, `DRUG_INDUCED_HYPERPROLACTINEMIA`, `RENAL_FAILURE`, `SEMEN_ANALYSIS` | Cause, exact prolactin value, and sampling conditions remain unknown. Removed thyroid anatomy does not affect the thyroid-dysfunction differential. |
+| V4 | Regular but shortened cycles, AMH/FSH/AFC results, ovarian reserve versus POI, untested partner | `MENSTRUAL_PATTERN`, `AMH`, `FSH`, `OVARIAN_RESERVE_ASSESSMENT`, `OVARIAN_FUNCTION`, `DIMINISHED_OVARIAN_RESERVE`, `PREMATURE_OVARIAN_INSUFFICIENCY`, `MALE_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | AFC values, age, and cycle details remain patient-data values rather than nodes. The ovarian-reserve concept and its distinction from POI are supported; any diagnostic combination remains unverified for graph rules. |
+| V5 | Regular cycles, ovulation assessment, chlamydia/ectopic histories, tubal assessment, semen result | `MENSTRUAL_PATTERN`, `OVULATION`, `OVULATION_ASSESSMENT`, `TUBAL_PATENCY_ASSESSMENT`, `TUBAL_OCCLUSION_FINDING`, `TUBAL_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | Histories are separate patient inputs; SRC-006 identifies past chlamydia infection among high-risk histories and SRC-002 identifies previous ectopic pregnancy as relevant. Neither proves obstruction; patency remains unassessed. |
+| V6 | Heavy bleeding, ovulation, HSG patency result, fibroid and cavity relation, semen result | `MENSTRUAL_PATTERN`, `OVULATION`, `OVULATION_ASSESSMENT`, `TUBAL_PATENCY_ASSESSMENT`, `UTERINE_STRUCTURAL_FINDING`, `UTERINE_FACTOR_INFERTILITY`, `PELVIC_ULTRASOUND`, `SEMEN_ANALYSIS` | The structural finding and ultrasound remain represented without a separate uterus node. Heavy bleeding and lesion location remain patient data; no causal attribution is made. |
+| V7 | Dysmenorrhea/deep dyspareunia, suspected endometriosis, ovulation, AMH, patent tubes, untested partner | `DYSMENORRHEA`, `DEEP_DYSPAREUNIA`, `ENDOMETRIOSIS`, `OVULATION`, `OVULATION_ASSESSMENT`, `AMH`, `OVARIAN_RESERVE_ASSESSMENT`, `TUBAL_PATENCY_ASSESSMENT`, `MALE_FACTOR_INFERTILITY`, `SEMEN_ANALYSIS` | Both symptoms support consideration only, not diagnosis. Pelvic ultrasound is relevant but unreported; negative imaging would not exclude all endometriosis. Partner remains unassessed. |
 
 ## 7. Six focus-area coverage
 
 | Focus area | Candidate coverage | Assessment |
 |---|---|---|
 | Hypothalamus | `HYPOTHALAMUS`, `GNRH`, `PITUITARY_GLAND`, `LH`, `FSH`, `OVARIAN_FUNCTION`, `OVULATION`, `ENERGY_IMBALANCE`, `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA`, `HPA_AXIS_ACTIVATION` | FHA-specific central mechanisms and HPA activation/reduced GnRH-drive association are represented; no general HPA physiology is implied. |
-| Pituitary gland | `PITUITARY_GLAND`, `LH`, `FSH`, `PROLACTIN`, `ELEVATED_PROLACTIN`, `GALACTORRHEA`, `HYPERPROLACTINEMIA`, `PROLACTINOMA`, `PROLACTIN_MEASUREMENT` | Separates structures, analyte, finding, condition, possible cause, and test. |
+| Pituitary gland | `PITUITARY_GLAND`, `LH`, `FSH`, `PROLACTIN`, `GALACTORRHEA`, `HYPERPROLACTINEMIA`, `PROLACTINOMA`, `PROLACTIN_MEASUREMENT` | Separates structures, analyte, finding, condition, possible cause, and test. |
 | Thyroid | `TSH`, `THYROID_DYSFUNCTION`, `THYROID_FUNCTION_ASSESSMENT` | Supports the vignette differential without a separate thyroid-anatomy node or treating symptoms as disease. |
 | Adrenal glands and HPA axis | `CONGENITAL_ADRENAL_HYPERPLASIA`, `ANDROGEN_ASSESSMENT`, `TESTOSTERONE`, `BIOCHEMICAL_HYPERANDROGENISM`, `HPA_AXIS_ACTIVATION` | SRC-007 supports a limited androgen-excess differential (including CAH and targeted androgen testing); SRC-010 supports HPA activation associated with reduced GnRH drive in FHA. No generic adrenal or HPA model is proposed. |
-| Ovary | `OVARY`, `OVARIAN_FUNCTION`, `OVULATION`, `AMH`, `FSH`, `ESTRADIOL`, `OVARIAN_RESERVE_ASSESSMENT`, `POLYCYSTIC_OVARIAN_MORPHOLOGY`, `PCOS`, `DIMINISHED_OVARIAN_RESERVE`, `PREMATURE_OVARIAN_INSUFFICIENCY` | Preserves function, ovulation, morphology, reserve assessment, and distinct diagnoses. AFC and values remain separately recorded patient data. |
+| Ovary | `OVARIAN_FUNCTION`, `OVULATION`, `AMH`, `FSH`, `ESTRADIOL`, `OVARIAN_RESERVE_ASSESSMENT`, `POLYCYSTIC_OVARIAN_MORPHOLOGY`, `PCOS`, `DIMINISHED_OVARIAN_RESERVE`, `PREMATURE_OVARIAN_INSUFFICIENCY` | Preserves function, ovulation, morphology, reserve assessment, and distinct diagnoses. AFC and values remain separately recorded patient data. |
 | Weight and energy | `BODY_WEIGHT_CONTEXT`, `ENERGY_AVAILABILITY_CONTEXT`, `ENERGY_IMBALANCE` | Separates BMI/weight information and intake/exercise history from the proposed physiological mechanism; neither context is itself a diagnosis. |
 
-All six focus areas have source-supported, scope-limited concept coverage. Adrenal coverage is limited to the named CAH differential/targeted androgen assessment and the separate FHA-specific HPA-axis relationship; the inventory does not claim general adrenal-androgen physiology. The node concepts listed for these areas are passage-supported; this finding does not verify any relationship between them. The separate V5 tubal-risk-history limitation is recorded above.
+All six focus areas have source-supported, scope-limited concept coverage. Adrenal coverage is limited to the named CAH differential and its 17-hydroxyprogesterone test and the separate FHA-specific HPA-axis relationship; the inventory does not claim general adrenal-androgen physiology. The node concepts listed for these areas are passage-supported; this finding does not verify any relationship between them. The separate V5 tubal-risk-history limitation is recorded above.
 
 ## 8. Structural and sufficiency assessment
 
-- **Count:** 52 active approved nodes; the maximum is 55 and not a quota.
+- **Count:** 54 active approved nodes; the maximum is 55 and not a quota.
 - **Schema:** All proposed IDs use the schema's uppercase underscore convention. Node types are restricted to `anatomy`, `physiology`, `hormone`, `finding`, `investigation`, `condition`, and `diagnosis`.
 - **Patient details versus graph concepts:** Exact cycle pattern/duration, pregnancy status, previous chlamydia/ectopic histories, hormonal-therapy use, hirsutism, BMI values, weight changes, diet/exercise details, AFC value, tubal test method/result, fibroid location, dysmenorrhea, and deep dyspareunia remain patient-data facts. The two pain concepts additionally have distinct graph finding nodes.
 - **Test suggestion capacity:** Distinct investigation nodes are retained where they address different assessment domains. Individual analytes/results are represented as patient data and/or existing hormone/finding concepts rather than multiplying test nodes.
-- **Edge capacity:** The 52 concepts provide endpoints for the approved 57 evidence-supported relationships. The edge maximum is 60, not a quota; each edge is independently recorded in [edge-inventory.md](./edge-inventory.md).
-- **Node evidence:** All 52 active nodes are `VERIFIED`; removed candidates and their reasons are recorded in Section 4. Exact source passages are listed in the evidence register. Node verification does not verify edges or logical-group rules.
+- **Edge capacity:** The 54 concepts provide endpoints for the approved 59 evidence-supported relationships. The edge maximum is 60, not a quota; each edge is independently recorded in [edge-inventory.md](./edge-inventory.md).
+- **Node evidence:** All 54 active nodes are `VERIFIED`; removed candidates and their reasons are recorded in Section 4. Exact source passages are listed in the evidence register. Node verification does not verify edges or logical-group rules.
 - **PDF review limitations:** The PCOS guideline Table 4 pages used for node definitions (SRC-007 PDF pp. 5–6) and the relevant multi-column passages in SRC-003 (PDF pp. 2, 5–7) and SRC-010 (PDF pp. 8–9) were visually checked against the originals. In SRC-005, PDF pp. 2 and 291 have no extractable text and p. 292 contains only a small image; none is cited here. No outstanding manual layout review is needed for the passages cited in this inventory. Other complex tables or algorithms not cited here must be visually checked before they are used as evidence in a later phase.
 
 ## 9. Serialization status
 
-1. The approved node set contains 52 unique nodes, below the maximum of 55.
+1. The approved node set contains 54 unique nodes, below the maximum of 55.
 2. The source-supported chlamydia/ectopic history is relevant to assessment, not proof of obstruction; minimal field mapping is in [edge-inventory.md](./edge-inventory.md).
 3. Node passage verification is recorded in Section 4; it does not replace edge-level evidence verification.
 4. Serialize the approved IDs, names, types, and definitions without changing their meaning.

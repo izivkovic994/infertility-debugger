@@ -4,6 +4,8 @@
 
 **Amended on 2026-12-24** by the Project Owner: one investigation status per open question (Sections 3 to 5, 7 and 8). The amendment is approved as a specification and is not implemented. Version 0.1.0 still behaves as described before it. Section 16 holds the amendment record.
 
+**Amended on 2026-12-26** by the Project Owner: when an investigation is relevant, and which records allow a suggestion (Sections 2, 3, 4.1, 8, 14 and 16.6). A missing or unknown record no longer hides a suggestion. Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+
 ## 1. Purpose and scope
 
 This specification defines how the application identifies, organizes, and presents potentially relevant further investigations or next clinical actions for an infertility case.
@@ -18,9 +20,11 @@ The stages remain separate:
 
 ## 2. Graph-driven investigation discovery
 
-The graph defines eight investigation nodes:
+The graph defines ten investigation nodes:
 
 - `ANDROGEN_ASSESSMENT`
+- `GONADOTROPIN_MEASUREMENT` (FSH and LH)
+- `HYDROXYPROGESTERONE_MEASUREMENT`
 - `OVARIAN_RESERVE_ASSESSMENT`
 - `OVULATION_ASSESSMENT`
 - `PELVIC_ULTRASOUND`
@@ -29,28 +33,27 @@ The graph defines eight investigation nodes:
 - `THYROID_FUNCTION_ASSESSMENT`
 - `TUBAL_PATENCY_ASSESSMENT`
 
-The graph has fourteen directed edges of type `assesses`:
+The graph has thirteen directed edges of type `assesses`. The mapping catalog states the relevance rule of each (Section 3).
 
-| Edge | Investigation source | Target concept |
-|---|---|---|
-| E002 | `OVULATION_ASSESSMENT` | `OVULATION` |
-| E018 | `ANDROGEN_ASSESSMENT` | `BIOCHEMICAL_HYPERANDROGENISM` |
-| E019 | `PELVIC_ULTRASOUND` | `POLYCYSTIC_OVARIAN_MORPHOLOGY` |
-| E021 | `ANDROGEN_ASSESSMENT` | `CONGENITAL_ADRENAL_HYPERPLASIA` |
-| E024 | `PROLACTIN_MEASUREMENT` | `PROLACTIN` |
-| E025 | `PROLACTIN_MEASUREMENT` | `HYPERPROLACTINEMIA` |
-| E032 | `THYROID_FUNCTION_ASSESSMENT` | `THYROID_DYSFUNCTION` |
-| E033 | `THYROID_FUNCTION_ASSESSMENT` | `TSH` |
-| E039 | `OVARIAN_RESERVE_ASSESSMENT` | `DIMINISHED_OVARIAN_RESERVE` |
-| E040 | `PELVIC_ULTRASOUND` | `UTERINE_STRUCTURAL_FINDING` |
-| E041 | `TUBAL_PATENCY_ASSESSMENT` | `TUBAL_FACTOR_INFERTILITY` |
-| E042 | `SEMEN_ANALYSIS` | `MALE_FACTOR_INFERTILITY` |
-| E043 | `PELVIC_ULTRASOUND` | `ENDOMETRIOSIS` |
-| E051 | `TUBAL_PATENCY_ASSESSMENT` | `FALLOPIAN_TUBES` |
+| Edge | Investigation source | Target concept | Relevance rule |
+|---|---|---|---|
+| E002 | `OVULATION_ASSESSMENT` | `OVULATION` | None; context only |
+| E018 | `ANDROGEN_ASSESSMENT` | `BIOCHEMICAL_HYPERANDROGENISM` | Open cause |
+| E019 | `PELVIC_ULTRASOUND` | `POLYCYSTIC_OVARIAN_MORPHOLOGY` | Open cause |
+| E025 | `PROLACTIN_MEASUREMENT` | `HYPERPROLACTINEMIA` | Listed cause |
+| E032 | `THYROID_FUNCTION_ASSESSMENT` | `THYROID_DYSFUNCTION` | Listed cause |
+| E039 | `OVARIAN_RESERVE_ASSESSMENT` | `DIMINISHED_OVARIAN_RESERVE` | Open cause |
+| E040 | `PELVIC_ULTRASOUND` | `UTERINE_STRUCTURAL_FINDING` | None; context only |
+| E041 | `TUBAL_PATENCY_ASSESSMENT` | `TUBAL_FACTOR_INFERTILITY` | Open cause |
+| E042 | `SEMEN_ANALYSIS` | `MALE_FACTOR_INFERTILITY` | Open cause |
+| E043 | `PELVIC_ULTRASOUND` | `ENDOMETRIOSIS` | Open cause |
+| E058 | `OVULATION_ASSESSMENT` | `OVULATORY_DYSFUNCTION` | Condition: periods recorded as irregular, or as other or ambiguous |
+| E069 | `HYDROXYPROGESTERONE_MEASUREMENT` | `CONGENITAL_ADRENAL_HYPERPLASIA` | Condition: testosterone recorded as raised |
+| E070 | `GONADOTROPIN_MEASUREMENT` | `OVULATORY_DYSFUNCTION` | Condition: periods recorded as irregular, infrequent or absent |
 
 Investigation discovery shall use reverse lookup conceptually: start with an unresolved or relevant target node and find incoming edges whose source is an investigation node. Reverse lookup identifies candidate investigations for consideration; it does not reverse graph edge meaning.
 
-Example: an indeterminate `OVULATION` evaluation has an incoming `assesses` edge E002 from `OVULATION_ASSESSMENT`. The source investigation can be discovered from the target concept. The original direction remains `OVULATION_ASSESSMENT -> OVULATION`.
+Example: a supported `ENDOMETRIOSIS` candidate has an incoming `assesses` edge E043 from `PELVIC_ULTRASOUND`. The source investigation can be discovered from the target concept. The original direction remains `PELVIC_ULTRASOUND -> ENDOMETRIOSIS`.
 
 The investigation must not be presented merely because an incoming edge exists. It requires approved graph meaning, case and subject applicability, and an unresolved or relevant evaluation purpose.
 
@@ -72,34 +75,45 @@ The application shall not present an investigation solely because:
 - an `assesses` edge exists;
 - a candidate node exists;
 - a finding is missing;
-- an investigation has not been performed, except under Section 3.0;
+- an investigation has not been performed or has no record, unless a relevance rule applies;
 - records of an investigation contradict each other;
 - a candidate is in the graph-supported provisional group.
 
-Every investigation with an approved link to an open question receives a status (Section 3.1). Being linked, or having a status, is not a suggestion. Only an Outstanding investigation is one.
+**Relevance rules.** Section 3.1 of the [amendment record](reference-range-and-next-step-amendment.md#31-when-an-investigation-is-relevant) defines them. In short:
+
+- **Open cause:** the investigation assesses a cause that is supported or to consider, or an open feature of such a cause.
+- **Listed cause:** it assesses a cause that the graph lists for a supported cause or an established derived finding. One step only, and never from a question that is merely open.
+- **Condition:** its relationship has its own condition, and the condition is satisfied.
+
+A test for one feature of a counted criterion is relevant only while that criterion is not met and the feature is open. A feature that does not count at the recorded age is not a missing feature: under 18 years the ultrasound for polycystic ovaries is not suggested for PCOS, while the androgen assessment can be. Without a usable age neither is suggested (Graph Evaluation Semantics Section 7.2). An ultrasound for another question, such as endometriosis, is not affected.
+
+The androgen assessment and the ultrasound for ovarian morphology are withheld while FSH or estradiol is low (SRC-003 PDF p. 4). This affects no other investigation. The [amendment record](reference-range-and-next-step-amendment.md#35-withheld-tests) defines the behavior.
+
+Every investigation that is relevant under these rules receives a status (Section 3.1). Being linked, or having a status, is not a suggestion. Only an Outstanding investigation is one.
 
 ### 3.0 Partner evaluation rule (approved 2026-12-23)
 
-One approved exception opens a target that no finding made relevant. It is stored on edge E042 in `investigation-target-mappings-v1.json` (version 1.2.0) and applies only when all of these hold (condition 2 amended 2026-12-24):
+One approved exception opens a target that no finding made relevant. It is stored on edge E042 in `investigation-target-mappings-v1.json` and applies only when all of these hold (conditions 1 and 2 amended 2026-12-26):
 
-1. The case contains a semen analysis record attributed to the Male partner (partner two), the only partner E042 applies to (GES-048; amended 2026-12-23, TASK-037).
-2. The status of that partner's semen analysis records, taken together under Section 3.1, is neither Performed nor Not applicable. Contradictory records therefore open the question, with the status Record unclear.
+1. The Male partner (partner two) is the subject, the only partner E042 applies to (GES-048). A semen analysis record is not needed.
+2. His semen analysis records, if any, are neither Performed nor Not applicable under Section 3.1. Contradictory records therefore open the question, with the status Record unclear.
 3. The couple's time trying to conceive is recorded, which places the case in an infertility evaluation.
 
-`MALE_FACTOR_INFERTILITY` then becomes an open question for that partner with the basis `PARTNER_EVALUATION`. Section 3.1 governs the status: unanswered or unknown applicability gives an Applicability question, and only Outstanding is a suggestion. The rule does not make male-factor infertility a candidate and says nothing about its likelihood. It applies to no other investigation.
+`MALE_FACTOR_INFERTILITY` then becomes an open question for that partner with the basis `PARTNER_EVALUATION`. Section 3.1 governs the status, and only Outstanding is a suggestion. The text says "No record of this investigation.", never that it was not performed. The rule does not make male-factor infertility a candidate and says nothing about its likelihood. It applies to no other investigation.
 
 Source support: SRC-004 PDF p. 2, statements 1 and 2 (concurrent assessment of both partners; one or more semen analyses in the initial evaluation), as cited on E042; also SRC-003 printed p. 1027 and SRC-006 p. 13.
 
-### 3.1 Investigation status (amended 2026-12-24)
+### 3.1 Investigation status (amended 2026-12-24 and 2026-12-26)
 
-Each combination of investigation, partner and open question has exactly one status:
+Each combination of relevant investigation, partner and open question has exactly one status:
 
 | Status | Meaning |
 |---|---|
-| **Outstanding** | Recorded as applicable and not performed. The only status that is a suggestion. |
-| **Applicability question** | Nobody has established whether the investigation applies. It is a question to the doctor, not a recommendation. |
-| **Record unclear** | The records contradict each other, or do not establish whether the investigation was performed. |
-| **Performed** | Recorded as performed. This does not establish that the question was assessed. |
+| **Outstanding** | Relevant, and nothing recorded settles it: not performed, explicitly unknown, or no record. The only status that is a suggestion. |
+| **Record unclear** | The records contradict each other. |
+| **Performed** | Recorded as performed, with or without a result. This does not establish that the question was assessed. |
+| **Result recorded** | A related result recorded elsewhere answers this question. It does not show that the complete investigation was performed. |
+| **Withheld** | Relevant, but a rule of the mapping catalog withholds the suggestion in the recorded situation. It is not a suggestion, not Not applicable and not Performed. The reason and source are shown. |
 | **Not applicable** | Recorded as not applicable to this partner. |
 | **Not evaluable** | This version has no approved investigation link for the question. No investigation is named. |
 
@@ -117,27 +131,27 @@ A status does not imply urgency or diagnostic priority.
 | 2 | The records contradict each other: performed and not performed, applicable and not applicable, or performed and not applicable | Record unclear |
 | 3 | A record establishes that the investigation was performed | Performed |
 | 4 | A record states that it is not applicable | Not applicable |
-| 5 | A related result is recorded | Record unclear |
-| 6 | A record states that performance is unknown | Record unclear |
-| 7 | No record states that it is applicable, or a record states that applicability is unknown | Applicability question |
-| 8 | It is applicable, and performance is unanswered | Record unclear |
-| 9 | It is applicable and not performed | Outstanding |
+| 5 | Related results answer the question completely | Result recorded |
+| 6 | The mapping catalog withholds the test (`withheldWhen`) | Withheld |
+| 7 | Anything else: no record, unknown or unanswered performance or applicability, or not performed | Outstanding |
 
-**Reasons.** Record unclear shall name every reason that applies: the records contradict each other, a related result is recorded, performance is recorded as unknown, or performance is not recorded.
+**Reasons.** An Outstanding investigation shall name every reason that applies: no record, performance recorded as unknown, performance not recorded, recorded as not performed, applicability recorded as unknown, applicability not recorded, or only a part of the related results recorded. These facts stay distinct from each other and from a negative result. The texts are in the [amendment record](reference-range-and-next-step-amendment.md#32-what-the-record-does).
+
+"Applicability question" was a status until 2026-12-26. It is withdrawn, because a missing answer hid every next step. Whether the investigation applies stays a question of its form, and the answer "Not applicable" removes the suggestion.
 
 **Rules for combining records**
 
 - Unknown is not a contradiction. A performed record and one with unknown performance together give Performed.
 - Dates, the order of records and duplicates never change the status. No record is preferred over another.
 - Records are never changed, merged or created. One partner's records never affect the other partner's status.
-- In Version 1, an investigation has the same status for every open question of one partner, because no input states which question an investigation addressed (Section 5.1).
+- An investigation's own records give the same status for every open question of one partner, because no input states which question it addressed (Section 5.1). Only related results and withheld tests differ by question.
 
 **What a status does not do**
 
 - An investigation without an open question has no status. Its records stay visible, and contradictory records are marked under Section 3.2. No question is opened because records contradict each other, except as Section 3.0 states for semen analysis.
 - A performed investigation is shown as Performed, whether or not its result is available or interpreted. Missing interpretation is a separate limitation. In this version, a performed investigation never counts as coverage.
 - Performed and Not applicable are context. They never produce a suggestion or a repeat suggestion.
-- A related result keeps the investigation from being Outstanding for every question linked to it, because the application cannot tell whether the investigation was done.
+- A related result affects only the question of the relationship it names. It does not affect another question of the same investigation.
 
 ### 3.2 Contradictory investigation records (added 2026-12-24)
 
@@ -155,8 +169,8 @@ Investigation status is represented by four independent dimensions. They shall n
 | Known not applicable | Approved context establishes that the investigation does not apply. |
 | Applicability unknown or unresolved | It cannot be established whether the investigation applies. |
 
-Known not applicable shall never become Outstanding or an Applicability question.
-Unknown or unanswered applicability shall become an Applicability question, unless an earlier rule of Section 3.1 applies.
+Known not applicable shall never become Outstanding.
+Unknown or unanswered applicability shall stay visible as a reason of an Outstanding investigation and shall not hide it.
 
 ### 4.2 Performance
 
@@ -312,17 +326,17 @@ The graph does not establish a complete cost, invasiveness, urgency, timing, or 
 Presentation groups may be limited to:
 
 1. Outstanding investigations, the only suggestions.
-2. Applicability questions.
-3. Investigations with an unclear record.
-4. Performed investigations.
+2. Investigations with contradictory records.
+3. Performed investigations, and those whose question is answered by a related result.
+4. Withheld investigations.
 5. Investigations that are not applicable.
 6. Open questions that are not evaluable.
 
-These groups are not priority tiers. Groups 2 and 3 ask for information, and groups 4 to 6 are context.
+These groups are not priority tiers. Group 2 asks the doctor to resolve the records, and groups 3 to 6 are context.
 
 Stable display order within a category shall not imply clinical priority or sequence.
 
-Not applicable investigations shall not appear among Outstanding investigations or Applicability questions.
+Not applicable investigations shall not appear among Outstanding investigations.
 
 ### 8.1 Graph coverage overview
 
@@ -352,17 +366,16 @@ Already performed investigations count toward graph coverage only when:
 
 Performed investigations with unavailable reports do not cover the target.
 Not performed investigations do not cover the target. An Outstanding investigation is only potential coverage.
-Unknown performance or applicability does not count as coverage. An investigation with an unclear record does not count, even as potential coverage.
+Unknown performance or applicability does not count as existing coverage. An investigation with an unclear record does not count, even as potential coverage.
 No result interpretation is approved in Version 1, so no performed investigation counts.
 
 The graph currently provides these one-to-many investigation relationships:
 
 - `PELVIC_ULTRASOUND` -> `POLYCYSTIC_OVARIAN_MORPHOLOGY`, `UTERINE_STRUCTURAL_FINDING`, and `ENDOMETRIOSIS` through E019, E040, and E043.
-- `ANDROGEN_ASSESSMENT` -> `BIOCHEMICAL_HYPERANDROGENISM` and `CONGENITAL_ADRENAL_HYPERPLASIA` through E018 and E021.
-- `PROLACTIN_MEASUREMENT` -> `PROLACTIN` and `HYPERPROLACTINEMIA` through E024 and E025.
-- `THYROID_FUNCTION_ASSESSMENT` -> `THYROID_DYSFUNCTION` and `TSH` through E032 and E033.
-- `TUBAL_PATENCY_ASSESSMENT` -> `TUBAL_FACTOR_INFERTILITY` and `FALLOPIAN_TUBES` through E041 and E051.
-- `OVULATION_ASSESSMENT`, `SEMEN_ANALYSIS`, and `OVARIAN_RESERVE_ASSESSMENT` assess `OVULATION`, `MALE_FACTOR_INFERTILITY`, and `DIMINISHED_OVARIAN_RESERVE` respectively.
+- `OVULATION_ASSESSMENT` -> `OVULATION` and `OVULATORY_DYSFUNCTION` through E002 and E058.
+- Every other investigation assesses one target.
+
+E002 and E040 give context only and are not used for discovery or coverage.
 
 These structures are a graph coverage map, not a clinical minimum panel or recommended test set.
 
@@ -439,7 +452,7 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 | NSP-002 | Reverse lookup shall preserve the original investigation-to-target edge direction and meaning. | Established; graph directionality |
 | NSP-003 | An investigation shall not be presented merely because it is a graph node or because an `assesses` edge exists. | Established; graph-evaluation safety |
 | NSP-004 | Investigation relevance shall require approved graph meaning, target relevance, subject attribution, clinical-input mapping, and evaluation state. | Established; graph-evaluation and case models |
-| NSP-005 | The engine shall give each combination of investigation, partner and open question exactly one of the statuses Outstanding, Applicability question, Record unclear, Performed, Not applicable, and Not evaluable, by the precedence of Section 3.1. | Project Owner decision, 2026-12-24; replaces the five earlier classes |
+| NSP-005 | The engine shall give each combination of relevant investigation, partner and open question exactly one of the statuses Outstanding, Record unclear, Performed, Result recorded, Withheld, Not applicable, and Not evaluable, by the precedence of Section 3.1. | Project Owner decisions, 2026-12-24 and 2026-12-26 (D5, D6) |
 | NSP-006 | Investigation applicability, performance, result availability, and result information state shall remain separate recorded facts, and no recorded answer shall be set or changed from another. The derived status may use a result in the investigation's own record as evidence of performance (Clinical Input Model Section 13.2). | Established; Constitution Article IV; clarified by the Project Owner, 2026-12-24 |
 | NSP-007 | Performed investigations shall retain their recorded applicability, performance, method, availability, information state, and timing context where available. | Established; clinical-input model |
 | NSP-008 | The engine shall not recommend repeating an investigation automatically. | Resolved safety rule; graph lacks repeat rules |
@@ -464,24 +477,27 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 | NSP-027 | A not-performed investigation or unknown-performance investigation shall not count as graph coverage. | Resolved lightweight graph-coverage rule |
 | NSP-028 | An already performed investigation shall count as coverage only when applicable and its approved result mapping establishes usable information for the target. No such mapping is approved in Version 1. | Resolved lightweight graph-coverage rule |
 | NSP-029 | Investigation positive or negative result states shall affect a target only through an approved clinical-input mapping and graph-evaluation semantics. | Established; graph-evaluation semantics |
-| NSP-030 | Not applicable investigations shall remain contextual and shall not be Outstanding or an Applicability question. | Resolved by this update; terms amended 2026-12-24 |
-| NSP-031 | A semen analysis not yet done for the partner named as its provider shall be suggested only under Section 3.0, attributed to that partner, and without implying male-factor infertility. | Project Owner decision, 2026-12-23; SRC-004 through E042; condition 2 amended 2026-12-24 |
+| NSP-030 | Not applicable investigations shall remain contextual and shall not be Outstanding. | Resolved by this update; terms amended 2026-12-26 |
+| NSP-031 | A semen analysis not yet done for the partner named as its provider shall be suggested only under Section 3.0, attributed to that partner, and without implying male-factor infertility. | Project Owner decision, 2026-12-23; SRC-004 through E042; conditions 1 and 2 amended 2026-12-26 |
 | NSP-032 | Only an Outstanding investigation shall be a suggestion or potential coverage. | Project Owner decision, 2026-12-24 |
-| NSP-033 | Record unclear shall name every reason that applies, and the status shall not depend on dates, record order or duplicates. | Project Owner decision, 2026-12-24 |
-| NSP-034 | A related result shall prevent Outstanding but shall not establish that the investigation was performed or that a question was assessed. | Project Owner decision, 2026-12-24 |
+| NSP-033 | An Outstanding investigation shall name every reason that applies, and the status shall not depend on dates, record order or duplicates. | Project Owner decision, 2026-12-26 |
+| NSP-034 | A related result that answers a question completely shall prevent Outstanding for that question only. A partial one shall not, and the missing part shall be named. Neither shall establish that the investigation was performed. | Project Owner decision, 2026-12-26 |
 | NSP-035 | Contradictory investigation records shall be marked with a neutral data-consistency warning, independently of any status and without a suggestion or coverage. | Project Owner decision, 2026-12-24 |
 | NSP-036 | Whether a performed investigation addressed a question shall be a separate fact stated only by the doctor. It shall not change the status, produce a suggestion or count as coverage. | Project Owner decision, 2026-12-24; the input needs separate approval |
+| NSP-037 | A missing or explicitly unknown record shall never hide a relevant investigation. | Project Owner decision, 2026-12-26 |
+| NSP-038 | Relevance shall follow the rule stated for each relationship in the mapping catalog. The engine shall contain no rule for a named investigation or cause. | Project Owner decision, 2026-12-26; Constitution Article III |
+| NSP-039 | A withheld test shall stay visible with its reason and source. It shall not be called recommended, not applicable, performed or unnecessary, and shall not count as coverage. Withholding it shall not affect any other investigation. | Project Owner decision, 2026-12-26; SRC-003 PDF p. 4 |
 
 ## 12. Acceptance criteria
 
-1. A relevant indeterminate `OVULATION` concept discovers `OVULATION_ASSESSMENT` through reverse lookup from E002 and preserves the original edge direction. **NSP-001, NSP-002**
+1. A supported `ENDOMETRIOSIS` candidate discovers `PELVIC_ULTRASOUND` through reverse lookup from E043 and preserves the original edge direction. **NSP-001, NSP-002**
 2. `SEMEN_ANALYSIS` may be discovered for male-factor evaluation through E042, but for an unassessed partner only under Section 3.0. **NSP-003, NSP-004, NSP-010, NSP-031**
 3. An investigation node without an incoming `assesses` relationship to the relevant unresolved concept is not suggested. **NSP-001, NSP-003**
 4. An unsupported or unmapped `assesses` relationship remains traceable but does not produce a relevant suggestion. **NSP-017**
-5. A missing `OVULATION_ASSESSMENT` result for an indeterminate ovulation concept is Outstanding only when the assessment is recorded as applicable and not performed. Without an applicability answer it is an Applicability question. **NSP-004, NSP-005**
+5. Periods recorded as Irregular make `OVULATION_ASSESSMENT` relevant. Without a record it is Outstanding with "No record of this investigation." **NSP-004, NSP-005, NSP-037**
 6. An explicitly unknown investigation result remains Unknown and is not converted to negative or normal. **NSP-006**
 7. A missing result and a not-assessed investigation remain distinct. **NSP-006**
-8. An investigation that is not applicable is displayed only as contextual information, never as Outstanding or an Applicability question. **NSP-005, NSP-030**
+8. An investigation that is not applicable is displayed only as contextual information, never as Outstanding. **NSP-005, NSP-030**
 9. An investigation with a result in its own record is shown as Performed unless another record contradicts it or its performance is recorded as unknown. It does not create an automatic repeat suggestion. **NSP-006, NSP-007, NSP-008**
 10. An old or valid-looking result with no approved retest rule does not trigger repeat testing. **NSP-008, NSP-009**
 11. One investigation that assesses multiple targets is shown once with separate target traceability. **NSP-012, NSP-016**
@@ -492,7 +508,7 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 16. Each suggestion identifies the target node, candidate or unresolved finding, edge, evidence, subject, and present state. **NSP-016**
 17. Graph prose thresholds or method instructions are displayed as context and not executed as new test-eligibility rules. **NSP-018**
 18. Changing a finding from missing to explicitly negative updates investigation relevance without presenting the negative state as disease or normality. **NSP-006, NSP-019**
-19. No graph investigation is suggested solely because it exists, a candidate exists, or a field is missing. **NSP-003, NSP-020**
+19. No graph investigation is suggested solely because it exists, a candidate exists, or a field is missing, without a relevance rule that applies. **NSP-003, NSP-020, NSP-038**
 20. A performed investigation with an unavailable report has the status Performed, retains result unavailable, and is not presented as already producing a recorded result. **NSP-006, NSP-007**
 21. A not-performed investigation has no result; it is not changed to negative or normal. **NSP-006, NSP-008**
 22. Unknown performance status remains distinct from not performed and missing result. **NSP-006**
@@ -511,13 +527,13 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 35. A performed investigation with a report unavailable retains Performed, Report unavailable, and Missing/unavailable result context rather than a clinical result. **NSP-006, NSP-026**
 36. A not-performed investigation retains Not performed and No result record, with Not assessed as the result information state rather than Negative. **NSP-006, NSP-008**
 37. Unknown performance with no established result availability retains Unknown performance and unknown/indeterminate availability, not a negative result. **NSP-006, NSP-027**
-38. An unresolved timing or method issue remains separate from applicability; only unknown or unanswered applicability becomes an Applicability question. **NSP-004, NSP-005, NSP-009**
+38. An unresolved timing or method issue remains separate from applicability and does not change a status. **NSP-004, NSP-005, NSP-009**
 39. Graph prose about timing or validity is displayed as context and is never executed as an eligibility or repeat rule. **NSP-018, NSP-009**
-40. With trying duration recorded and a semen analysis record "not performed, applicable" for the Male partner, one suggestion names him, and male-factor infertility is not a candidate. Without the record, with it only under the Female partner, without the trying duration, or with a semen analysis for that partner whose status is Performed or Not applicable, there is none. **NSP-031**
-41. Each of the 288 valid single investigation records gives the status of an independently written table, with and without a related result and an open question. **NSP-005, NSP-006, NSP-033**
+40. With trying duration recorded, one suggestion names the Male partner for semen analysis, with "not performed, applicable", with explicit Unknown and without any record, each with its own reason. Male-factor infertility is not a candidate. Without the trying duration, or with a semen analysis for him whose status is Performed or Not applicable, there is none. **NSP-031, NSP-037**
+41. Each of the 288 valid single investigation records gives the status of an independently written table, without a related result and with a partial and a complete one. **NSP-005, NSP-006, NSP-033**
 42. Changing the order of records, repeating a record, or changing any date leaves every status unchanged. **NSP-033**
 43. Two semen analysis records, performed and not performed, with trying duration recorded, open the question as Record unclear, without a suggestion. **NSP-031, NSP-035**
-44. An AMH result with an ovarian reserve assessment recorded as applicable and not performed gives Record unclear with a related result, not Outstanding or Performed. **NSP-032, NSP-034**
+44. An AMH result with an ovarian reserve assessment recorded as applicable and not performed gives Result recorded, not Outstanding or Performed. **NSP-032, NSP-034**
 45. A tubal patency assessment with the result "tubes open" and unanswered performance gives Performed. The returned record still has no performance answer. **NSP-006**
 46. Contradictory records of an investigation without an open question show the warning. No question, status or suggestion appears. **NSP-035**
 47. A pelvic ultrasound recorded as performed is Performed for every linked open question, and no repeat is suggested. **NSP-008, NSP-036**
@@ -550,13 +566,13 @@ Clinical sequencing requires explicit approved graph semantics or a future clini
 
 - Investigation discovery uses reverse lookup over incoming `assesses` edges.
 - Original edge direction remains source investigation to target concept.
-- Eight investigation nodes and fourteen `assesses` edges are available for discovery.
+- Ten investigation nodes and thirteen `assesses` edges exist. Eleven are available for discovery; E002 and E040 give context only.
 - Version-one suggestions may be parallel or equally positioned.
 - Repeat testing is not recommended automatically.
 - Investigation subject and result states remain distinct.
 - Applicability, performance, result availability, and result information state are separate dimensions.
-- Each investigation has one of six statuses per open question, and only Outstanding is a suggestion (2026-12-24).
-- Not applicable is contextual. Unknown or unanswered applicability is an Applicability question unless an earlier rule applies.
+- Each relevant investigation has one status per open question, and only Outstanding is a suggestion (2026-12-24, amended 2026-12-26).
+- Not applicable is contextual. Unknown or unanswered applicability does not hide a suggestion.
 - A result in an investigation's own record can show that it was performed. A related result recorded elsewhere cannot (2026-12-24).
 - Positive and negative results affect targets only through approved mappings and graph-evaluation semantics.
 - The graph coverage overview is a deterministic graph coverage mechanism, not a clinical minimum-test recommendation.
@@ -613,9 +629,9 @@ The absence of a clinical sequencing method does not block parallel version-one 
 
 Amended on 2026-12-24. Status and coverage are separate. The status comes from Section 3.1. **Potential graph coverage** comes only from Outstanding investigations. **Existing assessment coverage** would need an applicable, performed investigation whose approved interpretation supplies usable target information (NSP-028); no interpretation is approved, so Version 1 never produces it. A performed investigation with an unavailable report, or with a result that is not interpreted, is Performed and not a record requiring clarification. This replaces the three earlier coverage classes and resolves their conflict with NSP-005.
 
-Potential graph coverage describes structural graph-linked investigation possibilities only. It does not establish a clinical recommendation, medical necessity, clinical optimality, result interpretability, or guaranteed ability to establish or exclude a target. All 14 result interpretations are BLOCKED in V1, so these results produce no target outcomes. Unknown performance is not not-performed; unknown or unanswered applicability does not qualify as potential graph coverage. No automatic repeat suggestions are produced. Graph-minimal alternatives use approved discovery mappings and explicitly established unresolved targets; equal-size alternatives are ties, with no clinical optimality, urgency, necessity, or cost-efficiency claim.
+Potential graph coverage describes structural graph-linked investigation possibilities only. It does not establish a clinical recommendation, medical necessity, clinical optimality, result interpretability, or guaranteed ability to establish or exclude a target. All 13 result interpretations are BLOCKED, so these results produce no target outcomes. Unknown performance is not not-performed; unknown or unanswered applicability does not qualify as potential graph coverage. No automatic repeat suggestions are produced. Graph-minimal alternatives use approved discovery mappings and explicitly established unresolved targets; equal-size alternatives are ties, with no clinical optimality, urgency, necessity, or cost-efficiency claim.
 
-The exact four authorization dimensions and effective discovery gate are specified in the Clinical Input Model and `investigation-target-mappings-v1.json`. E021 remains blocked absent an approved explicit suspicion representation; E032/E033 remain blocked while TASK-011 eligibility is UNRESOLVED.
+The exact four authorization dimensions and effective discovery gate are specified in the Clinical Input Model and `investigation-target-mappings-v1.json`. Since 2026-12-26, E002 and E040 are blocked for discovery, and E032 is relevant only as a listed cause for the Female partner.
 
 This amendment is accepted by the Project Owner; the base specification approval history is retained.
 
@@ -669,3 +685,19 @@ The Project Owner approved these clarifications when approving TASK-041 to TASK-
 | D5 | One coordinated change means one integration of separately reviewed tasks. | Section 16.3; `tasks.md`, TASK-041 to TASK-051 |
 
 The meaning of `POSITIVE` and `NEGATIVE` for reported results stays unresolved. Implementation of each task still needs its own authorization.
+
+### 16.6 Amendment of 2026-12-26
+
+Sections 16.1 to 16.5 record the amendment of 2026-12-24 and keep its versions and wording. The Project Owner approved the next change on 2026-12-26 as a specification. It is **not implemented** and has no task yet. The [amendment record](reference-range-and-next-step-amendment.md) holds its rules, criteria, decisions and limits.
+
+| Artifact | Before | Approved now |
+|---|---|---|
+| Knowledge graph | 2.2.0 | 3.0.0 |
+| Eligibility policy | 1.1.0 | 1.2.0 |
+| Investigation mapping catalog | 1.2.0 | 2.0.0 |
+| Clinical input mapping catalog | 2.2.0 | 3.0.0 |
+| Value vocabulary | 1.2.0 | 1.3.0 |
+| Passage selection | 1.0.0 | 1.1.0 |
+| Propagation policy | 1.1.0 | Unchanged |
+
+The current code requires the versions in the middle column. Until it is changed, the backend does not start with the new artifacts.

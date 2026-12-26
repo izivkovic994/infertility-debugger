@@ -2,6 +2,8 @@
 
 **Status: Accepted by the Project Owner on 2026-12-25, with decisions H1 to H7, and merged into the approved documents (Section 20). Not implemented, except the texts already in use since TASK-049.** Each implementation task needs its own authorization.
 
+> **Changed on 2026-12-26:** the [frontend specification, Section 44](frontend-workflows-input-and-results.md#44-amendment-of-2026-12-26-classifications-ranges-suggestions-and-criteria) adds classifications, including "Irregular", the range comparison and two inputs. It withdraws the status Applicability question and M12. The tables below keep the wording of 2026-12-25; where they differ, Section 44 governs.
+
 This is the complete amendment. The [frontend specification](frontend-workflows-input-and-results.md#43-amendment-of-2026-12-25-user-experience) contains its requirements, texts and rules. Sections 7.2, 7.3, 12.5 and 14 to 17 of this document stay in force as details of that specification. The "Now" columns and Section 13 describe the state before the amendment. If the two documents differ, the difference shall be reported.
 
 This document began as the amendment for the input forms (UX-001 to UX-006), which the Project Owner approved as a proposal on 2026-12-24. Sections 3 to 9 still contain it. Sections 10 to 19 add UX-007 to UX-009, the reconciliation with approved requirements, and the plan. The file keeps its name so that existing links stay valid.
@@ -180,7 +182,7 @@ The notes "No unit was entered" and "No reference range was entered" are shown o
 ### 7.1 Rules for groups of fields
 
 - **Findings:** one choice, with optional details in the doctor's own words. Neither the details nor another record sets the choice.
-- **Age:** one number in years. It has no state to choose. An unknown age is not recorded. An entry that is not a number cannot be confirmed. Its plausibility is not judged.
+- **Age:** one number in years. It has no state to choose. An unknown age is not recorded. Since 2026-12-26 the age of the Female partner is required for an assessment (frontend specification, FWF-092 and FCI-130). An entry that is not a number cannot be confirmed. Its plausibility is not judged.
 - **Time trying to conceive:** a number and a choice of months or years. Both are required, unless the doctor chooses Unknown. An explanation may be added as text under "Source and details". Text alone cannot be confirmed as a duration, and the application never reads a duration from text. Request for 14 months:
 
   ```json
@@ -748,6 +750,7 @@ The present tests for these points stay. A change of the form may adapt how a te
 37. Every unmet or unsettled condition of a possible cause, every contradiction and every investigation status is visible without opening anything. **FAR-107; FAR-095; FAR-041**
 38. A laboratory result entered as a number without a unit says so. An age does not. **FAR-111**
 39. An empty case shows the notice, M8, M1 and M22, and no part heading of Section 12.4, item 2. **FAR-102, FAR-103**
+    Since 2026-12-26 an empty case is not assessed; the criterion applies to a case with only the age of the Female partner, who then has M21 (FWF-092).
 40. An unanswered applicability or performance question is shown as Unanswered on the investigation card, also when the status is Performed, and nowhere else in the results. **FAR-108**
 41. "Investigation options for the open questions" appears for a response with a combination and is absent for one without. In the second case its secondary limitations are in "Reference details", and M20, every investigation with its status, every open question and every other limitation are still visible. **FAR-109, FAR-080**
 42. For every field, the form offers only the questions and choices of Section 7.3, and shows no term that FCI-122 excludes. **FCI-114, FCI-115, FCI-122**

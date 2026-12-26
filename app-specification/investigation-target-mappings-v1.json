@@ -4,7 +4,8 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E002",
-                        "discoveryAuthorization":  "APPROVED",
+                        "relevanceRule":  "NONE",
+                        "discoveryAuthorization":  "BLOCKED",
                         "investigationId":  "OVULATION_ASSESSMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
                         "targetId":  "OVULATION",
@@ -16,6 +17,17 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E018",
+                        "relevanceRule":  "OPEN_CAUSE",
+                        "missingFeatureOfGroup":  "LG006",
+                        "withheldWhen":  {
+                                             "anyInputRecordedLow":  [
+                                                                         "lab.fsh_result",
+                                                                         "lab.estradiol_result"
+                                                                     ],
+                                             "reason":  "FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal.",
+                                             "sourceReference":  "SRC-003",
+                                             "locator":  "PDF p. 4, printed p. 1030"
+                                         },
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "ANDROGEN_ASSESSMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -28,6 +40,17 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E019",
+                        "relevanceRule":  "OPEN_CAUSE",
+                        "missingFeatureOfGroup":  "LG006",
+                        "withheldWhen":  {
+                                             "anyInputRecordedLow":  [
+                                                                         "lab.fsh_result",
+                                                                         "lab.estradiol_result"
+                                                                     ],
+                                             "reason":  "FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal.",
+                                             "sourceReference":  "SRC-003",
+                                             "locator":  "PDF p. 4, printed p. 1030"
+                                         },
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "PELVIC_ULTRASOUND",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -39,31 +62,8 @@
                     },
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
-                        "edgeId":  "E021",
-                        "discoveryAuthorization":  "BLOCKED",
-                        "investigationId":  "ANDROGEN_ASSESSMENT",
-                        "subjectApplicabilityAuthorization":  "APPROVED",
-                        "targetId":  "CONGENITAL_ADRENAL_HYPERPLASIA",
-                        "sourceReferences":  [
-                                                 "SRC-010"
-                                             ],
-                        "catalogueInclusion":  "APPROVED"
-                    },
-                    {
-                        "resultInterpretationAuthorization":  "BLOCKED",
-                        "edgeId":  "E024",
-                        "discoveryAuthorization":  "APPROVED",
-                        "investigationId":  "PROLACTIN_MEASUREMENT",
-                        "subjectApplicabilityAuthorization":  "APPROVED",
-                        "targetId":  "PROLACTIN",
-                        "sourceReferences":  [
-                                                 "SRC-011"
-                                             ],
-                        "catalogueInclusion":  "APPROVED"
-                    },
-                    {
-                        "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E025",
+                        "relevanceRule":  "LISTED_CAUSE",
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "PROLACTIN_MEASUREMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -77,30 +77,21 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E032",
-                        "discoveryAuthorization":  "BLOCKED",
+                        "relevanceRule":  "LISTED_CAUSE",
+                        "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "THYROID_FUNCTION_ASSESSMENT",
-                        "subjectApplicabilityAuthorization":  "UNRESOLVED",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
                         "targetId":  "THYROID_DYSFUNCTION",
                         "sourceReferences":  [
-                                                 "SRC-002"
-                                             ],
-                        "catalogueInclusion":  "APPROVED"
-                    },
-                    {
-                        "resultInterpretationAuthorization":  "BLOCKED",
-                        "edgeId":  "E033",
-                        "discoveryAuthorization":  "BLOCKED",
-                        "investigationId":  "THYROID_FUNCTION_ASSESSMENT",
-                        "subjectApplicabilityAuthorization":  "UNRESOLVED",
-                        "targetId":  "TSH",
-                        "sourceReferences":  [
-                                                 "SRC-006"
+                                                 "SRC-002",
+                                                 "SRC-003"
                                              ],
                         "catalogueInclusion":  "APPROVED"
                     },
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E039",
+                        "relevanceRule":  "OPEN_CAUSE",
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "OVARIAN_RESERVE_ASSESSMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -113,7 +104,8 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E040",
-                        "discoveryAuthorization":  "APPROVED",
+                        "relevanceRule":  "NONE",
+                        "discoveryAuthorization":  "BLOCKED",
                         "investigationId":  "PELVIC_ULTRASOUND",
                         "subjectApplicabilityAuthorization":  "APPROVED",
                         "targetId":  "UTERINE_STRUCTURAL_FINDING",
@@ -125,6 +117,7 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E041",
+                        "relevanceRule":  "OPEN_CAUSE",
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "TUBAL_PATENCY_ASSESSMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -139,7 +132,10 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E042",
-                        "partnerEvaluationRule":  { "requiredCoupleInput":  "couple.trying_duration" },
+                        "partnerEvaluationRule":  {
+                                                      "requiredCoupleInput":  "couple.trying_duration"
+                                                  },
+                        "relevanceRule":  "OPEN_CAUSE",
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "SEMEN_ANALYSIS",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -153,6 +149,7 @@
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E043",
+                        "relevanceRule":  "OPEN_CAUSE",
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "PELVIC_ULTRASOUND",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -164,13 +161,44 @@
                     },
                     {
                         "resultInterpretationAuthorization":  "BLOCKED",
-                        "edgeId":  "E051",
+                        "edgeId":  "E058",
+                        "relevanceRule":  "CONDITION",
                         "discoveryAuthorization":  "APPROVED",
-                        "investigationId":  "TUBAL_PATENCY_ASSESSMENT",
+                        "investigationId":  "OVULATION_ASSESSMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
-                        "targetId":  "FALLOPIAN_TUBES",
+                        "targetId":  "OVULATORY_DYSFUNCTION",
                         "sourceReferences":  [
-                                                 "SRC-003"
+                                                 "SRC-003",
+                                                 "SRC-002"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E069",
+                        "relevanceRule":  "CONDITION",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "HYDROXYPROGESTERONE_MEASUREMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "CONGENITAL_ADRENAL_HYPERPLASIA",
+                        "sourceReferences":  [
+                                                 "SRC-003",
+                                                 "SRC-007",
+                                                 "SRC-010"
+                                             ],
+                        "catalogueInclusion":  "APPROVED"
+                    },
+                    {
+                        "resultInterpretationAuthorization":  "BLOCKED",
+                        "edgeId":  "E070",
+                        "relevanceRule":  "CONDITION",
+                        "discoveryAuthorization":  "APPROVED",
+                        "investigationId":  "GONADOTROPIN_MEASUREMENT",
+                        "subjectApplicabilityAuthorization":  "APPROVED",
+                        "targetId":  "OVULATORY_DYSFUNCTION",
+                        "sourceReferences":  [
+                                                 "SRC-002",
+                                                 "SRC-007"
                                              ],
                         "catalogueInclusion":  "APPROVED"
                     }
@@ -179,10 +207,12 @@
                     {
                         "inputKey":  "lab.prolactin_result",
                         "investigationId":  "PROLACTIN_MEASUREMENT",
-                        "edgeId":  "E024",
+                        "edgeId":  "E025",
                         "sourceReferences":  [
-                                                 "SRC-011"
+                                                 "SRC-011",
+                                                 "SRC-002"
                                              ],
+                        "answers":  "COMPLETE",
                         "limitation":  "Does not show that the record of the measurement is complete."
                     },
                     {
@@ -192,6 +222,7 @@
                         "sourceReferences":  [
                                                  "SRC-007"
                                              ],
+                        "answers":  "COMPLETE",
                         "limitation":  "Does not show that endometriosis or the uterus was assessed."
                     },
                     {
@@ -201,6 +232,7 @@
                         "sourceReferences":  [
                                                  "SRC-003"
                                              ],
+                        "answers":  "COMPLETE",
                         "limitation":  "Does not show that the ovaries or endometriosis were assessed."
                     },
                     {
@@ -210,6 +242,7 @@
                         "sourceReferences":  [
                                                  "SRC-007"
                                              ],
+                        "answers":  "COMPLETE",
                         "limitation":  "Does not show that the complete androgen assessment was performed."
                     },
                     {
@@ -219,10 +252,55 @@
                         "sourceReferences":  [
                                                  "SRC-003"
                                              ],
+                        "answers":  "COMPLETE",
                         "limitation":  "Does not show that the complete ovarian reserve assessment was performed."
+                    },
+                    {
+                        "inputKey":  "lab.tsh_result",
+                        "investigationId":  "THYROID_FUNCTION_ASSESSMENT",
+                        "edgeId":  "E032",
+                        "sourceReferences":  [
+                                                 "SRC-002",
+                                                 "SRC-003"
+                                             ],
+                        "answers":  "COMPLETE",
+                        "limitation":  "TSH only. Free T4 is not recorded in this version, and a normal TSH does not exclude every thyroid condition."
+                    },
+                    {
+                        "inputKey":  "lab.progesterone_result",
+                        "investigationId":  "OVULATION_ASSESSMENT",
+                        "edgeId":  "E058",
+                        "sourceReferences":  [
+                                                 "SRC-003",
+                                                 "SRC-002"
+                                             ],
+                        "answers":  "COMPLETE",
+                        "limitation":  "Does not show whether the sample was taken at the right time in the cycle. The value is not interpreted."
+                    },
+                    {
+                        "inputKey":  "lab.fsh_result",
+                        "investigationId":  "GONADOTROPIN_MEASUREMENT",
+                        "edgeId":  "E070",
+                        "sourceReferences":  [
+                                                 "SRC-002",
+                                                 "SRC-007"
+                                             ],
+                        "answers":  "PART",
+                        "limitation":  "One of the two results of this test. It is complete only when LH is recorded too."
+                    },
+                    {
+                        "inputKey":  "lab.lh_result",
+                        "investigationId":  "GONADOTROPIN_MEASUREMENT",
+                        "edgeId":  "E070",
+                        "sourceReferences":  [
+                                                 "SRC-002",
+                                                 "SRC-007"
+                                             ],
+                        "answers":  "PART",
+                        "limitation":  "One of the two results of this test. It is complete only when FSH is recorded too."
                     }
                 ],
-    "graphVersion":  "2.2.0",
+    "graphVersion":  "3.0.0",
     "artifactId":  "investigation-target-mappings",
-    "version":  "1.2.0"
+    "version":  "2.0.0"
 }

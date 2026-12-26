@@ -2,6 +2,8 @@
 
 **Status: Approved**
 
+**Amended on 2026-12-26** by the Project Owner: inconclusive values (Section 6.2), range comparison in a condition (Section 6.7), and counted and nested groups (Section 7.2). Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+
 ## 1. Purpose and evaluation model
 
 This specification defines how the reasoning engine evaluates subject-attributed clinical information against the authoritative fertility knowledge graph.
@@ -203,7 +205,7 @@ Positive information shall not automatically establish a target diagnosis. For e
 
 ## 6. Conditions and conditional relationships
 
-E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`; E001 uses `menstrual_classification` with operator `one_of`. The conditions added by D-032 and D-033 use the same two operators and are listed in the Knowledge Graph Contract. When an edge has several conditions, all must be satisfied by records of the same evaluated partner, and their order does not affect the outcome.
+E052 uses `dysmenorrhea` with operator `present`; E053 uses `deep_dyspareunia` with operator `present`; E001 uses `menstrual_classification` with operator `one_of`. The conditions added by D-032 to D-034 use the same two operators and are listed in the Knowledge Graph Contract. When an edge has several conditions, all must be satisfied by records of the same evaluated partner, and their order does not affect the outcome.
 
 Condition fields are generic condition fields, not node IDs. Their associations are defined in the mapping catalog and keyed by (`edgeId`, `conditionField`); graph descriptions are not used to infer mappings.
 
@@ -250,8 +252,9 @@ Each artifact is first validated independently against its own structural JSON S
 For a value-based condition, evaluation requires a consistent input whose information state is `POSITIVE`. Resolve the selected value using the mapping's pointer, then require its type to match the authoritative vocabulary definition keyed by (`inputKey`, `valuePath`) and require the value to belong to that recognized vocabulary. For `one_of`, compare that recognized value against the graph-declared qualifying values:
 
 - A recognized match produces condition outcome `SATISFIED`.
-- A recognized nonmatch produces condition outcome `NOT_SATISFIED`.
+- A recognized nonmatch that the vocabulary lists under `inconclusiveValues`, such as `UNCLEAR`, produces `INDETERMINATE`. Every other recognized nonmatch produces `NOT_SATISFIED`.
 - An unrecognized value, malformed selected value type, unsupported operator, or unsupported condition configuration produces `UNSUPPORTED`.
+- For a laboratory result without a classification, Section 6.7 applies first.
 - Missing value, unknown information, negative state, not-assessed information, or conflicting records produces `INDETERMINATE`.
 - Known inapplicability produces `NOT_EVALUABLE` only when supported by the approved scope policy.
 - The classification value never overrides a contradictory or non-positive information state.
@@ -262,7 +265,7 @@ Unknown categorical strings remain preserved and reportable as `UNSUPPORTED`; th
 
 Condition outcomes and edge outcomes are separate. The edge's optional `conditionOutcomePolicy` maps all five condition outcomes (`SATISFIED`, `NOT_SATISFIED`, `INDETERMINATE`, `NOT_EVALUABLE`, `UNSUPPORTED`) to valid edge outcomes.
 
-When the policy is absent, the only default is identity mapping for `present` conditions. This preserves E052/E053 behavior. A `one_of` condition requires an explicit complete policy. A malformed or incomplete policy is `UNSUPPORTED`; it must not fall back to the default. E001 explicitly maps condition `NOT_SATISFIED` to edge `INDETERMINATE`, so a recognized regular or other/ambiguous classification does not produce a negative edge result.
+When the policy is absent, the only default is identity mapping for `present` conditions. This preserves E052/E053 behavior. A `one_of` condition requires an explicit complete policy. A malformed or incomplete policy is `UNSUPPORTED`; it must not fall back to the default. E001 explicitly maps condition `NOT_SATISFIED` to edge `INDETERMINATE`, so a recognized regular, irregular or other/ambiguous classification does not produce a negative edge result. E016 has the same mapping, because ovulatory dysfunction can still occur with regular cycles (SRC-007 PDF p. 5).
 
 ### 6.4 Derived-concept result
 
@@ -299,11 +302,17 @@ TASK-011 evaluates an edge only when invoked with an applicable evaluation conte
 
 Traversal propagation preserves the evaluated subject. A PARTNER_ONE-derived concept may enter only PARTNER_ONE downstream paths, and a PARTNER_TWO-derived concept may enter only PARTNER_TWO downstream paths. Couple-attributed evidence remains couple-attributed. Every downstream edge independently reapplies TASK-011 eligibility and attribution checks.
 
+### 6.7 Range comparison in a condition
+
+If a laboratory result has no recorded classification, a `one_of` condition on its classification may use the comparison of the number with the range entered from the same report. The [amendment record](reference-range-and-next-step-amendment.md#2-reference-range-comparison) defines when a comparison is possible and which values each position can stand for. The condition is `SATISFIED` if every possible value qualifies, `NOT_SATISFIED` if none does, and `INDETERMINATE` otherwise or when nothing was compared.
+
+A recorded classification always takes precedence. A recorded classification that is unrecognized stays `UNSUPPORTED` and is not replaced by a comparison. The trace shall name the comparison as the basis; it is not a classification and has no provenance of a person.
+
 ## 7. Logical groups
 
 Logical groups may reference graph elements and combine evaluation member results.
 
-The current graph contains LG001:
+The current graph contains LG001 and LG006. LG001 has:
 
 - target node: PCOS;
 - operator: OR;
@@ -314,7 +323,9 @@ The current graph contains LG001:
 
 LG001 describes a feature-level relationship for PCOS. It does not establish PCOS diagnosis by itself. It does not combine PCOS's complete criteria or replace the graph and evidence for PCOS diagnosis.
 
-Membership is represented by edge references. The current member schema uses `ref_type: edge` and `ref_id` for an edge identifier.
+LG006 has the target PCOS, the operator `AT_LEAST`, `required_count` 2 and the members LG001, E016 and E017.
+
+Membership is represented by references. `ref_type` is `edge` or `logical_group`, and `ref_id` is the identifier of that element.
 
 ### 7.1 OR evaluation
 
@@ -356,6 +367,48 @@ LG001 shall not:
 - interpret E014 or E015 as confirming PCOS;
 - interpret one member's outcome as an independent duplicate source of PCOS feature-level support;
 - infer a missing third criterion or exclusion criterion.
+
+### 7.2 AT_LEAST evaluation and nested groups
+
+A nested group is evaluated first, for the same partner, and enters the outer group with its outcome as one member.
+
+Each member counts once:
+
+| Member outcome | Counts as |
+|---|---|
+| Satisfied | Present |
+| Not satisfied | Absent |
+| Not evaluable | Cannot count |
+| Indeterminate, Unsupported or unresolved, or not reached | Open |
+
+**Members that were not reached.** A member that was not reached is normally open, also inside an `OR` group that is a member of another group. There is one exception: if its source is a finding that only the application derives, and every relationship that can derive it was evaluated for this partner as Not satisfied, the member counts as Not satisfied. Example: with testosterone recorded as normal, biochemical androgen excess is absent. If hirsutism is also recorded as absent, LG001 is Not satisfied. If hirsutism is not recorded, LG001 stays open.
+
+With *k* = `required_count`, the first rule that applies decides:
+
+1. **Satisfied** if at least *k* members are present.
+2. **Indeterminate** if the present and open members together reach *k*.
+3. **Not evaluable** if the present, open and cannot-count members together reach *k*.
+4. **Not satisfied** otherwise.
+
+An empty group, or one with *k* missing, below 1 or above the number of members, is **Unsupported or unresolved**. Missing information therefore never leads to Not satisfied. The count is a criterion stated by the cited source. It is not a score and is not compared between causes.
+
+**Age rule of a counted group.** `groupAgeRules` in the eligibility policy can state, by age, which members of a group count and how many are required. The evaluator reads this rule and knows no group or disease. LG006 has the only rule:
+
+| Recorded age of the same partner | Members that count | Required |
+|---|---|---|
+| 18 years or older: criteria for adults | LG001 (androgen excess), E016 (ovulatory dysfunction), E017 (polycystic ovaries) | 2 of 3 |
+| Under 18 years: criteria for adolescents | LG001 and E016 | Both |
+| No usable age | At most **Indeterminate**, also when enough members are present. The missing age is named, and no test for a missing feature is suggested | — |
+
+- **Basis of the criteria:** "In adolescents, both hyperandrogenism and ovulatory dysfunction are required, with ultrasound and AMH not recommended due to poor specificity" (SRC-007 PDF p. 4).
+- **Basis of the age:** 18 years is an operational convention of this project, set by the Project Owner on 2026-12-26. No approved source states an age, and no text shall present 18 as a statement of a source.
+- After the members are chosen, the count above applies unchanged. An unknown or unassessed member stays open and is never absent.
+- A member that does not count is neither present, open nor absent. Its record stays visible and is named as not counted. This covers polycystic ovaries by ultrasound and by AMH, because both reach the group only through E017.
+- The age is a decimal comparison without rounding: 17.9 is under 18.
+
+The age comes from `person.age` of the same partner. It is required for partner one, and Clinical Input Model Section 6.6 defines a usable age. The last row is a safeguard for a case that reaches the engine without that check. The age changes no other relationship.
+
+LG006 shall not establish PCOS or represent the exclusion of other causes, at any age. A satisfied LG001 counts as one feature, whatever number of its members is satisfied.
 
 If member edge evidence or condition semantics are ambiguous, the group shall preserve member ambiguity and shall not turn it into satisfied or not satisfied.
 
@@ -516,9 +569,9 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-021 | E052 and E053 condition fields shall not be hardcoded as special-case IDs or node mappings. | Resolved by this specification |
 | GES-022 | Unsupported condition operators produce unsupported or unresolved; missing, duplicate, or dangling condition-field mappings fail startup as configuration inconsistencies. | Resolved safety rule and cross-artifact validation contract |
 | GES-023 | The engine shall not execute prose laboratory thresholds or graph text as machine conditions or thresholds without an explicitly structured graph condition and approved mapping. | Resolved by approved project decision |
-| GES-024 | The engine shall evaluate LG001 using generic logical-group membership and OR semantics, allowing feature-level support for provisional PCOS without complete diagnostic inference. | Resolved by approved project decision |
-| GES-025 | LG001 shall keep E014 and E015 individually identifiable, shall not merge or double-count them, and shall not establish PCOS diagnosis. | Resolved by approved project decision |
-| GES-026 | Empty OR groups shall be unsupported or unresolved; non-empty OR groups shall use the deterministic precedence in Section 7.1 for satisfied, unsupported, indeterminate, not evaluable, and not satisfied mixed outcomes. | Resolved by this specification |
+| GES-024 | The engine shall evaluate every logical group using generic membership, `OR` and `AT_LEAST` semantics, allowing feature-level support for provisional PCOS without complete diagnostic inference. | Resolved by approved project decision |
+| GES-025 | LG001 shall keep E014 and E015 individually identifiable, shall not merge or double-count them, and neither LG001 nor LG006 shall establish PCOS diagnosis. | Resolved by approved project decision |
+| GES-026 | Empty OR groups shall be unsupported or unresolved; non-empty OR groups shall use the deterministic precedence in Section 7.1 for satisfied, unsupported, indeterminate, not evaluable, and not satisfied mixed outcomes. `AT_LEAST` groups shall use Section 7.2. | Resolved by this specification |
 | GES-027 | No AND or other logical, condition, relationship, or reference operator absent from approved graph semantics shall be invented or used. | Resolved by fail-closed extension policy |
 | GES-028 | Supporting information shall be associated only with a satisfied or graph-supported relationship and shall retain subject, edge, condition, and evidence. | Established; RER-013, RER-026 |
 | GES-029 | Contradicting information shall not be inferred from missing, unknown, or not-assessed information. | Established; Constitution Article IV |
@@ -535,7 +588,7 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-040 | Graph evaluation shall not add medical relationships, thresholds, weights, probabilities, disease-specific rules, or semantics for unapproved graph structures. | Resolved; Constitution Articles II and V |
 | GES-041 | An unconditioned edge shall contribute to patient-specific evaluation only through established graph meaning, applicability, clinical-input mappings, and approved relationship semantics; otherwise its graph structure and evidence shall remain while patient-specific evaluation is unsupported or unresolved. | Resolved by this specification |
 | GES-042 | Condition mappings shall be keyed by (`edgeId`, `conditionField`) and select only an approved `inputKey` and optional RFC 6901 `valuePath`; the mapping catalog shall not duplicate graph operators/qualifying values or Clinical Input Model vocabularies. | Approved V2 artifact boundary |
-| GES-043 | Categorical condition evaluation shall validate positive consistent state, selected value type, and recognized vocabulary before comparing against graph-authored `one_of` values; recognized nonmatches are condition-level `NOT_SATISFIED` and unknown strings are `UNSUPPORTED`. | Clinical Input Model registry and graph condition |
+| GES-043 | Categorical condition evaluation shall validate positive consistent state, selected value type, and recognized vocabulary before comparing against graph-authored `one_of` values; recognized nonmatches are condition-level `NOT_SATISFIED`, or `INDETERMINATE` for inconclusive values, and unknown strings are `UNSUPPORTED`. | Clinical Input Model registry and graph condition |
 | GES-044 | Condition outcomes shall remain distinct from edge outcomes; absent policy defaults only `present` conditions to identity mapping, while `one_of` requires a complete explicit policy and malformed policies fail closed. | Graph contract V2 |
 | GES-045 | Cross-artifact startup validation shall fail closed on missing, duplicate, dangling, ambiguous, or incompatible graph, mapping, vocabulary, evidence-identity, policy, or version configuration. | Knowledge Graph Contract §7 |
 | GES-046 | A derived-concept result shall be emitted only by explicit `targetDerivation` and only when edge eligibility, evaluated subject, every contributing input trace, mapping, applicability, attribution, and declared edge outcome satisfy TASK-011 policy. | TASK-011 eligibility policy and graph declaration |
@@ -543,6 +596,10 @@ The doctor remains responsible for interpreting the evaluated result and decidin
 | GES-048 | A relationship shall be evaluated for a partner only when the relationship eligibility policy lists that partner as eligible. For the other partner its outcome is Not evaluable. It shall then derive nothing, support or list no candidate, take part in no logical group, open no question and lead to no investigation suggestion. | Project Owner authorization of 2026-12-23 (TASK-037); `PCC-005` |
 | GES-049 | Partner eligibility shall be read from the policy for every relationship. The engine shall contain no rule for a named concept, condition or input. | Project Owner authorization of 2026-12-23 (TASK-037) |
 | GES-050 | A record under a partner to whom none of its relationships apply shall be kept with its state and attribution, and shall not be treated as negative, missing or as evidence for the other partner. | Project Owner authorization of 2026-12-23 (TASK-037); `CIN-003` |
+| GES-051 | A counted group shall treat unknown, unrecorded, contradictory, unsupported and unreached members as open, never as absent. The only exception is a finding whose derivation was evaluated as not satisfied (Section 7.2). | Project Owner decision, 2026-12-26 (D3); SRC-007 through LG006 |
+| GES-052 | Without a recorded classification, a condition may use the range comparison under Section 6.7, and the trace shall say so. | Project Owner decision, 2026-12-26 (D7) |
+| GES-053 | An assessment shall be evaluated from the submitted case only. A changed or removed record shall leave nothing of an earlier result. | Project Owner decision, 2026-12-26; RER-022 |
+| GES-054 | A counted group with an age rule shall count only the members its rule names for the recorded age of the same partner. Without a usable age it shall not be satisfied. An unknown age shall never be treated as adult. | Project Owner decision, 2026-12-26 (18 years, a project convention); SRC-007 PDF p. 4 (criteria) |
 
 ## 14. Acceptance criteria
 
@@ -578,9 +635,9 @@ The graph-evaluation contract is acceptable when the following scenarios can be 
 28. Missing or unknown information about whether an OR member applies produces indeterminate for that member and shall not be converted to not evaluable. **GES-013, GES-016, GES-026**
 29. An unconditioned relationship with no established graph meaning, applicability, or approved clinical-input mapping is retained structurally with evidence but produces unsupported or unresolved for patient-specific evaluation. **GES-041**
 30. An unconditioned relationship shall not acquire patient-specific meaning solely from its relationship label or the existence of a source finding. **GES-010, GES-041**
-31. E001's recognized `OLIGOMENORRHEA` or `AMENORRHEA` classification with consistent `POSITIVE` state satisfies the condition; `REGULAR` and `OTHER_OR_AMBIGUOUS` are recognized nonmatches, and the explicit condition policy maps `NOT_SATISFIED` to edge `INDETERMINATE`. **GES-043, GES-044**
+31. E001's recognized `OLIGOMENORRHEA` or `AMENORRHEA` classification with consistent `POSITIVE` state satisfies the condition; `REGULAR` and `IRREGULAR` are recognized nonmatches, `OTHER_OR_AMBIGUOUS` is inconclusive, and the explicit condition policy maps `NOT_SATISFIED` to edge `INDETERMINATE`. **GES-043, GES-044**
 32. An unknown menstrual classification string remains preservable and produces condition `UNSUPPORTED`; a malformed selected type is unsupported, while missing, unknown, negative, not-assessed, conflicting, or known-inapplicable inputs follow the distinct approved state/scope behavior. **GES-043**
-33. A classification cannot override a non-positive or conflicting information state; the application does not classify raw measurements, durations, or free text. **GES-043**
+33. A classification cannot override a non-positive or conflicting information state; the application does not classify raw measurements, durations, or free text. A range comparison is not a classification. **GES-043, GES-052**
 34. An incomplete `conditionOutcomePolicy`, absent policy for `one_of`, duplicate/dangling mapping, graph qualifying value outside the recognized vocabulary, or inconsistent artifact versions fails startup validation instead of producing a clinical nonmatch; an unknown submitted input string is instead reported at runtime as unsupported. **GES-045**
 35. A derived result is emitted only for an eligible E001 edge evaluation with the required mapped input trace and same-partner attribution; it retains the original input and `classificationProvenance` but does not become a ClinicalInput or traversal seed. **GES-046, GES-047**
 36. A valid derived result is not sufficient for downstream traversal; only an explicit traversal-propagation rule may authorize availability, and all unlisted relationships default to `UNRESOLVED`.
@@ -589,6 +646,12 @@ The graph-evaluation contract is acceptable when the following scenarios can be 
 39. With all approved inputs recorded for partner two, only relationships eligible for him yield candidates, open questions or suggestions; a semen analysis recorded for partner one yields none. **GES-048, GES-049**
 40. A finding recorded under a partner it does not apply to is returned unchanged with Not evaluable relationships, and the results of the other partner stay the same. **GES-050**
 41. Startup fails when a relationship is eligible for a partner that one of its partner-specific concepts excludes, or when the partner roles of the policy and the case model differ. **GES-045, GES-048**
+42. For `AT_LEAST` 2 of three members: two satisfied give satisfied; one satisfied with one open give indeterminate; one satisfied with two not satisfied give not satisfied; one satisfied, one not satisfied and one not evaluable give not evaluable. The same holds for another group with another target. **GES-026, GES-051**
+43. A feature recorded as Unknown and the same feature not recorded give the same group outcome. **GES-051**
+44. With normal testosterone and hirsutism recorded as absent, the androgen feature is absent. With normal testosterone and hirsutism not recorded, it is open. **GES-051**
+45. Raised testosterone and recorded hirsutism together are one present feature of LG006. **GES-025**
+46. A number above its entered range satisfies a condition for raised only while no classification is recorded. With the classification Normal, the condition is not satisfied. **GES-052**
+47. Androgen excess with polycystic ovaries satisfies LG006 at 18 and not at 17, where ovulatory dysfunction stays open. Androgen excess with ovulatory dysfunction satisfies it at both ages. Without a usable age it is indeterminate in every combination. A synthetic group with another age and other members behaves the same. **GES-054**
 
 An OR group containing only missing information about whether a member applies produces indeterminate, not not evaluable. It shall not derive inapplicability from missing applicability information.
 
@@ -601,7 +664,7 @@ An OR group containing only missing information about whether a member applies p
 - Missing and unknown inputs cannot become negative.
 - Explicit negative, positive, unknown, missing, not-assessed, and not-applicable states remain distinct.
 - The graph uses only `present` and `one_of`; every edge with `one_of` has a complete explicit condition-outcome policy.
-- The current logical group profile uses LG001 with OR, E014, and E015.
+- The current logical group profile uses LG001 with OR, E014, and E015, and LG006 with AT_LEAST 2 of LG001, E016 and E017.
 - Special-casing of E052, E053, or LG001 is prohibited.
 - An explicit negative finding for an applicable `present` condition produces not satisfied for that condition.
 - A negative condition result does not independently contradict or penalize a candidate diagnosis.
@@ -656,6 +719,6 @@ The approved application-level mappings for the E052 and E053 condition fields, 
 
 ### TASK-015 investigation interpretation boundary
 
-For each of the 14 V1 investigation mappings, `resultInterpretationAuthorization` is `BLOCKED`. Preserve original clinical results and provenance, but do not derive a graph target outcome, normality, abnormality, target exclusion, or candidate support from these investigation results. In particular, normal semen analysis does not exclude male-factor infertility, and negative ultrasound does not exclude endometriosis. Discovery authorization identifies a structural graph-linked option only and does not authorize interpretation. Unsupported interpretation remains explicitly unsupported/awaiting approval; no clinical `INCONCLUSIVE` state is introduced.
+For each of the 13 investigation mappings, `resultInterpretationAuthorization` is `BLOCKED`. Preserve original clinical results and provenance, but do not derive a graph target outcome, normality, abnormality, target exclusion, or candidate support from these investigation results. In particular, normal semen analysis does not exclude male-factor infertility, and negative ultrasound does not exclude endometriosis. Discovery authorization identifies a structural graph-linked option only and does not authorize interpretation. Unsupported interpretation remains explicitly unsupported/awaiting approval; no clinical `INCONCLUSIVE` state is introduced.
 
 This amendment is accepted by the Project Owner; the base specification approval history is retained.

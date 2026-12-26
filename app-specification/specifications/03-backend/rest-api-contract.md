@@ -2,10 +2,14 @@
 
 **Status: Approved** (Project Owner, 2026-12-23; amended the same day for the fixed partner roles, TASK-037; amended 2026-12-24 for investigation statuses and result presentation)
 
+**Amended on 2026-12-26** by the Project Owner: range comparison, classifications, suggestions, counted criteria and further texts. Approved, not implemented. Section 16 holds the new response parts and the list of differences; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
+
 > **Which text applies**
 >
 > - **Target contract (normative):** Sections 1 to 10 as amended on 2026-12-24, with the examples of Sections 11.2 and 11.6. This is the approved API. The backend returns it since TASK-046, accepted on 2026-12-25. The amendment changes only the response: Sections 5.7.4, 7.1, 7.4 to 7.6, 7.9 and 8.1.
 > - **Earlier format (not normative):** release 0.1.0 returns the response as it was before the amendment, and the frontend reads it until TASK-047.
+>
+> - **Next contract (approved 2026-12-26, not implemented):** Section 16, and the sentences of Sections 5 to 14 that name it. The backend returns the contract of 2026-12-24 until it is implemented. The examples of Section 11 show that earlier contract.
 >
 > If they differ, the target contract governs. Section 15 lists every difference.
 
@@ -62,7 +66,8 @@ A report or export operation is not defined here because its content and format 
 | `unresolvedInputs` | array | Yes | Records whose subject is absent or ambiguous. |
 
 - **API-012** `caseId` shall be a non-blank string. No other format is required. The backend shall echo it unchanged and shall not generate it, persist it, use it to look anything up, or treat it as a credential.
-- **API-013** All four input arrays shall be present and may be empty. An entirely empty case is valid.
+- **API-013** All four input arrays shall be present. `partnerOne.inputs` needs at least the age (API-077). The others may be empty.
+- **API-077** `partnerOne.inputs` shall contain exactly one record with the concept `person.age`. It shall have the state `POSITIVE`, a numeric `value` greater than 0, and the `unit` `years` or none. A missing or unusable age shall be rejected with `AGE_REQUIRED`, and a second age record of partner one with `AGE_NOT_UNIQUE`. The age of `partnerTwo` is optional and shall never be used for partner one. No default age shall be supplied.
 - **API-014** `PARTNER_ONE` is the Female partner and `PARTNER_TWO` is the Male partner. The roles are fixed in Version 1 and no property selects them. They decide only which relationships apply (GES-048). They shall not imply anatomy, findings or a primary patient, and the contract has no field for names or contact details.
 
 The client should choose a `caseId` that does not identify a person, because it is echoed and may appear in saved output.
@@ -140,7 +145,7 @@ A laboratory result uses the same input record: `value`, `valueAsRecorded`, `uni
 
 `history.menstrual_pattern` uses an object value with an optional string `classification`. A classification outside the approved vocabulary is valid input: it is preserved and its relationship is reported as `UNSUPPORTED`, not as a request error.
 
-The LH, FSH, estradiol, AMH, prolactin and testosterone results may use the same form: an object with `reportedDetails` (the result as entered) and an optional `classification` of `LOW`, `NORMAL` or `RAISED`. The backend never derives a classification.
+The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results may use the same form: an object with `reportedDetails` (the result as entered), an optional number `reportedValue` (the same result, for the range comparison) and an optional `classification` of `LOW`, `NORMAL` or `RAISED`. The tubal patency assessment, the semen analysis and the uterine structural report may use the same form with their own values (Clinical Input Model Section 6.5). The backend never derives a classification.
 
 #### 5.6.1 Original decimal text
 
@@ -188,9 +193,9 @@ Numbers inside an object `value` have no such field; a client that must keep the
 | Detect inconsistent units | Partly supported | A difference in unit text is reported. A range without `unit`, or a unit written only in `text`, is not checked. |
 | Decide whether units are equivalent or incompatible | **Not supported** | Differently written equivalent units are reported as different, and no verdict is given. |
 | Validate a reference range | **Not supported** | Only types are checked, not, for example, that `low` is below `high`. |
-| Interpret a value against its range | **Not supported** | No within-range, low or high statement is returned. |
+| Compare a value with its range | Specified 2026-12-26, not implemented | The position of the number relative to the entered range (Section 16.1). |
 
-- **API-053** The API shall not state that units are equivalent or incompatible, and shall not interpret a value against its range. The absence of a validation issue shall not be described as confirmation that units or ranges are consistent.
+- **API-053** The API shall not state that units are equivalent or incompatible. It shall compare a value only with the range submitted in the same record, only if the unit texts allow it, and return the position without calling it normal, low or raised. The absence of a validation issue shall not be described as confirmation that units or ranges are consistent.
 
 V1 therefore does not fully meet `CIN-015`. Section 14 lists the remaining limitations.
 
@@ -314,7 +319,7 @@ A valid combination only means that the record is consistent. It does not mean t
 
 #### 5.7.4 Suggestions
 
-- **API-020** Only an investigation with the status `OUTSTANDING` (Section 7.5) is a suggestion. It needs a record that states `APPLICABLE` and `NOT_PERFORMED`. An investigation without a record can be returned with another status, usually `APPLICABILITY_QUESTION`, but never as a suggestion. The backend shall not assume applicability, and the client shall not fill in applicability that the doctor did not establish.
+- **API-020** Only an investigation with the status `OUTSTANDING` (Section 7.5) is a suggestion. It does not need a record: a missing, unknown or unanswered record is returned as a reason of the suggestion and shall not hide it. The backend shall not assume applicability or performance, and the client shall not fill in an answer that the doctor did not give. (Changed on 2026-12-26.)
 - **API-055** An unresolved target does not require a suggestion. Every unresolved target shall be returned in `coverage.unresolvedTargets` even if no investigation is suggested for it, and no suggestion shall be created to fill the gap.
 
 How the frontend asks the doctor about applicability is defined in the frontend specification, Section 8.
@@ -323,7 +328,7 @@ How the frontend asks the doctor about applicability is defined in the frontend 
 
 Validation decides whether the request can be evaluated faithfully. It never decides clinical significance.
 
-- **API-021** Validation shall run in two stages. Stage 1 checks JSON, types, required properties, enumerations and unknown properties. Stage 2 checks identifiers, attribution, lifecycle and `valueAsRecorded` against `value`, and runs only if stage 1 finds no errors. All errors found in the failing stage shall be returned together, except that malformed JSON may stop at the first error.
+- **API-021** Validation shall run in two stages. Stage 1 checks JSON, types, required properties, enumerations and unknown properties. Stage 2 checks identifiers, attribution, the age of partner one, lifecycle and `valueAsRecorded` against `value`, and runs only if stage 1 finds no errors. All errors found in the failing stage shall be returned together, except that malformed JSON may stop at the first error.
 - **API-022** If validation fails, the response shall be `400` and nothing shall be evaluated. No partial assessment is returned.
 
 In the table, `MALFORMED_REQUEST` is the response code. The other `400` codes are entries in `errors` of a `VALIDATION_FAILED` response (Section 9).
@@ -349,7 +354,9 @@ In the table, `MALFORMED_REQUEST` is the response code. The other `400` codes ar
 | Value and range units with different text | Accepted; returned in `validationIssues` |
 | Unrecognized menstrual classification | Accepted; relationship is `UNSUPPORTED` |
 | Repeated or conflicting findings with different `id` values | Accepted; all records are kept |
-| Unknown, missing or unassessed information; empty case | Accepted |
+| No age record of partner one, or one that is not usable (API-077) | `400`, `AGE_REQUIRED` |
+| More than one age record of partner one | `400`, `AGE_NOT_UNIQUE` |
+| Other unknown, missing or unassessed information; a case with only the age | Accepted |
 
 - **API-023** An `INDETERMINATE`, `NOT_EVALUABLE` or `UNSUPPORTED` outcome is a normal result of a valid request. It shall be returned with `200` and never as a request error.
 
@@ -436,7 +443,7 @@ The first two apply to any numeric value, because the input model does not decid
 
 ### 7.5 Investigations
 
-`investigations` has one entry for each investigation and partner with an approved link to at least one unresolved target of that partner, also when the case contains no record of it. An entry is not a suggestion unless its status is `OUTSTANDING`.
+`investigations` has one entry for each investigation and partner that is relevant under Next-Step Prioritization Section 3, also when the case contains no record of it. An entry is not a suggestion unless its status is `OUTSTANDING`.
 
 | Property | Content |
 |---|---|
@@ -450,25 +457,34 @@ Each target contains `targetNodeId`, `edgeId`, `status` and `reasons`.
 
 | `status` | Meaning |
 |---|---|
-| `OUTSTANDING` | Recorded as applicable and not performed. The only suggestion. |
-| `APPLICABILITY_QUESTION` | Whether it applies is unanswered or unknown. |
-| `RECORD_UNCLEAR` | The records contradict each other or do not establish performance; see `reasons`. |
+| `OUTSTANDING` | Relevant, and nothing recorded settles it. The only suggestion. |
+| `RECORD_UNCLEAR` | The records contradict each other. |
+| `RESULT_RECORDED` | Related results answer this question. |
+| `WITHHELD` | The mapping catalog withholds this test in the recorded situation. |
 | `PERFORMED` | Recorded as performed. The target is not thereby assessed. |
 | `NOT_APPLICABLE` | Recorded as not applicable. |
 
-The sixth status, Not evaluable, belongs to an open question without an approved link. No investigation entry exists for it. It is returned as `discoverable: false` on the unresolved target (7.6).
+The status Not evaluable belongs to an open question without an approved link. No investigation entry exists for it. It is returned as `discoverable: false` on the unresolved target (7.6).
+
+`APPLICABILITY_QUESTION` is withdrawn (2026-12-26).
 
 `records` and `relatedResults` are facts about the investigation, so they are listed once. The status belongs to the combination of investigation, partner and open question, so it is on each target.
 
 | `reasons` | Meaning |
 |---|---|
 | `RECORDS_CONTRADICT` | The records contradict each other. |
-| `RELATED_RESULT_RECORDED` | A related result is recorded. |
+| `NO_RECORD` | There is no record of the investigation. |
 | `PERFORMANCE_UNKNOWN` | A record states that performance is unknown. |
-| `PERFORMANCE_NOT_RECORDED` | The investigation is recorded as applicable, and performance is unanswered. |
+| `PERFORMANCE_NOT_RECORDED` | A record exists, and performance is unanswered. |
+| `NOT_PERFORMED` | A record states that it was not performed. |
+| `APPLICABILITY_UNKNOWN` | A record states that applicability is unknown. |
+| `APPLICABILITY_NOT_RECORDED` | A record exists, and applicability is unanswered. |
+| `PARTIAL_RELATED_RESULT` | Only a part of the related results is recorded; `missingInputKeys` names the rest. |
+| `RELATED_RESULT_RECORDED` | Related results answer the question. |
 
 - **API-028** A suggestion shall not be described as necessary, urgent, prioritized or ordered.
-- **API-064** `status` and `reasons` shall follow Next-Step Prioritization Section 3.1. `reasons` shall contain every reason that applies, in the order above, when the status is `RECORD_UNCLEAR`, and shall otherwise be `[]`.
+- **API-064** `status` and `reasons` shall follow Next-Step Prioritization Section 3.1. `reasons` shall contain every reason that applies, in the order above, for `OUTSTANDING`, `RECORD_UNCLEAR` and `RESULT_RECORDED`, and shall otherwise be `[]`. A `WITHHELD` target returns its reason under Section 16.2.
+- **API-072** Each target shall return `relevance` (`OPEN_CAUSE`, `LISTED_CAUSE`, `CONDITION`, `PARTNER_EVALUATION`) and the edges that made it relevant.
 - **API-065** A derived status shall not change a returned input. In particular, `performance` stays `null` when it was not supplied, also when the status is `PERFORMED`.
 - **API-066** `relatedResults` shall be returned with every status, including `PERFORMED` and `NOT_APPLICABLE`. It shall not be presented as this investigation's result.
 - **API-070** Every relevant open question shall have its own target with its own `status` and `reasons`, also when several questions share one investigation and have the same status. The backend shall not merge them or return one status for the whole investigation. A client shall read the status from the target and shall not transfer it to another question. Section 11.6.1 shows an example.
@@ -491,7 +507,7 @@ Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputI
 
 ### 7.6 Coverage
 
-- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`, `PARTNER_EVALUATION`), `discoverable` (see API-071), `upstreamInputIds`, `upstreamEdgeIds`.
+- `unresolvedTargets`: `node`, `subject`, `bases` (`INDETERMINATE_RELATIONSHIP`, `GROUP_1_CANDIDATE`, `GROUP_2_CANDIDATE`, `PARTNER_EVALUATION`, `LISTED_CAUSE`, `RELATIONSHIP_CONDITION`), `discoverable` (see API-071), `upstreamInputIds`, `upstreamEdgeIds`.
 - `alternatives`: each smallest covering combination of `OUTSTANDING` investigations, with `investigationIds`, `coveredTargetIds`, `coveringEdges` (`edgeId`, `subject`) and `tied`. The subject of each investigation is read from `coveringEdges`.
 - `limitations`: limitation codes.
 
@@ -500,7 +516,8 @@ Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputI
 
 | Situation | How it is returned |
 |---|---|
-| Open question with an approved link | Entry with `discoverable: true`, and a status in `investigations`, also when nothing is recorded about the investigation |
+| Open question with a relevant investigation | Entry with `discoverable: true`, and a status in `investigations`, also when nothing is recorded about the investigation |
+| Open question with an approved link whose relevance rule does not apply | Entry with `discoverable: true`, and no entry in `investigations` for it |
 | Open question without an approved link (**Not evaluable**) | Entry with `discoverable: false`, and no entry in `investigations` for it |
 | The question is not open in this case | No entry in `unresolvedTargets`. This is not Not evaluable. |
 | Discovery cannot run | No assessment at all: an invalid mapping catalog stops startup, and an unexpected failure returns `500` (Section 9). It is never returned as `discoverable: false`. |
@@ -542,7 +559,7 @@ Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputI
 
 ### 7.8 Logical groups
 
-Each entry contains `logicalGroupTraceId` (unique within the response), `groupId`, `subject`, `target` (`{id, name}`), `operator`, `description`, `outcome`, `members` (`memberId`, `traceId` or `null` if unreached, `outcome`), `evidence` (as in 7.9) and `limitations`. A group appears for a partner only when at least one member was reached for that partner. Partners are never combined.
+Each entry contains `logicalGroupTraceId` (unique within the response), `groupId`, `subject`, `target` (`{id, name}`), `operator`, `description`, `outcome`, `requiredCount` (`null` for `OR`), `members` (`memberId`, `refType`, `traceId` or `null` if unreached, `outcome`, `countsAs`: `PRESENT`, `ABSENT`, `CANNOT_COUNT` or `OPEN`), `evidence` (as in 7.9) and `limitations`. A group appears for a partner only when at least one member was reached for that partner. Partners are never combined.
 
 ### 7.9 Graph edges and evidence
 
@@ -608,7 +625,7 @@ The body contains `code`, `message` and `errors`. `errors` is empty unless `code
 | `rule` | `L1`–`L14` for a lifecycle error, otherwise `null`. |
 | `message` | Fixed technical description. |
 
-- **API-036** For `DUPLICATE_INPUT_ID`, one error shall be returned for each occurrence after the first, pointing at that record's `id`. For attribution errors, `path` points at the attribution property. For lifecycle errors, it points at `investigationLifecycle`, or at the record if it has none. For `valueAsRecorded` errors, it points at that property.
+- **API-036** For `DUPLICATE_INPUT_ID`, one error shall be returned for each occurrence after the first, pointing at that record's `id`. For attribution errors, `path` points at the attribution property. For lifecycle errors, it points at `investigationLifecycle`, or at the record if it has none. For `valueAsRecorded` errors, it points at that property. For `AGE_REQUIRED`, it points at the unusable record, or at `/partnerOne/inputs` with `inputId: null` if there is none. For `AGE_NOT_UNIQUE`, one error is returned for each age record after the first.
 - **API-037** Error responses shall not contain stack traces, exception or class names, file paths, or submitted values. Only the property path and `inputId` may be repeated. `500` shall return a fixed message.
 - **API-038** Error responses shall not contain assessment results, and evaluation outcomes shall not be used as error codes.
 
@@ -639,6 +656,10 @@ The governing sources are implementation plan Sections 10 and 13. This section s
 CORS only controls which web pages a browser lets read the API. It does not make the application local-only, does not stop non-browser programs on the same machine, and does not authenticate anyone. The loopback requirement (API-039) provides the local boundary.
 
 ## 11. Examples
+
+> **Required age (2026-12-26).** The examples were made before the age became required (API-077). A complete request also has this record in `partnerOne.inputs`:
+>
+> `{"id": "p1-age", "concept": "person.age", "state": "POSITIVE", "value": 33, "attribution": {"subject": "PARTNER_ONE"}, "provenance": {"origin": "PATIENT_REPORTED"}}`
 
 ### 11.1 Request
 
@@ -1453,9 +1474,9 @@ The implementation satisfies this contract when tests demonstrate that:
 11. Unknown and duplicate properties are rejected. Explicit `null` behaves like omission. **API-007, API-008**
 12. Unmapped and out-of-catalog inputs return `200` and appear with their mapping status and limitation. **API-025**
 13. `INDETERMINATE`, `NOT_EVALUABLE` and `UNSUPPORTED` results return `200` with an empty error channel. **API-023, API-038**
-14. For each subject, `reached` and `notReached` together contain all 57 edges without overlap, and unreached, unresolved, unsupported and evaluated relationships are distinguishable. **API-030, API-031**
+14. For each subject, `reached` and `notReached` together contain all edges of the loaded graph (57 with graph 2.2.0, 59 with 3.0.0) without overlap, and unreached, unresolved, unsupported and evaluated relationships are distinguishable. **API-030, API-031**
 15. Every `traceId`, `logicalGroupTraceId`, input identifier and edge identifier used in the response resolves within it, and every referenced edge carries its evidence. **API-024, API-033**
-16. An empty case returns `200` with no candidates; unexplained infertility appears only under API-027. **API-013, API-027**
+16. A case with only the age of partner one returns `200` with no candidates; unexplained infertility appears only under API-027. **API-013, API-027**
 17. Equally small coverage alternatives are all returned as tied, and no score, rank or probability property exists. **API-026, API-029**
 18. An investigation that was not recorded is never `OUTSTANDING`, and its unresolved target is still returned. One recorded as applicable and not performed is `OUTSTANDING` when linked to an unresolved target, unless a related result is recorded. **API-020, API-055, API-064**
 19. Error responses, including a forced `500` and malformed JSON, contain no stack trace, class name, file path or submitted value, also with development tooling active. **API-037, API-043**
@@ -1463,7 +1484,7 @@ The implementation satisfies this contract when tests demonstrate that:
 21. The server listens on loopback by default, and no database, file or session holds case data after a request. **API-039, API-041**
 22. Preflight succeeds for the configured origin and fails for any other. A wildcard origin prevents startup. **API-046**
 23. A timestamp without a time or offset returns `400`; one with an offset is returned as the same instant in UTC. **API-009**
-24. Every assessment, including an empty case, carries the three assessment-level limitation codes, and an evidence limitation leaves outcomes and categories unchanged. **API-034, API-035**
+24. Every assessment, including a case with only the age, carries the three assessment-level limitation codes, and an evidence limitation leaves outcomes and categories unchanged. **API-034, API-035**
 25. No outbound network connection is made while evaluating a request. **API-040**
 26. Review of the implemented request and response confirms exact enumeration names; no extra application operation; no name, contact, account or credential field; no property or text presenting priority, urgency, or a count of related traces as support. **API-005, API-006, API-014, API-028, API-032, API-044, API-045**
 27. The record in 5.7.1 returns `200`. Without `applicability`, or without `investigationLifecycle`, it returns `400` with rule L8. A `NOT_APPLICABLE` symptom without a lifecycle returns `200`. **API-019**
@@ -1477,17 +1498,18 @@ The implementation satisfies this contract when tests demonstrate that:
 35. Different unit texts produce `REFERENCE_RANGE_UNIT_DIFFERS` with status `200`, and evaluation results equal those of the same case with identical texts. Identical texts, or a missing unit on either side, do not produce it. **API-059**
 36. `performance: UNKNOWN` with omitted `resultAvailability` returns `200` with `resultAvailability: null`, and nothing in the response reports the result as negative or the report as unavailable. The same record with `UNKNOWN` availability returns `400` with rule L9. **API-018, API-060**
 37. A label that matches the role of its container is accepted. One that contradicts it returns `400` with `PARTNER_LABEL_ROLE_MISMATCH`. **API-061**
-38. The seven vignettes sent with both partners exchanged return no condition or suggestion for the wrong partner, and every record is returned unchanged. **API-014**
+38. The seven vignettes sent with both partners exchanged, and with an age added for partner one, return no condition or suggestion for the wrong partner, and every record is returned unchanged. **API-014**
 39. For all 288 valid single records, with and without a related result, `status` and `reasons` match an independently written table, and every input is returned unchanged. **API-064, API-065**
 40. Record order, duplicates and dates change no `status`, `reasons` or conflict. **API-064, API-067**
 41. Contradictory records of an investigation without an open target give an entry in `investigationRecordConflicts` and no entry in `investigations`. The response is `200`. **API-067**
 42. An AMH result is listed in `relatedResults` of the ovarian reserve assessment for the same partner only, with `RECORD_UNCLEAR`, and no record is created. **API-064, API-066**
 43. No `alternatives` entry contains an investigation that is not `OUTSTANDING` for the partner concerned. **API-029, API-064**
-44. `causeCoverage` is identical for an empty case and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility and Premature ovarian insufficiency (POI). Every list is in graph order. **API-063**
+44. `causeCoverage` is identical for a case with only the age and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility and Premature ovarian insufficiency (POI). Every list is in graph order. **API-063**
 45. Every `evidenceIndex` resolves within the response, and `shortDescription` ends before the marker for each supporting relationship while `description` stays complete. **API-062, API-068**
 46. A request with `questionScope` is rejected with `UNKNOWN_PROPERTY` until that input is approved. **API-008**
 47. With two synthetic open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**
 48. Each entry with `discoverable: true` has at least one target in `investigations` for the same partner. Each entry with `discoverable: false` has none. A question that is not open appears in neither. An invalid mapping catalog prevents startup, and a forced failure returns `500` without an assessment. **API-071**
+49. A case without an age of partner one, with an age only for partner two, the couple or `unresolvedInputs`, or with an age that is Unknown, text, 0, negative or in months returns `400` with `AGE_REQUIRED` and no assessment. Two ages of partner one return `AGE_NOT_UNIQUE`. All seven vignettes are accepted unchanged, although none has an age of partner two. **API-077**
 
 ## 13. Traceability
 
@@ -1536,7 +1558,7 @@ The Project Owner approved this contract with the following limitations on 2026-
 | Requirement | Met in V1 | Not met in V1 | Needed to close it |
 |---|---|---|---|
 | `CIN-015` | Missing units and ranges are reported for numeric values. Differing unit texts are reported. Nothing is guessed or converted. | Whether units are equivalent or incompatible is not determined. Non-numeric values, a range without `unit`, and units inside `text` are not checked. | An approved unit vocabulary, and rules for which inputs need a unit. |
-| `REQ-006` | Value, unit and range are accepted and returned as reported. | No interpretation relative to the range is presented. | Approved rules for boundaries, one-sided ranges and wording. |
+| `REQ-006` | Value, unit and range are accepted and returned as reported. | No interpretation relative to the range is presented by the current implementation. | Implementation of Section 16.1. The rules for boundaries, one-sided ranges and wording were approved on 2026-12-26. |
 
 Other limitations:
 
@@ -1568,3 +1590,48 @@ The request, its validation, the error format and all evaluation results are unc
 **This is a breaking change.** The contract has one operation and no version in its path or body, and API-005 stays. The frontend is the only client, and the desktop package ships both parts together. Backend, frontend, stored test responses and reports therefore change in one step. The same step replaces the earlier example of Section 11.2 and updates the test that reads it. No parallel format is offered.
 
 The approval state of each part, and the version of the investigation catalog, are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+
+## 16. Amendment of 2026-12-26: new response parts and differences
+
+**Approved as a specification, not implemented.** The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) defines the rules. This section defines how they are returned.
+
+### 16.1 Range comparison
+
+Each entry of `inputs` (Section 7.2) for a laboratory result gains `rangeComparison`:
+
+| Property | Content |
+|---|---|
+| `position` | `BELOW`, `WITHIN`, `ABOVE`, `NOT_ABOVE_UPPER`, `NOT_BELOW_LOWER` or `NOT_COMPARED` |
+| `reason` | For `NOT_COMPARED`: `NO_RANGE`, `NO_UNIT`, `UNITS_DIFFER`, `NOT_A_SINGLE_NUMBER`, `LIMITS_REVERSED`, `NOT_POSITIVE`. Otherwise `null` |
+| `differsFromClassification` | `true` if the recorded classification and the position differ |
+| `usedInEvaluation` | `true` if a condition used the comparison because no classification was recorded |
+
+- **API-073** `rangeComparison` shall never be written into `input`, and shall never be returned as a classification.
+- **API-074** If `reportedValue` is supplied, `reportedDetails` shall keep the original text. If both are numbers and differ, the request shall be rejected.
+
+### 16.2 Other parts
+
+| Part | Content |
+|---|---|
+| Target: `withheld` | For `WITHHELD`: `reason`, `inputIds`, `sourceReference`, `locator`. Otherwise `null` |
+| Target: `missingInputKeys` | For `PARTIAL_RELATED_RESULT`: the inputs without a record |
+| Candidate: `criterion` | For a cause with an `AT_LEAST` group: `groupId`, `requiredCount`, the present, absent, open and cannot-count members, `notCounted` for members that do not count at the recorded age, and `ageGroup`: `ADULT`, `ADOLESCENT` or `NOT_ESTABLISHED`, with `ageInputIds` and `adultMinimumAge`. For a group without an age rule, `ageGroup` is `null`. `requiredCount` is the number for this age group. Otherwise `null` |
+| Candidate: `consideration` | Satisfied relationships marked `CONSIDERATION_ONLY`, in the form of `support`. They are not repeated in `support` |
+| Candidate: `notFitting` | Recorded results that do not meet the condition of a relationship to this cause: `edgeId`, `inputIds` |
+| `missingClassifications` | `inputId`, `subject`, the affected `causes` and `findings`, and the recognized values |
+| `workupWithoutRecord` | The investigations of the basic work-up without a record, in graph order, each with its subject |
+| `guidelineNotes` | The identifiers `G1` to `G4` that apply, with their subject |
+
+- **API-075** These parts are information. They shall not change a candidate, its group, a status or a suggestion.
+- **API-076** The backend decides when a part applies. The client shall not derive it.
+
+### 16.3 Differences
+
+| Part | Before | After |
+|---|---|---|
+| Statuses | `APPLICABILITY_QUESTION`; `RECORD_UNCLEAR` also for unknown performance and related results | Withdrawn; `RECORD_UNCLEAR` only for contradictions; new `RESULT_RECORDED` and `WITHHELD` |
+| Suggestion | Needs a record "applicable and not performed" | Needs relevance; a missing or unknown record does not hide it |
+| Logical group | `OR` with edge members | Also `AT_LEAST` and groups as members |
+| Request | — | Optional `reportedValue`, and classifications for four more inputs. **The age of partner one is required** (API-077), so an earlier request without it is rejected. |
+
+The response change is breaking. As in Section 15, backend, frontend, stored responses and reports change together.

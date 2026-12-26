@@ -202,31 +202,11 @@
     ]
   },
   {
-    "id": "E009",
-    "source": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-    "target": "MENSTRUAL_PATTERN",
-    "type": "involves",
-    "description": "Amenorrhea or menstrual disturbance is part of the described FHA presentation; the vignette's reported duration must be preserved. Reasoning contribution: Connects FHA to the relevant observed menstrual pattern.",
-    "evidence": [
-      {
-        "source_id": "SRC-010",
-        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-        "year": 2017,
-        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF pp. 4, 8–10; printed pp. 1416, 1420–1422; FHA definition and evaluation",
-        "passage_summary": "FHA is described with amenorrhea/menstrual disturbance and anovulatory function; the guideline treats FHA as requiring evaluation rather than an inference from one symptom.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2017-00131",
-        "url": "https://doi.org/10.1210/jc.2017-00131"
-      }
-    ]
-  },
-  {
     "id": "E010",
     "source": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
     "target": "OVULATORY_DYSFUNCTION",
-    "type": "involves",
-    "description": "Source describes FHA as involving anovulation/ovulatory dysfunction; this alone is not diagnostic. Reasoning contribution: Distinguishes the reproductive effect from the patient's menstrual observation.",
+    "type": "may_contribute_to",
+    "description": "FHA is a form of chronic anovulation and therefore a possible cause of ovulatory dysfunction; ovulatory dysfunction alone does not establish FHA. Reasoning contribution: Lists FHA among the possible causes of established ovulatory dysfunction and distinguishes the reproductive effect from the patient's menstrual observation.",
     "evidence": [
       {
         "source_id": "SRC-010",
@@ -250,56 +230,6 @@
     "conditions": [
       {
         "field": "lh_classification",
-        "operator": "one_of",
-        "value": [
-          "LOW"
-        ]
-      },
-      {
-        "field": "menstrual_classification",
-        "operator": "one_of",
-        "value": [
-          "AMENORRHEA"
-        ]
-      }
-    ],
-    "conditionOutcomePolicy": {
-      "SATISFIED": "SATISFIED",
-      "NOT_SATISFIED": "NOT_SATISFIED",
-      "INDETERMINATE": "INDETERMINATE",
-      "NOT_EVALUABLE": "NOT_EVALUABLE",
-      "UNSUPPORTED": "UNSUPPORTED"
-    },
-    "evidence": [
-      {
-        "source_id": "SRC-010",
-        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-        "year": 2017,
-        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence",
-        "passage_summary": "Characteristic profile includes low/low-normal LH, normal FSH usually higher than LH, and estradiol below 50 pg/mL; the passage expressly states that no single estradiol value confirms FHA.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2017-00131",
-        "url": "https://doi.org/10.1210/jc.2017-00131"
-      }
-    ]
-  },
-  {
-    "id": "E012",
-    "source": "FSH",
-    "target": "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-    "type": "supports",
-    "description": "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a stand-alone rule. Reasoning contribution: Helps distinguish the described FHA profile from elevated gonadotropins, while preserving uncertainty. Structured condition: FSH recorded as normal together with estradiol recorded as low, in recorded amenorrhea.",
-    "conditions": [
-      {
-        "field": "fsh_classification",
-        "operator": "one_of",
-        "value": [
-          "NORMAL"
-        ]
-      },
-      {
-        "field": "estradiol_classification",
         "operator": "one_of",
         "value": [
           "LOW"
@@ -401,7 +331,13 @@
     "source": "CLINICAL_HYPERANDROGENISM",
     "target": "PCOS",
     "type": "supports",
-    "description": "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis.",
+    "description": "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion. Reasoning contribution: Represents one PCOS criterion without equating a symptom with diagnosis. Structured condition: hirsutism recorded as present.",
+    "conditions": [
+      {
+        "field": "hirsutism",
+        "operator": "present"
+      }
+    ],
     "evidence": [
       {
         "source_id": "SRC-007",
@@ -492,7 +428,7 @@
     ],
     "conditionOutcomePolicy": {
       "SATISFIED": "SATISFIED",
-      "NOT_SATISFIED": "NOT_SATISFIED",
+      "NOT_SATISFIED": "INDETERMINATE",
       "INDETERMINATE": "INDETERMINATE",
       "NOT_EVALUABLE": "NOT_EVALUABLE",
       "UNSUPPORTED": "UNSUPPORTED"
@@ -609,26 +545,6 @@
     ]
   },
   {
-    "id": "E021",
-    "source": "ANDROGEN_ASSESSMENT",
-    "target": "CONGENITAL_ADRENAL_HYPERPLASIA",
-    "type": "assesses",
-    "description": "17-hydroxyprogesterone is indicated when late-onset CAH is suspected; this is not a universal screen. Reasoning contribution: Represents an evidenced alternative-cause investigation.",
-    "evidence": [
-      {
-        "source_id": "SRC-010",
-        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-        "year": 2017,
-        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF p. 2, printed p. 1414; recommendation 2.4",
-        "passage_summary": "Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2017-00131",
-        "url": "https://doi.org/10.1210/jc.2017-00131"
-      }
-    ]
-  },
-  {
     "id": "E022",
     "source": "TESTOSTERONE",
     "target": "BIOCHEMICAL_HYPERANDROGENISM",
@@ -688,26 +604,6 @@
     ]
   },
   {
-    "id": "E024",
-    "source": "PROLACTIN_MEASUREMENT",
-    "target": "PROLACTIN",
-    "type": "assesses",
-    "description": "Measurement evaluates the analyte; stress and assay context affect interpretation. Reasoning contribution: Connects the test to the measured hormone without assigning a result.",
-    "evidence": [
-      {
-        "source_id": "SRC-011",
-        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-        "year": 2011,
-        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
-        "passage_summary": "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2010-1692",
-        "url": "https://doi.org/10.1210/jc.2010-1692"
-      }
-    ]
-  },
-  {
     "id": "E025",
     "source": "PROLACTIN_MEASUREMENT",
     "target": "HYPERPROLACTINEMIA",
@@ -734,82 +630,6 @@
         "passage_summary": "Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present.",
         "status": "VERIFIED",
         "url": "https://www.nice.org.uk/guidance/NG257"
-      }
-    ]
-  },
-  {
-    "id": "E026",
-    "source": "ELEVATED_PROLACTIN",
-    "target": "HYPERPROLACTINEMIA",
-    "type": "indicates",
-    "description": "Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition's etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
-    "conditions": [
-      {
-        "field": "prolactin_classification",
-        "operator": "one_of",
-        "value": [
-          "RAISED"
-        ]
-      }
-    ],
-    "conditionOutcomePolicy": {
-      "SATISFIED": "SATISFIED",
-      "NOT_SATISFIED": "NOT_SATISFIED",
-      "INDETERMINATE": "INDETERMINATE",
-      "NOT_EVALUABLE": "NOT_EVALUABLE",
-      "UNSUPPORTED": "UNSUPPORTED"
-    },
-    "evidence": [
-      {
-        "source_id": "SRC-011",
-        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-        "year": 2011,
-        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
-        "passage_summary": "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2010-1692",
-        "url": "https://doi.org/10.1210/jc.2010-1692"
-      }
-    ]
-  },
-  {
-    "id": "E027",
-    "source": "HYPERPROLACTINEMIA",
-    "target": "GALACTORRHEA",
-    "type": "associated_with",
-    "description": "Association only; galactorrhea neither proves hyperprolactinemia nor establishes its cause. Reasoning contribution: Preserves the reported symptom as associated evidence, not a diagnosis.",
-    "evidence": [
-      {
-        "source_id": "SRC-011",
-        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-        "year": 2011,
-        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF pp. 2–3, printed pp. 274–275; Introduction/natural history",
-        "passage_summary": "Describes galactorrhea and reproductive effects; the reported menstrual associations are not proof of cause or diagnosis in an individual.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2010-1692",
-        "url": "https://doi.org/10.1210/jc.2010-1692"
-      }
-    ]
-  },
-  {
-    "id": "E028",
-    "source": "HYPERPROLACTINEMIA",
-    "target": "MENSTRUAL_PATTERN",
-    "type": "associated_with",
-    "description": "Source reports menstrual disturbances including oligomenorrhea/amenorrhea; this does not establish causation in an individual. Reasoning contribution: Connects the menstrual presentation to the differential without overclaiming causality.",
-    "evidence": [
-      {
-        "source_id": "SRC-011",
-        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
-        "year": 2011,
-        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF pp. 2–3, printed pp. 274–275; Introduction/natural history",
-        "passage_summary": "Describes galactorrhea and reproductive effects; the reported menstrual associations are not proof of cause or diagnosis in an individual.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2010-1692",
-        "url": "https://doi.org/10.1210/jc.2010-1692"
       }
     ]
   },
@@ -878,7 +698,7 @@
     "source": "THYROID_FUNCTION_ASSESSMENT",
     "target": "THYROID_DYSFUNCTION",
     "type": "assesses",
-    "description": "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; this is not a universal infertility test. Reasoning contribution: Maps relevant symptoms to a source-supported investigation.",
+    "description": "NICE recommends thyroid function estimation when symptoms of thyroid disease are present; ASRM counts oligo-ovulation or anovulation among the symptoms that justify a TSH test. This is not a universal infertility test, and a normal result does not exclude every thyroid condition. Reasoning contribution: Maps a thyroid cause that is relevant in the case to a source-supported investigation.",
     "evidence": [
       {
         "source_id": "SRC-002",
@@ -889,45 +709,17 @@
         "passage_summary": "Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present.",
         "status": "VERIFIED",
         "url": "https://www.nice.org.uk/guidance/NG257"
-      }
-    ]
-  },
-  {
-    "id": "E033",
-    "source": "THYROID_FUNCTION_ASSESSMENT",
-    "target": "TSH",
-    "type": "assesses",
-    "description": "TSH is a component of the stated thyroid/preconception assessment; a normal result does not imply every thyroid condition has been excluded. Reasoning contribution: Connects the investigation to the reported analyte while preserving result limits.",
-    "evidence": [
+      },
       {
-        "source_id": "SRC-006",
-        "document": "ESHRE evidence-based guideline on unexplained infertility",
-        "year": 2023,
-        "source_version": "2023 ESHRE guideline",
-        "locator": "PDF p. 9, printed p. 9; recommendations 27–28",
-        "passage_summary": "TSH measurement is good practice in pre-conception care; no additional thyroid evaluation is recommended when TSH is within the normal range.",
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 4, printed p. 1030; Hormonal testing",
+        "passage_summary": "Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought.",
         "status": "VERIFIED",
-        "url": "https://www.eshre.eu/guideline/UI"
-      }
-    ]
-  },
-  {
-    "id": "E034",
-    "source": "DRUG_INDUCED_HYPERPROLACTINEMIA",
-    "target": "GNRH",
-    "type": "inhibits",
-    "description": "Source describes antipsychotic-related prolactin elevation suppressing pulsatile GnRH release; do not generalize the mechanism to every medication or cause. Reasoning contribution: Represents a specifically qualified route connecting medication-related prolactin elevation with reproductive-axis suppression.",
-    "evidence": [
-      {
-        "source_id": "SRC-010",
-        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
-        "year": 2017,
-        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
-        "locator": "PDF p. 7, printed p. 1419; FHA discussion of medication effects",
-        "passage_summary": "In the described antipsychotic context, prolactin elevation suppresses pulsatile GnRH release; the original two-column page was visually checked.",
-        "status": "VERIFIED",
-        "doi": "10.1210/jc.2017-00131",
-        "url": "https://doi.org/10.1210/jc.2017-00131"
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
       }
     ]
   },
@@ -1307,46 +1099,6 @@
     ]
   },
   {
-    "id": "E050",
-    "source": "OVARIAN_FUNCTION",
-    "target": "OVARY",
-    "type": "involves",
-    "description": "Limited to the source-defined relationship between ovarian activity/function and the ovary; this does not add a general ovarian physiology model. Reasoning contribution: Connects the retained ovary node to the distinct ovarian-function concept.",
-    "evidence": [
-      {
-        "source_id": "SRC-009",
-        "document": "Evidence-based guideline: premature ovarian insufficiency",
-        "year": 2024,
-        "source_version": "2024 evidence-based guideline",
-        "locator": "PDF p. 4, printed p. 4; definition and diagnostic recommendations",
-        "passage_summary": "POI is defined by loss of ovarian activity; the passage treats ovarian activity as the relevant function. It does not establish a general ovarian physiology model.",
-        "status": "VERIFIED",
-        "doi": "10.1093/hropen/hoae065",
-        "url": "https://doi.org/10.1093/hropen/hoae065"
-      }
-    ]
-  },
-  {
-    "id": "E051",
-    "source": "TUBAL_PATENCY_ASSESSMENT",
-    "target": "FALLOPIAN_TUBES",
-    "type": "assesses",
-    "description": "HSG and HyCoSy assess tubal patency; method and result remain patient data. This edge does not imply obstruction or fertility impact. Reasoning contribution: Connects the retained tubal anatomy node to the investigation without treating risk history as disease.",
-    "evidence": [
-      {
-        "source_id": "SRC-003",
-        "document": "Fertility evaluation of infertile women: a committee opinion",
-        "year": 2026,
-        "source_version": "2026 committee opinion",
-        "locator": "PDF p. 7, printed p. 1033; tubal patency",
-        "passage_summary": "HSG and HyCoSy assess tubal patency; method and result must be distinguished.",
-        "status": "VERIFIED",
-        "doi": "10.1016/j.fertnstert.2026.08.686",
-        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
-      }
-    ]
-  },
-  {
     "id": "E052",
     "source": "DYSMENORRHEA",
     "target": "ENDOMETRIOSIS",
@@ -1530,6 +1282,479 @@
         "passage_summary": "Previous ectopic pregnancy is named among histories that place women at risk for tubo-peritoneal disease.",
         "status": "VERIFIED",
         "url": "https://www.eshre.eu/guideline/UI"
+      }
+    ]
+  },
+  {
+    "id": "E058",
+    "source": "OVULATION_ASSESSMENT",
+    "target": "OVULATORY_DYSFUNCTION",
+    "type": "assesses",
+    "description": "Ovulation tests can clarify ovulatory function when the menstrual history is irregular or unclear. They are not required when the history is clearly normal or clearly abnormal, for example in recorded oligomenorrhea or amenorrhea. Method, timing and result remain patient data. Reasoning contribution: Connects ovulation testing to the open question of ovulatory dysfunction, separately from the process of ovulation in E002. Structured condition: menstrual pattern recorded as irregular or as other or ambiguous.",
+    "conditions": [
+      {
+        "field": "menstrual_classification",
+        "operator": "one_of",
+        "value": [
+          "IRREGULAR",
+          "OTHER_OR_AMBIGUOUS"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 2, printed p. 1028; Ovulatory function; also PDF p. 7, printed p. 1033; Table 4",
+        "passage_summary": "Ovulation tests are not required to confirm ovulation but may be used when the menstrual history is indeterminate. Additional ovulation testing is not required when the history is clearly abnormal or normal.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      },
+      {
+        "source_id": "SRC-002",
+        "document": "Fertility problems: assessment and treatment",
+        "year": 2026,
+        "source_version": "Guideline NG257",
+        "locator": "PDF p. 26, printed p. 26; recommendation 1.18.8",
+        "passage_summary": "Offer a blood test to measure serum progesterone in prolonged irregular menstrual cycles, timed later in the cycle and repeated weekly until the next cycle starts if needed.",
+        "status": "VERIFIED",
+        "url": "https://www.nice.org.uk/guidance/NG257"
+      }
+    ]
+  },
+  {
+    "id": "E060",
+    "source": "GALACTORRHEA",
+    "target": "HYPERPROLACTINEMIA",
+    "type": "supports",
+    "description": "Raises consideration of hyperprolactinemia only; galactorrhea neither proves hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without symptoms. Reasoning contribution: Makes the recorded symptom usable as supporting evidence. Structured condition: galactorrhea recorded as present.",
+    "conditions": [
+      {
+        "field": "galactorrhea",
+        "operator": "present"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "SRC-011",
+        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+        "year": 2011,
+        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 2, printed p. 274; Introduction",
+        "passage_summary": "Regardless of its cause, hyperprolactinemia may result in hypogonadism, infertility and galactorrhea, or may remain asymptomatic.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2010-1692",
+        "url": "https://doi.org/10.1210/jc.2010-1692"
+      },
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 4, printed p. 1030; Hormonal testing",
+        "passage_summary": "Prolactin is not part of the routine infertility evaluation but is indicated in the setting of galactorrhea, oligomenorrhea or amenorrhea.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      }
+    ]
+  },
+  {
+    "id": "E061",
+    "source": "HYPERPROLACTINEMIA",
+    "target": "OVULATORY_DYSFUNCTION",
+    "type": "may_contribute_to",
+    "description": "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual. Reasoning contribution: Lists hyperprolactinemia among the causes to look for when ovulatory dysfunction is established.",
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 2, printed p. 1028; Ovulatory function",
+        "passage_summary": "Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      }
+    ]
+  },
+  {
+    "id": "E062",
+    "source": "DRUG_INDUCED_HYPERPROLACTINEMIA",
+    "target": "HYPERPROLACTINEMIA",
+    "type": "may_contribute_to",
+    "description": "A possible cause only; no medication history is presumed, and the graph contains no test for it. Reasoning contribution: Names medication as a cause to exclude when prolactin is raised.",
+    "evidence": [
+      {
+        "source_id": "SRC-011",
+        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+        "year": 2011,
+        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 3, printed p. 275; recommendation 2.1",
+        "passage_summary": "Recommends excluding medication use, renal failure, hypothyroidism and parasellar tumors in symptomatic nonphysiological hyperprolactinemia.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2010-1692",
+        "url": "https://doi.org/10.1210/jc.2010-1692"
+      },
+      {
+        "source_id": "SRC-011",
+        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+        "year": 2011,
+        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 4, printed p. 276; Table 1 and adjacent text",
+        "passage_summary": "Table lists prolactinoma, chronic renal failure, hypothyroidism/thyroid failure, and pharmacological causes; adjacent text states that thyroid-failure-related hyperprolactinemia can reverse with thyroid treatment.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2010-1692",
+        "url": "https://doi.org/10.1210/jc.2010-1692"
+      }
+    ]
+  },
+  {
+    "id": "E063",
+    "source": "THYROID_DYSFUNCTION",
+    "target": "OVULATORY_DYSFUNCTION",
+    "type": "may_contribute_to",
+    "description": "A possible cause of ovulatory dysfunction named by the source; not proof of the cause in an individual, and nonspecific symptoms do not establish thyroid disease. Reasoning contribution: Lists thyroid dysfunction among the causes to look for when ovulatory dysfunction is established.",
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 2, printed p. 1028; Ovulatory function",
+        "passage_summary": "Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      }
+    ]
+  },
+  {
+    "id": "E064",
+    "source": "TSH",
+    "target": "THYROID_DYSFUNCTION",
+    "type": "supports",
+    "description": "A TSH result outside its laboratory range raises consideration of thyroid dysfunction only. It does not confirm thyroid disease; the source interprets TSH together with free T4, which is not part of this graph. Reasoning contribution: Links a recorded TSH result to the thyroid differential. It is not evidence for PCOS. Structured condition: TSH recorded as low or raised.",
+    "conditions": [
+      {
+        "field": "tsh_classification",
+        "operator": "one_of",
+        "value": [
+          "LOW",
+          "RAISED"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-010",
+        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+        "year": 2017,
+        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 10, printed p. 1422; recommendation 2.4 evidence",
+        "passage_summary": "If TSH is low, a diagnostic assessment for thyrotoxicosis should be considered, especially if free T4 is high. If TSH is high and free T4 is low or low-normal, clinicians must consider subclinical hypothyroidism or hypothyroidism.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2017-00131",
+        "url": "https://doi.org/10.1210/jc.2017-00131"
+      }
+    ]
+  },
+  {
+    "id": "E065",
+    "source": "TUBAL_OCCLUSION_FINDING",
+    "target": "TUBAL_FACTOR_INFERTILITY",
+    "type": "supports",
+    "description": "Raises a tubal factor on the basis of a demonstrated occlusion, distinct from risk history. It does not establish that the occlusion causes the infertility; a proximal occlusion suggested by HSG or laparoscopy may need confirmation. Reasoning contribution: Lets a recorded tubal result inform the tubal differential. Structured condition: the tubal patency result recorded as blocked on one side or on both sides.",
+    "conditions": [
+      {
+        "field": "tubal_patency_classification",
+        "operator": "one_of",
+        "value": [
+          "ONE_SIDE_BLOCKED",
+          "BOTH_SIDES_BLOCKED"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 7, printed p. 1033; Tubal patency",
+        "passage_summary": "Tubal disease is an important cause of infertility. HSG can document proximal or distal tubal occlusion.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      },
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 8, printed p. 1034; Tubal patency, continued",
+        "passage_summary": "Selective tubal cannulation confirms or excludes a proximal tubal occlusion suggested by HSG or laparoscopy with chromopertubation.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      }
+    ]
+  },
+  {
+    "id": "E066",
+    "source": "ABNORMAL_SEMEN_FINDING",
+    "target": "MALE_FACTOR_INFERTILITY",
+    "type": "supports",
+    "description": "Raises consideration of a male factor only. Semen parameters vary between tests, one abnormal analysis should be repeated, and semen results alone do not show whether a man is fertile. No specific male condition is identified. Reasoning contribution: Lets a recorded semen result inform the male-factor differential. Structured condition: the semen analysis result recorded as outside the WHO reference.",
+    "conditions": [
+      {
+        "field": "semen_classification",
+        "operator": "one_of",
+        "value": [
+          "OUTSIDE_WHO_REFERENCE"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-004",
+        "document": "Diagnosis and treatment of infertility in men",
+        "year": 2020,
+        "source_version": "Original publication 2020; amended 2024",
+        "locator": "PDF p. 13; discussion of semen analysis (printed page 13)",
+        "passage_summary": "The consistent presence of abnormal semen parameters suggests the presence of a male factor. At least two semen analyses a month apart are important, especially if the first is abnormal. Fertility cannot be predicted from semen parameters alone.",
+        "status": "VERIFIED",
+        "url": "https://www.auanet.org/guidelines-and-quality/guidelines/male-infertility"
+      }
+    ]
+  },
+  {
+    "id": "E067",
+    "source": "UTERINE_STRUCTURAL_FINDING",
+    "target": "UTERINE_FACTOR_INFERTILITY",
+    "type": "supports",
+    "description": "Raises a uterine factor as a possible cause only when the doctor has recorded that the finding affects the uterine cavity. It does not establish that the finding causes the infertility. A fibroid or its location in report text alone has no effect. Reasoning contribution: Lets a classified uterine finding inform the differential without attributing infertility to it. Structured condition: the uterine finding recorded as affecting the cavity.",
+    "conditions": [
+      {
+        "field": "uterine_finding_classification",
+        "operator": "one_of",
+        "value": [
+          "AFFECTS_CAVITY"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 6, printed p. 1032; Uterine abnormalities",
+        "passage_summary": "Acquired abnormalities of the uterine cavity, such as endometrial polyps, submucous myomas and synechiae, may impact reproduction. The wording is conditional and does not establish a cause in an individual.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      }
+    ]
+  },
+  {
+    "id": "E068",
+    "source": "PROLACTIN",
+    "target": "HYPERPROLACTINEMIA",
+    "type": "indicates",
+    "description": "Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition's etiology. Structured condition: prolactin recorded as raised against its own laboratory range.",
+    "conditions": [
+      {
+        "field": "prolactin_classification",
+        "operator": "one_of",
+        "value": [
+          "RAISED"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-011",
+        "document": "Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline",
+        "year": 2011,
+        "source_version": "2011 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 2, printed p. 274; Introduction and recommendation 1.1",
+        "passage_summary": "Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2010-1692",
+        "url": "https://doi.org/10.1210/jc.2010-1692"
+      }
+    ]
+  },
+  {
+    "id": "E069",
+    "source": "HYDROXYPROGESTERONE_MEASUREMENT",
+    "target": "CONGENITAL_ADRENAL_HYPERPLASIA",
+    "type": "assesses",
+    "description": "17-hydroxyprogesterone is measured to look for nonclassic (late-onset) congenital adrenal hyperplasia when androgen excess is present; it is not a universal screen. Reasoning contribution: Represents an evidenced investigation of an alternative cause of androgen excess. Structured condition: testosterone recorded as raised against its own laboratory range.",
+    "conditions": [
+      {
+        "field": "testosterone_classification",
+        "operator": "one_of",
+        "value": [
+          "RAISED"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-003",
+        "document": "Fertility evaluation of infertile women: a committee opinion",
+        "year": 2026,
+        "source_version": "2026 committee opinion",
+        "locator": "PDF p. 4, printed p. 1030; Hormonal testing",
+        "passage_summary": "In oligomenorrhea or anovulation with clinical signs of androgen excess, additional screening for 21-hydroxylase deficient nonclassic adrenal hyperplasia should be performed.",
+        "status": "VERIFIED",
+        "doi": "10.1016/j.fertnstert.2026.08.686",
+        "url": "https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/"
+      },
+      {
+        "source_id": "SRC-007",
+        "document": "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
+        "year": 2023,
+        "source_version": "2023 International Evidence-based Guideline recommendations paper",
+        "locator": "PDF p. 21, printed p. 1675; Figure 1, Algorithm 1",
+        "passage_summary": "Exclusion of other causes in the PCOS algorithm, including after biochemical hyperandrogenism, means TSH, prolactin, 17-OH progesterone and FSH.",
+        "status": "VERIFIED",
+        "doi": "10.1093/humrep/dead156",
+        "url": "https://doi.org/10.1093/humrep/dead156"
+      },
+      {
+        "source_id": "SRC-010",
+        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+        "year": 2017,
+        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 2, printed p. 1414; recommendation 2.4",
+        "passage_summary": "Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2017-00131",
+        "url": "https://doi.org/10.1210/jc.2017-00131"
+      }
+    ]
+  },
+  {
+    "id": "E070",
+    "source": "GONADOTROPIN_MEASUREMENT",
+    "target": "OVULATORY_DYSFUNCTION",
+    "type": "assesses",
+    "description": "One blood test with two results, FSH and LH, for irregular menstrual cycles. It is not a routine test in regular cycles and does not itself identify a cause. Reasoning contribution: Connects the gonadotropin measurement to the question why cycles are irregular. Structured condition: menstrual pattern recorded as oligomenorrhea, amenorrhea or irregular.",
+    "conditions": [
+      {
+        "field": "menstrual_classification",
+        "operator": "one_of",
+        "value": [
+          "OLIGOMENORRHEA",
+          "AMENORRHEA",
+          "IRREGULAR"
+        ]
+      }
+    ],
+    "conditionOutcomePolicy": {
+      "SATISFIED": "SATISFIED",
+      "NOT_SATISFIED": "NOT_SATISFIED",
+      "INDETERMINATE": "INDETERMINATE",
+      "NOT_EVALUABLE": "NOT_EVALUABLE",
+      "UNSUPPORTED": "UNSUPPORTED"
+    },
+    "evidence": [
+      {
+        "source_id": "SRC-002",
+        "document": "Fertility problems: assessment and treatment",
+        "year": 2026,
+        "source_version": "Guideline NG257",
+        "locator": "PDF p. 27, printed p. 27; recommendation 1.18.10",
+        "passage_summary": "Offer women with irregular menstrual cycles a blood test to measure serum gonadotrophins (FSH and luteinising hormone).",
+        "status": "VERIFIED",
+        "url": "https://www.nice.org.uk/guidance/NG257"
+      },
+      {
+        "source_id": "SRC-007",
+        "document": "Recommendations from the 2023 International Evidence-based Guideline for the Assessment and Management of Polycystic Ovary Syndrome",
+        "year": 2023,
+        "source_version": "2023 International Evidence-based Guideline recommendations paper",
+        "locator": "PDF p. 5, printed p. 1659; recommendation 1.1.1; also PDF p. 21, printed p. 1675; Figure 1, Algorithm 1",
+        "passage_summary": "Irregular cycles are defined, from 3 years after menarche to perimenopause, as shorter than 21 or longer than 35 days or fewer than 8 per year, and as more than 90 days for any one cycle; infrequent and absent periods are therefore irregular cycles. Exclusion of other causes in the PCOS algorithm names FSH. LH is not named.",
+        "status": "VERIFIED",
+        "doi": "10.1093/humrep/dead156",
+        "url": "https://doi.org/10.1093/humrep/dead156"
+      }
+    ]
+  },
+  {
+    "id": "E071",
+    "source": "HYPERPROLACTINEMIA",
+    "target": "GNRH",
+    "type": "inhibits",
+    "description": "Source describes hyperprolactinemia suppressing pulsatile GnRH release, in the context of antipsychotic medication. It is a mechanism, not evidence about an individual patient. Reasoning contribution: Represents how raised prolactin disturbs the reproductive axis.",
+    "evidence": [
+      {
+        "source_id": "SRC-010",
+        "document": "Functional Hypothalamic Amenorrhea: An Endocrine Society Clinical Practice Guideline",
+        "year": 2017,
+        "source_version": "2017 Endocrine Society Clinical Practice Guideline",
+        "locator": "PDF p. 7, printed p. 1419; FHA discussion of medication effects",
+        "passage_summary": "In the discussion of antipsychotic medication, prolactin rises because dopamine inhibition is reduced; the resulting hyperprolactinemia then suppresses pulsatile GnRH release.",
+        "status": "VERIFIED",
+        "doi": "10.1210/jc.2017-00131",
+        "url": "https://doi.org/10.1210/jc.2017-00131"
       }
     ]
   }

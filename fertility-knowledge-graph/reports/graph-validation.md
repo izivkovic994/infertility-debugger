@@ -2,7 +2,7 @@
 
 ## Current state
 
-**Current state (graph 2.2.0, checked 2026-12-23): 52 nodes, 57 edges, one logical group and 76 evidence records, with no schema or reference errors.** The approved limits are 55 nodes and 60 edges (D-033). The counts in the sections below that describe 50 nodes and 54 edges record the original validation of graph 2.0.0.
+**Current state (graph 3.0.0, checked 2026-12-26): 54 nodes, 59 edges, two logical groups and 88 evidence records, with no schema or reference errors.** The approved limits are 55 nodes and 60 edges (D-033). The counts in the sections below that describe 50 nodes and 54 edges record the original validation of graph 2.0.0.
 
 ## Original result (graph 2.0.0)
 
@@ -12,7 +12,7 @@
 
 - [nodes.json](../data/nodes.json) — 50 nodes.
 - [edges.json](../data/edges.json) — 54 edges.
-- [fertility-knowledge-graph.json](../data/fertility-knowledge-graph.json) — metadata, nodes, edges, and LG001.
+- [fertility-knowledge-graph.json](../fertility-knowledge-graph.json) — metadata, nodes, edges, and LG001.
 
 The standalone node and edge arrays exactly match the corresponding arrays in the complete graph. The existing [graph.schema.json](../data/graph.schema.json) was not changed.
 
@@ -89,3 +89,16 @@ Statements above describe version 2.0.0. Version 2.2.0 contains the retained par
 - **Evidence:** the passages behind the new evidence records were read in the local PDFs. No external source was used.
 
 These checks establish structure and traceability, not clinical validity.
+
+## Version 3.0.0 update (2026-12-26)
+
+Version 3.0.0 contains D-034. The statements above describe earlier versions.
+
+- **Counts:** 54 nodes, 59 edges, two logical groups and 88 evidence records (85 on edges, three on groups), within the D-033 limits of 55 and 60. The assignment's maximum of 50 edges is not met.
+- **Schema:** the graph passes the unchanged JSON Schema 2.0.0.
+- **Integrity:** IDs are unique, all endpoints, group members and evidence sources resolve, no two edges connect the same pair of nodes, no node is isolated, and `nodes.json` and `edges.json` match the complete graph.
+- **Removed IDs:** no edge, node, mapping, eligibility policy or investigation mapping refers to a removed ID.
+- **Conditions:** 22 edges have conditions. Each condition field has exactly one input mapping, and each accepted value is in the vocabulary.
+- **Evidence:** the passages behind the new and changed records were read in the local PDFs. No external source was used.
+
+The checks were run once with a temporary script outside the repository. The application was not started with this version: its code still requires version 2.2.0. These checks establish structure and traceability, not clinical validity.

@@ -115,7 +115,7 @@ The graph should include only concepts that are necessary to represent a relevan
 
 A node must not be added simply because it is mentioned in a source.
 
-The graph may contain no more than 55 nodes. There is no fixed target node count; the maximum is a limit, not a quota. Prefer the smallest concept set that adequately represents the required scope and all seven vignettes.
+The graph may contain no more than 55 nodes. There is no fixed target node count; the maximum is a limit, not a quota. The approved content has 54 nodes and 59 edges (D-034). The edge count exceeds the assignment's 25–50 by nine; D-034 gives the reasons. Prefer the smallest concept set that adequately represents the required scope and all seven vignettes.
 
 ### 4.2. Node-first construction
 

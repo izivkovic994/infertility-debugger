@@ -1,6 +1,8 @@
 # Technical Implementation Plan
 
-**Status: Approved**
+**Status: Approved.** Amended on 2026-12-26 for graph 3.0.0 on the instruction of the Project Owner ([Section 19](#19-amendment-of-2026-12-26-graph-300)).
+
+> **Specified, not implemented.** The code still implements graph 2.2.0. Sections 1 to 17 describe the target design. Where they and Section 19 differ, Section 19 governs. Section 18 is the historical record of the first milestone. Implementation needs tasks with their own approval.
 
 ## 1. Purpose and scope
 
@@ -82,7 +84,7 @@ Version 1 uses stateless assessment evaluation: each evaluation request contains
 7. The condition evaluator applies only approved conditions and generic operators.
 8. The relationship evaluator preserves separate paths and their input provenance, and records the applicable outcome without counting repeated or correlated paths as independent support.
 9. Cycle detection prevents a path from revisiting a concept and generating self-reinforcing conclusions.
-10. The logical-group evaluator applies approved logical-group semantics, including LG001's `OR` behavior.
+10. The logical-group evaluator applies approved logical-group semantics, including `OR` (LG001) and `AT_LEAST` with nested groups and an age rule (LG006).
 11. The candidate aggregation service places candidates in the approved two-group differential and contextual categories.
 12. The investigation discovery service reverse-looks incoming `assesses` edges, validates subject applicability and approved mappings, and produces presentation classes.
 13. The graph coverage service enumerates smallest graph-defined investigation-node combinations for relevant unresolved targets.
@@ -148,7 +150,7 @@ Package names are implementation details for the plan and may be refined during 
 
 - read the configured path to `fertility-knowledge-graph/fertility-knowledge-graph.json`;
 - deserialize it into immutable graph model objects;
-- validate JSON shape and required fields against the approved graph contract and schema version 2.0.0; graph content version 2.2.0 is represented independently of the schema version;
+- validate JSON shape and required fields against the approved graph contract and schema version 2.0.0; graph content version 3.0.0 is represented independently of the schema version;
 - validate node, edge and logical-group identifiers for uniqueness;
 - validate edge endpoints;
 - validate logical-group targets and members;
@@ -160,7 +162,7 @@ Package names are implementation details for the plan and may be refined during 
 
 The existing `data/graph.schema.json` is the structural reference for the graph JSON. Its required evidence fields and source-ID enum are structural; optional source locators such as URL/DOI and local PDF availability are not prerequisites for loading. A source ID that is required by the schema but absent from `data/sources.json` is a distinct registry-reference integrity failure, not an unavailable-PDF condition. A locator field that is missing or empty where the schema requires it is structural failure; a present locator that does not identify a sufficiently precise passage is evidence-incomplete. Runtime implementation should use one consistent validation mechanism and avoid diverging rules between the JSON Schema and Java validation. No validation dependency is approved by this plan.
 
-At startup, individually load and structurally validate the graph, the mapping catalog v2.2.0 (`clinical-input-to-graph-v2.json`), the Clinical Input Model vocabulary registry v1.2.0 (`clinical-input-value-vocabularies-v1.json`), the TASK-011 eligibility-policy snapshot, and the TASK-012 traversal-propagation-policy v1 (`traversal-propagation-policy-v1.json`). Then run cross-artifact consistency validation before accepting evaluation requests. Verify exact condition-to-mapping resolution by (`edgeId`, `conditionField`), each mapping's graph condition, each categorical mapping's unique vocabulary definition by (`inputKey`, `valuePath`), selected value-type compatibility, `one_of` subset membership, unique mapping and vocabulary composite keys, per-edge evidence identity uniqueness (`source_id`, `document`, `year`, `source_version`, `locator`), and agreement among graph, schema, catalog, registry, policy and approved specification versions/structures. For traversal rules, verify unique upstream/downstream keys, edge existence, endpoint consistency, upstream `targetDerivation`, matching required outcome, `SATISFIED` for V1, and applicable TASK-011 policy entries. Missing, duplicate, dangling, ambiguous or incompatible configuration fails startup as a configuration inconsistency, not a clinical nonmatch. JSON Schema does not replace these cross-artifact checks.
+At startup, individually load and structurally validate the graph, the mapping catalog v3.0.0 (`clinical-input-to-graph-v2.json`), the Clinical Input Model vocabulary registry v1.3.0 (`clinical-input-value-vocabularies-v1.json`), the TASK-011 eligibility-policy snapshot v1.2.0, the investigation mapping catalog v2.0.0, the passage selection v1.1.0, and the TASK-012 traversal-propagation-policy v1 (`traversal-propagation-policy-v1.json`). Then run cross-artifact consistency validation before accepting evaluation requests. Verify exact condition-to-mapping resolution by (`edgeId`, `conditionField`), each mapping's graph condition, each categorical mapping's unique vocabulary definition by (`inputKey`, `valuePath`), selected value-type compatibility, `one_of` subset membership, unique mapping and vocabulary composite keys, per-edge evidence identity uniqueness (`source_id`, `document`, `year`, `source_version`, `locator`), and agreement among graph, schema, catalog, registry, policy and approved specification versions/structures. For traversal rules, verify unique upstream/downstream keys, edge existence, endpoint consistency, upstream `targetDerivation`, matching required outcome, `SATISFIED` for V1, and applicable TASK-011 policy entries. Missing, duplicate, dangling, ambiguous or incompatible configuration fails startup as a configuration inconsistency, not a clinical nonmatch. JSON Schema does not replace these cross-artifact checks.
 
 The legacy mapping v1 resources remain unchanged for compatibility/history. TASK-035 has completed the approved runtime migration contract; traversal implementation must load the V2 mapping, V1 vocabulary, TASK-011 policy, and TASK-012 propagation policy together.
 
@@ -169,9 +171,9 @@ The legacy mapping v1 resources remain unchanged for compatibility/history. TASK
 The graph model shall retain:
 
 - metadata and graph/schema versions;
-- 52 node objects;
-- 57 edge objects;
-- 76 embedded evidence objects;
+- 54 node objects;
+- 59 edge objects;
+- 88 embedded evidence objects (85 on edges, 3 on logical groups);
 - edge conditions;
 - condition-to-edge outcome policies and explicit target-derivation declarations;
 - logical groups;
@@ -230,11 +232,11 @@ Emit a derived-concept result only from the complete `EdgeEvaluationResult` when
 
 Traversal/reachability and downstream availability remain TASK-012 responsibilities; the evaluator does not attach traversal states or infer that a derived result is reachable.
 
-The logical-group evaluator shall evaluate LG001 using generic group and edge-member references with deterministic `OR` precedence. It shall not derive a complete PCOS diagnosis or double-count E014 and E015.
+The logical-group evaluator shall evaluate groups using generic group and edge-member references: `OR` with deterministic precedence, and `AT_LEAST` with groups as members (Section 19.3). It shall not derive a complete PCOS diagnosis or double-count E014 and E015.
 
 ### 5.7 Cycle-safe graph traversal
 
-The current approved graph contains the directed cycles `E006 -> E007 -> E011 -> E006` and `E006 -> E008 -> E012 -> E006`; traversal must therefore not assume a DAG. `E034` enters `GNRH` but is not itself part of a directed cycle.
+The approved graph 3.0.0 contains one directed cycle, `E006 -> E007 -> E011 -> E006`; traversal must therefore not assume a DAG. (Graph 2.2.0 had a second one through E012, which was removed.) `E071` enters `GNRH` but is not itself part of a directed cycle.
 
 TASK-012 uses a separate versioned traversal-propagation-policy v1 artifact for intermediate availability. The policy uses `ESTABLISHES_INTERMEDIATE` for explicit permission and `UNRESOLVED` as the default-deny result for unlisted relationships. It does not infer permission from relationship labels or a satisfied edge outcome.
 
@@ -397,7 +399,7 @@ The authoritative runtime file shall remain:
 
 For local development, configure a graph file path (for example `app.graph.path`, with an environment-variable override such as `INFERTILITY_DEBUGGER_GRAPH_PATH`). Its documented default shall be `../fertility-knowledge-graph/fertility-knowledge-graph.json`, resolved relative to the backend process working directory used by the documented Maven Wrapper command. An explicit configuration override may point to the same approved authoritative file in another local checkout. If the configured file is missing, unreadable, invalid, or fails structural validation, startup shall fail clearly and name the configured location and validation category. The loader shall not silently load an empty graph, a stale graph, or an alternate file.
 
-The approved graph content version `2.2.0` and schema version `2.0.0` are independently preserved in the existing metadata fields. The V2 snapshot check shall verify 52 nodes, 57 edges, one logical group, 76 embedded evidence records, E001's structured condition/outcome/derivation declarations, E052/E053 `present` conditions, and LG001's OR membership. The V1 mapping catalog/schema remain unchanged; the new mapping v2 resources are not runtime-compatible until the separately authorized TASK-035 migration. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
+The approved graph content version `3.0.0` and schema version `2.0.0` are independently preserved in the existing metadata fields. The snapshot check shall verify 54 nodes, 59 edges, two logical groups, 88 embedded evidence records, E001's structured condition/outcome/derivation declarations, the 22 edges with conditions, LG001's OR membership and LG006's `AT_LEAST` 2 membership. The V1 mapping catalog/schema remain unchanged; the new mapping v2 resources are not runtime-compatible until the separately authorized TASK-035 migration. A future graph change requires explicit approval and an updated expected snapshot; the current counts are not permission to prune, mutate, or silently substitute graph content.
 
 For future packaging, supply the same authoritative graph as one verified build artifact derived from the repository file (or include that exact file as a single packaged resource). Do not maintain a separately edited graph copy in Java resources or frontend assets. Packaging verification shall compare the packaged bytes or approved content digest and graph/schema versions with the authoritative source. If the graph cannot be verified as the approved snapshot, packaging or startup must fail rather than fall back to another graph.
 
@@ -539,14 +541,14 @@ The following persistence decisions require approval:
 
 - parse the current JSON;
 - validate all required top-level, metadata, node, edge, condition, logical-group and evidence structures against the current schema;
-- verify graph content version `2.2.0` and schema version `2.0.0`;
-- verify 52 nodes, 57 edges, one logical group and 76 embedded evidence records;
+- verify graph content version `3.0.0` and schema version `2.0.0`;
+- verify 54 nodes, 59 edges, two logical groups and 88 embedded evidence records;
 - verify unique node, edge and logical-group IDs;
 - verify all edge endpoints, logical-group targets, member types and referenced members;
 - verify E001 retains its `one_of`, complete `conditionOutcomePolicy`, explicit `targetDerivation`, and embedded SRC-003 evidence; verify E052 and E053 each retain the expected `field` and `present` operator;
-- validate mapping catalog v2.2.0 and its schema independently from the preserved v1 resources; verify all approved direct and unmapped TASK-010 entries remain in the v2 catalog, except for the owner-approved changes recorded under TASK-036;
-- validate the Clinical Input Model vocabulary registry/schema v1.0.0 and cross-artifact condition mappings, recognized-vocabulary subset, composite-key uniqueness, per-edge evidence identity uniqueness, and graph/catalog/registry/policy/specification version consistency;
-- verify LG001 retains `OR` and references E014/E015;
+- validate mapping catalog v3.0.0 and its schema independently from the preserved v1 resources; verify all approved direct and unmapped TASK-010 entries remain in the v2 catalog, except for the owner-approved changes recorded under TASK-036;
+- validate the Clinical Input Model vocabulary registry/schema v1.3.0 and cross-artifact condition mappings, recognized-vocabulary subset, composite-key uniqueness, per-edge evidence identity uniqueness, and graph/catalog/registry/policy/specification version consistency;
+- verify LG001 retains `OR` and references E014/E015, and LG006 retains `AT_LEAST` 2 with LG001, E016 and E017;
 - verify every required evidence `source_id` resolves in the 11-entry source registry;
 - preserve graph descriptions, edge types/direction, conditions, logical-group structure and every evidence field;
 - verify that missing/unavailable source PDFs or inaccessible URLs/DOIs do not fail graph loading;
@@ -568,7 +570,7 @@ The following persistence decisions require approval:
 - all nine relationship types use approved eligibility only;
 - condition `present` for E052/E053 through generic field evaluation;
 - unsupported condition and unmapped fields;
-- LG001 `OR` precedence;
+- LG001 `OR` precedence; `AT_LEAST`, nested groups and the age rule (Section 19.6);
 - cycle-safe graph propagation;
 - candidate group aggregation;
 - tied candidates;
@@ -579,9 +581,9 @@ The following persistence decisions require approval:
 
 ### Investigation tests
 
-- reverse lookup for the fourteen `assesses` edges;
+- reverse lookup for the thirteen `assesses` edges;
 - subject applicability;
-- five relevance and applicability presentation classes;
+- relevance rules and the statuses of Next-Step Prioritization Section 3.1;
 - already assessed, unavailable report and unknown result combinations;
 - no automatic repeat;
 - graph prose remains non-executable;
@@ -690,9 +692,9 @@ No implementation change shall:
 
 - Java 21 and Spring Boot backend.
 - Angular frontend.
-- Complete 52-node, 57-edge graph with one logical group and 76 embedded evidence records.
-- No graph modification or pruning.
-- Generic graph reasoning under approved semantics: `present` and `one_of` conditions, the E001 condition-outcome/target-derivation declarations, and LG001 `OR` behavior. Other schema-permitted condition/group constructs remain unsupported unless separately specified and approved.
+- Complete 54-node, 59-edge graph with two logical groups and 88 embedded evidence records. The assignment asks for at most 50 typed edges; the graph does **not** meet that limit. This is an approved deviation (Constitution Article II.3, graph decision D-034).
+- No graph modification or pruning by the application. The graph changes only by an approved graph decision, the last being D-034.
+- Generic graph reasoning under approved semantics: `present` and `one_of` conditions, the E001 condition-outcome/target-derivation declarations, LG001 `OR` behavior, and LG006 `AT_LEAST` with its age rule. Other schema-permitted condition/group constructs remain unsupported unless separately specified and approved.
 - Two-group differential with contextual categories.
 - Parallel or equally positioned version-one investigation suggestions.
 - No probability, ranking score or automatic repeat testing.
@@ -768,7 +770,7 @@ The implementation sequence shall be incremental and verifiable:
 
 6. Implement condition and relationship evaluation under approved GES semantics; schema permission alone does not establish support. TASK-035 requires separate authorization before implementing the V2 categorical evaluator, cross-artifact validator, or derived-result emission.
 
-7. Implement generic LG001/OR evaluation.
+7. Implement generic LG001/OR evaluation. (`AT_LEAST` follows in Section 19.7.)
 
 8. Implement candidate aggregation and two-group presentation.
 
@@ -793,6 +795,8 @@ The implementation sequence shall be incremental and verifiable:
 No later milestone shall be started until the required dependencies and mappings are approved.
 
 ## 18. Milestone 1 detail
+
+> **Historical.** Versions, counts, edge numbers and statuses in this section belong to earlier graphs. Section 19 governs graph 3.0.0.
 
 The first coding milestone is:
 
@@ -822,6 +826,130 @@ TASK-015 uses `app-specification/investigation-target-mappings-v1.json` and its 
 
 The optional `investigationLifecycle` on ClinicalInput has optional `applicability`, `performance`, `resultAvailability`, and `performedAt` fields. Omission means no assertion; `UNKNOWN` means explicitly assessed but unknown; `KNOWN_NOT_APPLICABLE` means established inapplicability. NOT_PERFORMED rejects AVAILABLE, REPORT_UNAVAILABLE, and UNKNOWN availability; it permits NO_RESULT_RECORD or omitted availability. PERFORMED permits AVAILABLE, NO_RESULT_RECORD, REPORT_UNAVAILABLE, or UNKNOWN. REPORT_UNAVAILABLE requires PERFORMED and means an existing report cannot be accessed. NO_RESULT_RECORD means no result record is in the submitted case and does not imply non-performance. AVAILABLE requires an associated result record. KNOWN_NOT_APPLICABLE rejects PERFORMED, AVAILABLE, and REPORT_UNAVAILABLE. Investigation ClinicalInput.state NOT_APPLICABLE requires KNOWN_NOT_APPLICABLE; that lifecycle state carries no result record or positive/negative/unknown result state. All contradictory or unlisted combinations fail validation. Preserve original values, units, precision, ranges, methodology and provenance. `performedAt` is performance time; reuse matching existing timestamps and do not duplicate source-record recording time. No INCONCLUSIVE clinical state.
 
-The discovery/coverage service planned in �5.9 is not authorized by this amendment for implementation. Its later implementation must preserve the statuses, coverage rules and limitations in Next-Step Prioritization. The amendment of 2026-12-24 replaced the original three coverage classes with six statuses; implementing it needs a separate authorization. No automatic repeat suggestions.
+The discovery/coverage service planned in Section 5.9 is not authorized by this amendment for implementation. Its later implementation must preserve the statuses, coverage rules and limitations in Next-Step Prioritization. The amendment of 2026-12-24 replaced the original three coverage classes with six statuses; implementing it needs a separate authorization. No automatic repeat suggestions.
 
 This amendment is accepted by the Project Owner; the base specification approval history is retained.
+
+## 19. Amendment of 2026-12-26: graph 3.0.0
+
+### 19.1 Basis and state
+
+Governing documents: graph decision D-034, the [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md), and the specifications it names in Section 7. This section says how to build them. It adds no clinical rule and creates no task.
+
+The approved artifacts are already in the repository. The code pins the earlier versions, so **the backend does not start until 19.7, step 1 is done**.
+
+| Artifact | Code requires | Approved |
+|---|---|---|
+| Knowledge graph (schema 2.0.0 unchanged) | 2.2.0 | 3.0.0 |
+| Eligibility policy | 1.1.0 | 1.2.0 |
+| Clinical input mapping catalog | 2.2.0 | 3.0.0 |
+| Value vocabulary | 1.2.0 | 1.3.0 |
+| Investigation mapping catalog | 1.2.0 | 2.0.0 |
+| Passage selection | 1.0.0 | 1.1.0 |
+| Traversal propagation policy | 1.1.0 | 1.1.0 |
+
+### 19.2 Graph structure
+
+| Item | 2.2.0 | 3.0.0 |
+|---|---|---|
+| Nodes / edges | 52 / 57 | 54 / 59 |
+| Logical groups | LG001 | LG001, LG006 |
+| Evidence records | 76 | 88 |
+| Edges with conditions | 14 | 22 |
+
+- **Removed without replacement:** E009, E012, E024, E033, E050, E051.
+- **Corrected:** E010 has a new type. E068, E069, E060, E061 and E071 replace E026, E021, E027, E028 and E034.
+- **Added:** E058, E062 to E067, E070.
+- The derived concepts and their propagation (E001 to E016, E022 to E015) are unchanged.
+
+### 19.3 Backend changes by module
+
+| Module | Change | Rule |
+|---|---|---|
+| `graph` | Expected versions and counts; `AT_LEAST` groups with `requiredCount` and groups as members in the model; reject a member cycle, a missing member and an impossible count | Graph Evaluation Semantics 7.2 |
+| `graph.CrossArtifactValidator` | New versions; policy descriptions, conditions and evidence equal the graph; `groupAgeRules` name existing groups, and members of that group only | Eligibility policy |
+| `reasoning.RelationshipEligibilityPolicy` | Read `contributionLimit` and `groupAgeRules` | DR-042, GES-054 |
+| `reasoning.ConditionEvaluator` | Use a range comparison only if no classification is recorded; `inconclusiveValues` stay Indeterminate; conditions on `assesses` edges | RRC-007, RRC-012; amendment 2.2, 5.1 |
+| New: range comparison | Exact decimal comparison with the entered range only; result returned beside the record, never written into it | RRC-001 to RRC-012 |
+| `reasoning.LogicalGroupEvaluator` | `AT_LEAST`, nested groups, members that were not reached, age rule | CCR-001 to CCR-008, GES-054 |
+| `reasoning.CandidateAggregator` | Members of a counted group support only through the group; `CONSIDERATION_ONLY` leads to Group 2; results that do not fit | DR-039 to DR-042 |
+| `investigation` | Relevance rules, related results with `answers`, `withheldWhen`, `missingFeatureOfGroup`, new status table; coverage from Outstanding only | NSR-001 to NSR-010, NSP-030 to NSP-039 |
+| `application` | Missing classifications, work-up without a record, guideline notes G1 to G4, derived cause notice with "can only be considered" | MCR-001 to MCR-006; amendment 6 |
+| `api` | Required age, `reportedValue`, new response parts and statuses | API-071 to API-077, contract Section 16 |
+
+No class, method or branch may name an edge, a group, a disease or a vignette. Whatever differs between causes is read from the artifacts.
+
+**PCOS and age.** The case keeps the age as an input of partner one. The group evaluator receives the usable age of the evaluated partner and the rule from the policy:
+
+1. From `adultMinimumAge` (18 years) it counts LG001, E016 and E017 and needs two.
+2. Below, it counts LG001 and E016 and needs both. E017, and with it ultrasound and AMH, does not count and is returned in `notCounted`.
+3. Without a usable age the group is at most Indeterminate.
+
+The age of 18 is a project convention. It exists only as policy data, is never a constant in the code, and is never shown as a statement of a source.
+
+**TSH.** E064 is evaluated like every relationship. The policy marks it `CONSIDERATION_ONLY`, so thyroid dysfunction is at most to consider.
+
+**Withheld.** `WITHHELD` is a status of one question, not of the whole investigation. It is not a suggestion, not Performed and not Not applicable, and it returns its reason and source.
+
+### 19.4 Input and API
+
+- **Age of partner one:** exactly one usable age is required. The API answers `400` with `AGE_REQUIRED` or `AGE_NOT_UNIQUE` (API-077). The age of partner two is optional and never used for partner one.
+- **Two new investigations** (17-hydroxyprogesterone; FSH and LH measurement), and classifications for TSH, tubal patency, semen analysis and uterine findings, plus Irregular for periods.
+- **Every evaluation starts from the complete case.** No earlier result is an input. Correcting or removing a record therefore removes everything that depended on it, without extra code for undoing.
+- The request and response change is breaking. Backend, frontend, stored responses and desktop package change together. The API keeps one operation and no version.
+
+### 19.5 Frontend
+
+- Required age of the Female partner with W15; no request without it; the record can be edited, not removed or duplicated (FWF-092, FCI-130).
+- New classification choices, nothing preselected; missing classifications (M33) lead to the record.
+- Range comparison beside the value and apart from the doctor's classification, which is never changed.
+- "To consider" and "supported" as returned; PCOS criteria named with M37 or M38; statuses with M31 and M32.
+- All decisions come from the response. The frontend counts no features, compares no range and applies no age rule.
+
+### 19.6 Tests
+
+- Every changed count and version in the snapshot and cross-artifact tests. A wrong version, age rule or marker prevents startup.
+- Range comparison: all 18 rows of the amendment record, Section 8.3.
+- `AT_LEAST`: all combinations of present, open, absent and cannot-count members, for LG006 and for a synthetic group with another target.
+- Age: 17, 17.9, 18, 24, missing, Unknown, text, 0, another unit, an age of partner two only, and two records. Each with androgen excess plus ovulatory dysfunction, androgen excess plus polycystic ovaries, and one feature.
+- `CONSIDERATION_ONLY` with a synthetic relationship; `WITHHELD` beside an Outstanding question of the same investigation.
+- Investigation status: an independently written table for all combinations of records (it replaces the present one where the rules changed).
+- Change and removal: each scenario of the Stage 1 proposal, Section 5.4 and its result table, compared with a fresh evaluation of the changed case.
+- The seven vignettes against Section 44.4 of the frontend specification. **That table was worked out by hand.** A difference is examined and reported; neither the table nor the code is adjusted silently.
+- Existing tests are updated to the approved behavior, not weakened. Test requests without an age of partner one get one; the source data of the vignettes stay unchanged.
+
+### 19.7 Order of work
+
+1. Artifact loading: versions, counts, new properties and cross-checks. The backend starts again.
+2. Conditions, vocabulary and range comparison.
+3. Counted groups, age rule and ranking, including `CONSIDERATION_ONLY`.
+4. Relevance, status and `WITHHELD`.
+5. Explanation, API with the required age, and stored responses.
+6. Frontend input, then results.
+7. Vignettes, scenarios, reports, README and desktop package.
+
+Steps 1 to 4 build on each other. Between step 1 and step 5 the application is not released, because results would mix old and new rules. This order is a proposal for the later task breakdown.
+
+### 19.8 Risks
+
+| Risk | Measure |
+|---|---|
+| Old rules applied to the new graph | One release for all parts; the version checks stay strict |
+| The policy copy of graph text drifts from the graph | Automatic comparison at startup (19.3) |
+| Hand-worked expectations contain an error | Report each difference to the Project Owner |
+| "To consider" is read as a diagnosis | Fixed texts, review of the wording by a doctor before release |
+
+### 19.9 Limitations that remain
+
+- 59 edges against the assignment's maximum of 50.
+- 18 years for the PCOS criteria is a convention. Maturity and the age at the first period are not considered, and an implausible age is not detected.
+- Hirsutism without raised testosterone does not lead to 17-hydroxyprogesterone, and its result leads to no finding.
+- Raised FSH with absent periods does not lead to premature ovarian insufficiency: E035 to E037 have no executable conditions.
+- Endometriosis seen on ultrasound has no finding.
+- Free T4 is not part of the graph, so TSH only raises consideration.
+- The exclusion of other causes is named for PCOS, but not evaluated.
+- Units are not converted, and ranges written as text are not compared.
+- Couple-level aggregation for unexplained infertility (E045 to E049) stays unresolved.
+- No doctor has reviewed the results.
+
+The gaps for 17-hydroxyprogesterone, premature ovarian insufficiency and endometriosis on ultrasound need their own proposal and are not part of this amendment.

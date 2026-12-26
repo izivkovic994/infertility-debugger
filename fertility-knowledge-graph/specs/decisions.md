@@ -386,6 +386,8 @@ Affected documents: `node-inventory.md`, `edge-inventory.md`, `graph-specificati
 
 **Limited reversal, 2026-12-23:** D-033 replaces this decision only for previous chlamydia infection and previous ectopic pregnancy. Everything else in D-030 stands.
 
+**Limited reversal, 2026-12-26:** D-034 replaces two parts of this decision. `FALLOPIAN_TUBES` and `OVARY` are no longer retained, together with E051 and E050. PCOS features are counted by LG006. LG002 stays excluded as a complete diagnostic rule, for the reason given here, and everything else in D-030 stands.
+
 ### D-031 — Approved 54-edge graph maximum
 
 **Status:** SUPERSEDED by D-033 for the size limits
@@ -419,6 +421,8 @@ E036 and E037 are unchanged: their FSH and age limits would need automatic thres
 
 Affected documents: `edge-inventory.md`, `data/edges.json`, `fertility-knowledge-graph.json` and `reports/graph-validation.md`.
 
+**Limited reversal, 2026-12-26:** D-034 approves the withdrawn hirsutism item (E014), removes E012, and replaces E026 with E068. The other conditions stand.
+
 ### D-033 — Ovarian reserve and tubal risk history; new size limits
 
 **Status:** APPROVED by the Project Owner on 2026-12-23 (TASK-036 authorization)
@@ -433,6 +437,52 @@ Graph content version 2.2.0. The schema stays at 2.0.0 and the source pack is un
 Not included: a uterine cavity assessment suggestion. The Project Owner decided that a recorded fibroid does not lead to one; a future rule needs its own source support and approval. The suggestion of an unperformed semen analysis is a prioritization rule (Next-Step Prioritization Section 3.0) and changes nothing in the graph.
 
 Affected documents: `AGENTS.md`, `graph-specification.md`, `node-inventory.md`, `edge-inventory.md`, `clinical-constraints.md`, `data/nodes.json`, `data/edges.json`, `fertility-knowledge-graph.json` and `reports/graph-validation.md`.
+
+### D-034 — Vignette-driven correction of the graph
+
+**Status:** APPROVED by the Project Owner on 2026-12-26 (Stage 2 authorization). The application code does not implement it yet.
+
+Graph content version 3.0.0. The schema stays at 2.0.0, the source pack is unchanged, and the size limits of D-033 still apply. The graph has 54 nodes, 59 edges and two logical groups.
+
+**Removed (6).** Each edge had no content of its own or repeated another.
+
+| Edge | Reason |
+|---|---|
+| E009 FHA involves `MENSTRUAL_PATTERN` | The pattern is what the doctor records; E010 states the effect |
+| E012 `FSH` supports FHA | Repeats E013, which already requires FSH that is not raised |
+| E024 `PROLACTIN_MEASUREMENT` assesses `PROLACTIN` | Test to its own analyte; E025 states the clinical question |
+| E033 `THYROID_FUNCTION_ASSESSMENT` assesses `TSH` | Test to its own analyte; E032 states the clinical question |
+| E050 `OVARIAN_FUNCTION` involves `OVARY` | No clinical content: it says that ovarian function involves the ovary. It cites the same passage as E038 (SRC-009 PDF p. 4), whose note says that it establishes no general ovarian physiology |
+| E051 `TUBAL_PATENCY_ASSESSMENT` assesses `FALLOPIAN_TUBES` | Duplicate of E041: the same test and the same passage (SRC-003 PDF p. 7) |
+
+The nodes `OVARY`, `FALLOPIAN_TUBES` and `ELEVATED_PROLACTIN` had no other use and are removed. No input was mapped to `OVARY` or `FALLOPIAN_TUBES`. `OVARIAN_FUNCTION` stays a separate concept through E038, so ovarian activity remains distinct from ovarian reserve and ovulation.
+
+**Corrected (6)**
+
+| Before | Now | Reason |
+|---|---|---|
+| E010 `involves` | E010 `may_contribute_to` | FHA is a possible cause of ovulatory dysfunction |
+| E021 general androgen assessment for CAH | E069 `HYDROXYPROGESTERONE_MEASUREMENT` | The passage names this test |
+| E026 from `ELEVATED_PROLACTIN` | E068 from `PROLACTIN` | One analyte with its result |
+| E027 hyperprolactinemia to galactorrhea | E060 galactorrhea supports hyperprolactinemia | The recorded symptom can count as evidence |
+| E028 hyperprolactinemia to the menstrual pattern | E061 to `OVULATORY_DYSFUNCTION` | Agrees with the source passage |
+| E034 only the drug-induced form inhibits GnRH | E071 hyperprolactinemia inhibits GnRH | The passage states it of the resulting hyperprolactinemia |
+
+**Added (8):** E058 ovulation assessment for irregular or unclear periods; E062 drug-induced form as a cause of hyperprolactinemia; E063 thyroid dysfunction as a cause of ovulatory dysfunction; E064 TSH outside its range; E065 demonstrated tubal occlusion; E066 abnormal semen analysis; E067 uterine finding that affects the cavity; E070 FSH with LH for infrequent, absent or irregular periods. The test is recommended for "irregular menstrual cycles" (SRC-002 PDF p. 27, 1.18.10); SRC-007 PDF p. 5 defines irregular cycles so that infrequent and absent periods are included.
+
+The new nodes are `TUBAL_OCCLUSION_FINDING`, `ABNORMAL_SEMEN_FINDING`, `UTERINE_FACTOR_INFERTILITY`, `HYDROXYPROGESTERONE_MEASUREMENT` and `GONADOTROPIN_MEASUREMENT`.
+
+**Other changes**
+
+- **LG006:** at least two of LG001, E016 and E017. It separates a supported PCOS candidate from one to consider. It is not a diagnostic rule. Under 18 years both LG001 and E016 are required and E017 does not count (SRC-007 PDF p. 4). The application stores this in the eligibility policy, not in the graph. The age of 18 is a project convention of 2026-12-26; no approved source states it.
+- **E014:** hirsutism recorded as present counts as clinical hyperandrogenism (SRC-007 PDF p. 6, recommendation 1.3.1).
+- **E016:** a regular pattern leaves the feature open (SRC-007 PDF p. 5, recommendation 1.1.5).
+- **E032:** SRC-003 PDF p. 4 is added as evidence for TSH testing in anovulation.
+- **E067:** the doctor's classification is required. A fibroid, or its location in the report text, has no effect. The decision of D-033 not to suggest a uterine cavity assessment stands.
+
+**Number of edges.** The assignment asks for 25 to 50 typed edges. This graph has 59 and does not meet that number. Every edge that was a duplicate or had no clinical content was removed, and each remaining edge cites an approved passage. Further removals would have deleted sourced knowledge only to reach the number. The deviation is a project decision; it does not change the assignment.
+
+Affected documents: `graph-specification.md`, `node-inventory.md`, `edge-inventory.md`, `clinical-constraints.md`, `data/nodes.json`, `data/edges.json`, `fertility-knowledge-graph.json` and `reports/graph-validation.md`. The reasoning is recorded in `app-specification/graph-inventory-stage-1-proposal.md`.
 
 ## 9. Resolved provisional proposals
 

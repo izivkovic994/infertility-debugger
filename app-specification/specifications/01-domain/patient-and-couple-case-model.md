@@ -248,6 +248,7 @@ Authentication, authorization, encryption, storage technology, retention duratio
 | PCC-015 | Reasoning results and clinical reports shall identify the correct case and shall present findings under the correct partner or couple subject. | Established |
 | PCC-016 | The case model shall prevent information from one case from being mixed into another case. | Established |
 | PCC-017 | A couple, partner, or case shall not be inferred to have unrecorded clinical findings, diagnoses, demographics, or testing states. | Established |
+| PCC-018 | The age shall belong to one partner. The case shall have no common age. The age of partner one is required for an assessment (Clinical Input Model Section 6.6), and a rule for one partner shall use only the age of that partner. | Project Owner decision, 2026-12-26 |
 
 ## 12. Acceptance criteria
 
@@ -259,12 +260,13 @@ The case model is acceptable when the following scenarios can be verified:
 4. Changing one partner's finding does not alter or duplicate the other partner's findings. **PCC-010, PCC-012**
 5. A case containing findings from both partners can be evaluated with each finding retaining its subject attribution. **PCC-011, PCC-015**
 6. A semen-analysis result for one partner is reported separately from an absent partner test. An absent semen-analysis record is not converted to normal or negative. **PCC-007, PCC-009, PCC-017**
-7. An incomplete partner record is evaluated without inventing age, sex, anatomy, reproductive role, history, or findings not supplied. **PCC-006, PCC-017**
+7. An incomplete partner record is evaluated, apart from the required age of partner one (PCC-018), without inventing age, sex, anatomy, reproductive role, history, or findings not supplied. **PCC-006, PCC-017**
 8. A couple-level duration or shared history is not presented as an individual finding for either partner. **PCC-008**
 9. Reasoning results and reports can be traced to the correct case and identify partner-specific versus couple-level evidence. **PCC-015, PCC-016**
 10. When one case is updated or reassessed, findings and results from another case remain isolated. **PCC-012, PCC-016**
 11. If reassessment behavior is implemented, a new evaluation reflects changed information while the model clearly identifies whether prior assessment results are preserved. **PCC-013, PCC-014**
 12. Ambiguous subject attribution is preserved as unresolved and is not assigned to a partner solely by default. **PCC-009, PCC-005**
+13. A case with an age only for partner two is refused. Its age is not used for partner one. **PCC-018**
 
 ## 13. Traceability and unresolved decisions
 

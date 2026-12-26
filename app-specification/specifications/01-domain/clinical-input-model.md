@@ -4,6 +4,8 @@
 
 **Amended on 2026-12-24** by the Project Owner: Section 13.2 (own records and related results) and Section 13.3 (question scope). Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
+**Amended on 2026-12-26** by the Project Owner: recorded classifications, range comparison, related results and the mapping of hirsutism (Sections 3.2, 6.1, 6.2, 6.5, 13.1 and 13.2). Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
+
 ## 1. Purpose and scope
 
 This specification defines the conceptual representation of clinical information a doctor supplies for an infertility case. A consistent input model is necessary so that a reported observation, a laboratory result, an investigation, an unknown value and a reasoning-engine interpretation are not confused with one another.
@@ -51,12 +53,12 @@ The following table distinguishes graph-supported input associations from concep
 | Imaging/structural observations | `POLYCYSTIC_OVARIAN_MORPHOLOGY` is an imaging finding distinct from PCOS; `UTERINE_STRUCTURAL_FINDING` is a structural observation category. | Strong graph-supported result/finding candidates. The graph explicitly does not imply causation from a structural lesion. |
 | Patient context | `BODY_WEIGHT_CONTEXT` covers BMI and weight history; `ENERGY_AVAILABILITY_CONTEXT` covers reported diet and exercise/training load. | Graph-supported context categories. Keep them distinct from the physiology node `ENERGY_IMBALANCE`. |
 | Laboratory analytes | `LH`, `FSH`, `ESTRADIOL`, `AMH`, `PROLACTIN`, `TSH` and `TESTOSTERONE` are hormone nodes with descriptions identifying their analyte roles. | Direct reported-result candidates. `GNRH` is a signalling concept in the graph, not an assignment-specified patient measurement. |
-| Investigations | `THYROID_FUNCTION_ASSESSMENT`, `PROLACTIN_MEASUREMENT`, `ANDROGEN_ASSESSMENT`, `OVARIAN_RESERVE_ASSESSMENT`, `OVULATION_ASSESSMENT`, `PELVIC_ULTRASOUND`, `TUBAL_PATENCY_ASSESSMENT` and `SEMEN_ANALYSIS`. | May identify an investigation performed or considered; method and result remain separate input data. Exact result mapping is unresolved. |
-| Clinical/biochemical features | `CLINICAL_HYPERANDROGENISM` is a feature whose description keeps hirsutism and acne distinct; `BIOCHEMICAL_HYPERANDROGENISM` is lab-derived; `ELEVATED_PROLACTIN` is an abnormal result distinct from prolactin and hyperprolactinemia; `OVULATORY_DYSFUNCTION` is a diagnostic/evaluation finding distinct from menstrual pattern and ovulation. | Do not treat these as raw measurements. Menstrual history has no direct mapping to `OVULATORY_DYSFUNCTION`; only the explicit E001 graph condition and derivation contract may produce its intermediate result. Other entry/derivation rules remain unapproved. |
-| Internal concepts | Anatomy nodes (`HYPOTHALAMUS`, `PITUITARY_GLAND`, `OVARY`, `FALLOPIAN_TUBES`); physiology nodes (`OVARIAN_FUNCTION`, `OVULATION`, `ENERGY_IMBALANCE`, `HPA_AXIS_ACTIVATION`); and mechanism/signalling concept `GNRH`. | Not established as direct doctor-entry concepts. They may appear as graph reasoning concepts only after approved interpretation. |
+| Investigations | `THYROID_FUNCTION_ASSESSMENT`, `PROLACTIN_MEASUREMENT`, `ANDROGEN_ASSESSMENT`, `OVARIAN_RESERVE_ASSESSMENT`, `OVULATION_ASSESSMENT`, `PELVIC_ULTRASOUND`, `TUBAL_PATENCY_ASSESSMENT`, `SEMEN_ANALYSIS`, `GONADOTROPIN_MEASUREMENT` and `HYDROXYPROGESTERONE_MEASUREMENT`. | May identify an investigation performed or considered; method and result remain separate input data. Exact result mapping is unresolved. |
+| Clinical/biochemical features | `CLINICAL_HYPERANDROGENISM` is a feature whose description keeps hirsutism and acne distinct; `BIOCHEMICAL_HYPERANDROGENISM` is lab-derived; `TUBAL_OCCLUSION_FINDING` and `ABNORMAL_SEMEN_FINDING` are results classified by the doctor, distinct from the investigation and from a cause; `OVULATORY_DYSFUNCTION` is a diagnostic/evaluation finding distinct from menstrual pattern and ovulation. | Do not treat these as raw measurements. Menstrual history has no direct mapping to `OVULATORY_DYSFUNCTION`; only the explicit E001 graph condition and derivation contract may produce its intermediate result. Other entry/derivation rules remain unapproved. |
+| Internal concepts | Anatomy nodes (`HYPOTHALAMUS`, `PITUITARY_GLAND`); physiology nodes (`OVARIAN_FUNCTION`, `OVULATION`, `ENERGY_IMBALANCE`, `HPA_AXIS_ACTIVATION`); and mechanism/signalling concept `GNRH`. | Not established as direct doctor-entry concepts. They may appear as graph reasoning concepts only after approved interpretation. |
 | Candidate conditions/diagnoses | The graph's `condition` and `diagnosis` nodes, including `PCOS`, `FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA` and `PREMATURE_OVARIAN_INSUFFICIENCY`. | Candidate outputs must not be presented as patient-entered facts. Whether documented pre-existing diagnoses can be separately entered is unresolved. |
 
-Some assignment information has no dedicated node: age, trying duration, pregnancy-test result, acne and hirsutism as separate details, progesterone, antral follicle count, and some test methods. BMI is covered by the broader `BODY_WEIGHT_CONTEXT` concept, but that node does not define a numeric input schema. The assignment requires its case details to be represented where supplied, but their exact graph mapping is not established by the presence of nearby concepts or prose.
+Some assignment information has no dedicated node: age, trying duration, pregnancy-test result, acne, progesterone, antral follicle count, and some test methods. BMI is covered by the broader `BODY_WEIGHT_CONTEXT` concept, but that node does not define a numeric input schema. The assignment requires its case details to be represented where supplied, but their exact graph mapping is not established by the presence of nearby concepts or prose.
 
 ## 4. Input-to-graph concept mapping
 
@@ -120,7 +122,7 @@ The graph and assignment do not establish a universal value vocabulary or serial
 
 For the approved menstrual-history mapping, preserve one original `history.menstrual_pattern` input with a structured value containing the originally reported menstrual details and an optional string `classification`; E001 selects that field at `/classification`. The classification is explicitly recorded by a clinician; the application must not classify raw cycle measurements, durations, or free text.
 
-The recognized `classification` vocabulary is `OLIGOMENORRHEA`, `AMENORRHEA`, `REGULAR`, and `OTHER_OR_AMBIGUOUS`. Its authoritative machine-readable definition is the Clinical Input Model-owned registry at `infertility-debugger-backend/src/main/resources/clinical-inputs/clinical-input-value-vocabularies-v1.json`, keyed by (`inputKey`, `valuePath`). The registry is not a request schema and must not reject unknown input strings: unknown strings remain preservable and reportable as `UNSUPPORTED`. An absent classification is not another category.
+The recognized `classification` vocabulary is `OLIGOMENORRHEA`, `AMENORRHEA`, `REGULAR`, `IRREGULAR`, and `OTHER_OR_AMBIGUOUS`. `IRREGULAR` does not establish ovulatory dysfunction by itself. Its authoritative machine-readable definition is the Clinical Input Model-owned registry at `infertility-debugger-backend/src/main/resources/clinical-inputs/clinical-input-value-vocabularies-v1.json`, keyed by (`inputKey`, `valuePath`). The registry is not a request schema and must not reject unknown input strings: unknown strings remain preservable and reportable as `UNSUPPORTED`. An absent classification is not another category.
 
 `POSITIVE` means the recorded observation against `MENSTRUAL_PATTERN`; it does not mean ovulatory dysfunction or mere record existence. A regular observation may be `POSITIVE` while an E001 evaluation remains indeterminate. Preserve conflicting records separately without implicit precedence. Preserve the original reported details and component-level `classificationProvenance` and timing when they differ from general input provenance.
 
@@ -135,6 +137,7 @@ Requirements:
 - Distinguish “reference range not supplied/unavailable” from “within range.” Do not infer normality or abnormality from a missing range.
 - Preserve categorical results such as a laboratory-reported status when the source provides no numeric result; do not fabricate a numeric value.
 - Do not invent universal units, reference ranges, thresholds, or diagnostic interpretations.
+- A number may be compared only with the reference range entered from its own report, under the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md#2-reference-range-comparison). The comparison is not part of the input and never changes it.
 - If a unit or range is missing or inconsistent, retain the supplied information and identify the input as incomplete or inconsistent rather than guessing or silently correcting it.
 - If a future approved conversion is permitted, retain the original value and unit alongside the converted representation and make the conversion traceable. No conversion catalog is approved here.
 
@@ -148,13 +151,38 @@ Collection date/time, cycle day, symptom duration, measurement context, assay, s
 
 The Clinical Input Model owns recognized input vocabularies through machine-readable field definitions keyed by (`inputKey`, `valuePath`), including the expected value type, vocabulary identifier and recognized values. The corresponding registry and structural schema are versioned independently using Semantic Versioning: MAJOR for incompatible semantic or structural changes, MINOR for backward-compatible additions, and PATCH for backward-compatible corrections that do not change the contract or interpretation. These recognized values do not replace condition-specific qualifying values authored by the graph.
 
-### 6.5 Recorded laboratory classification
+### 6.5 Recorded classification of a result
 
-The LH, FSH, estradiol, AMH, prolactin and testosterone results accept an object value with the originally reported details and an optional string `classification`: `LOW`, `NORMAL` or `RAISED`. The registry owns this vocabulary (version `1.2.0`).
+The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results accept an object value with the originally reported details, an optional number `reportedValue` for the range comparison, and an optional string `classification`: `LOW`, `NORMAL` or `RAISED`. The registry owns this vocabulary (version `1.3.0`).
 
-The classification records how the laboratory or the doctor described the result. The application shall not derive it from a number, a unit, a reference range or free text. A result without a classification stays usable as a record, but a relationship that needs the classification remains `INDETERMINATE`. Any other string is preserved and reported as `UNSUPPORTED`. A classification is not a diagnosis.
+The classification records how the laboratory or the doctor described the result. The application shall not derive it from a number, a unit, a reference range or free text. Without a classification, a condition may use the range comparison, which is returned as such and never stored as a classification. If neither exists, the result stays usable as a record, but a relationship that needs the classification remains `INDETERMINATE`. Any other string is preserved and reported as `UNSUPPORTED`. A classification is not a diagnosis.
 
-A prolactin result maps to `PROLACTIN`. It also maps to `ELEVATED_PROLACTIN` only when it is recorded as `RAISED` (mapping catalog, `targetConditions`), so a normal or unclassified result is never represented as elevated prolactin.
+A prolactin result maps to `PROLACTIN`. Hyperprolactinemia is considered only through the condition on E068.
+
+Three other records accept an optional `classification` with the same object form. The doctor chooses it, and report text is never interpreted.
+
+| Record | Values |
+|---|---|
+| `investigation.tubal_patency_assessment` | `OPEN`, `ONE_SIDE_BLOCKED`, `BOTH_SIDES_BLOCKED`, `UNCLEAR` |
+| `investigation.semen_analysis` | `WITHIN_WHO_REFERENCE`, `OUTSIDE_WHO_REFERENCE`, `UNCLEAR` |
+| `imaging.uterine_structural_report` | `AFFECTS_CAVITY`, `DOES_NOT_AFFECT_CAVITY`, `UNCLEAR` |
+
+A tubal result also maps to `TUBAL_OCCLUSION_FINDING` only when recorded as blocked on one or both sides, and a semen result to `ABNORMAL_SEMEN_FINDING` only when recorded as outside the WHO reference (mapping catalog, `targetConditions`). `UNCLEAR` and `OTHER_OR_AMBIGUOUS` are listed as `inconclusiveValues` (Graph Evaluation Semantics Section 6.2).
+
+### 6.6 Required age
+
+Approved by the Project Owner on 2026-12-26. The age is stored per person, as `person.age` with the subject `PARTNER_ONE` or `PARTNER_TWO`. There is no age of the couple or the case.
+
+| Person | Age |
+|---|---|
+| Partner one (Female partner) | **Required.** The only rule that depends on an age, the PCOS criterion, applies to this partner (eligibility policy, LG006) |
+| Partner two (Male partner) | Offered, not required. No rule uses it, and no vignette states it |
+
+If a later approved rule for partner two depends on an age, the age becomes required for that partner too.
+
+A **usable age** is one record with the state `POSITIVE` and a single number greater than 0, in years. The unit is "years" or not given. Text, a range, a date of birth, Unknown and an age recorded for another subject or without a subject are not usable. The application does not judge whether an age is plausible.
+
+An assessment without a usable age of partner one is refused. The missing age is named and never replaced by a default. The reasoning engine keeps its own check, so a case that reaches it in another way is not treated as an adult case (GES-054).
 
 ## 7. Provenance and context
 
@@ -229,16 +257,17 @@ Those behaviors belong in `graph-evaluation-semantics.md`, `differential-ranking
 | CIN-012 | An unavailable reference range shall remain distinct from a result documented as within range; no range or normality shall be invented. | Assignment, Part 2 item 2; Constitution Articles II and IV; `REQ-006` |
 | CIN-013 | The input model shall preserve available dates, cycle/timing context, method and result provenance when supplied and relevant to interpreting the recorded input. | Assignment, Scenario and vignettes; graph descriptions for investigation context |
 | CIN-014 | Input validation shall report malformed or incomplete technical data without silently changing or discarding the original supplied information. | Constitution Article IV; `REQ-006`; graph contract integrity boundary |
-| CIN-015 | Missing measurement units, missing reference ranges, or inconsistent value/range units shall be identified as incomplete or inconsistent and shall not be guessed or silently compared. | Assignment, Part 2 item 2; `REQ-006` |
+| CIN-015 | Missing measurement units, missing reference ranges, or inconsistent value/range units shall be identified as incomplete or inconsistent and shall not be guessed or silently compared. If a comparison with the range is not possible, the reason shall be shown. | Assignment, Part 2 item 2; `REQ-006` |
 | CIN-016 | Repeated measurements with distinct dates, methods or sources shall remain distinguishable, and conflicting inputs shall not be silently resolved. | Assignment's time-sensitive context; Constitution Article IV |
-| CIN-017 | Technical validation shall not apply invented clinical thresholds or determine diagnostic sufficiency. | Constitution Articles II–IV; `REQ-008` and `REQ-015` |
+| CIN-017 | Technical validation shall not apply invented clinical thresholds or determine diagnostic sufficiency. The comparison of a number with the range entered from its report is not such a threshold. | Constitution Articles II–IV; `REQ-008` and `REQ-015` |
 | CIN-018 | The input model shall collect no personal identifiers unless a separate approved requirement establishes their need. | Constitution Article VI |
 | CIN-019 | Structured menstrual history shall preserve the clinician-recorded classification, original details, information state, subject, provenance and timing; the application shall not classify raw measurements, durations or free text. | Owner-approved E001 change package; `history.menstrual_pattern` mapping |
-| CIN-020 | The Clinical Input Model shall own the recognized menstrual-history vocabulary in a machine-readable registry keyed by (`inputKey`, `valuePath`); unknown strings remain preservable and reportable as unsupported. | Owner-approved vocabulary-registry clarification |
+| CIN-020 | The Clinical Input Model shall own the recognized vocabularies of all recorded classifications in a machine-readable registry keyed by (`inputKey`, `valuePath`); unknown strings remain preservable and reportable as unsupported. | Owner-approved vocabulary-registry clarification |
 | CIN-021 | A menstrual-history input maps directly only to `MENSTRUAL_PATTERN`, never directly to `OVULATORY_DYSFUNCTION`. | Owner-approved TASK-010 mapping and E001 change package |
 | CIN-022 | A result in an investigation's own record may be evidence that the investigation was performed, under Section 13.2. The recorded performance answer shall stay as given. | Project Owner decision, 2026-12-24 |
 | CIN-023 | A result recorded under another input shall be shown as related only under an approved association. It shall not establish that the investigation was performed, and it shall not create or change an investigation record. | Project Owner decision, 2026-12-24; TASK-020, A5 |
 | CIN-024 | Whether an investigation addressed a question shall never be derived from a record or result. Recording it needs a separately approved input. | Project Owner decision, 2026-12-24; Section 13.3 |
+| CIN-025 | An assessment shall require exactly one usable age of partner one, as Section 6.6 defines. An age shall stay with its person and shall never be taken from the other partner, the couple or an unresolved record. | Project Owner decision, 2026-12-26 |
 
 ## 12. Acceptance criteria
 
@@ -273,7 +302,7 @@ Validation shall reject contradictory combinations. `NOT_PERFORMED` cannot coexi
 
 Preserve original result values, units, precision, reference ranges, methodology, timing, and provenance. `performedAt` identifies investigation performance time; source-record recording time remains provenance and is not duplicated. Reuse an existing timestamp only when it represents the same event. No clinical `INCONCLUSIVE` state is introduced.
 
-The V1 investigation mapping catalog is `investigation-target-mappings-v1.json`. Catalogue inclusion, discovery authorization, subject applicability authorization, and result interpretation authorization are independent. Patient-specific discovery requires all three discovery-side authorizations approved, actual case applicability established, conditional requirements satisfied, and no conflicting TASK-011 restriction. Interpretation authorization remains independent; all 14 result interpretations are blocked in V1. Discovery never derives target outcomes. E042 uses the actual semen specimen provider. Partner One/Partner Two remain neutral; no default couple attribution or cross-partner inference is allowed. E021 remains blocked unless late-onset CAH suspicion is explicitly established through an approved machine-readable input or assessment representation; no such representation or rule is introduced here.
+The V1 investigation mapping catalog is `investigation-target-mappings-v1.json`. Catalogue inclusion, discovery authorization, subject applicability authorization, and result interpretation authorization are independent. Patient-specific discovery requires all three discovery-side authorizations approved, actual case applicability established, conditional requirements satisfied, and no conflicting TASK-011 restriction. Interpretation authorization remains independent; all 13 result interpretations are blocked. Findings from a tubal or semen result come only from the doctor's classification (Section 6.5). Discovery never derives target outcomes. E042 uses the actual semen specimen provider. Partner One/Partner Two remain neutral; no default couple attribution or cross-partner inference is allowed. 17-hydroxyprogesterone is a separate investigation with its own condition (E069).
 
 This TASK-015 amendment is accepted by the Project Owner; the base specification approval history is retained.
 
@@ -296,17 +325,20 @@ Two kinds of recorded result are different evidence.
 
 | Result input | Investigation | Basis | It does not show |
 |---|---|---|---|
-| `lab.prolactin_result` | `PROLACTIN_MEASUREMENT` | E024 | That the record of the measurement is complete |
+| `lab.prolactin_result` | `PROLACTIN_MEASUREMENT` | E025 | That the record of the measurement is complete |
 | `imaging.pcom_report` | `PELVIC_ULTRASOUND` | E019 | That endometriosis or the uterus was assessed |
 | `imaging.uterine_structural_report` | `PELVIC_ULTRASOUND` | E040 | That the ovaries or endometriosis were assessed |
 | `lab.testosterone_result` | `ANDROGEN_ASSESSMENT` | E018; SRC-007, PDF p. 5 | That the complete androgen assessment was performed |
 | `lab.amh_result` | `OVARIAN_RESERVE_ASSESSMENT` | E039; SRC-003, PDF p. 5 | That the complete ovarian reserve assessment was performed |
+| `lab.tsh_result` | `THYROID_FUNCTION_ASSESSMENT` | E032 | Free T4, or that every thyroid condition is excluded |
+| `lab.progesterone_result` | `OVULATION_ASSESSMENT` | E058; SRC-003, PDF p. 2 | That the sample was taken at the right time |
+| `lab.fsh_result`, `lab.lh_result` | `GONADOTROPIN_MEASUREMENT` | E070 | The other of the two results |
 
-A TSH result has no association, because the links of the thyroid function assessment (E032, E033) are blocked.
+`answers` states whether a result answers the question of that relationship (`COMPLETE`) or one part of it (`PART`). FSH and LH are parts; the others are complete. A result answers only the relationship it names.
 
 A related result never creates or changes an investigation record, and an investigation record never creates or changes a result (TASK-020, A5). If the doctor knows that the investigation was performed, they record this in the investigation's own record.
 
-**Catalog.** The associations belong in `investigation-target-mappings-v1.json` as a new required list, `resultAssociations`. Each entry holds `inputKey`, `investigationId`, `edgeId`, `sourceReferences` and `limitation`. Startup shall fail unless each input key exists in the mapping catalog; each edge exists, starts at the named investigation and has approved discovery in `entries`; each source is registered; and no pair of input and investigation is repeated. Version 1.2.0 is the required target version of the catalog and its schema for the implementation. The actual catalog is version 1.2.0, implemented with TASK-042, and contains `resultAssociations`.
+**Catalog.** The associations belong in `investigation-target-mappings-v1.json` as a new required list, `resultAssociations`. Each entry holds `inputKey`, `investigationId`, `edgeId`, `sourceReferences` and `limitation`. Startup shall fail unless each input key exists in the mapping catalog; each edge exists, starts at the named investigation and has approved discovery in `entries`; each source is registered; and no pair of input and investigation is repeated. The catalog is version 2.0.0 (2026-12-26). The current code reads version 1.2.0.
 
 ### 13.3 Question scope of an investigation (added 2026-12-24)
 
@@ -315,11 +347,11 @@ Next-Step Prioritization Section 5.1 defines the meaning and rules. This section
 Proposed form, for that decision:
 
 - An optional list `questionScope` in the `investigationLifecycle` of the investigation's own record. Each entry names one linked question (`targetId`) and an answer: `ADDRESSED`, `NOT_ADDRESSED` or `UNKNOWN`. A question without an entry is unanswered.
-- It is offered only for investigations linked to more than one question. At present these are pelvic ultrasound, tubal patency assessment, prolactin measurement, androgen assessment and thyroid function assessment.
+- It is offered only for investigations linked to more than one question. With graph 3.0.0 only pelvic ultrasound and ovulation assessment are linked to more than one question.
 - `ADDRESSED` and `NOT_ADDRESSED` need a record that shows the investigation was performed. Other combinations are contradictory and need a new validation rule beside L1–L14.
 - Nothing is preselected or suggested, also not from a related result.
 
-The decision must settle: whether the field is added; whether it applies to all five investigations or only to pelvic ultrasound; the validation rule; and the form question and its wording.
+The decision must settle: whether the field is added; whether it applies to both investigations or only to pelvic ultrasound; the validation rule; and the form question and its wording.
 
 ### Established requirements
 
@@ -333,18 +365,19 @@ The decision must settle: whether the field is added; whether it applies to all 
 
 - `MENSTRUAL_PATTERN`, `DYSMENORRHEA`, `DEEP_DYSPAREUNIA`, `GALACTORRHEA`, `BODY_WEIGHT_CONTEXT`, `ENERGY_AVAILABILITY_CONTEXT`, `POLYCYSTIC_OVARIAN_MORPHOLOGY` and `UTERINE_STRUCTURAL_FINDING` are `finding` nodes with descriptions identifying observation or context distinctions.
 - `LH`, `FSH`, `ESTRADIOL`, `AMH`, `PROLACTIN`, `TSH`, `TESTOSTERONE` and `GNRH` are `hormone` nodes; their descriptions distinguish reported analytes from signalling concepts and derived findings.
-- The eight `investigation` nodes represent assessment/test concepts. They are not themselves a patient's test result.
-- `CLINICAL_HYPERANDROGENISM`, `BIOCHEMICAL_HYPERANDROGENISM`, `ELEVATED_PROLACTIN` and `OVULATORY_DYSFUNCTION` are distinct finding nodes with descriptions that distinguish them from raw observations or analytes.
+- The ten `investigation` nodes represent assessment/test concepts. They are not themselves a patient's test result.
+- `CLINICAL_HYPERANDROGENISM`, `BIOCHEMICAL_HYPERANDROGENISM`, `TUBAL_OCCLUSION_FINDING`, `ABNORMAL_SEMEN_FINDING` and `OVULATORY_DYSFUNCTION` are distinct finding nodes with descriptions that distinguish them from raw observations or analytes.
 - `CHLAMYDIA_INFECTION_HISTORY` and `ECTOPIC_PREGNANCY_HISTORY` are separate risk-history findings; `E041` also names them as assessment context.
 - Graph conditions `E052` and `E053` refer to fields `dysmenorrhea` and `deep_dyspareunia`; the graph contract does not define how those fields map to input records.
 
 ### Proposals requiring approval or further specification
 
 - A separate application-level input catalog may be necessary because graph node type does not establish doctor-entry eligibility. Its fields, entries and owner remain undecided.
-- Direct entry versus engine derivation for clinical hyperandrogenism, biochemical hyperandrogenism and elevated prolactin remains undecided. For ovulatory dysfunction, the only approved derivation in this scope is the explicitly gated E001 result; direct input mapping remains prohibited.
-- Exact mapping for age, trying duration, acne, hirsutism, pregnancy tests, progesterone, antral follicle count, and methods/results not represented by dedicated nodes remains undecided.
+- Decided on 2026-12-26: recorded hirsutism maps to clinical hyperandrogenism and counts only through E014; raised prolactin counts through E068. Biochemical hyperandrogenism is derived through E022. For ovulatory dysfunction, the only approved derivation in this scope is the explicitly gated E001 result; direct input mapping remains prohibited.
+- Exact mapping for age, trying duration, acne, pregnancy tests, progesterone, antral follicle count, and methods/results not represented by dedicated nodes remains undecided.
+- The age has no graph node. Since 2026-12-26 `person.age` of the same partner decides whether the PCOS criteria for adults (from 18 years) or for adolescents apply (Graph Evaluation Semantics Section 7.2). It is not evidence for or against a cause. It is required for partner one (Section 6.6). The limit of 18 years is a project convention.
 - Whether a clinician may enter a previously established diagnosis or treatment history, and how that must be distinguished from a generated candidate, remains undecided.
-- Categorical value vocabularies other than the menstrual-history and laboratory-result classifications, reference-range representation, any unit conversion, and required laboratory context remain undecided.
+- Categorical value vocabularies other than those in Sections 6.1 and 6.5, reference-range representation, any unit conversion, and required laboratory context remain undecided.
 - Minimum provenance fields, free-text support, conflict presentation, and data retention for unmapped input remain undecided.
 - The assignment refers to a structured vignette file; it was not present in the inspected project tree. Source/availability of the structured input fixtures remains unresolved.
 

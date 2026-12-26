@@ -61,6 +61,7 @@ Important constraints:
 - Acne alone is not equivalent to established hyperandrogenism.
 - The graph must not infer PCOS from BMI, obesity, insulin-related findings or ovarian morphology alone.
 - Alternative explanations for hyperandrogenism and ovulatory dysfunction must remain available in the reasoning model.
+- LG006 counts the three features for adults (D-034). For adolescents both hyperandrogenism and ovulatory dysfunction are required. The limit of 18 years is a project convention, not a source statement. It never establishes PCOS, because the exclusion of other causes is not represented, and an unrecorded feature is open, not absent.
 
 **Terminology note:** SRC-007 uses PCOS. SRC-003 (ASRM 2026) uses the term PMOS, described there as formerly PCOS. Preserve the project's existing PCOS terminology unless a naming change is explicitly approved. This is a terminology difference, not permission to silently create a second diagnosis node.
 
@@ -150,7 +151,7 @@ Important constraints:
 - The result must be interpreted against the applicable laboratory reference range and sampling context.
 - Relevant causes include medication effects, hypothyroidism, renal disease and pituitary or parasellar pathology.
 - Other physiological and clinical causes must not be silently ignored.
-- The graph must distinguish the finding of elevated prolactin from identification of its cause.
+- The graph must distinguish a raised prolactin result from identification of its cause.
 
 The graph must not infer a prolactinoma from a mildly raised prolactin result alone.
 
@@ -263,6 +264,8 @@ Important constraints:
 - HSG and HyCoSy are methods of assessing tubal patency; their results must be interpreted in the context of the investigation and patient history.
 - Uterine findings such as fibroids must be represented as structural findings. Do not assume that every fibroid causes infertility.
 - A cavity-distorting finding may be relevant to reproduction, but any specific causal relationship must be supported by an approved source.
+- E067 (D-034) raises a uterine factor only as a possible cause and only for a finding that the doctor recorded as affecting the cavity. Neither a fibroid nor its location in the report text is enough.
+- A tubal occlusion counts only when a tubal result is recorded as blocked. It is separate from risk history (E056, E057).
 
 ## 6. Male reproductive factors
 
@@ -286,6 +289,7 @@ Important constraints:
 - The significance of semen abnormalities depends on the overall results and clinical context.
 - A semen analysis is not a substitute for the complete male reproductive history and any further evaluation indicated by abnormal findings.
 - An untested partner must remain unassessed, not normal.
+- A semen result recorded as outside the WHO reference raises a male factor only (E066). It names no specific condition, and one abnormal analysis should be repeated.
 
 **Modelling constraint:** Do not create a generic `male_partner` node. Represent male-factor concepts, findings and investigations directly.
 

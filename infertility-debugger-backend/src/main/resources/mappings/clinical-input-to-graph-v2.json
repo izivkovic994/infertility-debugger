@@ -1,13 +1,13 @@
 {
-  "catalogVersion": "2.2.0",
-  "description": "Version 2.2.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
+  "catalogVersion": "3.0.0",
+  "description": "Version 3.0.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
   "authority": {
     "approval": "Project-owner approval of the V1 direct-mapping decisions and the controlled E001 specification and artifact change package.",
     "governingSpecifications": [
       "Clinical Input Model §§3.2, 4–10",
       "Knowledge Graph Contract",
       "Graph Evaluation Semantics §§2–6",
-      "Clinical Input Model vocabulary registry v1.2.0",
+      "Clinical Input Model vocabulary registry v1.3.0",
       "Explainability and Clinical Safety §§2–3",
       "Implementation Plan §§5.4–5.6, 16.3, 16.5"
     ]
@@ -22,19 +22,21 @@
     "Mappings preserve the original input, information state, provenance, timing, and subject attribution.",
     "Partner-specific inputs may be attributed to partner one or partner two only when explicitly supplied; otherwise attribution remains unresolved. No partner slot, sex, gender, or reproductive role is inferred.",
     "Couple-level inputs remain couple-attributed. Records are not transferred, merged, overwritten, or deduplicated by this catalog.",
-    "Laboratory targets identify the analyte only. Preserve the original value and numeric precision, unit, reference range, subject, timing, information state, and provenance. The application never classifies a number. Only a recorded classification, matched to an explicit graph condition, can satisfy a relationship.",
-    "Investigation targets identify the investigation only. Considered/performed status, result availability, and a recorded result or finding remain separate. Investigation identity does not imply a positive or negative result.",
+    "Laboratory targets identify the analyte only. Preserve the original value and numeric precision, unit, reference range, subject, timing, information state, and provenance. The application holds no reference range of its own and never records a classification for the doctor. A relationship can be satisfied only by a recorded classification that matches an explicit graph condition or, where none is recorded, by the comparison of the number with the reference range entered from its own report (Graph Evaluation Semantics Section 6.7). The two stay distinct.",
+    "Investigation targets identify the investigation only. Considered/performed status, result availability, and a recorded result or finding remain separate. Investigation identity does not imply a positive or negative result. A finding is linked only through the classification the doctor recorded for the result; report text is never interpreted.",
     "Semen-analysis attribution identifies the actual specimen provider; an untested partner is not negative or normal.",
     "The six clinical information states remain distinct: POSITIVE, NEGATIVE, UNKNOWN, MISSING_NOT_RECORDED, NOT_ASSESSED, and NOT_APPLICABLE."
   ],
   "excludedDerivedAssociations": [
     "No direct clinical-input mapping from menstrual history to ovulatory dysfunction; an E001-derived result is separate and permitted only by the graph declaration and GES/TASK-011 gate.",
-    "Prolactin result directly to hyperprolactinemia; the elevated-prolactin finding counts only through the structured condition on E026.",
-    "Acne or hirsutism to clinical hyperandrogenism, and testosterone directly to biochemical hyperandrogenism; the latter is derived only through the structured condition on E022.",
+    "Prolactin result directly to hyperprolactinemia; a raised result counts only through the structured condition on E068.",
+    "Acne to clinical hyperandrogenism, and testosterone directly to biochemical hyperandrogenism; the latter is derived only through the structured condition on E022. Hirsutism counts as clinical hyperandrogenism only through the structured condition on E014.",
     "Reported diet, exercise, or training context to energy imbalance.",
     "PCOM or combinations of findings to PCOS.",
     "Investigation performed to a positive or negative finding.",
-    "Chlamydia or ectopic pregnancy history to tubal damage, obstruction or an established tubal factor; E056 and E057 express risk history only."
+    "Chlamydia or ectopic pregnancy history to tubal damage, obstruction or an established tubal factor; E056 and E057 express risk history only.",
+    "Tubal, semen or uterine report text to a finding; only the recorded classification creates the link.",
+    "An abnormal semen analysis to a named male condition, and a TSH result to PCOS."
   ],
   "graphNodeMappings": [
     {
@@ -110,17 +112,16 @@
       ],
       "subjectScope": "PERSON",
       "restrictions": [
-        "Analyte identity only. Low ovarian reserve is considered only when the result is recorded as low, as E055 requires; a number alone never implies it. Do not infer PCOS."
+        "Analyte identity only. Low ovarian reserve is considered only when the result is low, as E055 requires. Do not infer PCOS."
       ]
     },
     {
       "inputKey": "lab.prolactin_result",
       "meaning": "Reported prolactin analyte result.",
       "status": "MAPPED",
-      "graphNodeTargets": ["PROLACTIN", "ELEVATED_PROLACTIN"],
-      "targetConditions": [{ "graphNodeTarget": "ELEVATED_PROLACTIN", "valuePath": "/classification", "oneOf": ["RAISED"] }],
+      "graphNodeTargets": ["PROLACTIN"],
       "subjectScope": "PERSON",
-      "restrictions": ["The elevated-prolactin link exists only for a result recorded as raised; E026 requires the same. A number alone, or the presence of a result, never implies elevation or a cause."]
+      "restrictions": ["Analyte identity only. Hyperprolactinemia is considered only as E068 requires; the presence of a result never implies elevation or a cause."]
     },
     {
       "inputKey": "lab.tsh_result",
@@ -128,7 +129,7 @@
       "status": "MAPPED",
       "graphNodeTargets": ["TSH"],
       "subjectScope": "PERSON",
-      "restrictions": ["Analyte identity only; do not infer thyroid dysfunction or exclude thyroid disease."]
+      "restrictions": ["Analyte identity only. Thyroid dysfunction is considered only as E064 requires; a normal result does not exclude thyroid disease."]
     },
     {
       "inputKey": "lab.testosterone_result",
@@ -190,17 +191,35 @@
       "inputKey": "investigation.tubal_patency_assessment",
       "meaning": "Identity of a tubal-patency assessment.",
       "status": "MAPPED",
-      "graphNodeTargets": ["TUBAL_PATENCY_ASSESSMENT"],
+      "graphNodeTargets": ["TUBAL_PATENCY_ASSESSMENT", "TUBAL_OCCLUSION_FINDING"],
+      "targetConditions": [{ "graphNodeTarget": "TUBAL_OCCLUSION_FINDING", "valuePath": "/classification", "oneOf": ["ONE_SIDE_BLOCKED", "BOTH_SIDES_BLOCKED"] }],
       "subjectScope": "PERSON",
-      "restrictions": ["Do not infer patency, obstruction, or tubal-factor infertility from investigation identity or history."]
+      "restrictions": ["The occlusion finding exists only for a result recorded as blocked on one or both sides. Do not infer patency, obstruction, or tubal-factor infertility from investigation identity, report text or history."]
     },
     {
       "inputKey": "investigation.semen_analysis",
       "meaning": "Identity of a semen analysis for a specified specimen provider.",
       "status": "MAPPED",
-      "graphNodeTargets": ["SEMEN_ANALYSIS"],
+      "graphNodeTargets": ["SEMEN_ANALYSIS", "ABNORMAL_SEMEN_FINDING"],
+      "targetConditions": [{ "graphNodeTarget": "ABNORMAL_SEMEN_FINDING", "valuePath": "/classification", "oneOf": ["OUTSIDE_WHO_REFERENCE"] }],
       "subjectScope": "SPECIMEN_PROVIDER",
-      "restrictions": ["Attribute to the actual specimen provider. An untested partner is not negative or normal."]
+      "restrictions": ["Attribute to the actual specimen provider. The abnormal finding exists only for a result recorded as outside the WHO reference and names no specific condition. An untested partner is not negative or normal."]
+    },
+    {
+      "inputKey": "investigation.gonadotropin_measurement",
+      "meaning": "Identity of one blood test for FSH and LH.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["GONADOTROPIN_MEASUREMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Investigation identity only. The two results are recorded as the FSH and LH results; the test is complete only when both are recorded."]
+    },
+    {
+      "inputKey": "investigation.hydroxyprogesterone_measurement",
+      "meaning": "Identity of a 17-hydroxyprogesterone measurement.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["HYDROXYPROGESTERONE_MEASUREMENT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Investigation identity only. No approved relationship interprets its result; do not infer congenital adrenal hyperplasia."]
     },
     {
       "inputKey": "context.body_weight",
@@ -227,7 +246,7 @@
       ],
       "subjectScope": "PERSON",
       "restrictions": [
-        "Report identity only. The finding stays a reported imaging observation: do not infer a lesion subtype, a diagnosis, clinical significance or a cause of infertility."
+        "Report identity only. Do not infer a lesion subtype, cavity involvement, a diagnosis or a cause of infertility from the text. Only the doctor's classification can satisfy E067."
       ]
     },
     {
@@ -265,10 +284,10 @@
     {
       "inputKey": "symptom.hirsutism",
       "meaning": "Reported hirsutism symptom.",
-      "status": "UNMAPPED",
-      "graphNodeTargets": [],
+      "status": "MAPPED",
+      "graphNodeTargets": ["CLINICAL_HYPERANDROGENISM"],
       "subjectScope": "PERSON",
-      "restrictions": ["Do not map hirsutism directly to a clinical or biochemical feature without another approved mapping."]
+      "restrictions": ["One possible feature of PCOS, used only through the condition on E014. It does not establish PCOS or biochemical hyperandrogenism."]
     },
     {
       "inputKey": "history.chlamydia_treatment",
@@ -346,27 +365,6 @@
       "meaning": "The clinician-recorded menstrual classification."
     },
     {
-      "edgeId": "E012",
-      "conditionField": "fsh_classification",
-      "inputKey": "lab.fsh_result",
-      "valuePath": "/classification",
-      "meaning": "The recorded classification of the FSH result against its own laboratory range."
-    },
-    {
-      "edgeId": "E012",
-      "conditionField": "estradiol_classification",
-      "inputKey": "lab.estradiol_result",
-      "valuePath": "/classification",
-      "meaning": "The recorded classification of the estradiol result against its own laboratory range."
-    },
-    {
-      "edgeId": "E012",
-      "conditionField": "menstrual_classification",
-      "inputKey": "history.menstrual_pattern",
-      "valuePath": "/classification",
-      "meaning": "The clinician-recorded menstrual classification."
-    },
-    {
       "edgeId": "E013",
       "conditionField": "estradiol_classification",
       "inputKey": "lab.estradiol_result",
@@ -415,7 +413,7 @@
       "meaning": "The recorded classification of the testosterone result against its own laboratory range."
     },
     {
-      "edgeId": "E026",
+      "edgeId": "E068",
       "conditionField": "prolactin_classification",
       "inputKey": "lab.prolactin_result",
       "valuePath": "/classification",
@@ -439,6 +437,67 @@
       "conditionField": "ectopic_pregnancy_history",
       "inputKey": "history.ectopic_pregnancy",
       "meaning": "The same reported ectopic pregnancy history used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E014",
+      "conditionField": "hirsutism",
+      "inputKey": "symptom.hirsutism",
+      "meaning": "The same reported hirsutism input used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E058",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
+    },
+    {
+      "edgeId": "E060",
+      "conditionField": "galactorrhea",
+      "inputKey": "symptom.galactorrhea",
+      "meaning": "The same reported galactorrhea input used by the graph-node mapping."
+    },
+    {
+      "edgeId": "E064",
+      "conditionField": "tsh_classification",
+      "inputKey": "lab.tsh_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the TSH result against its own laboratory range."
+    },
+    {
+      "edgeId": "E065",
+      "conditionField": "tubal_patency_classification",
+      "inputKey": "investigation.tubal_patency_assessment",
+      "valuePath": "/classification",
+      "meaning": "The doctor's classification of the recorded tubal patency result."
+    },
+    {
+      "edgeId": "E066",
+      "conditionField": "semen_classification",
+      "inputKey": "investigation.semen_analysis",
+      "valuePath": "/classification",
+      "meaning": "The doctor's classification of the recorded semen analysis against the WHO reference."
+    },
+    {
+      "edgeId": "E067",
+      "conditionField": "uterine_finding_classification",
+      "inputKey": "imaging.uterine_structural_report",
+      "valuePath": "/classification",
+      "meaning": "The doctor's classification of the reported uterine finding."
+    },
+    {
+      "edgeId": "E069",
+      "conditionField": "testosterone_classification",
+      "inputKey": "lab.testosterone_result",
+      "valuePath": "/classification",
+      "meaning": "The recorded classification of the testosterone result against its own laboratory range."
+    },
+    {
+      "edgeId": "E070",
+      "conditionField": "menstrual_classification",
+      "inputKey": "history.menstrual_pattern",
+      "valuePath": "/classification",
+      "meaning": "The clinician-recorded menstrual classification."
     }
   ]
 }

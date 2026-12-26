@@ -4,6 +4,8 @@
 
 **Amended on 2026-12-24** by the Project Owner: Section 14 and DR-038, presentation only. Groups, order and support rules are unchanged. Not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
+**Amended on 2026-12-26** by the Project Owner: criteria that need a number of features (Sections 4, 7 and 11; DR-017, DR-018, DR-039 to DR-041). Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+
 ## 1. Purpose and scope
 
 This specification defines how graph-supported provisional infertility candidates are organized and, if the project provides a defensible basis, presented relative to one another in a differential.
@@ -106,7 +108,7 @@ The draft uses two main differential presentation groups and three contextual ca
 | Category | Meaning | Not implied |
 |---|---|---|
 | **Group 1 — Graph-supported provisional candidates** | At least one relationship provides eligible patient-specific support through an approved meaning and mapping. | It does not establish the candidate, probability, or individual ranking within the group. |
-| **Group 2 — Candidates requiring clarification** | No eligible patient-specific relationship has satisfied support, but at least one relevant relationship is indeterminate because information is missing, unknown, not assessed, conflicting, or applicability cannot be established. | It does not imply that the candidate is less likely or negatively supported. |
+| **Group 2 — Candidates requiring clarification** | No eligible patient-specific relationship has satisfied support, but at least one relevant relationship is indeterminate because information is missing, unknown, not assessed, conflicting, or applicability cannot be established. This includes a counted criterion with at least one present feature that is not yet met (Section 7.1), shown as "to consider". It also includes a cause whose only satisfied relationships may raise consideration but not support (Section 7.2). | It does not imply that the candidate is less likely or negatively supported. |
 | **Structural or unsupported** | Graph relationships exist for the candidate, but patient-specific evaluation is unsupported, unresolved, or not established under approved semantics. | It does not mean that the candidate is false or clinically irrelevant. |
 | **No current graph-supported support from evaluated findings** | Applicable relevant relationships have been evaluated, but none provides eligible satisfied candidate support. This may include explicitly not-satisfied relationships. | It does not mean false, excluded, or contradicted. |
 | **Not evaluable** | Relevant relationships are known not to apply to the available subject or context. | It does not mean missing or negative, and it does not by itself exclude the candidate. |
@@ -227,6 +229,31 @@ The following table covers important mixed combinations:
 | Mixed Indeterminate and Unsupported | Group 2 | Unsupported relationship remains visible |
 | Empty or no relevant relationship set | Candidate omitted | No candidate support is inferred from graph-node existence |
 
+### 7.1 Causes with a counted criterion
+
+A relationship that belongs, directly or through a nested group, to an `AT_LEAST` group of a candidate contributes to that candidate only through the group. The group's outcome (Graph Evaluation Semantics Section 7.2) then takes the place of its members in the precedence above:
+
+| Group outcome | Category of the cause |
+|---|---|
+| Satisfied | Group 1 |
+| Indeterminate, at least one feature present | Group 2, shown as "to consider" with the present and open features |
+| Indeterminate, no feature present | Group 2 as an open question. No support is stated, and it is not shown as "to consider". |
+| Unsupported or unresolved | Structural or unsupported |
+| Not evaluable | Not evaluable |
+| Not satisfied | No current graph-supported support, with the text "Criteria not met on the recorded findings". This is not an exclusion. |
+
+If the candidate also has relationships outside the group, the precedence applies to the group and these relationships together. The members and their outcomes stay visible.
+
+### 7.2 Relationships that only raise consideration
+
+The eligibility policy can mark a relationship with `contributionLimit: CONSIDERATION_ONLY`. Its evaluation and its outcome do not change. In the precedence above, however, its Satisfied outcome is not eligible support:
+
+1. If another relationship or a satisfied counted group supports the candidate, it stays in Group 1, and the marked result is shown beside the support.
+2. Otherwise a Satisfied marked relationship puts the candidate in **Group 2**, shown as "to consider". It takes precedence over steps 2 to 6.
+3. If a marked relationship is not Satisfied, its outcome counts like any other.
+
+The text shall name the result and say that it does not confirm the cause. With graph 3.0.0 only E064 is marked. For a TSH recorded as raised or low it reads: "To consider. TSH is outside its reference range. This does not confirm a thyroid disease. Free T4 is not part of this application." The rule names no disease, and no such cause is ever called supported or diagnosed.
+
 The primary category shall never erase secondary relationship details. It shall not convert Not satisfied into candidate-level contradiction or exclusion, Indeterminate into negative evidence, or Unsupported into missing or negative evidence.
 
 ## 8. Positive and satisfied findings
@@ -266,11 +293,11 @@ Not evaluable means the relevant relationship is known not to apply. It shall no
 
 Where an evaluation cannot support a conclusion, the candidate should remain in Candidates requiring clarification, Structural or unsupported, No current graph-supported support, or Not evaluable according to the approved presentation category. The group or position shall not imply that missing evidence makes the candidate less likely.
 
-## 11. LG001 and PCOS
+## 11. LG001, LG006 and PCOS
 
-LG001 may provide feature-level support for a provisional PCOS candidate through its E014 and E015 members.
+LG001 is one feature, androgen excess, through its E014 and E015 members. LG006 asks for at least two of three features: LG001, ovulatory dysfunction (E016) and polycystic ovarian morphology (E017). PCOS is supported only when LG006 is satisfied. With one present feature it is to consider.
 
-It shall not:
+LG001 shall not:
 
 - establish PCOS;
 - represent the complete PCOS criterion set;
@@ -280,7 +307,18 @@ It shall not:
 
 LG001's OR outcome and the individual E014/E015 relationships shall be presented with both forms of traceability. The logical group is an aggregate presentation of the same underlying feature; it shall not add weight or create a second count.
 
-The future ranking specification or this specification's approved revision may define how feature-level PCOS support is displayed, but it may not convert feature-level support into diagnosis.
+LG006 shall not establish PCOS either. Its source also requires the exclusion of other causes (SRC-007 PDF p. 4). Every PCOS result shall say so, name the features, and state whether the criteria for adults or for adolescents were used. The recorded age decides this (Graph Evaluation Semantics Section 7.2).
+
+| Features | Text |
+|---|---|
+| From 18 years: two or three present | Supported, provisional. {n} of three features. Other causes are not excluded. |
+| Under 18 years: androgen excess and ovulatory dysfunction present | Supported, provisional. Both required features. Other causes are not excluded. |
+| One counted feature present, others open | To consider. One of {three, two} features. Not recorded: {features}. |
+| Under 18 years: polycystic ovaries recorded | In addition: Recorded, but not counted under 18 years. |
+| No usable age (safeguard) | At most to consider. The age is needed to choose the criteria. |
+| The required number can no longer be reached | Criteria not met on the recorded findings. This does not exclude the cause. |
+
+The number of features is the criterion of the source. It shall not order causes or stand for likelihood.
 
 ## 12. Multiple paths and correlated evidence
 
@@ -355,7 +393,7 @@ Investigation statuses and data-consistency warnings shall not influence candida
 | DR-014 | An explicit negative result for an applicable `present` condition shall remain condition-specific Not satisfied and shall not contradict, exclude, lower, or penalize a candidate. | Approved project decision; graph-evaluation semantics |
 | DR-015 | Missing, unknown, missing/not-recorded, and not-assessed information shall not be negative evidence or ranking penalties. | Established; Constitution Article IV; `REQ-004`, `REQ-011` |
 | DR-016 | Not evaluable shall remain distinct from Indeterminate and shall not be inferred from missing applicability. | Approved graph-evaluation outcome |
-| DR-017 | LG001 shall provide only feature-level support for provisional PCOS and shall not establish PCOS or complete criteria. | Approved project decision |
+| DR-017 | LG001 shall provide only feature-level support for provisional PCOS. PCOS shall be supported only when LG006 is satisfied. Neither shall establish PCOS. | Project Owner decision, 2026-12-26 (D3); SRC-007 PDF p. 4 |
 | DR-018 | E014 and E015 shall remain individually identifiable and shall not be double-counted through LG001. | Approved project decision |
 | DR-019 | Multiple graph paths shall remain individually traceable and shall not automatically increase candidate strength. | Resolved safety requirement |
 | DR-020 | The differential shall preserve partner one, partner two, and couple-level subject attribution for supporting inputs. | Established; `PCC-003`, `PCC-015` |
@@ -377,6 +415,10 @@ Investigation statuses and data-consistency warnings shall not influence candida
 | DR-036 | After excluding eligible Satisfied, relevant Indeterminate, and relevant Unsupported or unresolved outcomes, a candidate shall be No current graph-supported support from evaluated findings when at least one applicable relationship has been evaluated and none provides eligible satisfied support. | Established aggregation rule |
 | DR-037 | A relationship that does not apply to the evaluated partner shall not list, support or place a candidate, not even in the contextual list. DR-034 concerns relationships that apply to the partner but not to the recorded context. | Amended by the Project Owner on 2026-12-23 (TASK-037); GES-048 |
 | DR-038 | A connected cause named on a candidate card, an investigation status or a data-consistency warning shall not change candidate support, group or order. | Project Owner decision, 2026-12-24 |
+| DR-039 | A relationship in an `AT_LEAST` group shall contribute to the group's candidate only through the group, under Section 7.1. | Project Owner decision, 2026-12-26 (D3) |
+| DR-040 | The number of present features shall be shown only as the state of the criterion, never as a rank or likelihood. | Project Owner decision, 2026-12-26; Constitution Article V |
+| DR-041 | A recorded result that does not meet the condition of a cause supported by something else shall be shown beside that cause. It shall not change its category. | Project Owner decision, 2026-12-26 (D10) |
+| DR-042 | A Satisfied relationship marked `CONSIDERATION_ONLY` shall place its candidate "to consider" in Group 2, never in Group 1 by itself. | Stage 1 proposal Section 5.4; reconciliation of 2026-12-26 |
 
 ## 16. Acceptance criteria
 
@@ -389,7 +431,7 @@ The differential-ranking specification is acceptable for later implementation on
 5. An explicit negative result for an applicable `present` condition is reported as Not satisfied for the condition and does not lower or exclude the candidate. **DR-014**
 6. Missing, unknown, and not-assessed findings remain indeterminate or missing and are not shown as negative evidence or ranking penalties. **DR-015**
 7. Known not-applicable relationships remain not evaluable and are not converted from missing applicability. **DR-016**
-8. LG001 is satisfied through E014 or E015 and contributes feature-level support to PCOS without double-counting or full-criterion inference. **DR-017, DR-018**
+8. LG001 is satisfied through E014 or E015 and contributes one feature of PCOS, not support by itself, without double-counting or full-criterion inference. **DR-017, DR-018**
 9. One patient finding used by both LG001 and an individual member edge is presented only once as a support basis. **DR-018**
 10. Two graph paths to one candidate do not increase support merely because two edges exist. **DR-019**
 11. Repeated or correlated evidence is not counted as independent evidence. **DR-007**
@@ -413,6 +455,11 @@ The differential-ranking specification is acceptable for later implementation on
 29. A candidate's main category does not erase its supporting, negative, indeterminate, not-evaluable, or unsupported secondary details. **DR-030**
 30. A relationship's mere existence or relationship label does not qualify it for candidate support unless the approved eligibility boundary is met. **DR-013, DR-027**
 31. Naming POI on a PCOS card leaves POI in its contextual category and every group unchanged. **DR-038**
+32. At 18 years or older: with one present feature, PCOS is in Group 2 and shown as to consider. With two it is in Group 1, and with none no support is stated. **DR-017, DR-039**
+33. In vignette 2 with absent periods, FHA is in Group 1 and PCOS is not tied with it. **DR-039**
+34. A tubal result recorded as open stays beside a tubal factor supported by risk history, whose group is unchanged. **DR-041**
+35. TSH recorded as raised puts thyroid dysfunction into Group 2 as "to consider". Recorded as normal it adds no support, and no text calls it a diagnosis. A test graph with another marked relationship behaves the same. **DR-042**
+36. At 17 years, androgen excess with polycystic ovaries leaves PCOS in Group 2; at 18 years it is in Group 1. Without a usable age it is never in Group 1. **DR-039**; Graph Evaluation Semantics Section 7.2
 
 ## 17. Unresolved decisions
 
@@ -421,7 +468,7 @@ The differential-ranking specification is acceptable for later implementation on
 - A differential shall distinguish candidate support, evidence quality, and statistical probability.
 - It shall not use scores, weights, edge counts, probabilities, or prediction models.
 - It shall not treat missing or negative condition results as general candidate contradiction.
-- LG001 provides feature-level support only.
+- LG001 provides feature-level support only. PCOS needs two of three features (LG006).
 - Multiple paths shall not automatically increase support.
 - Unsupported relationships shall not affect ranking.
 - Ties or unresolved ordering are permitted when available evidence does not justify a position.
@@ -467,5 +514,5 @@ Individual ordering within a group remains outside version-one scope and does no
 | Generic graph interpretation | Constitution Article II–III; `REQ-007`, `REQ-008` |
 | Negative and missing information safety | Constitution Article IV; `REQ-004`, `REQ-005`, `REQ-011`; graph-evaluation semantics |
 | Partner and couple attribution | `REQ-003`; patient-and-couple case model |
-| LG001 feature-level support | Approved graph-evaluation semantics; graph logical group LG001 |
+| LG001 and LG006 | Approved graph-evaluation semantics; graph logical groups LG001 and LG006 |
 | Relationship and evidence traceability | Constitution Articles II–III; `REQ-013`; knowledge graph contract |

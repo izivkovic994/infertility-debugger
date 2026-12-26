@@ -1,5 +1,5 @@
 {
-  "registryVersion": "1.2.0",
+  "registryVersion": "1.3.0",
   "authority": "Clinical Input Model",
   "fieldDefinitions": [
     {
@@ -11,6 +11,10 @@
         "OLIGOMENORRHEA",
         "AMENORRHEA",
         "REGULAR",
+        "IRREGULAR",
+        "OTHER_OR_AMBIGUOUS"
+      ],
+      "inconclusiveValues": [
         "OTHER_OR_AMBIGUOUS"
       ]
     },
@@ -78,6 +82,60 @@
         "LOW",
         "NORMAL",
         "RAISED"
+      ]
+    },
+    {
+      "inputKey": "lab.tsh_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "LABORATORY_RESULT_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "LOW",
+        "NORMAL",
+        "RAISED"
+      ]
+    },
+    {
+      "inputKey": "investigation.tubal_patency_assessment",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "TUBAL_PATENCY_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "OPEN",
+        "ONE_SIDE_BLOCKED",
+        "BOTH_SIDES_BLOCKED",
+        "UNCLEAR"
+      ],
+      "inconclusiveValues": [
+        "UNCLEAR"
+      ]
+    },
+    {
+      "inputKey": "investigation.semen_analysis",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "SEMEN_ANALYSIS_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "WITHIN_WHO_REFERENCE",
+        "OUTSIDE_WHO_REFERENCE",
+        "UNCLEAR"
+      ],
+      "inconclusiveValues": [
+        "UNCLEAR"
+      ]
+    },
+    {
+      "inputKey": "imaging.uterine_structural_report",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "UTERINE_FINDING_CLASSIFICATION_V1",
+      "recognizedValues": [
+        "AFFECTS_CAVITY",
+        "DOES_NOT_AFFECT_CAVITY",
+        "UNCLEAR"
+      ],
+      "inconclusiveValues": [
+        "UNCLEAR"
       ]
     }
   ]
