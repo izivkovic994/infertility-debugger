@@ -30,7 +30,8 @@ class VignetteAssessmentTests {
     @Test
     void preparedVignettesKeepTheirSupportedCandidates() throws IOException {
         assertEquals(List.of("PCOS"), supported(1));
-        assertEquals(List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "PCOS"), supported(2));
+        // Absent periods are one PCOS feature, which is not enough to support it.
+        assertEquals(List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA"), supported(2));
         assertEquals(List.of("HYPERPROLACTINEMIA"), supported(3));
         assertEquals(List.of("DIMINISHED_OVARIAN_RESERVE"), supported(4));
         assertEquals(List.of("TUBAL_FACTOR_INFERTILITY"), supported(5));

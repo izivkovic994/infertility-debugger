@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26) and TASK-059 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059 and TASK-060 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2512,7 +2512,7 @@ Matrix of amendment Section 8.3, with the actual results. The data are in `src/t
 
 ### TASK-060 — Counted groups, the PCOS age rule and "to consider"
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-060-completion-record).
 - **Objective:** Decide correctly between a supported cause, a cause to consider, and no support.
 - **Description:** Evaluate `AT_LEAST` groups with groups as members, apply `groupAgeRules`, and use `CONSIDERATION_ONLY` in the ranking. Keep the details needed for the explanation.
 - **Dependencies:** TASK-059.
@@ -2533,6 +2533,75 @@ Matrix of amendment Section 8.3, with the actual results. The data are in `src/t
 - **Completion evidence:** The combination table for LG006, and the baseline difference list.
 - **Out of scope:** Texts, API and suggestions.
 - **Complexity:** High.
+
+#### TASK-060 completion record
+
+Implemented on 2026-12-26. Only the backend, its tests and the stored regression cases changed. The graph, the data files, the specifications, the seven case files and the frontend are unchanged.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `reasoning/LogicalGroupEvaluator`: evaluates `AT_LEAST` groups, groups as members and the age rule of the policy. The result of a counted group has a `Criterion`: required number, present, open, absent, cannot-count and not-counted members, age group and age record. An operator without approved semantics (`AND`) stays `UNSUPPORTED`.
+- `reasoning/CandidateAggregator`: members of a counted group contribute only through it. A Group 2 cause is `toConsider`, or only an open question. A satisfied `CONSIDERATION_ONLY` relationship is kept in `considerationTraces` and is never support.
+- `application/AssessmentService`: evaluates nested groups for each partner, and finds relationships that count as absent because every way to derive their finding was evaluated as Not satisfied.
+- `application/AssessmentResult.notFitting`: recorded classifications or comparisons that do not meet a condition of a cause the same partner's records support (DR-041). They change nothing.
+- No group, relationship, cause or age limit is named in this code.
+
+**Verification:** the complete backend suite passes: 765 tests, none skipped.
+
+Combination table of LG006. P is present, O open (Indeterminate, Unsupported or not reached), A absent, C cannot count. The order of the features does not matter. All 125 combinations of outcomes were evaluated at 18 and 17 years and without an age.
+
+| From 18 years, two of three | Result |
+|---|---|
+| PPP, PPO, PPA, PPC | Satisfied: supported |
+| POO, POA, POC | Indeterminate: to consider |
+| OOO, OOA, OOC | Indeterminate: open question only |
+| PAC, PCC, OAC, OCC, ACC, CCC | Not evaluable |
+| PAA, OAA, AAA, AAC | Not satisfied: no current support, not an exclusion |
+
+| Under 18 years, androgen excess and ovulatory dysfunction | Result |
+|---|---|
+| PP | Satisfied: supported |
+| PO | Indeterminate: to consider |
+| OO | Indeterminate: open question only |
+| PC, OC, CC | Not evaluable |
+| PA, OA, AA, AC | Not satisfied |
+
+| Criterion | Tests |
+|---|---|
+| 1, 2 | `CountedGroupTests` (table), `CountedCriterionTests.theFeaturesAndTheAgeDecideTogether` (every pair, all three, one feature) |
+| 3 | `CountedGroupTests.theAgeLimitIsExactAndNeverRounded`; search of the code |
+| 4 | `CountedGroupTests.anAgeThatIsNotUsableIsNamedAndNeverTreatedAsAdult` (missing, Unknown, text, 0, negative, several numbers, another unit, two records), `CountedCriterionTests.theAgeOfTheOtherPartnerIsNeverUsed` |
+| 5 | `CountedCriterionTests`: unknown, not assessed, not recorded, contradictory and unclear features; both ways to androgen excess |
+| 6 | `CandidateAggregatorTests`, `CountedGroupTests.theNestedFeatureCountsOnceAndKeepsItsRelationships` |
+| 7 | `CountedCriterionTests.tshOnlyRaisesConsiderationAndNeverCountsForPcos`, `CountedGroupTests.aMarkedRelationshipOnlyRaisesConsiderationForAnyCause` |
+| 8 | `CountedCriterionTests`: open tubes beside a supported tubal factor, normal LH beside FHA |
+| 9 | `CountedGroupTests.anotherGroupIsEvaluatedByTheSameCode` (256 combinations, three of four, limit 40.5, a counted group inside) and the placement of another cause |
+
+**Differences of the stored baseline.** 7 of 35 cases changed, only for PCOS. The other 28 are identical. No investigation or status changed in any case.
+
+| Case | Before | After | Requirement |
+|---|---|---|---|
+| `prepared-vignette-1`, `interface-vignette-1-oligomenorrhea` | Supported by three separate entries | Supported by LG006 with three of three | DR-039, CCR-001, CCR-005 |
+| `interface-vignette-1`, `interface-vignette-1-testosterone-unclassified` | Supported by two separate entries | Supported by LG006 with two of three, ovulation open | DR-039, CCR-001, CCR-005 |
+| `prepared-vignette-2`, `interface-vignette-2-amenorrhea`, `interface-both-partners` | PCOS supported by absent periods alone | To consider with one of three. FHA stays supported. The basis of the open question is now `GROUP_2_CANDIDATE` | CCR-004, CCR-005 |
+| All seven | LG006 `UNSUPPORTED` | LG006 evaluated | GES-051 |
+
+**Changed expectations.** These tests expected one PCOS relationship to be support by itself, or LG006 to be unsupported: `VignetteAssessmentTests` (vignette 2), `CandidateCardTests`, `InvestigationResponseTests`, `PartnerEligibilityTests`, `StructuredConditionReasoningTests`, `AssessmentServiceTests`, `AssessmentResponseTests` and `LogicalGroupEvaluatorTests` (DR-039). General rules in `CandidateAggregatorTests` are now shown with endometriosis, which has no counted group. In `ClassificationConditionTests`, TSH raises consideration instead of support (DR-042). No test was disabled.
+
+**Details not stated by a specification**
+
+1. Without a usable age, both count rules are evaluated. An outcome that both share is used, except Satisfied. Everything else is open.
+2. A symptom recorded as absent is not a "result that does not fit". Only classifications and range comparisons are, as in the example of the amendment.
+3. If the only record of a counted group does not count at the recorded age, the cause stays an open question and names that record.
+4. AMH has no approved interpretation for polycystic ovaries (E020), so it never makes that feature present at any age.
+
+**For later tasks**
+
+1. Until TASK-062, a card may list the finding of polycystic ovaries among the supporting findings of a person under 18, although it is not counted.
+2. Until TASK-063, the API does not return the criterion, "to consider", or results that do not fit. It returns LG001 as a member of LG006 with its outcome and without a trace. This interim state must not be released.
+3. The stored cases without an age keep PCOS at most to consider. TASK-063 adds the ages.
+4. The frontend fixtures still hold the earlier responses.
+5. Still open from TASK-058, and not touched here: the sentence in Clinical Input Model 13.2, and the missing hirsutism in the example of Explainability 3.9.
 
 ### TASK-061 — Relevance and statuses of investigations
 

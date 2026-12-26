@@ -15,6 +15,7 @@ import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 
@@ -43,12 +44,12 @@ public final class SyntheticAssessments {
 
     /** V1 has one investigation per target, so a tie needs a synthetic second mapping. */
     public static AssessmentExplanation tiedCoverage(KnowledgeGraph graph, MappingRegistry mapping,
-            GraphTraversalEngine engine, LogicalGroupEvaluator groupEvaluator, CandidateAggregator aggregator,
+            GraphTraversalEngine engine, RelationshipEvaluator relationships, LogicalGroupEvaluator groupEvaluator, CandidateAggregator aggregator,
             RelationshipEligibilityPolicy policy, ExplanationBuilder builder) {
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 ExplanationBuilderTests.entry("E043", "PELVIC_ULTRASOUND"),
                 ExplanationBuilderTests.entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
-        return service(catalog, graph, mapping, engine, groupEvaluator, aggregator, policy, builder).assess(caseWith(
+        return service(catalog, graph, mapping, engine, relationships, groupEvaluator, aggregator, policy, builder).assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE),
                 notPerformed("u1", "investigation.pelvic_ultrasound", ONE),
                 notPerformed("t1", "investigation.tubal_patency_assessment", ONE)));
@@ -70,10 +71,10 @@ public final class SyntheticAssessments {
     }
 
     static AssessmentService service(InvestigationTargetMappingCatalog catalog, KnowledgeGraph graph,
-            MappingRegistry mapping, GraphTraversalEngine engine, LogicalGroupEvaluator groupEvaluator,
+            MappingRegistry mapping, GraphTraversalEngine engine, RelationshipEvaluator relationships, LogicalGroupEvaluator groupEvaluator,
             CandidateAggregator aggregator, RelationshipEligibilityPolicy policy, ExplanationBuilder builder) {
         var calculator = new InvestigationStatusCalculator(catalog, mapping, graph);
-        return new AssessmentService(graph, mapping, policy, engine, groupEvaluator, aggregator, catalog, calculator,
+        return new AssessmentService(graph, mapping, policy, engine, relationships, groupEvaluator, aggregator, catalog, calculator,
                 new InvestigationDiscoveryService(catalog, policy, graph, calculator), builder);
     }
 }

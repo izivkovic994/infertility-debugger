@@ -288,8 +288,10 @@ class InvestigationResponseTests {
     void cardsNameOnlyWhatBelongsToEachPartner() {
         String hers = classified("p1", "lab.prolactin_result", "RAISED", ONE);
         String cycle = menstrual("m1", "AMENORRHEA", ONE);
+        String hirsutism = input("h1", "symptom.hirsutism", "POSITIVE", ONE);
+        String age = ApiFixtures.age(30, ONE);
         String his = classified("p2", "lab.prolactin_result", "RAISED", TWO);
-        JsonNode both = assess(hers, cycle, his);
+        JsonNode both = assess(hers, cycle, hirsutism, age, his);
         JsonNode candidate = candidate(both, "HYPERPROLACTINEMIA");
         assertEquals(List.of("PARTNER_ONE", "PARTNER_TWO"), texts(candidate.get("sourceSummaries"), "subject"));
         assertEquals("[]", candidate.get("unevaluatedConnectedCauses").toString());
@@ -301,7 +303,7 @@ class InvestigationResponseTests {
         // One partner's part is the same without the other partner's records.
         assertEquals(candidate(assess(his), "HYPERPROLACTINEMIA").at("/sourceSummaries/0"),
                 candidate.at("/sourceSummaries/1"));
-        assertEquals(candidate(assess(hers, cycle), "PCOS").get("sourceSummaries"),
+        assertEquals(candidate(assess(hers, cycle, hirsutism, age), "PCOS").get("sourceSummaries"),
                 candidate(both, "PCOS").get("sourceSummaries"));
     }
 

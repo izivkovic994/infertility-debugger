@@ -174,7 +174,14 @@ public final class ExplanationBuilder {
         List<EdgeTrace> members = new ArrayList<>();
         Set<Limitation> limitations = new LinkedHashSet<>(evidenceLimitations(evidence));
         for (var member : group.result().memberEvaluations()) {
-            if (member.edgeResult() == null) {
+            if (member.groupResult() != null) {
+                List<EdgeEvaluationResult> nested = member.groupResult().countedEdgeResults();
+                nested.stream().map(reached::get).filter(trace -> !members.contains(trace)).forEach(members::add);
+                if (nested.isEmpty()) {
+                    limitations.add(Limitation.of(Code.GROUP_MEMBER_NOT_REACHED, group.result().groupId(),
+                            member.memberReference().refId()));
+                }
+            } else if (member.edgeResult() == null) {
                 limitations.add(Limitation.of(Code.GROUP_MEMBER_NOT_REACHED, group.result().groupId(),
                         member.memberReference().refId()));
             } else {

@@ -1,9 +1,9 @@
 {
   "baselineCommit": "f8503c25483e96f5df3ec256079c8637ead99647",
   "recordedAgain": {
-    "task": "TASK-058",
+    "task": "TASK-060",
     "graphVersion": "3.0.0",
-    "note": "The results of the 35 cases and the lists of investigations below describe graph 3.0.0. The differences from graph 2.2.0 and their requirements are listed in the completion record of TASK-058. The earlier results are in the Git history. The property investigations inside a stored response is the replaced format and is kept unchanged."
+    "note": "The results of the 35 cases and the lists of investigations below describe graph 3.0.0 with counted groups, the age rule and causes to consider. The differences of each recording and their requirements are listed in the completion records of TASK-058 and TASK-060. The earlier results are in the Git history. The property investigations inside a stored response is the replaced format and is kept unchanged."
   },
   "newProperties": [
     {

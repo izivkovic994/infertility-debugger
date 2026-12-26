@@ -42,14 +42,14 @@ class CandidateAggregatorTests {
 
     @Test
     void satisfiedSupportEdgeProducesTiedGroupOneCandidate() {
-        EdgeEvaluationResult e016 = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult e052 = edgeResult("E052", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
 
         CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e016), List.of());
+                aggregator.aggregate(List.of(e052), List.of());
 
         assertEquals(1, differential.group1().size());
-        assertEquals("PCOS", differential.group1().getFirst().candidateNodeId());
+        assertEquals("ENDOMETRIOSIS", differential.group1().getFirst().candidateNodeId());
         assertEquals(CandidateAggregator.CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL,
                 differential.group1().getFirst().category());
         assertTrue(differential.group1().getFirst().provisional());
@@ -60,63 +60,72 @@ class CandidateAggregatorTests {
 
     @Test
     void indeterminateCandidateRemainsInGroupTwoWithoutNegativePenalty() {
-        EdgeEvaluationResult e016 = edgeResult("E016", EvaluationOutcome.INDETERMINATE,
+        EdgeEvaluationResult e052 = edgeResult("E052", EvaluationOutcome.INDETERMINATE,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
 
         CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e016), List.of());
+                aggregator.aggregate(List.of(e052), List.of());
 
-        CandidateAggregator.CandidatePresentation pcOS =
+        CandidateAggregator.CandidatePresentation endometriosis =
                 differential.group2().stream()
-                        .filter(candidate -> candidate.candidateNodeId().equals("PCOS"))
+                        .filter(candidate -> candidate.candidateNodeId().equals("ENDOMETRIOSIS"))
                         .findFirst().orElseThrow();
-        assertTrue(pcOS.supportTraces().isEmpty());
+        assertTrue(endometriosis.supportTraces().isEmpty());
         assertEquals(CandidateAggregator.D7_4Presentation.ORDINARY,
-                pcOS.d7_4Presentation());
+                endometriosis.d7_4Presentation());
     }
 
     @Test
     void unsupportedAndNotSatisfiedCandidatesRemainInTheirContextualCategories() {
-        EdgeEvaluationResult unsupported = edgeResult("E016", EvaluationOutcome.UNSUPPORTED,
+        EdgeEvaluationResult unsupported = edgeResult("E052", EvaluationOutcome.UNSUPPORTED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
-        EdgeEvaluationResult notSatisfied = edgeResult("E014", EvaluationOutcome.NOT_SATISFIED,
+        EdgeEvaluationResult notSatisfied = edgeResult("E053", EvaluationOutcome.NOT_SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m2"));
 
         CandidateAggregator.CandidateDifferential differential =
                 aggregator.aggregate(List.of(unsupported, notSatisfied), List.of());
 
         assertTrue(differential.contextual().stream().anyMatch(candidate ->
-                candidate.candidateNodeId().equals("PCOS")
+                candidate.candidateNodeId().equals("ENDOMETRIOSIS")
                         && candidate.contextCategory()
                                 == CandidateAggregator.ContextCategory.STRUCTURAL_OR_UNSUPPORTED));
     }
 
+    /** Androgen excess is one feature, however many of its relationships are satisfied. */
     @Test
-    void lg001SupportUsesOneGroupTraceAndNotDoubleCountedMemberEdges() {
+    void theCountedGroupIsTheOnlySupportAndItsMembersAreNotCountedTwice() {
         EdgeEvaluationResult e14 = edgeResult("E014", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
         EdgeEvaluationResult e15 = edgeResult("E015", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
-        KnowledgeGraph.LogicalGroup lg001 = graph.logicalGroups().stream()
-                .filter(group -> group.id().equals("LG001")).findFirst().orElseThrow();
-        LogicalGroupEvaluator logicalGroupEvaluator = new LogicalGroupEvaluator();
-        LogicalGroupEvaluator.LogicalGroupEvaluationResult group =
-                logicalGroupEvaluator.evaluateWithProvenance(
-                        lg001, Map.of("E014", e14, "E015", e15));
+        EdgeEvaluationResult e17 = edgeResult("E017", EvaluationOutcome.SATISFIED,
+                SubjectAttribution.Subject.PARTNER_ONE, input("u"));
 
-        CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e14, e15), List.of(group));
+        var oneFeature = aggregator.aggregate(List.of(e14, e15), groups(e14, e15));
+        assertTrue(oneFeature.group1().isEmpty());
+        var toConsider = oneFeature.group2().getFirst();
+        assertEquals("PCOS", toConsider.candidateNodeId());
+        assertTrue(toConsider.toConsider());
+        assertTrue(toConsider.supportTraces().isEmpty());
 
-        CandidateAggregator.CandidatePresentation candidate =
-                differential.group1().stream()
-                        .filter(item -> item.candidateNodeId().equals("PCOS"))
-                        .findFirst().orElseThrow();
+        var candidate = aggregator.aggregate(List.of(e14, e15, e17), groups(e14, e15, e17)).group1().getFirst();
+        assertEquals("PCOS", candidate.candidateNodeId());
         assertEquals(1, candidate.supportTraces().size());
         assertEquals(CandidateAggregator.CandidateSupportKind.LOGICAL_GROUP_RESULT,
                 candidate.supportTraces().getFirst().kind());
-        assertEquals("LG001", candidate.supportTraces().getFirst().logicalGroupId());
-        assertEquals(Set.of("a"), candidate.supportTraces().getFirst().originalInputIds());
-        assertEquals(1, candidate.logicalGroupResults().size());
+        assertEquals("LG006", candidate.supportTraces().getFirst().logicalGroupId());
+        assertEquals(List.of("a", "u"), candidate.supportTraces().getFirst().originalInputs().stream()
+                .map(ClinicalInput::id).toList());
+        assertEquals(2, candidate.logicalGroupResults().size());
+    }
+
+    @Test
+    void aMemberOfACountedGroupNeverPlacesItsCauseByItself() {
+        for (String edgeId : List.of("E014", "E015", "E016", "E017")) {
+            var result = aggregator.aggregate(List.of(edgeResult(edgeId, EvaluationOutcome.SATISFIED,
+                    SubjectAttribution.Subject.PARTNER_ONE, input("a"))), List.of());
+            assertTrue(result.group1().isEmpty() && result.group2().isEmpty(), edgeId);
+        }
     }
 
     @Test
@@ -125,7 +134,7 @@ class CandidateAggregatorTests {
         assertTrue(empty.group1().isEmpty() && empty.group2().isEmpty() && empty.contextual().isEmpty());
 
         CandidateAggregator.CandidateDifferential unrelated = aggregator.aggregate(
-                List.of(edgeResult("E014", EvaluationOutcome.SATISFIED,
+                List.of(edgeResult("E052", EvaluationOutcome.SATISFIED,
                         SubjectAttribution.Subject.PARTNER_ONE, input("a"))), List.of());
         assertTrue(unrelated.group2().isEmpty() && unrelated.contextual().isEmpty());
     }
@@ -164,16 +173,16 @@ class CandidateAggregatorTests {
 
     @Test
     void d7_4PreservesIndividualPossibleCandidateAlongsideUnresolvedUI() {
-        EdgeEvaluationResult e14 = edgeResult("E014", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult e52 = edgeResult("E052", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
         EdgeEvaluationResult e45 = edgeResult("E045", EvaluationOutcome.UNSUPPORTED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m"));
 
         CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e14, e45), List.of());
+                aggregator.aggregate(List.of(e52, e45), List.of());
 
         assertTrue(differential.group1().stream()
-                .anyMatch(candidate -> candidate.candidateNodeId().equals("PCOS")));
+                .anyMatch(candidate -> candidate.candidateNodeId().equals("ENDOMETRIOSIS")));
         assertTrue(differential.group2().stream()
                 .anyMatch(candidate -> candidate.candidateNodeId().equals("UNEXPLAINED_INFERTILITY")
                         && candidate.d7_4Presentation()
@@ -182,25 +191,25 @@ class CandidateAggregatorTests {
 
     @Test
     void notEvaluableCandidateIsContextualAndNotNegative() {
-        EdgeEvaluationResult e16 = edgeResult("E016", EvaluationOutcome.NOT_EVALUABLE,
+        EdgeEvaluationResult e52 = edgeResult("E052", EvaluationOutcome.NOT_EVALUABLE,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
 
         CandidateAggregator.CandidateDifferential differential =
-                aggregator.aggregate(List.of(e16), List.of());
+                aggregator.aggregate(List.of(e52), List.of());
 
         assertTrue(differential.contextual().stream()
-                .anyMatch(candidate -> candidate.candidateNodeId().equals("PCOS")
+                .anyMatch(candidate -> candidate.candidateNodeId().equals("ENDOMETRIOSIS")
                         && candidate.contextCategory()
                                 == CandidateAggregator.ContextCategory.NOT_EVALUABLE));
     }
 
     @Test
     void repeatedAndDistinctInputSupportBasesRemainSeparated() {
-        EdgeEvaluationResult repeated1 = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult repeated1 = edgeResult("E052", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
-        EdgeEvaluationResult repeated2 = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult repeated2 = edgeResult("E052", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("a"));
-        EdgeEvaluationResult distinct = edgeResult("E016", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult distinct = edgeResult("E052", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("b"));
 
         CandidateAggregator.CandidateDifferential differential =
@@ -256,6 +265,16 @@ class CandidateAggregatorTests {
             assertTrue(differential.group1().isEmpty() && differential.group2().isEmpty()
                     && differential.contextual().isEmpty(), outcome.name());
         }
+    }
+
+    private List<LogicalGroupEvaluator.LogicalGroupEvaluationResult> groups(EdgeEvaluationResult... results) {
+        var context = new LogicalGroupEvaluator.Context(graph.logicalGroups().stream().collect(
+                java.util.stream.Collectors.toMap(KnowledgeGraph.LogicalGroup::id, group -> group)),
+                Map.of(), Map.of(), List.of());
+        Map<String, EdgeEvaluationResult> byEdge = java.util.Arrays.stream(results).collect(
+                java.util.stream.Collectors.toMap(EdgeEvaluationResult::edgeId, result -> result));
+        return graph.logicalGroups().stream().map(group -> new LogicalGroupEvaluator()
+                .evaluateWithProvenance(group, byEdge, context)).toList();
     }
 
     private EdgeEvaluationResult edgeResult(String edgeId, EvaluationOutcome outcome,

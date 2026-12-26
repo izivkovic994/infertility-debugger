@@ -96,7 +96,7 @@ public record RangeComparison(String inputId, Position position, Reason reason,
         return decimal(value.isObject() ? value.get("reportedValue") : value);
     }
 
-    private static BigDecimal decimal(JsonNode value) {
+    static BigDecimal decimal(JsonNode value) {
         return value instanceof NumericNode number && !number.isNaN() ? number.decimalValue() : null;
     }
 }

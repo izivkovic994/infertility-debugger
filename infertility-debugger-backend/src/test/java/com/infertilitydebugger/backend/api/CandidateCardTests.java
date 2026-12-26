@@ -42,11 +42,11 @@ class CandidateCardTests {
 
     /** Every stored card that names a connected cause. No other card names one. */
     private static final Map<String, List<String>> NAMED = Map.of(
-            "interface-both-partners", List.of(FHA + " [E035]", "PCOS [E035]"),
+            "interface-both-partners", List.of(FHA + " [E035]"),
             "interface-vignette-1-oligomenorrhea", List.of("PCOS [E035]"),
             "prepared-vignette-1", List.of("PCOS [E035]"),
-            "interface-vignette-2-amenorrhea", List.of(FHA + " [E035, E036, E037]", "PCOS [E035]"),
-            "prepared-vignette-2", List.of(FHA + " [E035, E036, E037]", "PCOS [E035]"));
+            "interface-vignette-2-amenorrhea", List.of(FHA + " [E035, E036, E037]"),
+            "prepared-vignette-2", List.of(FHA + " [E035, E036, E037]"));
 
     @Autowired
     private AssessmentService service;
@@ -131,13 +131,14 @@ class CandidateCardTests {
 
     @Test
     void supportThroughALogicalGroupIsKept() {
-        AssessmentResult assessment = assess(input("t", "lab.testosterone_result", "RAISED"));
+        AssessmentResult assessment = assess(ApiFixtures.age(30, ApiFixtures.ONE),
+                input("t", "lab.testosterone_result", "RAISED"), input("u", "imaging.pcom_report", null));
         var support = assessment.differential().group1().getFirst().supportTraces();
         assertEquals(List.of(CandidateSupportKind.LOGICAL_GROUP_RESULT),
                 support.stream().map(trace -> trace.kind()).toList());
 
         PartnerCard card = card(assessment, "PCOS", Subject.PARTNER_ONE);
-        assertEquals(List.of("E015 [t]"), basis(card));
+        assertEquals(List.of("E015 [t]", "E017 [u]"), basis(card));
         assertEquals(List.of("E015/0"), passages(card));
         assertTrue(card.connectedCauses().isEmpty());
     }
@@ -157,7 +158,8 @@ class CandidateCardTests {
     void onlyARecordThatSupportsTheCardConnectsACause() {
         // The menstrual record is connected to POI but does not support hyperprolactinemia.
         AssessmentResult assessment = assess(input("prolactin", "lab.prolactin_result", "RAISED"),
-                input("cycle", "history.menstrual_pattern", "AMENORRHEA"));
+                input("cycle", "history.menstrual_pattern", "AMENORRHEA"), input("h", "symptom.hirsutism", null),
+                ApiFixtures.age(30, ApiFixtures.ONE));
         assertTrue(card(assessment, "HYPERPROLACTINEMIA", Subject.PARTNER_ONE).connectedCauses().isEmpty());
         assertEquals(List.of(POI), card(assessment, "PCOS", Subject.PARTNER_ONE).connectedCauses().stream()
                 .map(connected -> connected.cause().id()).toList());
@@ -166,7 +168,8 @@ class CandidateCardTests {
     /** Changes the reached POI relationship in ways that the real artifacts cannot produce. */
     @Test
     void onlyAnUnsupportedRelationshipOfTheSamePartnerConnectsACause() {
-        AssessmentResult real = assess(input("cycle", "history.menstrual_pattern", "AMENORRHEA"));
+        AssessmentResult real = assess(input("cycle", "history.menstrual_pattern", "AMENORRHEA"),
+                input("h", "symptom.hirsutism", null), ApiFixtures.age(30, ApiFixtures.ONE));
         assertEquals(1, card(real, "PCOS", Subject.PARTNER_ONE).connectedCauses().size());
         for (EvaluationOutcome outcome : EvaluationOutcome.values()) {
             for (Subject subject : List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO)) {
@@ -191,16 +194,18 @@ class CandidateCardTests {
         return new AssessmentResult(real.clinicalCase(), real.validation(), new TraversalResult(traversal.paths(),
                 traversal.evaluatedEdges(), traversal.cycleBoundaries(), traversal.processingStatusByEdge(),
                 traversal.workItems(), edges), real.groupResults(), real.differential(), real.unresolvedTargets(),
-                real.investigations(), real.recordConflicts(), real.rangeComparisons());
+                real.investigations(), real.recordConflicts(), real.notFitting(), real.rangeComparisons());
     }
 
     @Test
     void partnersStaySeparate() {
         String hers = input("p1-prolactin", "lab.prolactin_result", "RAISED");
         String cycle = input("p1-cycle", "history.menstrual_pattern", "AMENORRHEA");
+        String hirsutism = input("p1-hirsutism", "symptom.hirsutism", null);
+        String age = ApiFixtures.age(30, ApiFixtures.ONE);
         String his = input("p2-prolactin", "lab.prolactin_result", "RAISED", ApiFixtures.TWO);
         String hisFsh = input("p2-fsh", "lab.fsh_result", "LOW", ApiFixtures.TWO);
-        AssessmentResult both = assess(hers, cycle, his, hisFsh);
+        AssessmentResult both = assess(hers, cycle, hirsutism, age, his, hisFsh);
 
         assertEquals(List.of("E068 [p1-prolactin]"), basis(card(both, "HYPERPROLACTINEMIA", Subject.PARTNER_ONE)));
         PartnerCard hisCard = card(both, "HYPERPROLACTINEMIA", Subject.PARTNER_TWO);
@@ -212,7 +217,7 @@ class CandidateCardTests {
 
         // Her cards are the same without his records, and his without hers.
         assertEquals(describe(both, Subject.PARTNER_ONE),
-                describe(assess(hers, cycle), Subject.PARTNER_ONE));
+                describe(assess(hers, cycle, hirsutism, age), Subject.PARTNER_ONE));
         assertEquals(describe(both, Subject.PARTNER_TWO),
                 describe(assess(his, hisFsh), Subject.PARTNER_TWO));
     }

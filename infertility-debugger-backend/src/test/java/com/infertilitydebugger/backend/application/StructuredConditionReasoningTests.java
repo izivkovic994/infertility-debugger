@@ -67,7 +67,7 @@ class StructuredConditionReasoningTests {
         assertEquals(EvaluationOutcome.SATISFIED, outcome(raised, "E022"));
         assertEquals(EvaluationOutcome.SATISFIED, outcome(raised, "E015"));
         assertEquals(Set.of("t"), contributors(raised, "E015"));
-        assertTrue(group1(raised).contains("PCOS"));
+        assertTrue(presentFeatures(raised).equals(List.of("LG001")));
 
         AssessmentResult normal = service.evaluate(caseWith(lab("t", "lab.testosterone_result", "NORMAL", ONE)));
         assertEquals(EvaluationOutcome.NOT_SATISFIED, outcome(normal, "E022"));
@@ -89,14 +89,14 @@ class StructuredConditionReasoningTests {
     void recordedHirsutismCountsThroughItsApprovedMappingAndAcneAloneDoesNot() {
         AssessmentResult hirsutism = service.evaluate(caseWith(
                 finding("h", "symptom.hirsutism", InformationState.POSITIVE, ONE)));
-        assertTrue(group1(hirsutism).contains("PCOS"));
+        assertEquals(List.of("LG001"), presentFeatures(hirsutism));
         assertEquals(Set.of("h"), contributors(hirsutism, "E014"));
         for (InformationState state : List.of(InformationState.NEGATIVE, InformationState.UNKNOWN)) {
-            assertFalse(group1(service.evaluate(caseWith(finding("h", "symptom.hirsutism", state, ONE))))
-                    .contains("PCOS"));
+            assertEquals(List.of(), presentFeatures(service.evaluate(
+                    caseWith(finding("h", "symptom.hirsutism", state, ONE)))));
         }
-        assertFalse(group1(service.evaluate(caseWith(
-                finding("a", "symptom.acne", InformationState.POSITIVE, ONE)))).contains("PCOS"));
+        assertTrue(service.evaluate(caseWith(finding("a", "symptom.acne", InformationState.POSITIVE, ONE)))
+                .groupResults().isEmpty());
     }
 
     @Test
@@ -177,6 +177,12 @@ class StructuredConditionReasoningTests {
                 menstrual("m", "OLIGOMENORRHEA", ONE)));
         assertEquals(EvaluationOutcome.UNSUPPORTED, outcome(result, "E036"));
         assertFalse(group1(result).contains("PREMATURE_OVARIAN_INSUFFICIENCY"));
+    }
+
+    /** The features of the counted PCOS criterion that these records establish. */
+    private static List<String> presentFeatures(AssessmentResult result) {
+        return result.groupResults().stream().filter(group -> group.result().criterion() != null)
+                .findFirst().orElseThrow().result().criterion().present();
     }
 
     private AssessmentResult prolactin(String classification) {

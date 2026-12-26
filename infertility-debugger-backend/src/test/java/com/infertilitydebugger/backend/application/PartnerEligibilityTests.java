@@ -103,12 +103,18 @@ class PartnerEligibilityTests {
 
     @Test
     void theNamedExamplesAreSupportedForTheFemalePartnerOnly() {
-        List<Object[]> examples = List.of(
-                new Object[] {"PCOS", classified("lab.testosterone_result", "RAISED", ONE),
-                        classified("lab.testosterone_result", "RAISED", TWO)},
+        List<Object[]> examples = List.<Object[]>of(
                 new Object[] {"TUBAL_FACTOR_INFERTILITY",
                         finding("x", "history.chlamydia_treatment", InformationState.POSITIVE, ONE),
                         finding("x", "history.chlamydia_treatment", InformationState.POSITIVE, TWO)});
+        // PCOS needs two features, so one of them stands beside the raised testosterone.
+        for (var subject : List.of(ONE, TWO)) {
+            AssessmentResult androgenExcess = service.evaluate(caseWith(AssessmentFixtures.age("30", subject),
+                    classified("lab.testosterone_result", "RAISED", subject),
+                    finding("u", "imaging.pcom_report", InformationState.POSITIVE, subject)));
+            assertEquals(subject == ONE ? List.of("PCOS") : List.of(), ids(androgenExcess.differential().group1()));
+            assertEquals(subject == ONE ? Set.of("PCOS") : Set.of(), candidates(androgenExcess));
+        }
         for (Object[] example : examples) {
             assertEquals(List.of(example[0]),
                     ids(service.evaluate(caseWith((ClinicalInput) example[1])).differential().group1()));

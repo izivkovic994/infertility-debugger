@@ -80,6 +80,22 @@ public final class ConditionEvaluator {
         return combine(outcomes);
     }
 
+    /** The records whose classification or range comparison does not meet the condition that reads it. */
+    List<ClinicalInput> notMeeting(KnowledgeGraph.GraphEdge edge, Subject subject, List<ClinicalInput> inputs) {
+        if (edge.conditions() == null) return List.of();
+        List<ClinicalInput> result = new ArrayList<>();
+        for (KnowledgeGraph.Condition condition : edge.conditions()) {
+            if (condition.operator() != KnowledgeGraph.ConditionOperator.ONE_OF) continue;
+            List<ClinicalInput> matching = inputs.stream().filter(input -> input.attribution().subject() == subject
+                    && registry.lookupConditionField(edge.id(), condition.field(), input.concept()).isPresent())
+                    .toList();
+            if (evaluateOneOf(matching, edge, condition, new ArrayList<>()) == EvaluationOutcome.NOT_SATISFIED) {
+                matching.stream().filter(input -> !result.contains(input)).forEach(result::add);
+            }
+        }
+        return result;
+    }
+
     /** One condition known to fail decides the conjunction; otherwise the least established outcome remains. */
     private static EvaluationOutcome combine(List<EvaluationOutcome> outcomes) {
         for (EvaluationOutcome outcome : List.of(EvaluationOutcome.NOT_SATISFIED, EvaluationOutcome.UNSUPPORTED,

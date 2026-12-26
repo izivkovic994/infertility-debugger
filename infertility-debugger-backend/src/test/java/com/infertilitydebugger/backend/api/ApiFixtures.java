@@ -27,6 +27,10 @@ final class ApiFixtures {
                 + Arrays.stream(extra).map(property -> "," + property).collect(Collectors.joining()) + "}";
     }
 
+    static String age(int years, String subject) {
+        return input("age-" + subject, "person.age", "POSITIVE", subject, "\"value\":" + years);
+    }
+
     static String dysmenorrhea(String id, String state, String subject) {
         return input(id, "symptom.dysmenorrhea", state, subject);
     }

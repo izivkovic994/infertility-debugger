@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
@@ -59,6 +60,12 @@ public final class CandidateAggregator {
         D7_4_POLICY_PRESENTATION
     }
 
+    /**
+     * @param toConsider whether a Group 2 cause has a recorded feature or result that points to it, without
+     *        being enough to support it. Otherwise a Group 2 cause is only an open question.
+     * @param considerationTraces satisfied relationships that may only raise consideration. They are never
+     *        support, also when something else supports the cause.
+     */
     public record CandidatePresentation(
             String candidateNodeId,
             String candidateName,
@@ -66,7 +73,9 @@ public final class CandidateAggregator {
             ContextCategory contextCategory,
             D7_4Presentation d7_4Presentation,
             boolean provisional,
+            boolean toConsider,
             List<CandidateSupportTrace> supportTraces,
+            List<CandidateSupportTrace> considerationTraces,
             List<EdgeEvaluationResult> secondaryEdgeResults,
             List<LogicalGroupEvaluator.LogicalGroupEvaluationResult> logicalGroupResults,
             List<RelationshipEligibilityPolicy.EdgePolicy> policyContext,
@@ -77,6 +86,7 @@ public final class CandidateAggregator {
             Objects.requireNonNull(contextCategory);
             Objects.requireNonNull(d7_4Presentation);
             supportTraces = List.copyOf(Objects.requireNonNull(supportTraces));
+            considerationTraces = List.copyOf(Objects.requireNonNull(considerationTraces));
             secondaryEdgeResults = List.copyOf(Objects.requireNonNull(secondaryEdgeResults));
             logicalGroupResults = List.copyOf(Objects.requireNonNull(logicalGroupResults));
             policyContext = List.copyOf(Objects.requireNonNull(policyContext));
@@ -187,6 +197,8 @@ public final class CandidateAggregator {
                     ContextCategory.NONE,
                     D7_4Presentation.PARALLEL_UNRESOLVED_COUPLE_CANDIDATE,
                     true,
+                    false,
+                    List.of(),
                     List.of(),
                     List.copyOf(edgeResults),
                     List.copyOf(groups),
@@ -195,97 +207,109 @@ public final class CandidateAggregator {
                             + "E045-E049 sufficiency does not establish unexplained infertility.");
         }
 
+        // The members of a counted group contribute only through it (Section 7.1).
+        Set<String> onlyThroughGroup = membersOfCountedGroups(builder.candidateId);
+        List<EdgeEvaluationResult> freeEdges = edgeResults.stream()
+                .filter(edge -> !onlyThroughGroup.contains(edge.edgeId())).toList();
+        List<LogicalGroupEvaluator.LogicalGroupEvaluationResult> freeGroups = groups.stream()
+                .filter(group -> !onlyThroughGroup.contains(group.groupId())).toList();
+
         List<CandidateSupportTrace> supportTraces = new ArrayList<>();
+        List<CandidateSupportTrace> considerationTraces = new ArrayList<>();
         Set<String> supportKeys = new HashSet<>();
 
-        for (LogicalGroupEvaluator.LogicalGroupEvaluationResult group : groups) {
+        for (LogicalGroupEvaluator.LogicalGroupEvaluationResult group : freeGroups) {
             if (group.outcome() == EvaluationOutcome.SATISFIED) {
                 addGroupSupport(builder.candidateId, group, supportTraces, supportKeys);
             }
         }
 
-        for (EdgeEvaluationResult edgeResult : edgeResults) {
-            if (edgeResult.graphEdge() == null) continue;
+        for (EdgeEvaluationResult edgeResult : freeEdges) {
             // Members of a satisfied group are already represented by it and are not independent support.
-            if (groups.stream().anyMatch(group -> group.outcome() == EvaluationOutcome.SATISFIED
+            if (freeGroups.stream().anyMatch(group -> group.outcome() == EvaluationOutcome.SATISFIED
                     && group.memberEvaluations().stream().anyMatch(member ->
                             member.memberReference().refId().equals(edgeResult.edgeId())))) {
                 continue;
             }
             if (isEligibleSatisfiedSupport(edgeResult)) {
-                addEdgeSupport(builder.candidateId, edgeResult, supportTraces, supportKeys);
+                addEdgeSupport(builder.candidateId, edgeResult,
+                        raisesConsiderationOnly(edgeResult) ? considerationTraces : supportTraces, supportKeys);
             }
         }
 
         if (!supportTraces.isEmpty()) {
-            return new CandidatePresentation(
-                    builder.candidateId, builder.candidateName,
-                    CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL,
-                    ContextCategory.NONE,
-                    D7_4Presentation.ORDINARY,
-                    true, supportTraces, edgeResults, groups, List.of(),
+            return presentation(builder, CandidateCategory.GROUP_1_GRAPH_SUPPORTED_PROVISIONAL,
+                    ContextCategory.NONE, false, supportTraces, considerationTraces,
                     "Provisional graph-supported candidate; no diagnosis is established.");
         }
-
-        boolean indeterminate = edgeResults.stream()
-                .anyMatch(edge -> edge.outcome() == EvaluationOutcome.INDETERMINATE);
-        if (!indeterminate) {
-            indeterminate = groups.stream()
-                    .anyMatch(group -> group.outcome() == EvaluationOutcome.INDETERMINATE);
+        if (!considerationTraces.isEmpty()) {
+            return presentation(builder, CandidateCategory.GROUP_2_CANDIDATES_REQUIRING_CLARIFICATION,
+                    ContextCategory.NONE, true, List.of(), considerationTraces,
+                    "A recorded result raises consideration only; it does not support or confirm this cause.");
         }
-        if (indeterminate) {
-            return new CandidatePresentation(
-                    builder.candidateId, builder.candidateName,
-                    CandidateCategory.GROUP_2_CANDIDATES_REQUIRING_CLARIFICATION,
-                    ContextCategory.NONE,
-                    D7_4Presentation.ORDINARY,
-                    true, supportTraces, edgeResults, groups, List.of(),
+
+        List<EvaluationOutcome> outcomes = Stream.concat(
+                freeEdges.stream().map(EdgeEvaluationResult::outcome),
+                freeGroups.stream().map(LogicalGroupEvaluator.LogicalGroupEvaluationResult::outcome)).toList();
+        if (outcomes.contains(EvaluationOutcome.INDETERMINATE)) {
+            boolean featurePresent = freeGroups.stream().anyMatch(group ->
+                    group.outcome() == EvaluationOutcome.INDETERMINATE && group.criterion() != null
+                            && !group.criterion().present().isEmpty());
+            return presentation(builder, CandidateCategory.GROUP_2_CANDIDATES_REQUIRING_CLARIFICATION,
+                    ContextCategory.NONE, featurePresent, List.of(), List.of(),
                     "Relevant information is incomplete or conflicting; candidate remains provisional.");
         }
-
-        boolean unsupported = edgeResults.stream()
-                .anyMatch(edge -> edge.outcome() == EvaluationOutcome.UNSUPPORTED);
-        if (!unsupported) {
-            unsupported = groups.stream()
-                    .anyMatch(group -> group.outcome() == EvaluationOutcome.UNSUPPORTED);
-        }
-        if (unsupported) {
+        if (outcomes.contains(EvaluationOutcome.UNSUPPORTED)) {
             return contextual(builder, ContextCategory.STRUCTURAL_OR_UNSUPPORTED,
                     "Relevant patient-specific semantics remain unsupported or unresolved.");
         }
-
-        if (!edgeResults.isEmpty()
-                && edgeResults.stream().allMatch(edge ->
-                        edge.outcome() == EvaluationOutcome.NOT_EVALUABLE)) {
+        if (outcomes.isEmpty()) {
+            return contextual(builder, ContextCategory.STRUCTURAL_OR_UNSUPPORTED,
+                    "No established patient-specific candidate relationship is available.");
+        }
+        if (outcomes.stream().allMatch(outcome -> outcome == EvaluationOutcome.NOT_EVALUABLE)) {
             return contextual(builder, ContextCategory.NOT_EVALUABLE,
                     "All relevant candidate relationships are known not to apply.");
         }
+        return contextual(builder, ContextCategory.NO_CURRENT_GRAPH_SUPPORTED_SUPPORT,
+                freeEdges.isEmpty() ? "Applicable logical-group evaluation provides no eligible satisfied support."
+                        : "Applicable evaluated relationships provide no eligible satisfied support.");
+    }
 
-        boolean applicableEvaluated = edgeResults.stream()
-                .anyMatch(edge -> edge.outcome() != EvaluationOutcome.UNSUPPORTED
-                        && edge.outcome() != EvaluationOutcome.INDETERMINATE);
-        if (applicableEvaluated) {
-            return contextual(builder, ContextCategory.NO_CURRENT_GRAPH_SUPPORTED_SUPPORT,
-                    "Applicable evaluated relationships provide no eligible satisfied support.");
+    /** The relationships and groups that belong, directly or through a group, to a counted group of the cause. */
+    private Set<String> membersOfCountedGroups(String candidateId) {
+        List<KnowledgeGraph.LogicalGroup> open = new ArrayList<>(graph.logicalGroups().stream()
+                .filter(group -> group.targetNode().equals(candidateId)
+                        && group.operator() == KnowledgeGraph.GroupOperator.AT_LEAST).toList());
+        Set<String> members = new HashSet<>();
+        while (!open.isEmpty()) {
+            for (KnowledgeGraph.MemberReference member : open.removeLast().members()) {
+                if (members.add(member.refId()) && member instanceof KnowledgeGraph.LogicalGroupMemberReference) {
+                    graph.logicalGroups().stream().filter(group -> group.id().equals(member.refId()))
+                            .forEach(open::add);
+                }
+            }
         }
-        if (!groups.isEmpty() && groups.stream().anyMatch(group ->
-                group.outcome() != EvaluationOutcome.UNSUPPORTED
-                        && group.outcome() != EvaluationOutcome.INDETERMINATE)) {
-            return contextual(builder, ContextCategory.NO_CURRENT_GRAPH_SUPPORTED_SUPPORT,
-                    "Applicable logical-group evaluation provides no eligible satisfied support.");
-        }
-        return contextual(builder, ContextCategory.STRUCTURAL_OR_UNSUPPORTED,
-                "No established patient-specific candidate relationship is available.");
+        return members;
+    }
+
+    private boolean raisesConsiderationOnly(EdgeEvaluationResult edgeResult) {
+        return policy.forEdge(edgeResult.edgeId()).contributionLimit()
+                == RelationshipEligibilityPolicy.ContributionLimit.CONSIDERATION_ONLY;
+    }
+
+    private static CandidatePresentation presentation(CandidatePresentationBuilder builder,
+            CandidateCategory category, ContextCategory context, boolean toConsider,
+            List<CandidateSupportTrace> support, List<CandidateSupportTrace> consideration, String limitation) {
+        return new CandidatePresentation(builder.candidateId, builder.candidateName, category, context,
+                D7_4Presentation.ORDINARY, true, toConsider, support, consideration, builder.edgeResults,
+                builder.groupResults, List.of(), limitation);
     }
 
     private CandidatePresentation contextual(CandidatePresentationBuilder builder,
             ContextCategory category, String limitation) {
-        return new CandidatePresentation(
-                builder.candidateId, builder.candidateName,
-                CandidateCategory.CONTEXTUAL, category,
-                D7_4Presentation.ORDINARY,
-                true, List.of(), builder.edgeResults, builder.groupResults,
-                List.of(), limitation);
+        return presentation(builder, CandidateCategory.CONTEXTUAL, category, false, List.of(), List.of(),
+                limitation);
     }
 
     private boolean isEligibleSatisfiedSupport(EdgeEvaluationResult edgeResult) {
@@ -322,13 +346,12 @@ public final class CandidateAggregator {
         Set<String> inputIds = new TreeSet<>();
         List<ClinicalInput> inputs = new ArrayList<>();
         Subject subject = Subject.UNRESOLVED;
-        for (var member : group.memberEvaluations()) {
-            if (member.edgeResult() != null) {
-                subject = member.edgeResult().evaluatedSubject();
-                member.edgeResult().contributingInputs().stream()
-                        .map(ClinicalInput::id)
-                        .forEach(inputIds::add);
-                inputs.addAll(member.edgeResult().contributingInputs());
+        // Only the present features of a counted group support the cause.
+        for (EdgeEvaluationResult member : group.criterion() != null
+                ? group.presentEdgeResults() : group.countedEdgeResults()) {
+            subject = member.evaluatedSubject();
+            for (ClinicalInput input : member.contributingInputs()) {
+                if (inputIds.add(input.id()) || group.criterion() == null) inputs.add(input);
             }
         }
         String key = candidateId + "\u0000GROUP\u0000" + group.groupId()

@@ -53,6 +53,7 @@ import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult.ProcessingStatus;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 
@@ -76,6 +77,8 @@ class ExplanationBuilderTests {
     private GraphTraversalEngine engine;
     @Autowired
     private LogicalGroupEvaluator groupEvaluator;
+    @Autowired
+    private RelationshipEvaluator relationships;
     @Autowired
     private CandidateAggregator aggregator;
     @Autowired
@@ -364,7 +367,7 @@ class ExplanationBuilderTests {
         // V1 has one investigation per target, so a tie needs a synthetic second mapping.
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 entry("E043", "PELVIC_ULTRASOUND"), entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
-        var tiedService = SyntheticAssessments.service(catalog, graph, mapping, engine, groupEvaluator, aggregator,
+        var tiedService = SyntheticAssessments.service(catalog, graph, mapping, engine, relationships, groupEvaluator, aggregator,
                 policy, builder);
         AssessmentExplanation explanation = tiedService.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "REGULAR", ONE),

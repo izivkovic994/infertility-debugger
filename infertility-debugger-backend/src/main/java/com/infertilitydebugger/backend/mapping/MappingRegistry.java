@@ -43,6 +43,12 @@ public final class MappingRegistry {
                 lookup.meaning(), lookup.subjectScope(), lookup.restrictions());
     }
 
+    /** Whether a record can show this node itself. Otherwise the node exists only as a derived finding. */
+    public boolean hasInput(String graphNodeId) {
+        return graphNodeMappings.values().stream()
+                .anyMatch(mapping -> mapping.graphNodeTargets().contains(graphNodeId));
+    }
+
     private static boolean hasRecordedValue(ClinicalInput input, GraphNodeMapping.TargetCondition condition) {
         if (input.value() == null) return false;
         var recorded = input.value().at(condition.valuePath());

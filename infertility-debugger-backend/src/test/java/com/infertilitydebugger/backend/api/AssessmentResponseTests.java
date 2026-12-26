@@ -22,6 +22,7 @@ import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.CycleBoundary;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
@@ -50,6 +51,8 @@ class AssessmentResponseTests {
     private GraphTraversalEngine engine;
     @Autowired
     private LogicalGroupEvaluator groupEvaluator;
+    @Autowired
+    private RelationshipEvaluator relationships;
     @Autowired
     private CandidateAggregator aggregator;
     @Autowired
@@ -147,8 +150,10 @@ class AssessmentResponseTests {
         JsonNode response = map(explanation);
 
         assertConsistent(response);
-        assertEquals(1, explanation.groupTraces().size());
-        assertEquals(1, response.get("logicalGroups").size());
+        // The group itself, and the counted group it belongs to.
+        assertEquals(2, explanation.groupTraces().size());
+        assertEquals(List.of("LG001", "LG006"), texts(response.get("logicalGroups"), "groupId"));
+        assertEquals("SATISFIED", response.at("/logicalGroups/1/members/0/outcome").asString());
         assertEquals(explanation.groupTraces().getFirst().group().result().outcome().name(),
                 response.at("/logicalGroups/0/outcome").asString());
         assertEquals(List.of("E014"), texts(response.at("/relationships/reached"), "edgeId"));
@@ -164,7 +169,7 @@ class AssessmentResponseTests {
         assertFalse(group.get("evidence").isEmpty());
         JsonNode pcos = response.get("candidates").valueStream()
                 .filter(candidate -> candidate.at("/node/id").asString().equals("PCOS")).findFirst().orElseThrow();
-        assertEquals("[\"G1\"]", pcos.at("/reasoning/0/logicalGroupTraceIds").toString());
+        assertEquals("[\"G1\",\"G2\"]", pcos.at("/reasoning/0/logicalGroupTraceIds").toString());
         assertTrue(texts(response.get("graphEdges"), "id").contains("E015"));
     }
 
@@ -197,7 +202,7 @@ class AssessmentResponseTests {
 
     @Test
     void equallySmallCoverageAlternativesAreAllTied() {
-        JsonNode response = map(SyntheticAssessments.tiedCoverage(graph, mapping, engine, groupEvaluator,
+        JsonNode response = map(SyntheticAssessments.tiedCoverage(graph, mapping, engine, relationships, groupEvaluator,
                 aggregator, policy, builder));
 
         assertConsistent(response);

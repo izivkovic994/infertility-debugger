@@ -136,6 +136,16 @@ public final class RelationshipEvaluator {
         return new ConditionResult(outcome, contributing, comparisons);
     }
 
+    /**
+     * The partner's recorded results that do not meet a condition of this relationship. A result may have no
+     * finding that reaches the relationship, such as open tubes, so the relationship need not be reached.
+     */
+    public List<ClinicalInput> notMeeting(KnowledgeGraph.GraphEdge edge, Subject subject,
+            ClinicalCase clinicalCase) {
+        return policy.appliesTo(edge.id(), subject)
+                ? conditions.notMeeting(edge, subject, allInputs(clinicalCase)) : List.of();
+    }
+
     /** @param rangeComparisons the comparisons used because no classification was recorded */
     public record ConditionResult(EvaluationOutcome outcome, List<ClinicalInput> contributingInputs,
             List<RangeComparison> rangeComparisons) {

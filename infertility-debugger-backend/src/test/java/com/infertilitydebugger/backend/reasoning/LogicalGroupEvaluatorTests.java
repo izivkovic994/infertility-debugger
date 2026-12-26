@@ -46,7 +46,7 @@ class LogicalGroupEvaluatorTests {
         LogicalGroupEvaluator.LogicalGroupEvaluationResult result =
                 evaluator.evaluateWithProvenance(lg001, Map.of(
                         "E014", edgeResult("E014", EvaluationOutcome.SATISFIED),
-                        "E015", edgeResult("E015", EvaluationOutcome.INDETERMINATE)));
+                        "E015", edgeResult("E015", EvaluationOutcome.INDETERMINATE)), context());
 
         assertEquals("LG001", result.groupId());
         assertEquals("PCOS", result.targetNodeId());
@@ -67,12 +67,12 @@ class LogicalGroupEvaluatorTests {
     }
 
     @Test
-    void missingMemberOutcomeIsIndeterminateAndUnsupportedMemberIsUnevaluated() {
+    void missingMemberOutcomeIsIndeterminateAndAnUnknownMemberGroupIsUnsupported() {
         KnowledgeGraph.LogicalGroup lg001 = lg001();
 
         LogicalGroupEvaluator.LogicalGroupEvaluationResult missing =
                 evaluator.evaluateWithProvenance(lg001, Map.of(
-                        "E014", edgeResult("E014", EvaluationOutcome.NOT_SATISFIED)));
+                        "E014", edgeResult("E014", EvaluationOutcome.NOT_SATISFIED)), context());
         assertEquals(EvaluationOutcome.INDETERMINATE, missing.outcome());
         assertNull(missing.memberEvaluations().get(1).edgeResult());
         assertEquals(EvaluationOutcome.INDETERMINATE,
@@ -83,7 +83,7 @@ class LogicalGroupEvaluatorTests {
                 null, List.of(new KnowledgeGraph.LogicalGroupMemberReference("OTHER_GROUP")),
                 "Nested fixture", List.of());
         LogicalGroupEvaluator.LogicalGroupEvaluationResult unsupported =
-                evaluator.evaluateWithProvenance(nestedMember, Map.of());
+                evaluator.evaluateWithProvenance(nestedMember, Map.of(), context());
         assertEquals(EvaluationOutcome.UNSUPPORTED, unsupported.outcome());
         assertEquals(EvaluationOutcome.UNSUPPORTED,
                 unsupported.memberEvaluations().getFirst().memberOutcome());
@@ -91,36 +91,22 @@ class LogicalGroupEvaluatorTests {
                 unsupported.memberEvaluations().getFirst().memberReference());
     }
 
+    /** The schema also allows AND, for which no evaluation is approved. */
     @Test
-    void schemaValidUnsupportedGroupOperatorRemainsUnevaluated() {
-        KnowledgeGraph.LogicalGroup atLeast = new KnowledgeGraph.LogicalGroup(
-                "FIXTURE_AT_LEAST", "PCOS", KnowledgeGraph.GroupOperator.AT_LEAST,
-                1, List.of(new KnowledgeGraph.EdgeMemberReference("E014")),
+    void aGroupOperatorWithoutApprovedSemanticsRemainsUnsupported() {
+        KnowledgeGraph.LogicalGroup and = new KnowledgeGraph.LogicalGroup(
+                "FIXTURE_AND", "PCOS", KnowledgeGraph.GroupOperator.AND,
+                null, List.of(new KnowledgeGraph.EdgeMemberReference("E014")),
                 "Unsupported operator fixture", List.of());
 
         LogicalGroupEvaluator.LogicalGroupEvaluationResult result =
-                evaluator.evaluateWithProvenance(atLeast, Map.of(
-                        "E014", edgeResult("E014", EvaluationOutcome.SATISFIED)));
+                evaluator.evaluateWithProvenance(and, Map.of(
+                        "E014", edgeResult("E014", EvaluationOutcome.SATISFIED)), context());
 
         assertEquals(EvaluationOutcome.UNSUPPORTED, result.outcome());
-        assertEquals(KnowledgeGraph.GroupOperator.AT_LEAST, result.operator());
-        assertEquals(1, result.memberEvaluations().size());
-        assertEquals("E014",
-                result.memberEvaluations().getFirst().memberReference().refId());
-    }
-
-    /** Until TASK-060. Also with two satisfied members nothing is counted. */
-    @Test
-    void theCountedGroupOfTheGraphStaysUnsupported() {
-        KnowledgeGraph.LogicalGroup counted = graph.logicalGroups().stream()
-                .filter(group -> group.id().equals("LG006")).findFirst().orElseThrow();
-        var result = evaluator.evaluateWithProvenance(counted, Map.of(
-                "E016", edgeResult("E016", EvaluationOutcome.SATISFIED),
-                "E017", edgeResult("E017", EvaluationOutcome.SATISFIED)));
-        assertEquals(EvaluationOutcome.UNSUPPORTED, result.outcome());
-        assertEquals(KnowledgeGraph.GroupOperator.AT_LEAST, result.operator());
-        assertEquals(List.of("LG001", "E016", "E017"), result.memberEvaluations().stream()
-                .map(member -> member.memberReference().refId()).toList());
+        assertEquals(KnowledgeGraph.GroupOperator.AND, result.operator());
+        assertEquals("E014", result.memberEvaluations().getFirst().memberReference().refId());
+        assertNull(result.criterion());
     }
 
     @Test
@@ -130,7 +116,7 @@ class LogicalGroupEvaluatorTests {
         EdgeEvaluationResult e15 = edgeResult("E015", EvaluationOutcome.SATISFIED);
 
         LogicalGroupEvaluator.LogicalGroupEvaluationResult result =
-                evaluator.evaluateWithProvenance(lg001, Map.of("E014", e14, "E015", e15));
+                evaluator.evaluateWithProvenance(lg001, Map.of("E014", e14, "E015", e15), context());
 
         assertEquals(EvaluationOutcome.SATISFIED, result.outcome());
         assertEquals("PCOS", result.targetNodeId());
@@ -140,20 +126,23 @@ class LogicalGroupEvaluatorTests {
     }
 
     @Test
-    void evaluateGroupsResolvesEveryGraphGroupWithMemberProvenance() {
+    void everyGroupOfTheGraphKeepsTheResultsOfItsMembers() {
         EdgeEvaluationResult e14 = edgeResult("E014", EvaluationOutcome.NOT_SATISFIED);
         EdgeEvaluationResult e15 = edgeResult("E015", EvaluationOutcome.SATISFIED);
 
-        List<LogicalGroupEvaluator.LogicalGroupEvaluationResult> results =
-                evaluator.evaluateGroups(graph, Map.of("E014", e14, "E015", e15));
-
-        assertEquals(graph.logicalGroups().stream().map(KnowledgeGraph.LogicalGroup::id).toList(),
-                results.stream().map(LogicalGroupEvaluator.LogicalGroupEvaluationResult::groupId).toList());
-        assertEquals(EvaluationOutcome.SATISFIED, results.getFirst().outcome());
-        assertEquals(List.of(e14, e15), results.getFirst().memberEvaluations().stream()
-                .map(LogicalGroupEvaluator.MemberEvaluation::edgeResult).toList());
+        for (KnowledgeGraph.LogicalGroup group : graph.logicalGroups()) {
+            var result = evaluator.evaluateWithProvenance(group, Map.of("E014", e14, "E015", e15), context());
+            assertEquals(group.members(), result.memberEvaluations().stream()
+                    .map(LogicalGroupEvaluator.MemberEvaluation::memberReference).toList());
+            assertEquals(List.of(e14, e15), result.countedEdgeResults(), group.id());
+        }
         assertEquals(EvaluationOutcome.INDETERMINATE,
-                evaluator.evaluateGroups(graph, Map.of()).getFirst().outcome());
+                evaluator.evaluateWithProvenance(lg001(), Map.of(), context()).outcome());
+    }
+
+    private LogicalGroupEvaluator.Context context() {
+        return new LogicalGroupEvaluator.Context(graph.logicalGroups().stream().collect(java.util.stream.Collectors
+                .toMap(KnowledgeGraph.LogicalGroup::id, group -> group)), Map.of(), Map.of(), List.of());
     }
 
     private KnowledgeGraph.LogicalGroup lg001() {

@@ -88,7 +88,8 @@ class ClassificationConditionTests {
         // do not reach the relationship at all.
         String cause = target(edge);
         AssessmentResult result = service.evaluate(clinicalCase);
-        assertEquals(expected == SATISFIED, group1(result).contains(cause));
+        assertEquals(expected == SATISFIED, pointedTo(result).contains(cause));
+        assertEquals(expected == SATISFIED && !edge.equals("E064"), group1(result).contains(cause));
         for (EdgeEvaluationResult reached : edges(result, edge)) assertEquals(expected, reached.outcome());
         assertEquals(expected == SATISFIED || Set.of("E064", "E067").contains(edge), !edges(result, edge).isEmpty());
     }
@@ -127,14 +128,14 @@ class ClassificationConditionTests {
             assertEquals(INDETERMINATE, conflict.outcome());
             assertEquals(Set.of("supports", other.id()), conflict.contributingInputs().stream()
                     .map(ClinicalInput::id).collect(Collectors.toSet()));
-            assertFalse(group1(result).contains(target(edge)));
+            assertFalse(pointedTo(result).contains(target(edge)));
         }
 
         // Correcting or removing the record leaves nothing of the earlier result.
-        assertTrue(group1(service.evaluate(caseWith(supports))).contains(target(edge)));
-        assertFalse(group1(service.evaluate(caseWith(classified("supports", concept, opposite, subject))))
+        assertTrue(pointedTo(service.evaluate(caseWith(supports))).contains(target(edge)));
+        assertFalse(pointedTo(service.evaluate(caseWith(classified("supports", concept, opposite, subject))))
                 .contains(target(edge)));
-        assertTrue(group1(service.evaluate(caseWith())).isEmpty());
+        assertTrue(pointedTo(service.evaluate(caseWith())).isEmpty());
     }
 
     @Test
@@ -147,7 +148,7 @@ class ClassificationConditionTests {
                     ClinicalCase clinicalCase = caseWith(record("r", edge.getValue(), InformationState.POSITIVE, value,
                             subjectOf(edge.getKey()), null, null));
                     assertEquals(INDETERMINATE, condition(edge.getKey(), clinicalCase), edge + " " + text);
-                    assertTrue(group1(service.evaluate(clinicalCase)).isEmpty());
+                    assertTrue(pointedTo(service.evaluate(clinicalCase)).isEmpty());
                 }
             }
         }
@@ -235,7 +236,7 @@ class ClassificationConditionTests {
         assertComparison(unrecognized, Position.ABOVE, false, false);
     }
 
-    /** Row 17 of the matrix. The limit to "to consider" is a rule of the candidate ranking, not of the condition. */
+    /** Row 17 of the matrix. The result only raises consideration, whichever side of the range it is on. */
     @Test
     void aTshNumberOutsideItsRangeSatisfiesItsRelationship() {
         for (var expected : Map.of("0.10", SATISFIED, "2.0", NOT_SATISFIED, "7.5", SATISFIED).entrySet()) {
@@ -243,6 +244,8 @@ class ClassificationConditionTests {
                     lab("t", "lab.tsh_result", expected.getKey(), "mIU/L", "0.35", "4.94")));
             assertEquals(expected.getValue(), edges(result, "E064").getFirst().outcome());
             assertTrue(result.rangeComparisons().getFirst().usedInEvaluation());
+            assertTrue(group1(result).isEmpty());
+            assertEquals(expected.getValue() == SATISFIED ? Set.of("THYROID_DYSFUNCTION") : Set.of(), pointedTo(result));
         }
     }
 
@@ -344,6 +347,13 @@ class ClassificationConditionTests {
     private static Set<String> group1(AssessmentResult result) {
         return result.differential().group1().stream().map(candidate -> candidate.candidateNodeId())
                 .collect(Collectors.toSet());
+    }
+
+    /** Causes that a satisfied result supports or lets the doctor consider. */
+    private static Set<String> pointedTo(AssessmentResult result) {
+        return java.util.stream.Stream.concat(result.differential().group1().stream(),
+                result.differential().group2().stream().filter(candidate -> candidate.toConsider()))
+                .map(candidate -> candidate.candidateNodeId()).collect(Collectors.toSet());
     }
 
     private static ObjectNode classification(String value) {

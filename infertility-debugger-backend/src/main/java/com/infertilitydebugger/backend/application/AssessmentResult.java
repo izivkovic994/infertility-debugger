@@ -18,6 +18,8 @@ import com.infertilitydebugger.backend.traversal.TraversalResult;
  * Unmodified results of each reasoning component for one case.
  *
  * @param recordConflicts contradictory investigation records, whether or not a question is open
+ * @param notFitting recorded results beside a supported cause whose conditions they do not meet. They change
+ *        nothing and are not evidence against it.
  * @param rangeComparisons one entry for each laboratory result, beside the record and never part of it
  */
 public record AssessmentResult(
@@ -29,6 +31,7 @@ public record AssessmentResult(
         List<UnresolvedTarget> unresolvedTargets,
         Discovery investigations,
         List<RecordConflict> recordConflicts,
+        List<NotFittingResult> notFitting,
         List<LaboratoryComparison> rangeComparisons) {
 
     public AssessmentResult {
@@ -40,7 +43,17 @@ public record AssessmentResult(
         unresolvedTargets = List.copyOf(unresolvedTargets);
         Objects.requireNonNull(investigations);
         recordConflicts = List.copyOf(recordConflicts);
+        notFitting = List.copyOf(notFitting);
         rangeComparisons = List.copyOf(rangeComparisons);
+    }
+
+    public record NotFittingResult(String candidateNodeId, Subject subject, String edgeId, List<String> inputIds) {
+        public NotFittingResult {
+            Objects.requireNonNull(candidateNodeId);
+            Objects.requireNonNull(subject);
+            Objects.requireNonNull(edgeId);
+            inputIds = List.copyOf(inputIds);
+        }
     }
 
     /** @param usedInEvaluation whether a relationship used it because no classification was recorded */

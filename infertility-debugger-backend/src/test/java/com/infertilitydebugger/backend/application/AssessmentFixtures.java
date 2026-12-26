@@ -41,6 +41,12 @@ final class AssessmentFixtures {
         return new ClinicalInput(id, concept, state, null, subject, provenance(id));
     }
 
+    /** An age in years as the case data record it, without a unit. */
+    static ClinicalInput age(String years, SubjectAttribution subject) {
+        return new ClinicalInput("age-" + subject.subject(), "person.age", InformationState.POSITIVE,
+                ClinicalInput.decimalValue(new java.math.BigDecimal(years)), subject, provenance("age"));
+    }
+
     static ClinicalInput dysmenorrhea(String id, InformationState state, SubjectAttribution subject) {
         return finding(id, "symptom.dysmenorrhea", state, subject);
     }

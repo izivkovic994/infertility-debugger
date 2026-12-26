@@ -4,14 +4,18 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import com.infertilitydebugger.backend.application.AssessmentResult.LaboratoryComparison;
+import com.infertilitydebugger.backend.application.AssessmentResult.NotFittingResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget.Basis;
@@ -36,6 +40,7 @@ import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
 import com.infertilitydebugger.backend.reasoning.RangeComparison;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
+import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 import com.infertilitydebugger.backend.traversal.TraversalResult;
 import com.infertilitydebugger.backend.traversal.TraversedEdge;
@@ -48,6 +53,7 @@ public final class AssessmentService {
     private final MappingRegistry mapping;
     private final RelationshipEligibilityPolicy policy;
     private final GraphTraversalEngine traversalEngine;
+    private final RelationshipEvaluator relationships;
     private final LogicalGroupEvaluator groupEvaluator;
     private final CandidateAggregator candidateAggregator;
     private final InvestigationTargetMappingCatalog investigationCatalog;
@@ -58,7 +64,8 @@ public final class AssessmentService {
     private final InvestigationLifecycleValidator lifecycleValidator = new InvestigationLifecycleValidator();
 
     public AssessmentService(KnowledgeGraph graph, MappingRegistry mapping,
-            RelationshipEligibilityPolicy policy, GraphTraversalEngine traversalEngine, LogicalGroupEvaluator groupEvaluator,
+            RelationshipEligibilityPolicy policy, GraphTraversalEngine traversalEngine,
+            RelationshipEvaluator relationships, LogicalGroupEvaluator groupEvaluator,
             CandidateAggregator candidateAggregator, InvestigationTargetMappingCatalog investigationCatalog,
             InvestigationStatusCalculator statusCalculator, InvestigationDiscoveryService discoveryService,
             ExplanationBuilder explanationBuilder) {
@@ -66,6 +73,7 @@ public final class AssessmentService {
         this.mapping = Objects.requireNonNull(mapping);
         this.policy = Objects.requireNonNull(policy);
         this.traversalEngine = Objects.requireNonNull(traversalEngine);
+        this.relationships = Objects.requireNonNull(relationships);
         this.groupEvaluator = Objects.requireNonNull(groupEvaluator);
         this.candidateAggregator = Objects.requireNonNull(candidateAggregator);
         this.investigationCatalog = Objects.requireNonNull(investigationCatalog);
@@ -89,7 +97,7 @@ public final class AssessmentService {
     }
 
     AssessmentResult evaluate(ClinicalCase clinicalCase, TraversalResult traversal) {
-        List<PartnerGroupResult> groups = evaluateGroups(traversal);
+        List<PartnerGroupResult> groups = evaluateGroups(clinicalCase, traversal);
         var differential = candidateAggregator.aggregate(traversal.evaluatedEdges(),
                 groups.stream().map(PartnerGroupResult::result).toList());
         Map<Question, TargetTrace> open = openQuestions(clinicalCase, traversal, groups, differential);
@@ -101,7 +109,29 @@ public final class AssessmentService {
                 .toList();
         return new AssessmentResult(clinicalCase, inputValidator.validate(clinicalCase), traversal,
                 groups, differential, targets, discovery, statusCalculator.conflicts(clinicalCase.allInputs()),
-                rangeComparisons(clinicalCase, traversal));
+                notFitting(clinicalCase, differential), rangeComparisons(clinicalCase, traversal));
+    }
+
+    /** Amendment of 2026-12-26, Section 6.1. Only beside a cause that the same partner's records support. */
+    private List<NotFittingResult> notFitting(ClinicalCase clinicalCase,
+            CandidateAggregator.CandidateDifferential differential) {
+        List<NotFittingResult> results = new ArrayList<>();
+        for (CandidatePresentation candidate : differential.group1()) {
+            for (Subject partner : PARTNERS) {
+                if (candidate.supportTraces().stream().noneMatch(trace -> trace.subject() == partner)) continue;
+                for (KnowledgeGraph.GraphEdge edge : graph.edges()) {
+                    if (!edge.target().equals(candidate.candidateNodeId()) || !CauseCoverage.isSupportType(edge)) {
+                        continue;
+                    }
+                    List<ClinicalInput> inputs = relationships.notMeeting(edge, partner, clinicalCase);
+                    if (!inputs.isEmpty()) {
+                        results.add(new NotFittingResult(candidate.candidateNodeId(), partner, edge.id(),
+                                inputs.stream().map(ClinicalInput::id).toList()));
+                    }
+                }
+            }
+        }
+        return results;
     }
 
     /** Laboratory results are the records whose input key belongs to the {@code lab.} area of the input model. */
@@ -144,26 +174,75 @@ public final class AssessmentService {
     }
 
     /** Evaluates a group for a partner only when a member edge that applies to that partner was reached. */
-    private List<PartnerGroupResult> evaluateGroups(TraversalResult traversal) {
+    private List<PartnerGroupResult> evaluateGroups(ClinicalCase clinicalCase, TraversalResult traversal) {
+        Map<String, KnowledgeGraph.LogicalGroup> groups = graph.logicalGroups().stream()
+                .collect(Collectors.toMap(KnowledgeGraph.LogicalGroup::id, Function.identity()));
+        Map<String, RelationshipEligibilityPolicy.GroupAgeRule> ageRules = groups.keySet().stream()
+                .flatMap(id -> policy.ageRule(id).stream()).collect(Collectors.toMap(
+                        RelationshipEligibilityPolicy.GroupAgeRule::groupId, Function.identity()));
         List<PartnerGroupResult> results = new ArrayList<>();
         for (Subject partner : PARTNERS) {
+            LogicalGroupEvaluator.Context context = new LogicalGroupEvaluator.Context(groups,
+                    unreachedOutcomes(partner, traversal), ageRules, clinicalCase.allInputs().stream()
+                            .filter(input -> input.attribution().subject() == partner).toList());
             for (KnowledgeGraph.LogicalGroup group : graph.logicalGroups()) {
-                for (Map<String, EdgeEvaluationResult> members : memberResults(group, partner, traversal)) {
+                for (Map<String, EdgeEvaluationResult> members : memberResults(memberEdges(group, groups),
+                        partner, traversal)) {
                     results.add(new PartnerGroupResult(partner,
-                            groupEvaluator.evaluateWithProvenance(group, members)));
+                            groupEvaluator.evaluateWithProvenance(group, members, context)));
                 }
             }
         }
         return results;
     }
 
+    /** The relationships of a group and of the groups inside it. */
+    private static Set<String> memberEdges(KnowledgeGraph.LogicalGroup group,
+            Map<String, KnowledgeGraph.LogicalGroup> groups) {
+        Set<String> edgeIds = new LinkedHashSet<>();
+        for (KnowledgeGraph.MemberReference member : group.members()) {
+            if (member instanceof KnowledgeGraph.EdgeMemberReference(String edgeId)) edgeIds.add(edgeId);
+            else edgeIds.addAll(memberEdges(groups.get(member.refId()), groups));
+        }
+        return edgeIds;
+    }
+
+    /**
+     * Graph Evaluation Semantics Section 7.2: a relationship that was not reached is open, except where its
+     * source is a finding that only the application derives and every way to derive it was evaluated as Not
+     * satisfied. A relationship that does not apply to the partner cannot count.
+     */
+    private Map<String, EvaluationOutcome> unreachedOutcomes(Subject partner, TraversalResult traversal) {
+        Map<String, EvaluationOutcome> outcomes = new HashMap<>();
+        for (KnowledgeGraph.GraphEdge edge : graph.edges()) {
+            if (!policy.appliesTo(edge.id(), partner)) {
+                outcomes.put(edge.id(), EvaluationOutcome.NOT_EVALUABLE);
+                continue;
+            }
+            List<KnowledgeGraph.GraphEdge> derivations = graph.edges().stream()
+                    .filter(candidate -> candidate.target().equals(edge.source())
+                            && candidate.targetDerivation() != null && candidate.targetDerivation().isObject()).toList();
+            if (!derivations.isEmpty() && !mapping.hasInput(edge.source()) && derivations.stream()
+                    .allMatch(derivation -> notSatisfied(derivation.id(), partner, traversal))) {
+                outcomes.put(edge.id(), EvaluationOutcome.NOT_SATISFIED);
+            }
+        }
+        return outcomes;
+    }
+
+    private static boolean notSatisfied(String edgeId, Subject partner, TraversalResult traversal) {
+        List<EdgeEvaluationResult> results = traversal.evaluatedEdges().stream()
+                .filter(result -> result.edgeId().equals(edgeId) && result.evaluatedSubject() == partner).toList();
+        return !results.isEmpty()
+                && results.stream().allMatch(result -> result.outcome() == EvaluationOutcome.NOT_SATISFIED);
+    }
+
     /** Keeps distinct paths to one member apart by evaluating each combination separately. */
-    private List<Map<String, EdgeEvaluationResult>> memberResults(KnowledgeGraph.LogicalGroup group,
+    private List<Map<String, EdgeEvaluationResult>> memberResults(Set<String> memberEdges,
             Subject partner, TraversalResult traversal) {
         List<Map<String, EdgeEvaluationResult>> combinations = List.of(Map.of());
-        for (KnowledgeGraph.MemberReference member : group.members()) {
-            if (!(member instanceof KnowledgeGraph.EdgeMemberReference(String edgeId))
-                    || !policy.appliesTo(edgeId, partner)) continue;
+        for (String edgeId : memberEdges) {
+            if (!policy.appliesTo(edgeId, partner)) continue;
             List<EdgeEvaluationResult> reached = traversal.evaluatedEdges().stream()
                     .filter(edge -> edge.edgeId().equals(edgeId) && edge.evaluatedSubject() == partner)
                     .toList();
@@ -221,13 +300,25 @@ public final class AssessmentService {
                         .filter(group -> group.subject() == result.evaluatedSubject()
                                 && group.result().targetNodeId().equals(nodeId)
                                 && group.result().outcome() == placingOutcome)
-                        .flatMap(group -> group.result().memberEvaluations().stream())
-                        .anyMatch(member -> member.edgeResult() == result);
-                if (placedByEdge && result.outcome() == placingOutcome || placedByGroup) {
+                        .flatMap(group -> placingResults(group.result()).stream())
+                        .anyMatch(member -> member == result);
+                boolean placedByConsideration = basis == Basis.GROUP_2_CANDIDATE
+                        && result.outcome() == EvaluationOutcome.SATISFIED
+                        && candidate.considerationTraces().stream().anyMatch(trace ->
+                                result.edgeId().equals(trace.edgeId())
+                                        && result.evaluatedSubject() == trace.subject());
+                if (placedByEdge && result.outcome() == placingOutcome || placedByGroup || placedByConsideration) {
                     add(traces, nodeId, basis, traversed);
                 }
             }
         }
+    }
+
+    /** A question reached only through records that do not count is still open and keeps those records. */
+    private static List<EdgeEvaluationResult> placingResults(
+            LogicalGroupEvaluator.LogicalGroupEvaluationResult group) {
+        List<EdgeEvaluationResult> counted = group.countedEdgeResults();
+        return counted.isEmpty() ? group.reachedEdgeResults() : counted;
     }
 
     /**
