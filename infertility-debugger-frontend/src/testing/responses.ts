@@ -3,6 +3,15 @@ import allNegative from './responses/all-negative.json';
 import answersFinding from './responses/answers-finding.json';
 import answersInvestigation from './responses/answers-investigation.json';
 import answersResult from './responses/answers-result.json';
+import galactorrhea from './responses/galactorrhea.json';
+import galactorrheaMeasurementUnknown from './responses/galactorrhea-measurement-unknown.json';
+import galactorrheaMeasurementNotPerformed from './responses/galactorrhea-measurement-not-performed.json';
+import galactorrheaMeasurementPerformed from './responses/galactorrhea-measurement-performed.json';
+import galactorrheaMeasurementNotApplicable from './responses/galactorrhea-measurement-not-applicable.json';
+import galactorrheaMeasurementContradictory from './responses/galactorrhea-measurement-contradictory.json';
+import galactorrheaWithResult from './responses/galactorrhea-with-result.json';
+import irregularFshOnly from './responses/irregular-fsh-only.json';
+import vignette2AmenorrheaDysmenorrhea from './responses/vignette-2-amenorrhea-dysmenorrhea.json';
 import identicalRecords from './responses/identical-records.json';
 import maleNotUsed from './responses/male-not-used.json';
 import menstrualRegular from './responses/menstrual-regular.json';
@@ -53,6 +62,15 @@ export const RESPONSES = {
   'answers-finding': answersFinding,
   'answers-investigation': answersInvestigation,
   'answers-result': answersResult,
+  galactorrhea: galactorrhea,
+  'galactorrhea-measurement-unknown': galactorrheaMeasurementUnknown,
+  'galactorrhea-measurement-not-performed': galactorrheaMeasurementNotPerformed,
+  'galactorrhea-measurement-performed': galactorrheaMeasurementPerformed,
+  'galactorrhea-measurement-not-applicable': galactorrheaMeasurementNotApplicable,
+  'galactorrhea-measurement-contradictory': galactorrheaMeasurementContradictory,
+  'galactorrhea-with-result': galactorrheaWithResult,
+  'irregular-fsh-only': irregularFshOnly,
+  'vignette-2-amenorrhea-dysmenorrhea': vignette2AmenorrheaDysmenorrhea,
   'identical-records': identicalRecords,
   'male-not-used': maleNotUsed,
   'menstrual-regular': menstrualRegular,

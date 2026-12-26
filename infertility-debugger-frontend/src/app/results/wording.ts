@@ -1,7 +1,12 @@
-import type { InvestigationRecordConflict, InvestigationStatus, Outcome } from '../api/contract';
+import type {
+  InvestigationReason,
+  InvestigationRecordConflict,
+  InvestigationStatus,
+  Outcome,
+} from '../api/contract';
 import { W1, W8 } from '../shared/unused-information';
 
-/** Approved messages M1-M20, without the withdrawn M3 (frontend specification, Section 38.2). */
+/** Approved messages of the frontend specification, Section 38.2. M3, M11, M12 and M15 are withdrawn. */
 export const M1 =
   'No investigation was suggested. This does not mean that no investigation is needed.';
 export const M2 =
@@ -23,20 +28,18 @@ export const M9 =
   'This result has no recorded classification, so it was not evaluated. This does not show whether it was normal or abnormal.';
 export const M10 =
   'This question is open because both partners are being evaluated. No recorded finding points to it.';
-export const M11 =
-  'Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it.';
-export const M12 = (test: string, partner: string) =>
-  `${test} is linked to this question. Does it apply to the ${partner}? This is a question, not a recommendation.`;
 export const M13 =
   'The records for this investigation contradict each other. All are shown, and none is preferred.';
 export const M14 = (result: string) =>
-  `A related result is recorded: ${result}. It does not show that the complete investigation was performed, or that this question was assessed.`;
-export const M15 = 'It is not established whether this investigation was performed.';
+  `A related result is recorded: ${result}. It does not show that the complete investigation was performed.`;
 export const M16 =
   'Recorded as performed. This does not establish that this question was assessed.';
 /** The last sentence of M16, only for a result recorded with the investigation itself. */
 export const M16_RESULT =
   'This version does not interpret the result recorded with this investigation.';
+/** The addition to M16 without a result (amendment, Section 3.2, row 4). */
+export const M16_NO_RESULT =
+  'The result is not recorded with this investigation. You can add it when you have it.';
 export const M17 = 'Recorded as not applicable.';
 /** The addition to M17 when a related result is recorded. */
 export const M17_RELATED = (result: string) => `A related result is also recorded: ${result}.`;
@@ -70,14 +73,77 @@ export const M20 = {
   last: 'A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.',
 } as const;
 
+/** The last sentence of M31, stated once above the suggestions (NSR-005). */
+export const M31_DECISION = 'Suggestions for your decision, not instructions to order a test.';
+/**
+ * The reasons of M31 (amendment, Section 3.2). They are different facts and never share a text. A
+ * partial result has its own text, which names the results.
+ */
+export const REASONS: Readonly<
+  Record<
+    Exclude<
+      InvestigationReason,
+      'RECORDS_CONTRADICT' | 'PARTIAL_RELATED_RESULT' | 'RELATED_RESULT_RECORDED'
+    >,
+    string
+  >
+> = {
+  NO_RECORD: 'No record of this investigation.',
+  PERFORMANCE_UNKNOWN: 'Recorded as unknown whether this was performed.',
+  PERFORMANCE_NOT_RECORDED: 'Nobody has recorded whether it was performed.',
+  NOT_PERFORMED: 'Recorded as not performed.',
+  APPLICABILITY_UNKNOWN: 'It is recorded as unknown whether it applies.',
+  APPLICABILITY_NOT_RECORDED: 'Nobody has recorded whether it applies.',
+};
+export const PARTIAL_RESULT = (recorded: string, missing: string) =>
+  `Recorded: ${recorded}. Not recorded: ${missing}.`;
+
+export const M32 = (low: string) =>
+  `Not suggested while ${low}. The cited source describes the evaluation of PCOS with normal FSH and estradiol. This does not exclude PCOS, and it does not mean that the test was done or can never be useful. The decision is yours.`;
+export const M35 = (parts: string) =>
+  `No record: ${parts}. This is an overview, not a suggestion to order a test.`;
+
+/** Why an investigation is relevant, for each returned rule. M10 stands for the fourth rule. */
+export const RELEVANCE = {
+  OPEN_CAUSE: (findings: string, cause: string) =>
+    `Relevant because this assessment connects ${findings} with the possible cause ${cause}.`,
+  LISTED_CAUSE: (cause: string, effect: string, basis: string) =>
+    `Relevant because ${cause} may contribute to ${effect}. In this assessment, the basis for ${effect} is ${basis}.`,
+  CONDITION: (records: string) =>
+    `Relevant because the recorded information meets the condition for this investigation: ${records}.`,
+} as const;
+
+/** An open question for which an investigation exists, but none is relevant in this case. */
+export const NOTHING_RELEVANT =
+  'With the recorded information, no investigation is suggested for this question.';
+
+/**
+ * The guideline notes, exactly as approved (amendment, Section 6.3). The backend decides which one
+ * applies.
+ */
+export const GUIDELINE_NOTES: Readonly<Record<string, string>> = {
+  G1: 'Guidelines differ on testing ovulation when periods are regular. NICE offers a progesterone test (SRC-002 PDF p. 26, recommendation 1.18.7). WHO suggests progesterone to confirm ovulation (SRC-001 PDF p. 6). ESHRE does not recommend routine tests (SRC-006 PDF p. 8, recommendations 1 and 2). ASRM does not require one when the history is clearly normal (SRC-003 PDF p. 7, Table 4). No test is suggested here.',
+  G2: 'Guidelines differ on androgen tests here. ASRM lists testosterone and 17-hydroxyprogesterone with signs of androgen excess or infrequent or absent periods (SRC-003 PDF p. 7, Table 4). The Endocrine Society limits testosterone to clinical signs of androgen excess, and 17-hydroxyprogesterone to suspected late-onset adrenal hyperplasia (SRC-010 PDF p. 10).',
+  G3: 'ASRM does not require this test when the history is clearly abnormal (SRC-003 PDF p. 7, Table 4). NICE offers it for prolonged irregular cycles (SRC-002 PDF p. 26, recommendation 1.18.8).',
+  G4: 'NICE offers thyroid tests only with symptoms of thyroid disease (SRC-002 PDF p. 27, recommendation 1.18.12). ASRM counts anovulation among the reasons (SRC-003 PDF p. 4).',
+};
+/** G3 and G4 say “this test” or stand alone, so the investigation they concern is named. */
+export const GUIDELINE_TOPICS: Readonly<Record<string, string>> = {
+  G1: 'Ovulation assessment',
+  G2: 'Androgen tests',
+  G3: 'Ovulation assessment',
+  G4: 'Thyroid function assessment',
+};
+export const UNKNOWN_NOTE =
+  'An additional guideline note was returned. Its identifier is in “Reference details”.';
+
+/** The age of the Female partner has no W1, because it is used (Section 25.2; first words of M36). */
+export const AGE_USE = 'Recorded. The age decides which PCOS criteria apply.';
+
 /** Approved with TASK-049. */
 export const CONDITIONAL_SUPPORT =
   'The support based on this record depends on this classification.';
 export const SAME_RECORD = (input: string) => `The same ${input} record as above.`;
-
-/** Approved with TASK-047. */
-export const NO_INVESTIGATION_RECORD =
-  'Nothing is recorded about this investigation. Whether it applies and whether it was performed are unanswered.';
 
 /** What contradictory records disagree about, after M13 (FAR-095). Approved with TASK-048. */
 export const CONFLICT_KINDS: Readonly<
@@ -94,9 +160,10 @@ export const GO_TO_QUESTIONS = 'Go to the investigation questions';
 /** Labels of the investigation statuses, in the order of Section 34. */
 export const STATUSES: readonly (readonly [InvestigationStatus, string])[] = [
   ['OUTSTANDING', 'Outstanding'],
-  ['APPLICABILITY_QUESTION', 'Applicability question'],
   ['RECORD_UNCLEAR', 'Record unclear'],
   ['PERFORMED', 'Performed'],
+  ['RESULT_RECORDED', 'Result recorded'],
+  ['WITHHELD', 'Withheld'],
   ['NOT_APPLICABLE', 'Not applicable'],
 ];
 export const OPEN_QUESTIONS = 'Questions still open';

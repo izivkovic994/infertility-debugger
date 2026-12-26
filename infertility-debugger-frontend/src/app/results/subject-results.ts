@@ -12,7 +12,16 @@ import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import { ResultPart } from './result-part';
 import type { ResultView } from './result-view';
-import { GO_TO_QUESTIONS, M7, OPEN_QUESTIONS, STALE, STATUSES } from './wording';
+import {
+  GO_TO_QUESTIONS,
+  GUIDELINE_NOTES,
+  GUIDELINE_TOPICS,
+  M31_DECISION,
+  M7,
+  OPEN_QUESTIONS,
+  STALE,
+  STATUSES,
+} from './wording';
 
 /** The result parts of the female partner, the male partner or the couple. */
 @Component({
@@ -36,7 +45,15 @@ export class SubjectResults {
   readonly stale = input.required<boolean>();
   readonly followed = output<InvestigationLink>();
 
-  protected readonly text = { GO_TO_QUESTIONS, M7, OPEN_QUESTIONS, STALE };
+  protected readonly text = {
+    GO_TO_QUESTIONS,
+    GUIDELINE_NOTES,
+    GUIDELINE_TOPICS,
+    M31_DECISION,
+    M7,
+    OPEN_QUESTIONS,
+    STALE,
+  };
   protected readonly items = computed(() => this.view().of(this.subject()));
   /** Each status that was returned, in the order of Section 34. */
   protected readonly statusGroups = computed(() =>
@@ -45,6 +62,9 @@ export class SubjectResults {
       label,
       entries: this.items().investigations.filter((entry) => entry.status === status),
     })).filter(({ entries }) => entries.length > 0),
+  );
+  protected readonly suggests = computed(() =>
+    this.items().questions.some((question) => question.suggested.length > 0),
   );
   protected readonly hasContext = computed(() =>
     Object.values(this.items().context).some((candidates) => candidates.length > 0),

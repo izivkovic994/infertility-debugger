@@ -109,11 +109,12 @@
         @for (step of question.steps; track $index) {
           <p>{{ step }}</p>
         }
-        @for (investigation of question.asked; track investigation.node.id) {
+        @for (item of question.suggested; track item.investigation.node.id) {
+          <p>{{ item.text }}</p>
           <button
             type="button"
-            [attr.aria-label]="view().linkName(investigation)"
-            (click)="followed.emit(view().link(investigation))"
+            [attr.aria-label]="view().linkName(item.investigation)"
+            (click)="followed.emit(view().link(item.investigation))"
           >
             {{ text.GO_TO_QUESTIONS }}
           </button>
@@ -126,6 +127,9 @@
           </details>
         }
       </div>
+    }
+    @if (suggests()) {
+      <p class="hint">{{ text.M31_DECISION }}</p>
     }
   </app-result-part>
 }
@@ -158,10 +162,7 @@
     @for (group of statusGroups(); track group.status) {
       <h4>{{ group.label }}</h4>
       @if (group.status === 'OUTSTANDING') {
-        <p class="hint">
-          The suggestions are parallel. {{ text.M7 }} None of them is an instruction to order an
-          investigation.
-        </p>
+        <p class="hint">{{ text.M31_DECISION }} The suggestions are parallel. {{ text.M7 }}</p>
       }
       @for (entry of group.entries; track entry.investigation.node.id) {
         <app-investigation-card
@@ -170,6 +171,52 @@
           (followed)="followed.emit($event)"
         />
       }
+    }
+  </app-result-part>
+}
+
+@if (result.workup) {
+  <app-result-part heading="Basic work-up without a record" [stale]="stale()">
+    <p>{{ result.workup }}</p>
+  </app-result-part>
+}
+
+@if (result.notes.length) {
+  <app-result-part heading="Where guidelines differ" [stale]="stale()">
+    <p class="hint">
+      These notes are information. They change no result and are not suggestions to order a test.
+    </p>
+    @for (note of result.notes; track note.id) {
+      <div class="record guideline-note">
+        @if (text.GUIDELINE_TOPICS[note.id]; as topic) {
+          <p>
+            <strong>{{ topic }}</strong>
+          </p>
+        }
+        <p class="note-text">{{ view().guidelineNote(note) }}</p>
+        <details
+          [appReferenceDetails]="
+            view().about(text.GUIDELINE_TOPICS[note.id] ?? 'Guideline note', note.subject)
+          "
+        >
+          <p>
+            <span class="ids">{{ note.id }}</span> {{ text.GUIDELINE_NOTES[note.id] }}
+          </p>
+          <ul>
+            @for (id of note.sourceReferences; track id) {
+              <li>
+                <span class="ids">{{ id }}</span>
+                @if (view().source(id); as source) {
+                  {{ source.document }}
+                  @if (source.year) {
+                    ({{ source.year }})
+                  }
+                }
+              </li>
+            }
+          </ul>
+        </details>
+      </div>
     }
   </app-result-part>
 }

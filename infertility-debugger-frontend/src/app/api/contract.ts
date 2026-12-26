@@ -54,25 +54,59 @@ export interface AssessedInput {
   input: InputDto;
   mapping: { status: 'MAPPED' | 'UNMAPPED' | 'OUT_OF_CONTRACT'; graphNodeIds: string[] };
   reachedEdgeIds: string[];
+  /** Beside the record and never part of it. `null` for anything but a laboratory result. */
+  rangeComparison: RangeComparison | null;
   limitations: Limitation[];
+}
+export interface RangeComparison {
+  position: 'BELOW' | 'WITHIN' | 'ABOVE' | 'NOT_ABOVE_UPPER' | 'NOT_BELOW_LOWER' | 'NOT_COMPARED';
+  reason:
+    | 'NO_RANGE'
+    | 'NO_UNIT'
+    | 'UNITS_DIFFER'
+    | 'NOT_A_SINGLE_NUMBER'
+    | 'LIMITS_REVERSED'
+    | 'NOT_POSITIVE'
+    | null;
+  differsFromClassification: boolean;
+  usedInEvaluation: boolean;
 }
 export interface ValidationIssue {
   inputId: string;
   field: string;
   code: string;
 }
+export interface Support {
+  kind: string;
+  subject: InternalSubject;
+  edgeId: string | null;
+  logicalGroupId: string | null;
+  originalInputIds: string[];
+}
+export interface Criterion {
+  groupId: string;
+  requiredCount: number;
+  present: string[];
+  absent: string[];
+  open: string[];
+  cannotCount: string[];
+  notCounted: string[];
+  ageGroup: 'ADULT' | 'ADOLESCENT' | 'NOT_ESTABLISHED' | null;
+  ageInputIds: string[];
+  adultMinimumAge: number | null;
+}
 export interface Candidate {
   node: NodeRef;
   category: string;
   contextCategory: string;
   presentation: string;
-  support: {
-    kind: string;
-    subject: InternalSubject;
-    edgeId: string | null;
-    logicalGroupId: string | null;
-    originalInputIds: string[];
-  }[];
+  /** Only to consider, and then never supported. */
+  toConsider: boolean;
+  support: Support[];
+  /** Results that only raise consideration. They are not repeated in `support`. */
+  consideration: Support[];
+  criterion: Criterion | null;
+  notFitting: { edgeId: string; inputIds: string[] }[];
   reasoning: { subject: InternalSubject; traceIds: string[]; logicalGroupTraceIds: string[] }[];
   sourceSummaries: {
     subject: InternalPartner;
@@ -85,18 +119,43 @@ export interface Candidate {
   limitations: Limitation[];
 }
 export type InvestigationStatus =
-  'OUTSTANDING' | 'APPLICABILITY_QUESTION' | 'RECORD_UNCLEAR' | 'PERFORMED' | 'NOT_APPLICABLE';
+  | 'OUTSTANDING'
+  | 'RECORD_UNCLEAR'
+  | 'PERFORMED'
+  | 'RESULT_RECORDED'
+  | 'WITHHELD'
+  | 'NOT_APPLICABLE';
 export type InvestigationReason =
   | 'RECORDS_CONTRADICT'
-  | 'RELATED_RESULT_RECORDED'
+  | 'NO_RECORD'
   | 'PERFORMANCE_UNKNOWN'
-  | 'PERFORMANCE_NOT_RECORDED';
+  | 'PERFORMANCE_NOT_RECORDED'
+  | 'NOT_PERFORMED'
+  | 'APPLICABILITY_UNKNOWN'
+  | 'APPLICABILITY_NOT_RECORDED'
+  | 'PARTIAL_RELATED_RESULT'
+  | 'RELATED_RESULT_RECORDED';
+/** Why an investigation is relevant for a question (API-072). */
+export interface Relevance {
+  rule: 'OPEN_CAUSE' | 'LISTED_CAUSE' | 'CONDITION' | 'PARTNER_EVALUATION';
+  edgeIds: string[];
+}
+export interface Withheld {
+  reason: string;
+  inputIds: string[];
+  sourceReference: string;
+  locator: string;
+}
 /** The status of one investigation for one open question. */
 export interface InvestigationTarget {
   targetNodeId: string;
   edgeId: string;
   status: InvestigationStatus;
   reasons: InvestigationReason[];
+  /** The inputs without a record, if only a part of the related results is recorded. */
+  missingInputKeys: string[];
+  withheld: Withheld | null;
+  relevance: Relevance[];
 }
 /** Not a suggestion, except for a target whose status is `OUTSTANDING`. */
 export interface Investigation {
@@ -115,7 +174,24 @@ export interface InvestigationRecordConflict {
 }
 export interface CauseCoverage {
   supportable: { subject: InternalPartner; causes: NodeRef[] }[];
+  considerOnly: { subject: InternalPartner; causes: NodeRef[] }[];
   notEvaluated: NodeRef[];
+}
+export interface MissingClassification {
+  inputId: string;
+  subject: InternalSubject;
+  causes: NodeRef[];
+  findings: NodeRef[];
+  recognizedValues: string[];
+}
+export interface WorkupPart {
+  node: NodeRef;
+  subject: InternalPartner;
+}
+export interface GuidelineNote {
+  id: string;
+  subject: InternalPartner;
+  sourceReferences: string[];
 }
 export interface UnresolvedTarget {
   node: NodeRef;
@@ -164,7 +240,14 @@ export interface LogicalGroup {
   operator: string;
   description: string;
   outcome: Outcome;
-  members: { memberId: string; traceId: string | null; outcome: Outcome | null }[];
+  requiredCount: number | null;
+  members: {
+    memberId: string;
+    refType: 'EDGE' | 'LOGICAL_GROUP';
+    traceId: string | null;
+    outcome: Outcome | null;
+    countsAs: 'PRESENT' | 'ABSENT' | 'CANNOT_COUNT' | 'OPEN' | null;
+  }[];
   evidence: Evidence[];
   limitations: Limitation[];
 }
@@ -184,6 +267,9 @@ export interface AssessmentResponse {
   validationIssues: ValidationIssue[];
   candidates: Candidate[];
   causeCoverage: CauseCoverage;
+  missingClassifications: MissingClassification[];
+  workupWithoutRecord: WorkupPart[];
+  guidelineNotes: GuidelineNote[];
   investigations: Investigation[];
   investigationRecordConflicts: InvestigationRecordConflict[];
   coverage: {

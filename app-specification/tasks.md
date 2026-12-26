@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064 and TASK-065 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065 and TASK-066 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3132,7 +3132,7 @@ The form already behaves this way. The results still show W1 at the age of the F
 
 ### TASK-066 — Frontend results: the new contract and investigations
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-066-completion-record).
 - **Objective:** Read the new response and show clearly what to check next.
 - **Description:** Adopt the contract, store new responses from the real backend, and adapt the investigation part of the results.
 - **Dependencies:** TASK-064 and TASK-065.
@@ -3153,6 +3153,61 @@ The form already behaves this way. The results still show W1 at the age of the F
 - **Completion evidence:** Status and reason with the text shown.
 - **Out of scope:** Causes, criteria and range comparisons, whose new parts are tolerated but not yet shown.
 - **Complexity:** High.
+
+#### TASK-066 completion record
+
+Completed on 2026-12-26. Only the frontend and this file changed. The backend, graph, policies, mappings, vocabulary and vignette records are unchanged.
+
+**What changed**
+
+- **Contract:** The frontend reads the complete new response. All stored responses were captured again from the real backend, with nine new cases. None was edited.
+- **Investigations:** Each investigation shows its returned status and reason. Only Outstanding is a suggestion. It names the partner, the question, the reason, why it is relevant and the source with its page, and leads to the investigation questions with nothing preselected.
+- **Questions still open:** A suggestion stands at its question with its reason. For every other status, the question names the status and points to "Investigations".
+- **New parts:** "Basic work-up without a record" (M35) and "Where guidelines differ" (G1 to G4) stand after the investigations, apart from the suggestions.
+- **Age of the Female partner:** "Recorded. The age decides which PCOS criteria apply." replaces W1. The remark about a missing reference range is shown only for laboratory numbers; a test now covers this for the age.
+- **M9** no longer stands at a result that the backend evaluated by its range. The statement that this version compares no ranges was removed, because it is no longer true.
+- **PCOS card:** Its records are found again, although the criteria are now returned as nested groups.
+
+**Status, reason and shown text**
+
+| Status | Reason | Text |
+|---|---|---|
+| Outstanding | No record | No record of this investigation. |
+| Outstanding | Performance Unknown | Recorded as unknown whether this was performed. |
+| Outstanding | Performance not answered | Nobody has recorded whether it was performed. |
+| Outstanding | Not performed | Recorded as not performed. |
+| Outstanding | Applicability Unknown | It is recorded as unknown whether it applies. |
+| Outstanding | Applicability not answered | Nobody has recorded whether it applies. |
+| Outstanding | Partial result | Recorded: FSH result. Not recorded: LH result. |
+| Record unclear | Contradiction | M13 |
+| Performed | With or without a result | M16; without a result, "The result is not recorded with this investigation. You can add it when you have it." and the link |
+| Result recorded | Related result | M14 with the result |
+| Withheld | Low FSH and estradiol | M32 with source and page |
+| Not applicable | — | M17 |
+
+**Criteria**
+
+| # | Test |
+|---|---|
+| 1 | `inventory.spec.ts`, all stored responses; `assessment-api.ts` rejects an incomplete response |
+| 2 | `results.spec.ts`, RS-18, "says why a suggestion is relevant"; `app.spec.ts`, "the link from a suggestion" |
+| 3 | "gives each reason of a suggestion its own text"; "keeps the texts of all reasons and statuses apart" |
+| 4 | "shows a withheld test with M32 and its source"; "never calls a range comparison low" |
+| 5 | Every status in `inventory.spec.ts`; RS-21; RS-40 |
+| 6 | "shows the work-up overview and the guideline notes apart from the suggestions" |
+| 7 | `app.spec.ts`, "shows only the result of the current case after an answer, a correction and a removal" |
+| 8 | The texts no longer exist in the code; the labels are checked in the status order |
+| 9 | Existing tests of TASK-048, TASK-052 and TASK-055 |
+
+The prolactin measurement after recorded galactorrhea has tests for no record, Unknown, Not performed, Performed, Not applicable, contradictory records and a recorded result.
+
+**Checks:** 638 frontend tests passed (before: 581). The production build succeeded. The built application was checked in a browser with the real backend: all seven vignettes, and galactorrhea entered by hand, first without a prolactin measurement and then with one performed. No console error, and no horizontal scrolling at 420 pixels for vignette 7. The withheld test was checked with stored real responses, not in the browser. No backend test was run, because no backend file changed.
+
+**Changed tests:** Expectations follow the real responses of graph 3.0.0 and Section 44.4. No test was disabled. Four were replaced, because their subject changed: the applicability question, the reasons of an unclear record, the tied candidates of vignette 2 and the completely empty case.
+
+**Wording without an approved text:** the reasons for an unanswered performance, the three relevance sentences ("Relevant because …"), the text for an open question without a suggestion, and the sentence about the age. They were kept neutral. The Project Owner can change them in `wording.ts`.
+
+**For TASK-067:** Not yet shown: missing classifications (M33), range comparisons beside the value, M34, the criteria (M36 to M38), and causes that can only be considered in the notice (`considerOnly`). Without the last one, the notice names thyroid dysfunction neither as evaluated nor as not evaluated. A record that only completes another condition, such as FSH, can still carry W5 under "Other recorded information".
 
 ### TASK-067 — Frontend results: causes, criteria and ranges
 

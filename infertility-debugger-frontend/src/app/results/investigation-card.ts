@@ -8,7 +8,7 @@ import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordConflicts } from './record-conflicts';
 import type { InvestigationEntry, ResultView } from './result-view';
-import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
+import { GO_TO_QUESTIONS, M13, REASONS } from './wording';
 
 /** One investigation for one person and one status, with the questions that have it (FAR-040). */
 @Component({
@@ -30,11 +30,27 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
             @for (message of result.statusMessages(item, target); track message) {
               <p>{{ message }}</p>
             }
+            @if (result.withheldSource(target); as source) {
+              <p class="hint citation">Source: {{ source }}</p>
+            }
+            @if (suggested()) {
+              @for (reason of result.relevanceTexts(item, target); track reason) {
+                <p>{{ reason }}</p>
+              }
+            }
           </li>
         }
       </ul>
       <app-limitation-list [limitations]="limitations()" />
-      @if (entry().status === 'APPLICABILITY_QUESTION') {
+      @if (suggested()) {
+        <p class="hint">Sources, which apply in general and not to this patient:</p>
+        <ul class="sources">
+          @for (source of result.sources(entry().targets); track source) {
+            <li class="hint citation">{{ source }}</li>
+          }
+        </ul>
+      }
+      @if (suggested() || result.lacksResult(entry())) {
         <button
           type="button"
           [attr.aria-label]="result.linkName(item)"
@@ -43,10 +59,12 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
           {{ goToQuestions }}
         </button>
       }
-      <p class="hint">What is recorded about it:</p>
-      @for (record of records(); track record.id) {
-        <app-record-summary [record]="record" [recordedOnly]="true" [unanswered]="true" />
-      } @empty {
+      @if (records().length) {
+        <p class="hint">What is recorded about it:</p>
+        @for (record of records(); track record.id) {
+          <app-record-summary [record]="record" [recordedOnly]="true" [unanswered]="true" />
+        }
+      } @else if (!suggested()) {
         <p>{{ noRecord }}</p>
       }
       <app-record-conflicts [view]="result" [records]="records()" [stated]="contradicts()" />
@@ -60,6 +78,17 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
       }
       <details [appReferenceDetails]="result.about(item.node.name, item.subject)">
         @for (target of entry().targets; track target.edgeId) {
+          @if (target.withheld; as withheld) {
+            <p>
+              Rule for {{ result.name(target.targetNodeId) }}: {{ withheld.reason }}
+              {{ withheld.locator }} <span class="ids">{{ withheld.sourceReference }}</span>
+            </p>
+          }
+          @if (!suggested()) {
+            @for (reason of result.relevanceTexts(item, target); track reason) {
+              <p>{{ reason }}</p>
+            }
+          }
           <div class="relationship">
             <p>
               <strong>{{ result.relationshipName(target.edgeId) }}</strong>
@@ -71,6 +100,16 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
             }
           </div>
         }
+        @for (edge of result.relevanceEdges(entry().targets); track edge.id) {
+          <div class="relationship">
+            <p>
+              Makes it relevant: <strong>{{ result.relationshipName(edge.id) }}</strong>
+              <span class="ids">{{ edge.id }}</span>
+            </p>
+            <p class="graph-text">{{ edge.description }}</p>
+            <app-evidence-list [evidence]="edge.evidence" />
+          </div>
+        }
       </details>
     </article>
   `,
@@ -80,7 +119,9 @@ export class InvestigationCard {
   readonly entry = input.required<InvestigationEntry>();
   readonly followed = output<InvestigationLink>();
   protected readonly goToQuestions = GO_TO_QUESTIONS;
-  protected readonly noRecord = NO_INVESTIGATION_RECORD;
+  protected readonly noRecord = REASONS.NO_RECORD;
+  /** Only an Outstanding investigation is a suggestion (FAR-041). */
+  protected readonly suggested = computed(() => this.entry().status === 'OUTSTANDING');
   protected readonly section = computed(() => subjectKey(this.entry().investigation.subject));
   protected readonly limitations = computed(() => this.view().entryLimitations(this.entry()));
   protected readonly records = computed(() =>

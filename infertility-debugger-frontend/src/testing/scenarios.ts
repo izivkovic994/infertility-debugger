@@ -1,10 +1,10 @@
 import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../app/model/case';
 import { emptyContent } from '../app/model/case';
+import { hasRequiredAge } from '../app/model/required-age';
 import { vignetteRecords } from '../app/model/vignettes';
 import { preparedRecords } from './prepared-cases';
 
-/** Cases whose backend responses are stored in `responses/`. Refresh them with `npm run fixtures`. */
-export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
+const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   ...Object.fromEntries(
     [1, 2, 3, 4, 5, 6, 7].map((number) => [`vignette-${number}`, vignetteRecords(number)]),
   ),
@@ -106,7 +106,7 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
       performance: 'PERFORMED',
     }),
   ],
-  // Two records, and still an Applicability question.
+  // Two records with different answers that do not contradict each other.
   'vignette-7-semen-two-records': [
     ...change(7, 'investigation.semen_analysis', { applicability: 'APPLICABLE' }),
     record('added', 'investigation.semen_analysis', 'male', {
@@ -257,7 +257,63 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
   // The prepared cases, with the note about the menstrual classification.
   'prepared-1': preparedRecords('prepared-1'),
   'prepared-2': preparedRecords('prepared-2'),
+  // Milky discharge without a prolactin result, with each answer about the measurement.
+  galactorrhea: [galactorrhea()],
+  'galactorrhea-measurement-unknown': [
+    galactorrhea(),
+    prolactin({ applicability: 'UNKNOWN', performance: 'UNKNOWN' }),
+  ],
+  'galactorrhea-measurement-not-performed': [
+    galactorrhea(),
+    prolactin({ performance: 'NOT_PERFORMED' }),
+  ],
+  'galactorrhea-measurement-performed': [galactorrhea(), prolactin({ performance: 'PERFORMED' })],
+  'galactorrhea-measurement-not-applicable': [
+    galactorrhea(),
+    prolactin({ state: 'NOT_APPLICABLE', applicability: 'KNOWN_NOT_APPLICABLE' }),
+  ],
+  'galactorrhea-measurement-contradictory': [
+    galactorrhea(),
+    prolactin({ performance: 'PERFORMED' }),
+    { ...prolactin({ performance: 'NOT_PERFORMED' }), id: 'added-2' },
+  ],
+  'galactorrhea-with-result': [
+    galactorrhea(),
+    record('b', 'lab.prolactin_result', 'female', {
+      state: 'POSITIVE',
+      entry: '11',
+      classification: 'NORMAL',
+    }),
+  ],
+  // Only one of the two results of the FSH and LH measurement is recorded.
+  'irregular-fsh-only': [
+    record('a', 'history.menstrual_pattern', 'female', {
+      state: 'POSITIVE',
+      classification: 'IRREGULAR',
+    }),
+    record('b', 'lab.fsh_result', 'female', {
+      state: 'POSITIVE',
+      entry: '6.2',
+      classification: 'NORMAL',
+    }),
+  ],
+  // The same ultrasound is withheld for the ovaries and suggested for endometriosis.
+  'vignette-2-amenorrhea-dysmenorrhea': [
+    ...change(2, 'history.menstrual_pattern', { classification: 'AMENORRHEA' }),
+    record('added', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),
+  ],
 };
+
+/**
+ * Cases whose backend responses are stored in `responses/`. Refresh them with `npm run fixtures`.
+ * No case is assessed without the age of the Female partner (FWF-092), so each one has it.
+ */
+export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = Object.fromEntries(
+  Object.entries(CASES).map(([name, records]) => [
+    name,
+    hasRequiredAge(records) ? records : [{ ...requiredAge(), id: 'age' }, ...records],
+  ]),
+);
 
 export function record(
   id: string,
@@ -296,5 +352,16 @@ function notPerformed(concept: string, applicability: CaseRecord['applicability'
     state: 'NOT_ASSESSED',
     applicability,
     performance: 'NOT_PERFORMED',
+  });
+}
+
+function galactorrhea(): CaseRecord {
+  return record('a', 'symptom.galactorrhea', 'female', { state: 'POSITIVE' });
+}
+
+function prolactin(content: Partial<RecordContent>): CaseRecord {
+  return record('added', 'investigation.prolactin_measurement', 'female', {
+    state: 'NOT_ASSESSED',
+    ...content,
   });
 }

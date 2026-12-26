@@ -356,7 +356,7 @@ describe('App', () => {
     );
   });
 
-  describe('the link from an Applicability question', () => {
+  describe('the link from a suggestion', () => {
     const LINK = 'Go to the investigation questions';
     beforeEach(() => document.body.append(root));
     afterEach(() => root.remove());
@@ -550,12 +550,54 @@ describe('App', () => {
       await click('Results');
       expect(page()).toContain('Does not reflect the current case');
       await answer('vignette-5-tubal-applicable', added.id);
+      // The answer changes the reason. The investigation is still a suggestion.
       const shown = section('Female partner').textContent!;
-      expect(shown).toContain('Recorded as applicable and not performed.');
-      expect(shown).not.toContain('Does it apply to the female partner?');
-      expect(buttons(section('Female partner')).map((item) => item.textContent!.trim())).toEqual(
-        [],
-      );
+      expect(shown).toContain('Recorded as not performed.');
+      expect(shown).not.toContain('No record of this investigation.');
+      expect(
+        new Set(buttons(section('Female partner')).map((item) => item.textContent!.trim())),
+      ).toEqual(new Set([LINK]));
+    });
+
+    it('shows only the result of the current case after an answer, a correction and a removal', async () => {
+      const STALE = 'Does not reflect the current case';
+      const suggestions = () => section('Female partner').querySelectorAll('.question button');
+      await assessed(5);
+      expect(suggestions()).toHaveLength(1);
+
+      // An answer. The assessment of it is overtaken by the correction, so it is never shown.
+      state.add({
+        ...emptyContent(),
+        concept: 'investigation.tubal_patency_assessment',
+        subject: 'female',
+        state: 'NOT_ASSESSED',
+        performance: 'NOT_PERFORMED',
+        origin: 'OTHER',
+      });
+      await fixture.whenStable();
+      const overtaken = http.expectOne(() => true);
+      const added = state.current()!.records.at(-1)!;
+      state.correct({ ...added, performance: null, state: 'POSITIVE', entry: 'tubes open' });
+      await fixture.whenStable();
+      expect(overtaken.cancelled).toBe(true);
+      expect(page()).toContain(STALE);
+      await answer('vignette-5-tubal-result', added.id);
+      expect(page()).not.toContain(STALE);
+      expect(page()).toContain('tubes open');
+      expect(suggestions()).toHaveLength(0);
+
+      // A removal whose assessment fails: the old result stays marked and is not called current.
+      state.remove(added.id);
+      await fixture.whenStable();
+      http.expectOne(() => true).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+      expect(page()).toContain(STALE);
+      state.assess();
+      await answer('vignette-5');
+      expect(page()).not.toContain(STALE);
+      expect(page()).not.toContain('tubes open');
+      expect(suggestions()).toHaveLength(1);
+      expect(page()).toContain('No record of this investigation.');
     });
 
     it('does not open the form again on returning to the case information', async () => {

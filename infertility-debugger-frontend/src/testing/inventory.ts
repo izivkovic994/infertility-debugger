@@ -48,6 +48,7 @@ const CLASSIFICATIONS: Readonly<Record<string, string>> = {
   RAISED: 'Raised',
   OLIGOMENORRHEA: 'Oligomenorrhea',
   AMENORRHEA: 'Amenorrhea',
+  IRREGULAR: 'Irregular',
   REGULAR: 'Regular',
   OTHER_OR_AMBIGUOUS: 'Other or ambiguous',
 };
@@ -69,12 +70,31 @@ const LIFECYCLE = {
     UNKNOWN: 'Report Unknown',
   },
 } as const;
+/** Amendment of 2026-12-26, Section 3.2: Applicability question is withdrawn, two are new. */
 const STATUSES: Readonly<Record<string, string>> = {
   OUTSTANDING: 'Outstanding',
-  APPLICABILITY_QUESTION: 'Applicability question',
   RECORD_UNCLEAR: 'Record unclear',
   PERFORMED: 'Performed',
+  RESULT_RECORDED: 'Result recorded',
+  WITHHELD: 'Withheld',
   NOT_APPLICABLE: 'Not applicable',
+};
+/** One distinct text for each reason of a suggestion (NSR-002, M31). */
+const REASONS: Readonly<Record<string, string>> = {
+  NO_RECORD: 'No record of this investigation.',
+  PERFORMANCE_UNKNOWN: 'Recorded as unknown whether this was performed.',
+  PERFORMANCE_NOT_RECORDED: 'Nobody has recorded whether it was performed.',
+  NOT_PERFORMED: 'Recorded as not performed.',
+  APPLICABILITY_UNKNOWN: 'It is recorded as unknown whether it applies.',
+  APPLICABILITY_NOT_RECORDED: 'Nobody has recorded whether it applies.',
+  PARTIAL_RELATED_RESULT: 'Not recorded: ',
+};
+/** The first words of G1 to G4 (amendment, Section 6.3). */
+const NOTES: Readonly<Record<string, string>> = {
+  G1: 'Guidelines differ on testing ovulation when periods are regular.',
+  G2: 'Guidelines differ on androgen tests here.',
+  G3: 'ASRM does not require this test when the history is clearly abnormal',
+  G4: 'NICE offers thyroid tests only with symptoms of thyroid disease',
 };
 /** M25 and M26. They replace the label of the outcome outside “Reference details” (FAR-030). */
 const CONDITIONS: Readonly<Record<string, string>> = {
@@ -119,6 +139,8 @@ export function visibleItems(page: Element, response: AssessmentResponse): Item[
     ...conditionItems(page, response),
     ...contradictionItems(page, response),
     ...investigationItems(page, response),
+    ...reasonItems(page, response),
+    ...overviewItems(page, response),
     ...safetyItems(page, response),
   ];
 }
@@ -390,6 +412,68 @@ function investigationItems(page: Element, response: AssessmentResponse): Item[]
       return single('investigation status', what, cards);
     }),
   );
+}
+
+/** Why an investigation is suggested or withheld, on its own card (NSR-002, M32). */
+function reasonItems(page: Element, response: AssessmentResponse): Item[] {
+  const names = nodeNames(response);
+  return response.investigations.flatMap(({ node, subject, targets }) =>
+    targets.flatMap((target) => {
+      const cards = elements(section(page, subject), 'app-investigation-card').filter((card) =>
+        startsWith(textOf(card), node.name),
+      );
+      const lines = cards
+        .flatMap((card) => elements(card, 'li'))
+        .filter((line) => startsWith(textOf(line), names.get(target.targetNodeId)!));
+      const what = `${SUBJECTS[subject]}, ${node.name}, ${target.targetNodeId}`;
+      const { withheld } = target;
+      return [
+        ...(target.status === 'OUTSTANDING' ? target.reasons : []).flatMap((reason) =>
+          single(
+            'reason of a suggestion',
+            `${what}, ${reason}`,
+            lines.filter((line) => textOf(line).includes(REASONS[reason])),
+          ),
+        ),
+        ...(withheld
+          ? single(
+              'reason and source of a withheld test',
+              what,
+              lines.filter(
+                (line) =>
+                  has(textOf(line), 'Not suggested while') && has(textOf(line), withheld.locator),
+              ),
+            )
+          : []),
+      ];
+    }),
+  );
+}
+
+/** The work-up overview and the guideline notes, apart from the suggestions (FAR-116). */
+function overviewItems(page: Element, response: AssessmentResponse): Item[] {
+  const outside = (subject: Subject) =>
+    elements(section(page, subject), 'app-result-part p').filter(
+      (item) => !item.closest('app-investigation-card, .question'),
+    );
+  return [
+    ...response.workupWithoutRecord.flatMap(({ node, subject }) =>
+      single(
+        'work-up without a record',
+        `${SUBJECTS[subject]}, ${node.name}`,
+        outside(subject).filter(
+          (item) => startsWith(textOf(item), 'No record') && has(textOf(item), node.name),
+        ),
+      ),
+    ),
+    ...response.guidelineNotes.flatMap(({ id, subject }) =>
+      single(
+        'guideline note',
+        `${SUBJECTS[subject]}, ${id}`,
+        outside(subject).filter((item) => startsWith(textOf(item), NOTES[id])),
+      ),
+    ),
+  ];
 }
 
 function safetyItems(page: Element, response: AssessmentResponse): Item[] {

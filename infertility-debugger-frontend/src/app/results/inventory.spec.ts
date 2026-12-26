@@ -68,15 +68,19 @@ describe('nothing returned disappears from the results', () => {
       'connected cause',
       'contradiction',
       'differing records',
+      'guideline note',
       'investigation status',
       'negative finding',
       'open question',
+      'reason and source of a withheld test',
+      'reason of a suggestion',
       'record',
       'safety statement',
       'unmet condition',
       'unmet condition on the card',
       'unsettled condition',
       'unsettled condition on the card',
+      'work-up without a record',
     ]);
   });
 

@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { Candidate, Evidence } from '../api/contract';
+import type { Candidate } from '../api/contract';
 import type { CaseRecord, SubjectKey } from '../model/case';
 import { subjectLabel } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
@@ -11,7 +11,7 @@ import { RecordConflicts } from './record-conflicts';
 import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import type { BasisRecord, ResultView } from './result-view';
-import { isUnresolvedCoupleCandidate } from './result-view';
+import { citation, isUnresolvedCoupleCandidate } from './result-view';
 import { SupportingRecord } from './supporting-record';
 import {
   M10,
@@ -95,10 +95,7 @@ export class CandidateCard {
     return SAME_RECORD(inputDefinition(concept).name);
   }
 
-  /** Only the returned parts. The identifier and the address stay in the detail (FAR-077). */
-  protected citation({ document, year, locator }: Evidence): string {
-    return [document, year, locator].filter(Boolean).join(', ');
-  }
+  protected readonly citation = citation;
 
   protected records(items: readonly BasisRecord[]): CaseRecord[] {
     return items.map(({ record }) => record);
