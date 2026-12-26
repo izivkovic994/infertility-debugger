@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062 and TASK-063 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063 and TASK-064 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2868,7 +2868,7 @@ Implemented on 2026-12-26. The graph, the approved data files, the seven case fi
 
 ### TASK-064 — Backend validation: seven vignettes and three scenarios
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-064-completion-record).
 - **Objective:** Check for the first time whether the application gives the hand-worked results.
 - **Description:** Add automated tests that send each case over HTTP to the started backend and compare the answer with the approved expectations. They are written from the specification, not from the output.
 - **Dependencies:** TASK-063.
@@ -2906,6 +2906,92 @@ Implemented on 2026-12-26. The graph, the approved data files, the seven case fi
 - **Completion evidence:** A table of expected and actual results for every state. Section 44.4 may be called "tested" only after acceptance.
 - **Out of scope:** New rules, the frontend and the written reports.
 - **Complexity:** Medium.
+
+#### TASK-064 completion record
+
+Completed on 2026-12-26. Only tests, test data and this file changed. The graph, policies, mappings, case files, production code and frontend are unchanged.
+
+**What was added**
+
+- `src/test/resources/vignette-validation/expected-results.json`: 46 cases. Each names the stored case, the changes made to it, the reference and the expected result.
+- `api/VignetteValidationTests`: sends every case over HTTP to the started backend. It compares causes with their relationships, the PCOS criterion, causes that cannot be evaluated yet, results that do not fit, every investigation with status, reasons and rule, missing classifications, work-up without a record and guideline notes. The comparison is exact. Cited passages are compared by one main passage per suggestion.
+
+The expectations were written before the first run, from Section 44.4, the amendment and the Stage 1 proposal. Section "Differences" names every later correction.
+
+**Seven vignettes.** Input: the stored `interface-vignette-*` request, and the same request with the doctor's answer. In every row the actual result is the expected one.
+
+| # | Doctor's answer | Expected and actual: causes | Expected and actual: next steps | Result |
+|---|---|---|---|---|
+| 1 | — | PCOS supported, 2 of 3 (E014 and E015 as one feature, E017); ovulation open | Suggested: 17-hydroxyprogesterone | Pass |
+| 1 | Oligomenorrhea | PCOS supported, 3 of 3 (also E016) | Also thyroid function, prolactin, FSH and LH; note G4 | Pass |
+| 2 | — | None supported. FHA and thyroid dysfunction cannot be evaluated yet | None suggested; menstrual pattern and TSH need a classification | Pass |
+| 2 | Amenorrhea | FHA supported (E011, E013); PCOS to consider, 1 of 3 | None suggested. Withheld because FSH and estradiol are low: androgen assessment, ultrasound for polycystic ovaries. Result recorded: thyroid function, prolactin, FSH and LH; note G2 | Pass |
+| 3 | — | Hyperprolactinemia supported (E060, E068) | Suggested: thyroid function | Pass |
+| 3 | Irregular | Unchanged | Also FSH and LH, ovulation assessment; note G3 | Pass |
+| 4 | — | Diminished ovarian reserve supported (E055) | Suggested: semen analysis (not performed). Ovarian reserve: result recorded | Pass |
+| 4 | Regular | Unchanged | Unchanged; note G1 | Pass |
+| 5 | — | Tubal factor supported by risk history (E056, E057) | Suggested: tubal patency assessment (no record) | Pass |
+| 5 | Regular | Unchanged | Unchanged | Pass |
+| 6 | — | None supported. Uterine factor cannot be evaluated yet | None suggested; the uterine finding needs a classification | Pass |
+| 6 | Affects the cavity | Uterine factor supported as a possible cause (E067) | None suggested | Pass |
+| 7 | — | Endometriosis supported (E052, E053) | Suggested: pelvic ultrasound, semen analysis | Pass |
+| 7 | Regular | Unchanged | Unchanged | Pass |
+
+Missing classifications match the second table of Section 44.4 in all seven vignettes. The seven prepared cases also pass, with the same causes and suggestions as the state of their own classification. Their reasons differ, because they record Unknown explicitly.
+
+**Three scenarios**
+
+| Step | Input | Expected and actual | Result |
+|---|---|---|---|
+| Tubes 1 | Vignette 5, both sides blocked | E065 added beside E056 and E057; tubal assessment Performed | Pass |
+| Tubes 2 | Corrected to Open | E065 gone, risk history stays, Open shown as not fitting | Pass |
+| Tubes 3 | Result removed | As vignette 5 | Pass |
+| Semen 1 | Vignette 4, outside the WHO reference | Male factor supported for the Male partner (E066), no named condition; semen analysis Performed | Pass |
+| Semen 2 | Corrected to Within | Male factor gone, no suggestion | Pass |
+| Semen 3a | Original record restored | Response equal to vignette 4 | Pass |
+| Semen 3b | Record deleted | Suggested, "No record of this investigation" | Pass |
+| TSH 1 | Vignette 3, raised | Thyroid dysfunction to consider (E064), never supported; thyroid function: result recorded; hyperprolactinemia unchanged | Pass |
+| TSH 2 | Corrected to Normal | Thyroid dysfunction gone, result stays recorded, no suggestion | Pass |
+| TSH 3 | Result removed | As vignette 3 | Pass |
+
+Also tested: one side blocked, tubal result Unclear, and a TSH number above its entered range without a classification. Every step returns the same response again after the other steps, so nothing is carried over.
+
+**Further cases**
+
+- Single changes C1, C2, C4, C6, C9 and C12 to C17 of Stage 1 Section 5.3. The others are vignette states or scenario steps. All pass except C6.
+- Findings in both partners: each keeps their own causes and investigations.
+- TSH recorded as raised and as normal: no cause is supported or to consider, and thyroid dysfunction cannot be evaluated yet.
+
+**Differences**
+
+| # | Difference | Cause | Decision |
+|---|---|---|---|
+| 1 | **Open.** C6: vignette 3 without the prolactin result. Stage 1 expects a prolactin suggestion. The application makes none | Two approved texts disagree. Amendment 3.1 and the catalog make E025 relevant only as a listed cause (`LISTED_CAUSE`), not when hyperprolactinemia itself is supported. The code follows them | For the Project Owner. Milky discharge without a prolactin result gives no prolactin suggestion, for either partner, unless ovulatory dysfunction is also established. SRC-003 PDF p. 4, cited on E060, says that the test is indicated with galactorrhea. The seven vignettes are not affected. The test keeps the Stage 1 expectation, names the conflict and fails when either side changes |
+| 2 | Stage 1 lists only tubes and uterus as work-up without a record for vignettes 1 to 4, and semen for 4 and 7 | The later amendment 6.2 defines it differently: ovulation has no record in vignettes 1 to 4; the ovarian ultrasound report of vignette 1 and the "not performed" semen record of 4 and 7 are records | The amendment applies. Expected so before the run |
+| 3 | Stage 1 says that unexplained infertility does not apply in vignette 6. The application shows it as an unresolved question of the couple | E045 to E049 are not evaluated in this version (approved) | No change. It is never supported or to consider |
+| 4 | Three expectations of the first run were wrong: a second rule for the thyroid test after a TSH result, estradiol beside raised FSH as not fitting FHA (C4), and the order of the causes of one missing classification | The catalog gives E032 one rule. Amendment 6.1 names only the result that misses the condition. The order has no meaning | Expectations corrected from these texts |
+| 5 | The first version of the expectations did not contain "cannot be evaluated yet" | Omitted when written. Added after the first run from Section 44.4 and Differential Ranking (Group 2) | Added for vignettes 2 and 6 and their variants |
+
+A trial change for difference 1, not kept, gave the C6 suggestion. It changed no other suggestion in the 46 cases; vignette 3 would also show prolactin as "Result recorded".
+
+**Acceptance criteria**
+
+| # | Checked by |
+|---|---|
+| 1 | `everyStateGivesTheExpectedResult`, `noStepOfAScenarioLeavesATrace` |
+| 2 | The table above; `onlyOneStateHasAnOpenConflictBetweenApprovedTexts` |
+| 3 | `theVignetteRecordsAreTheOriginalOnes`; `RegressionBaselineTests` for the seven case files. The 62 records also equal those of the frontend |
+| 4 | The seven "Prepared case" states |
+| 5 | `theKnownLimitationsStayClosed` |
+
+- **Age:** `theAgeIsNeverTreatedAsAResult`. In all seven vignettes the age has no range comparison, no graph node and no relationship. Another adult age, even with a reference range, changes nothing outside its own record. The remark "No reference range was supplied" is only a text and stays with TASK-066.
+- **Usefulness:** every suggestion has a reason, a rule and a verified passage (`everySuggestionNamesItsReasonAndAPassage`).
+- **Tests:** 890, none failed, none skipped (before: 838).
+
+**For later tasks**
+
+1. Difference 1 needs a decision of the Project Owner before TASK-068. A change would affect the amendment, the catalog and possibly the relevance rules.
+2. Section 44.4 may be called "tested" after acceptance of this task. This is agreement with approved rules, not clinical validation.
 
 ### TASK-065 — Frontend input: required age and new classifications
 

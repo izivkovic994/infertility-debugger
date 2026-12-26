@@ -1,0 +1,1741 @@
+[
+  {
+    "state": "Vignette 1, as loaded",
+    "case": "interface-vignette-1",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E017"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E017; open E016; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION"
+      ],
+      "sources": {
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 1, Oligomenorrhea",
+    "case": "interface-vignette-1",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "OLIGOMENORRHEA"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E016, E017"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E016, E017; open -; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "GONADOTROPIN_MEASUREMENT": "SRC-002 PDF p. 27",
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4",
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-003 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G4"
+      ]
+    }
+  },
+  {
+    "state": "Vignette 2, as loaded",
+    "case": "interface-vignette-2",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [
+        "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
+        "THYROID_DYSFUNCTION"
+      ],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "lab.tsh_result: THYROID_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 2, Amenorrhea",
+    "case": "interface-vignette-2",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "AMENORRHEA"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA of PARTNER_ONE: E011, E013"
+      ],
+      "toConsider": [
+        "PCOS of PARTNER_ONE: E016"
+      ],
+      "notYetEvaluated": [
+        "THYROID_DYSFUNCTION"
+      ],
+      "pcosCriterion": "ADULT, 2 required; present E016; open LG001, E017; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "ANDROGEN_ASSESSMENT for BIOCHEMICAL_HYPERANDROGENISM of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.fsh_result, lab.estradiol_result (SRC-003 PDF p. 4)",
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by CONDITION",
+        "PELVIC_ULTRASOUND for POLYCYSTIC_OVARIAN_MORPHOLOGY of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.fsh_result, lab.estradiol_result (SRC-003 PDF p. 4)",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "lab.tsh_result: THYROID_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G2"
+      ]
+    }
+  },
+  {
+    "state": "Vignette 3, as loaded",
+    "case": "interface-vignette-3",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 3, Irregular",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "IRREGULAR"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "OVULATION_ASSESSMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "GONADOTROPIN_MEASUREMENT": "SRC-002 PDF p. 27",
+        "OVULATION_ASSESSMENT": "SRC-002 PDF p. 26",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G3"
+      ]
+    }
+  },
+  {
+    "state": "Vignette 4, as loaded",
+    "case": "interface-vignette-4",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 4, Regular",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "REGULAR"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G1"
+      ]
+    }
+  },
+  {
+    "state": "Vignette 5, as loaded",
+    "case": "interface-vignette-5",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE"
+      ],
+      "sources": {
+        "TUBAL_PATENCY_ASSESSMENT": "SRC-006 PDF p. 8"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 5, Regular",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "REGULAR"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE"
+      ],
+      "sources": {
+        "TUBAL_PATENCY_ASSESSMENT": "SRC-006 PDF p. 8"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 6, as loaded",
+    "case": "interface-vignette-6",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [
+        "UTERINE_FACTOR_INFERTILITY"
+      ],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "imaging.uterine_structural_report: UTERINE_FACTOR_INFERTILITY",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 6, Affects the cavity",
+    "case": "interface-vignette-6",
+    "changes": [
+      {
+        "classify": "imaging.uterine_structural_report",
+        "as": "AFFECTS_CAVITY"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "UTERINE_FACTOR_INFERTILITY of PARTNER_ONE: E067"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 7, as loaded",
+    "case": "interface-vignette-7",
+    "changes": [],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "ENDOMETRIOSIS of PARTNER_ONE: E052, E053"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PELVIC_ULTRASOUND for ENDOMETRIOSIS of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "PELVIC_ULTRASOUND": "SRC-008 PDF p. 29",
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Vignette 7, Regular",
+    "case": "interface-vignette-7",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "REGULAR"
+      }
+    ],
+    "reference": "Frontend 44.4",
+    "expected": {
+      "supported": [
+        "ENDOMETRIOSIS of PARTNER_ONE: E052, E053"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PELVIC_ULTRASOUND for ENDOMETRIOSIS of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "PELVIC_ULTRASOUND": "SRC-008 PDF p. 29",
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prepared case 1",
+    "case": "prepared-vignette-1",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E016, E017"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E016, E017; open -; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_UNKNOWN] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_UNKNOWN] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "GONADOTROPIN_MEASUREMENT": "SRC-002 PDF p. 27",
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4",
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-003 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": [
+        "G4"
+      ]
+    }
+  },
+  {
+    "state": "Prepared case 2",
+    "case": "prepared-vignette-2",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA of PARTNER_ONE: E011, E013"
+      ],
+      "toConsider": [
+        "PCOS of PARTNER_ONE: E016"
+      ],
+      "notYetEvaluated": [
+        "THYROID_DYSFUNCTION"
+      ],
+      "pcosCriterion": "ADULT, 2 required; present E016; open LG001, E017; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "ANDROGEN_ASSESSMENT for BIOCHEMICAL_HYPERANDROGENISM of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.fsh_result, lab.estradiol_result (SRC-003 PDF p. 4)",
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by CONDITION",
+        "PELVIC_ULTRASOUND for POLYCYSTIC_OVARIAN_MORPHOLOGY of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.fsh_result, lab.estradiol_result (SRC-003 PDF p. 4)",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "lab.tsh_result: THYROID_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": [
+        "G2"
+      ]
+    }
+  },
+  {
+    "state": "Prepared case 3",
+    "case": "prepared-vignette-3",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_UNKNOWN] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prepared case 4",
+    "case": "prepared-vignette-4",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_UNKNOWN] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prepared case 5",
+    "case": "prepared-vignette-5",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_UNKNOWN] by OPEN_CAUSE"
+      ],
+      "sources": {
+        "TUBAL_PATENCY_ASSESSMENT": "SRC-006 PDF p. 8"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prepared case 6",
+    "case": "prepared-vignette-6",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [
+        "UTERINE_FACTOR_INFERTILITY"
+      ],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "imaging.uterine_structural_report: UTERINE_FACTOR_INFERTILITY",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prepared case 7",
+    "case": "prepared-vignette-7",
+    "changes": [],
+    "reference": "Acceptance criterion 4; amendment 3.2",
+    "expected": {
+      "supported": [
+        "ENDOMETRIOSIS of PARTNER_ONE: E052, E053"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PELVIC_ULTRASOUND for ENDOMETRIOSIS of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_UNKNOWN] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_UNKNOWN] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "PELVIC_ULTRASOUND": "SRC-008 PDF p. 29",
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Tubes: both sides blocked",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "both tubes blocked",
+            "classification": "BOTH_SIDES_BLOCKED"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057, E065"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Tubes: corrected to open",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "both tubes open",
+            "classification": "OPEN"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [
+        "TUBAL_FACTOR_INFERTILITY: E065 investigation.tubal_patency_assessment"
+      ],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Tubes: one side blocked",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "left tube blocked",
+            "classification": "ONE_SIDE_BLOCKED"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057, E065"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Tubes: unclear",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "not clearly seen",
+            "classification": "UNCLEAR"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 5.1",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Tubes: result removed",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "both tubes open",
+            "classification": "OPEN"
+          }
+        }
+      },
+      {
+        "remove": "investigation.tubal_patency_assessment"
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE"
+      ],
+      "sources": {
+        "TUBAL_PATENCY_ASSESSMENT": "SRC-006 PDF p. 8"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Semen: outside the WHO reference",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "remove": "investigation.semen_analysis"
+      },
+      {
+        "add": {
+          "concept": "investigation.semen_analysis",
+          "subject": "PARTNER_TWO",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "low concentration",
+            "classification": "OUTSIDE_WHO_REFERENCE"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055",
+        "MALE_FACTOR_INFERTILITY of PARTNER_TWO: E066"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Semen: corrected to within",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "remove": "investigation.semen_analysis"
+      },
+      {
+        "add": {
+          "concept": "investigation.semen_analysis",
+          "subject": "PARTNER_TWO",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "within the limits",
+            "classification": "WITHIN_WHO_REFERENCE"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Semen: record deleted",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "remove": "investigation.semen_analysis"
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NO_RECORD] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "SEMEN_ANALYSIS of PARTNER_TWO",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "TSH: raised",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "raised",
+            "classification": "RAISED"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [
+        "THYROID_DYSFUNCTION of PARTNER_ONE: E064"
+      ],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "TSH: number above the entered range, not classified",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "7.5",
+            "reportedValue": 7.5
+          },
+          "unit": "mIU/L",
+          "referenceRange": {
+            "low": 0.35,
+            "high": 4.94,
+            "unit": "mIU/L"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 8.3 row 17",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [
+        "THYROID_DYSFUNCTION of PARTNER_ONE: E064"
+      ],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "TSH: corrected to normal",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "normal",
+            "classification": "NORMAL"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "TSH: result removed",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "raised",
+            "classification": "RAISED"
+          }
+        }
+      },
+      {
+        "remove": "lab.tsh_result"
+      }
+    ],
+    "reference": "Stage 1 5.4; TASK-064",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "TSH: raised and normal recorded together",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "raised",
+            "classification": "RAISED"
+          }
+        }
+      },
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "normal",
+            "classification": "NORMAL"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.4: two contradictory results",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060, E068"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [
+        "THYROID_DYSFUNCTION"
+      ],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C1: vignette 1 with normal TSH",
+    "case": "interface-vignette-1",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "OLIGOMENORRHEA"
+      },
+      {
+        "add": {
+          "concept": "lab.tsh_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "normal",
+            "classification": "NORMAL"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C1",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E016, E017"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E016, E017; open -; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "GONADOTROPIN_MEASUREMENT": "SRC-002 PDF p. 27",
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4",
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C2: vignette 1 without the ovarian finding",
+    "case": "interface-vignette-1",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "OLIGOMENORRHEA"
+      },
+      {
+        "remove": "imaging.pcom_report"
+      }
+    ],
+    "reference": "Stage 1 5.3, C2",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E016"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E016; open E017; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "GONADOTROPIN_MEASUREMENT": "SRC-002 PDF p. 27",
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4",
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-003 PDF p. 2"
+      },
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G4"
+      ]
+    }
+  },
+  {
+    "state": "C4: vignette 2 with raised FSH",
+    "case": "interface-vignette-2",
+    "changes": [
+      {
+        "classify": "history.menstrual_pattern",
+        "as": "AMENORRHEA"
+      },
+      {
+        "classify": "lab.fsh_result",
+        "as": "RAISED"
+      }
+    ],
+    "reference": "Stage 1 5.3, C4; known limitation 3",
+    "expected": {
+      "supported": [
+        "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA of PARTNER_ONE: E011"
+      ],
+      "toConsider": [
+        "PCOS of PARTNER_ONE: E016"
+      ],
+      "notYetEvaluated": [
+        "THYROID_DYSFUNCTION"
+      ],
+      "pcosCriterion": "ADULT, 2 required; present E016; open LG001, E017; absent -; not counted -",
+      "notFitting": [
+        "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA: E013 lab.fsh_result"
+      ],
+      "investigations": [
+        "ANDROGEN_ASSESSMENT for BIOCHEMICAL_HYPERANDROGENISM of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.estradiol_result (SRC-003 PDF p. 4)",
+        "GONADOTROPIN_MEASUREMENT for OVULATORY_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by CONDITION",
+        "PELVIC_ULTRASOUND for POLYCYSTIC_OVARIAN_MORPHOLOGY of PARTNER_ONE: WITHHELD by OPEN_CAUSE because of lab.estradiol_result (SRC-003 PDF p. 4)",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by LISTED_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "lab.tsh_result: THYROID_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": [
+        "G2"
+      ]
+    }
+  },
+  {
+    "state": "C6: vignette 3 without the prolactin result",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      }
+    ],
+    "reference": "Stage 1 5.3, C6",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    },
+    "openConflict": {
+      "note": "Stage 1 row C6 expects a prolactin suggestion. Amendment 3.1 and the mapping catalog make E025 relevant only as a listed cause, so a supported hyperprolactinemia does not suggest it. Both are approved. Not resolved here.",
+      "byTheAmendment": {
+        "investigations": [
+          "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+        ],
+        "sources": {
+          "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+        }
+      }
+    }
+  },
+  {
+    "state": "C9: vignette 4, semen analysis not applicable",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "remove": "investigation.semen_analysis"
+      },
+      {
+        "add": {
+          "concept": "investigation.semen_analysis",
+          "subject": "PARTNER_TWO",
+          "state": "NOT_APPLICABLE",
+          "investigationLifecycle": {
+            "applicability": "KNOWN_NOT_APPLICABLE"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C9",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C12: vignette 5, tubal test recorded as unknown",
+    "case": "interface-vignette-5",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.tubal_patency_assessment",
+          "subject": "PARTNER_ONE",
+          "state": "UNKNOWN",
+          "investigationLifecycle": {
+            "performance": "UNKNOWN"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C12",
+    "expected": {
+      "supported": [
+        "TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: E056, E057"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "TUBAL_PATENCY_ASSESSMENT for TUBAL_FACTOR_INFERTILITY of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_NOT_RECORDED] by OPEN_CAUSE"
+      ],
+      "sources": {
+        "TUBAL_PATENCY_ASSESSMENT": "SRC-006 PDF p. 8"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C13: vignette 6, does not affect the cavity",
+    "case": "interface-vignette-6",
+    "changes": [
+      {
+        "classify": "imaging.uterine_structural_report",
+        "as": "DOES_NOT_AFFECT_CAVITY"
+      }
+    ],
+    "reference": "Stage 1 5.3, C13",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C14: vignette 6, text says normal uterus",
+    "case": "interface-vignette-6",
+    "changes": [
+      {
+        "remove": "imaging.uterine_structural_report"
+      },
+      {
+        "add": {
+          "concept": "imaging.uterine_structural_report",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": "normal uterus"
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C14",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [
+        "UTERINE_FACTOR_INFERTILITY"
+      ],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "imaging.uterine_structural_report: UTERINE_FACTOR_INFERTILITY",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C15: vignette 7 without deep pain",
+    "case": "interface-vignette-7",
+    "changes": [
+      {
+        "remove": "symptom.deep_dyspareunia"
+      }
+    ],
+    "reference": "Stage 1 5.3, C15",
+    "expected": {
+      "supported": [
+        "ENDOMETRIOSIS of PARTNER_ONE: E052"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PELVIC_ULTRASOUND for ENDOMETRIOSIS of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "PELVIC_ULTRASOUND": "SRC-008 PDF p. 29",
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "PELVIC_ULTRASOUND of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C16: vignette 7, ultrasound performed without a result",
+    "case": "interface-vignette-7",
+    "changes": [
+      {
+        "add": {
+          "concept": "investigation.pelvic_ultrasound",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_ASSESSED",
+          "investigationLifecycle": {
+            "applicability": "APPLICABLE",
+            "performance": "PERFORMED",
+            "resultAvailability": "NO_RESULT_RECORD"
+          }
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C16",
+    "expected": {
+      "supported": [
+        "ENDOMETRIOSIS of PARTNER_ONE: E052, E053"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PELVIC_ULTRASOUND for ENDOMETRIOSIS of PARTNER_ONE: PERFORMED by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.tubal_patency_assessment: TUBAL_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "C17: vignette 1 with an unrelated note",
+    "case": "interface-vignette-1",
+    "changes": [
+      {
+        "add": {
+          "concept": "other.information",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": "hemoglobin 13 g/dL"
+        }
+      }
+    ],
+    "reference": "Stage 1 5.3, C17",
+    "expected": {
+      "supported": [
+        "PCOS of PARTNER_ONE: E014, E015, E017"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": "ADULT, 2 required; present LG001, E017; open E016; absent -; not counted -",
+      "notFitting": [],
+      "investigations": [
+        "HYDROXYPROGESTERONE_MEASUREMENT for CONGENITAL_ADRENAL_HYPERPLASIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by CONDITION"
+      ],
+      "sources": {
+        "HYDROXYPROGESTERONE_MEASUREMENT": "SRC-003 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Both partners: vignette 4 with his abnormal semen analysis and raised prolactin",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "remove": "investigation.semen_analysis"
+      },
+      {
+        "add": {
+          "concept": "investigation.semen_analysis",
+          "subject": "PARTNER_TWO",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "low concentration",
+            "classification": "OUTSIDE_WHO_REFERENCE"
+          }
+        }
+      },
+      {
+        "add": {
+          "concept": "lab.prolactin_result",
+          "subject": "PARTNER_TWO",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "raised",
+            "classification": "RAISED"
+          }
+        }
+      }
+    ],
+    "reference": "TASK-064 Tests",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055",
+        "HYPERPROLACTINEMIA of PARTNER_TWO: E068",
+        "MALE_FACTOR_INFERTILITY of PARTNER_TWO: E066"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: PERFORMED by OPEN_CAUSE"
+      ],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  }
+]
