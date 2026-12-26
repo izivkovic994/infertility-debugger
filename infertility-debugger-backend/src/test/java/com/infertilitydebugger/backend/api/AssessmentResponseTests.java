@@ -21,6 +21,7 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
+import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
@@ -54,6 +55,8 @@ class AssessmentResponseTests {
     @Autowired
     private RelationshipEvaluator relationships;
     @Autowired
+    private ConditionEvaluator conditions;
+    @Autowired
     private CandidateAggregator aggregator;
     @Autowired
     private RelationshipEligibilityPolicy policy;
@@ -80,6 +83,8 @@ class AssessmentResponseTests {
                 List.of(added(shown, comparable, 0, 1), added(shown, comparable, 0, 0)));
         assertEquals("MALE_FACTOR_INFERTILITY", added(shown, comparable, 1, 0));
         comparable.remove("causeCoverage");
+        // An outstanding investigation now gives its reason (contract 7.5). TASK-063 replaces the example.
+        ((ObjectNode) documented.at("/investigations/0/targets/0")).putArray("reasons").add("NOT_PERFORMED");
         assertContains(documented, comparable, "");
 
         // The TSH record now reaches E064. Without a classification nothing is concluded from the number.
@@ -203,7 +208,7 @@ class AssessmentResponseTests {
     @Test
     void equallySmallCoverageAlternativesAreAllTied() {
         JsonNode response = map(SyntheticAssessments.tiedCoverage(graph, mapping, engine, relationships, groupEvaluator,
-                aggregator, policy, builder));
+                aggregator, policy, conditions, builder));
 
         assertConsistent(response);
         assertEquals(List.of("[\"PELVIC_ULTRASOUND\"]", "[\"TUBAL_PATENCY_ASSESSMENT\"]"),

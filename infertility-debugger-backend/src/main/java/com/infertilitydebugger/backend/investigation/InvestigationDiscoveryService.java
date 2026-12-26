@@ -19,9 +19,9 @@ import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingC
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
 /**
- * Finds the investigations linked to the open questions of a case and their graph coverage (Next-Step
- * Prioritization Sections 8.1 and 9). It starts from the questions, so an investigation without a record is
- * included. It neither opens questions nor interprets results, and coverage is not a clinical test panel.
+ * Gives the relevant investigations of a case their statuses, and finds their graph coverage (Next-Step
+ * Prioritization Sections 8.1 and 9). An investigation without a record is included. It neither decides
+ * relevance nor interprets results, and coverage is not a clinical test panel.
  */
 public final class InvestigationDiscoveryService {
 
@@ -32,6 +32,24 @@ public final class InvestigationDiscoveryService {
             if (subject != Subject.PARTNER_ONE && subject != Subject.PARTNER_TWO) {
                 throw new IllegalArgumentException("An open question belongs to one partner");
             }
+        }
+    }
+
+    /** Why a link is relevant. The first two are the rule for an open cause, for a supported one or one to consider. */
+    public enum Relevance { SUPPORTED_CAUSE, CAUSE_TO_CONSIDER, LISTED_CAUSE, CONDITION, PARTNER_EVALUATION }
+
+    /** @param edgeIds the relationships that made the link relevant, without a clinical meaning in their order */
+    public record RelevantLink(Entry link, Subject subject, Relevance relevance, List<String> inputIds,
+            List<String> edgeIds) {
+        public RelevantLink {
+            Objects.requireNonNull(link);
+            Objects.requireNonNull(relevance);
+            inputIds = List.copyOf(inputIds);
+            edgeIds = List.copyOf(edgeIds);
+        }
+
+        public Question question() {
+            return new Question(link.targetId(), subject);
         }
     }
 
@@ -48,7 +66,7 @@ public final class InvestigationDiscoveryService {
         }
     }
 
-    /** One of the smallest combinations that cover every question with an approved link. */
+    /** One of the smallest combinations that cover every question with a relevant investigation. */
     public record CoverageAlternative(List<String> investigationIds, List<QuestionStatus> covering, boolean tied) {
         public CoverageAlternative {
             investigationIds = List.copyOf(investigationIds);
@@ -61,12 +79,15 @@ public final class InvestigationDiscoveryService {
     }
 
     /**
+     * @param relevantLinks why each investigation is relevant
      * @param notEvaluable open questions without an approved link for their partner; no investigation is named
-     * @param alternatives empty when no combination of Outstanding investigations covers every linked question
+     * @param alternatives empty when no combination of Outstanding investigations covers every question
+     *        with a relevant investigation
      */
-    public record Discovery(List<Investigation> investigations, List<Question> notEvaluable,
-            List<CoverageAlternative> alternatives) {
+    public record Discovery(List<RelevantLink> relevantLinks, List<Investigation> investigations,
+            List<Question> notEvaluable, List<CoverageAlternative> alternatives) {
         public Discovery {
+            relevantLinks = List.copyOf(relevantLinks);
             investigations = List.copyOf(investigations);
             notEvaluable = List.copyOf(notEvaluable);
             alternatives = List.copyOf(alternatives);
@@ -89,48 +110,62 @@ public final class InvestigationDiscoveryService {
     /**
      * The order of the investigations is partner, then catalog order. It implies no priority.
      *
-     * @throws IllegalArgumentException for a question that names no graph concept, which is an error and
-     *         not a question that is Not evaluable
+     * @throws IllegalArgumentException for a question that names no graph concept, or a relevant link that is not
+     *         approved for its partner or whose question is not open. These are errors, not a question that is
+     *         Not evaluable.
      */
-    public Discovery discover(List<Question> openQuestions, List<ClinicalInput> inputs) {
+    public Discovery discover(List<Question> openQuestions, List<RelevantLink> relevantLinks,
+            List<ClinicalInput> inputs) {
         Set<Question> questions = new LinkedHashSet<>(openQuestions);
         for (Question question : questions) {
             if (graph.nodes().stream().noneMatch(node -> node.id().equals(question.targetId()))) {
                 throw new IllegalArgumentException("Open question for an unknown graph concept");
             }
         }
-        Set<Question> linked = new LinkedHashSet<>();
+        for (RelevantLink relevant : relevantLinks) {
+            if (!questions.contains(relevant.question()) || !approved(relevant.link(), relevant.subject())) {
+                throw new IllegalArgumentException("Not an approved link of an open question: "
+                        + relevant.link().edgeId());
+            }
+        }
+        Set<Question> covered = new LinkedHashSet<>();
         List<Investigation> investigations = new ArrayList<>();
         for (Subject partner : List.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO)) {
             Map<String, List<QuestionStatus>> byInvestigation = new LinkedHashMap<>();
             for (Entry link : catalog.entries()) {
-                Question question = new Question(link.targetId(), partner);
-                if (!questions.contains(question) || !link.discoveryApproved()
-                        || !policy.appliesTo(link.edgeId(), partner)) continue;
-                linked.add(question);
+                if (relevantLinks.stream().noneMatch(relevant -> relevant.subject() == partner
+                        && relevant.link().equals(link))) continue;
+                covered.add(new Question(link.targetId(), partner));
                 byInvestigation.computeIfAbsent(link.investigationId(), id -> new ArrayList<>())
                         .add(calculator.status(link, partner, inputs));
             }
             byInvestigation.forEach((id, statuses) -> investigations.add(new Investigation(id, partner, statuses,
                     calculator.records(id, partner, inputs), calculator.relatedResults(id, partner, inputs))));
         }
-        return new Discovery(investigations, questions.stream().filter(question -> !linked.contains(question)).toList(),
-                alternatives(linked, investigations));
+        // A question whose approved link is not relevant now is not "Not evaluable". It only names no investigation.
+        return new Discovery(relevantLinks, investigations, questions.stream()
+                .filter(question -> catalog.entries().stream().noneMatch(link ->
+                        link.targetId().equals(question.targetId()) && approved(link, question.subject()))).toList(),
+                alternatives(covered, investigations));
+    }
+
+    private boolean approved(Entry link, Subject partner) {
+        return link.discoveryApproved() && policy.appliesTo(link.edgeId(), partner);
     }
 
     /** Only Outstanding investigations count. Investigation nodes are counted, never weighted. */
-    private static List<CoverageAlternative> alternatives(Set<Question> linked, List<Investigation> investigations) {
+    private static List<CoverageAlternative> alternatives(Set<Question> questions, List<Investigation> investigations) {
         List<QuestionStatus> outstanding = investigations.stream()
                 .flatMap(investigation -> investigation.questions().stream())
                 .filter(status -> status.status() == Status.OUTSTANDING).toList();
         List<String> ids = List.copyOf(new TreeSet<>(outstanding.stream()
                 .map(status -> status.link().investigationId()).toList()));
-        for (int size = 1; size <= ids.size() && !linked.isEmpty(); size++) {
+        for (int size = 1; size <= ids.size() && !questions.isEmpty(); size++) {
             Map<List<String>, List<QuestionStatus>> complete = new LinkedHashMap<>();
             for (List<String> selected : combinations(ids, size)) {
                 List<QuestionStatus> covering = outstanding.stream()
                         .filter(status -> selected.contains(status.link().investigationId())).toList();
-                boolean coversAll = linked.stream().allMatch(question -> covering.stream()
+                boolean coversAll = questions.stream().allMatch(question -> covering.stream()
                         .anyMatch(status -> status.link().targetId().equals(question.targetId())
                                 && status.subject() == question.subject()));
                 if (coversAll) complete.put(selected, covering);

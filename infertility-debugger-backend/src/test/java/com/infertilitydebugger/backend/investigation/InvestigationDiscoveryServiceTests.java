@@ -26,15 +26,21 @@ import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryServi
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Discovery;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Investigation;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Question;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Relevance;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.RelevantLink;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Authorization;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Entry;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
 import tools.jackson.databind.node.StringNode;
 
-/** Uses the real graph, catalog, input mapping and partner policy, except where a test names a synthetic link. */
+/**
+ * Statuses and coverage of links that are relevant; InvestigationRelevanceTests covers relevance. Uses the real graph, catalog, input mapping and partner policy, except where a test
+ * names a synthetic link.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class InvestigationDiscoveryServiceTests {
     private static final Subject ONE = Subject.PARTNER_ONE;
@@ -65,6 +71,8 @@ class InvestigationDiscoveryServiceTests {
     private KnowledgeGraph graph;
     @Autowired
     private RelationshipEligibilityPolicy policy;
+    @Autowired
+    private ConditionEvaluator conditions;
 
     @Test
     void theCatalogBlocksTwoLinksAndEveryResultInterpretation() {
@@ -95,9 +103,10 @@ class InvestigationDiscoveryServiceTests {
                 assertEquals(link[1], found.investigationId());
                 assertEquals(partner, found.subject());
                 assertEquals(link[0], found.questions().getFirst().link().edgeId());
-                assertEquals(Status.APPLICABILITY_QUESTION, found.questions().getFirst().status());
+                assertEquals(Status.OUTSTANDING, found.questions().getFirst().status());
                 assertTrue(found.records().isEmpty() && found.relatedResults().isEmpty());
-                assertTrue(discovery.notEvaluable().isEmpty() && discovery.alternatives().isEmpty());
+                assertTrue(discovery.notEvaluable().isEmpty());
+                assertEquals(discovery.investigations().size(), discovery.alternatives().size());
             }
         }
     }
@@ -128,7 +137,7 @@ class InvestigationDiscoveryServiceTests {
         assertEquals(List.of(new Question("PCOS", ONE)), discovery.notEvaluable());
         assertEquals(1, discovery.investigations().getFirst().questions().size());
 
-        assertEquals(new Discovery(List.of(), List.of(), List.of()), discover(List.of(),
+        assertEquals(new Discovery(List.of(), List.of(), List.of(), List.of()), discover(List.of(),
                 notPerformed("u", ULTRASOUND, SubjectAttribution.partnerOne())));
 
         assertThrows(IllegalArgumentException.class, () -> discover(List.of(new Question("NOT_A_NODE", ONE))));
@@ -157,7 +166,7 @@ class InvestigationDiscoveryServiceTests {
         ultrasound = discover(List.of(new Question(PCOM, ONE), new Question("ENDOMETRIOSIS", ONE)), uterus,
                 record("u", ULTRASOUND, SubjectAttribution.partnerOne(), Applicability.APPLICABLE, null))
                 .investigations().getFirst();
-        String unclear = " RECORD_UNCLEAR [RELATED_RESULT_RECORDED, PERFORMANCE_NOT_RECORDED]";
+        String unclear = " OUTSTANDING [PERFORMANCE_NOT_RECORDED]";
         assertEquals(List.of("E019 " + PCOM + unclear, "E043 ENDOMETRIOSIS" + unclear), questions(ultrasound));
     }
 
@@ -173,19 +182,20 @@ class InvestigationDiscoveryServiceTests {
     void onlyOutstandingInvestigationsAreCoverage() {
         SubjectAttribution female = SubjectAttribution.partnerOne();
         assertCoverage(Status.OUTSTANDING, true, notPerformed("u", ULTRASOUND, female));
-        assertCoverage(Status.APPLICABILITY_QUESTION, false,
+        assertCoverage(Status.OUTSTANDING, true,
                 record("u", ULTRASOUND, female, null, Performance.NOT_PERFORMED));
-        assertCoverage(Status.APPLICABILITY_QUESTION, false,
+        assertCoverage(Status.OUTSTANDING, true,
                 record("u", ULTRASOUND, female, Applicability.UNKNOWN, Performance.NOT_PERFORMED));
         assertCoverage(Status.PERFORMED, false,
                 record("u", ULTRASOUND, female, Applicability.APPLICABLE, Performance.PERFORMED));
         assertCoverage(Status.NOT_APPLICABLE, false,
                 record("u", ULTRASOUND, female, Applicability.KNOWN_NOT_APPLICABLE, null));
-        assertCoverage(Status.RECORD_UNCLEAR, false,
+        assertCoverage(Status.OUTSTANDING, true);
+        assertCoverage(Status.OUTSTANDING, true,
                 record("u", ULTRASOUND, female, Applicability.APPLICABLE, Performance.UNKNOWN));
         assertCoverage(Status.RECORD_UNCLEAR, false, notPerformed("u", ULTRASOUND, female),
                 record("v", ULTRASOUND, female, null, Performance.PERFORMED));
-        assertCoverage(Status.RECORD_UNCLEAR, false, notPerformed("u", ULTRASOUND, female),
+        assertCoverage(Status.OUTSTANDING, true, notPerformed("u", ULTRASOUND, female),
                 result("r", "imaging.pcom_report", female));
     }
 
@@ -226,7 +236,7 @@ class InvestigationDiscoveryServiceTests {
         assertEquals(Status.OUTSTANDING, discovery.investigations().getFirst().questions().getFirst().status());
         assertEquals(List.of(hers), discovery.investigations().getFirst().records());
         assertTrue(discovery.investigations().getFirst().relatedResults().isEmpty());
-        assertEquals(Status.RECORD_UNCLEAR, discovery.investigations().getLast().questions().getFirst().status());
+        assertEquals(Status.RESULT_RECORDED, discovery.investigations().getLast().questions().getFirst().status());
         assertTrue(discovery.investigations().getLast().records().isEmpty());
         // Her outstanding measurement never covers his question.
         assertTrue(discovery.alternatives().isEmpty());
@@ -259,7 +269,7 @@ class InvestigationDiscoveryServiceTests {
             // The only suggestion, and only for the partner who was not tested.
             Investigation outstanding = of(discovery, waiting);
             assertEquals("PROLACTIN_MEASUREMENT", outstanding.investigationId());
-            assertEquals(List.of("E025 HYPERPROLACTINEMIA OUTSTANDING []"), questions(outstanding));
+            assertEquals(List.of("E025 HYPERPROLACTINEMIA OUTSTANDING [NOT_PERFORMED]"), questions(outstanding));
             assertEquals(waiting, outstanding.questions().getFirst().subject());
             assertEquals(List.of(open), outstanding.records());
             assertTrue(outstanding.relatedResults().isEmpty());
@@ -282,7 +292,8 @@ class InvestigationDiscoveryServiceTests {
                 SubjectAttribution.partnerOne());
         List<Question> questions = List.of(new Question("ENDOMETRIOSIS", ONE), new Question(PCOM, ONE),
                 new Question("TUBAL_FACTOR_INFERTILITY", ONE), new Question("PCOS", ONE));
-        assertTrue(discover(questions, ultrasound).alternatives().isEmpty());
+        assertTrue(discover(questions, ultrasound, record("t", "investigation.tubal_patency_assessment",
+                SubjectAttribution.partnerOne(), null, Performance.PERFORMED)).alternatives().isEmpty());
 
         Discovery discovery = discover(questions, tubal, ultrasound);
         assertEquals(1, discovery.alternatives().size());
@@ -296,33 +307,34 @@ class InvestigationDiscoveryServiceTests {
     /** A tie needs synthetic links here. */
     @Test
     void equallySmallAlternativesStayTiedAndLargerOnesAreLeftOut() {
-        InvestigationDiscoveryService synthetic = service(List.of(
+        List<Entry> synthetic = List.of(
                 link("E043", "PELVIC_ULTRASOUND", "ENDOMETRIOSIS"), link("E019", "PELVIC_ULTRASOUND", PCOM),
                 link("E041", "TUBAL_PATENCY_ASSESSMENT", "ENDOMETRIOSIS"),
                 link("E040", "TUBAL_PATENCY_ASSESSMENT", PCOM),
                 link("E002", "OVULATION_ASSESSMENT", "ENDOMETRIOSIS"),
-                link("E018", "ANDROGEN_ASSESSMENT", PCOM)));
+                link("E018", "ANDROGEN_ASSESSMENT", PCOM));
         List<ClinicalInput> inputs = new ArrayList<>();
         for (String name : List.of("tubal_patency_assessment", "pelvic_ultrasound", "ovulation_assessment",
                 "androgen_assessment")) {
             inputs.add(notPerformed(name, "investigation." + name, SubjectAttribution.partnerOne()));
         }
         List<Question> questions = List.of(new Question("ENDOMETRIOSIS", ONE), new Question(PCOM, ONE));
-        List<CoverageAlternative> alternatives = synthetic.discover(questions, inputs).alternatives();
+        List<CoverageAlternative> alternatives = discover(synthetic, questions, inputs).alternatives();
         assertEquals(List.of(List.of("PELVIC_ULTRASOUND"), List.of("TUBAL_PATENCY_ASSESSMENT")),
                 alternatives.stream().map(CoverageAlternative::investigationIds).toList());
         assertTrue(alternatives.stream().allMatch(CoverageAlternative::tied));
 
-        // Without the ultrasound record, one alternative is left and nothing is tied.
-        inputs.remove(1);
-        alternatives = synthetic.discover(questions, inputs).alternatives();
+        // With the ultrasound performed, one alternative is left and nothing is tied.
+        inputs.set(1, record("u", ULTRASOUND, SubjectAttribution.partnerOne(), null, Performance.PERFORMED));
+        alternatives = discover(synthetic, questions, inputs).alternatives();
         assertEquals(1, alternatives.size());
         assertFalse(alternatives.getFirst().tied());
 
         // Only the pair is left.
-        inputs.removeFirst();
+        inputs.set(0, record("t", "investigation.tubal_patency_assessment", SubjectAttribution.partnerOne(), null,
+                Performance.PERFORMED));
         assertEquals(List.of(List.of("ANDROGEN_ASSESSMENT", "OVULATION_ASSESSMENT")),
-                synthetic.discover(questions, inputs).alternatives().stream()
+                discover(synthetic, questions, inputs).alternatives().stream()
                         .map(CoverageAlternative::investigationIds).toList());
     }
 
@@ -330,26 +342,77 @@ class InvestigationDiscoveryServiceTests {
     void theLinksComeFromTheCatalogOnly() {
         List<Entry> without = catalog.entries().stream().filter(entry -> !entry.edgeId().equals("E043")).toList();
         Question question = new Question("ENDOMETRIOSIS", ONE);
-        Discovery discovery = service(without).discover(List.of(question),
+        Discovery discovery = discover(without, List.of(question),
                 List.of(notPerformed("u", ULTRASOUND, SubjectAttribution.partnerOne())));
-        assertEquals(new Discovery(List.of(), List.of(question), List.of()), discovery);
+        assertEquals(new Discovery(List.of(), List.of(), List.of(question), List.of()), discovery);
 
         // A new link makes a question evaluable without a change in the code.
-        Discovery added = service(List.of(link("E043", "PELVIC_ULTRASOUND", "PCOS")))
-                .discover(List.of(new Question("PCOS", ONE)), List.of());
+        Discovery added = discover(List.of(link("E043", "PELVIC_ULTRASOUND", "PCOS")),
+                List.of(new Question("PCOS", ONE)), List.of());
         assertEquals("PELVIC_ULTRASOUND", added.investigations().getFirst().investigationId());
         assertTrue(added.notEvaluable().isEmpty());
     }
 
     private Discovery discover(List<Question> questions, ClinicalInput... inputs) {
-        return service(catalog.entries()).discover(questions, List.of(inputs));
+        return discover(catalog.entries(), questions, List.of(inputs));
+    }
+
+    /** Every approved link of an open question is relevant here. */
+    private Discovery discover(List<Entry> entries, List<Question> questions, List<ClinicalInput> inputs) {
+        List<RelevantLink> relevant = new ArrayList<>();
+        for (Subject partner : List.of(ONE, TWO)) {
+            entries.stream().filter(entry -> questions.contains(new Question(entry.targetId(), partner))
+                    && entry.discoveryApproved() && policy.appliesTo(entry.edgeId(), partner))
+                    .forEach(entry -> relevant.add(relevant(entry, partner)));
+        }
+        return service(entries).discover(questions, relevant, inputs);
+    }
+
+    private static RelevantLink relevant(Entry entry, Subject partner) {
+        return new RelevantLink(entry, partner, Relevance.CONDITION, List.of(), List.of());
+    }
+
+    /** Contract 7.6: such a question is open, not Not evaluable, and needs no coverage. */
+    @Test
+    void aLinkThatIsNotRelevantNamesNoInvestigationAndDoesNotPreventCoverage() {
+        Question endometriosis = new Question("ENDOMETRIOSIS", ONE);
+        Entry ultrasound = catalog.entries().stream().filter(entry -> entry.edgeId().equals("E043")).findFirst()
+                .orElseThrow();
+        Discovery discovery = service(catalog.entries()).discover(
+                List.of(endometriosis, new Question("TUBAL_FACTOR_INFERTILITY", ONE), new Question(PCOM, ONE)),
+                List.of(relevant(ultrasound, ONE)), List.of());
+        assertEquals(List.of("E043 ENDOMETRIOSIS OUTSTANDING [NO_RECORD]"),
+                questions(discovery.investigations().getFirst()));
+        assertEquals(1, discovery.investigations().size());
+        assertTrue(discovery.notEvaluable().isEmpty());
+        assertEquals(List.of("ENDOMETRIOSIS"), discovery.alternatives().getFirst().coveredTargetIds());
+
+        // A relevant link needs an open question and approval for its partner.
+        assertThrows(IllegalArgumentException.class, () -> service(catalog.entries()).discover(List.of(),
+                List.of(relevant(ultrasound, ONE)), List.of()));
+        assertThrows(IllegalArgumentException.class, () -> service(catalog.entries()).discover(
+                List.of(new Question("ENDOMETRIOSIS", TWO)), List.of(relevant(ultrasound, TWO)), List.of()));
+    }
+
+    /** One test withheld for one question and suggested for another. */
+    @Test
+    void aWithheldQuestionIsNoCoverageAndLeavesTheOtherQuestionAsItIs() {
+        ClinicalInput low = new ClinicalInput("fsh", "lab.fsh_result", InformationState.POSITIVE,
+                tools.jackson.databind.json.JsonMapper.builder().build().createObjectNode().put("classification", "LOW"),
+                SubjectAttribution.partnerOne(), provenance());
+        Discovery discovery = discover(List.of(new Question(PCOM, ONE), new Question("ENDOMETRIOSIS", ONE)), low);
+        assertEquals(List.of("E019 " + PCOM + " WITHHELD []", "E043 ENDOMETRIOSIS OUTSTANDING [NO_RECORD]"),
+                questions(discovery.investigations().getFirst()));
+        assertTrue(discovery.alternatives().isEmpty());
+        assertEquals(List.of("ENDOMETRIOSIS"), discover(List.of(new Question("ENDOMETRIOSIS", ONE)), low)
+                .alternatives().getFirst().coveredTargetIds());
     }
 
     private InvestigationDiscoveryService service(List<Entry> entries) {
         var used = new InvestigationTargetMappingCatalog(catalog.artifactId(), catalog.version(), catalog.graphId(),
                 catalog.graphVersion(), entries, catalog.resultAssociations());
         return new InvestigationDiscoveryService(used, policy, graph,
-                new InvestigationStatusCalculator(used, mapping, graph));
+                new InvestigationStatusCalculator(used, mapping, graph, conditions));
     }
 
     private static Entry link(String edgeId, String investigationId, String targetId) {

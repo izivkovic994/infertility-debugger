@@ -10,6 +10,7 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
 import tools.jackson.databind.ObjectMapper;
@@ -29,8 +30,8 @@ public class InvestigationMappingConfiguration {
 
     @Bean
     InvestigationStatusCalculator investigationStatusCalculator(InvestigationTargetMappingCatalog catalog,
-            MappingRegistry mapping, KnowledgeGraph graph) {
-        return new InvestigationStatusCalculator(catalog, mapping, graph);
+            MappingRegistry mapping, KnowledgeGraph graph, ConditionEvaluator conditions) {
+        return new InvestigationStatusCalculator(catalog, mapping, graph, conditions);
     }
 
     @Bean

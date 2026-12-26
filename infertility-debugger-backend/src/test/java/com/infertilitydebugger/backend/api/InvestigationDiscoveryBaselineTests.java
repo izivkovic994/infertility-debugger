@@ -14,30 +14,20 @@ import org.junit.jupiter.api.TestFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import com.infertilitydebugger.backend.application.AssessmentResult;
+import com.infertilitydebugger.backend.application.AssessmentService;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
-import com.infertilitydebugger.backend.graph.KnowledgeGraph;
-import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Discovery;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Question;
-import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
-import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
-import com.infertilitydebugger.backend.mapping.MappingRegistry;
-import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
 import tools.jackson.databind.JsonNode;
 
-/** For the approved open questions of every TASK-041 case, discovery gives the complete approved result. */
+/** Every TASK-041 case gives the approved open questions, relevant investigations, statuses and coverage. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class InvestigationDiscoveryBaselineTests {
     @Autowired
-    private InvestigationTargetMappingCatalog catalog;
-    @Autowired
-    private MappingRegistry mapping;
-    @Autowired
-    private KnowledgeGraph graph;
-    @Autowired
-    private RelationshipEligibilityPolicy policy;
+    private AssessmentService service;
 
     @TestFactory
     Stream<DynamicTest> theApprovedResultIsDiscovered() {
@@ -63,9 +53,11 @@ class InvestigationDiscoveryBaselineTests {
             if (!target.get("discoverable").asBoolean()) withoutLink.add(question);
         }
         byte[] request = stored.get("request").toString().getBytes(StandardCharsets.UTF_8);
-        List<ClinicalInput> inputs = inputs(request);
-        Discovery discovery = new InvestigationDiscoveryService(catalog, policy, graph,
-                new InvestigationStatusCalculator(catalog, mapping, graph)).discover(open, inputs);
+        AssessmentResult result = service.evaluate(ClinicalCaseMapper.toCase(new AssessmentRequestReader().read(request)));
+        List<ClinicalInput> inputs = result.clinicalCase().allInputs();
+        Discovery discovery = result.investigations();
+        assertEquals(open, result.unresolvedTargets().stream()
+                .map(target -> new Question(target.targetId(), target.subject())).toList());
 
         // Every record is returned as submitted, and no input is changed.
         assertEquals(inputs(request), inputs);

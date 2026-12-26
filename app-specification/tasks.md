@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059 and TASK-060 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060 and TASK-061 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2605,7 +2605,7 @@ Combination table of LG006. P is present, O open (Indeterminate, Unsupported or 
 
 ### TASK-061 — Relevance and statuses of investigations
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-061-completion-record).
 - **Objective:** Suggest the right investigations with their reasons, and explain the others.
 - **Description:** Replace the earlier status rules. Relevance follows the rule of each catalog entry. The status follows the first matching row of amendment Section 3.2. Coverage uses Outstanding investigations only.
 - **Dependencies:** TASK-060.
@@ -2626,6 +2626,85 @@ Combination table of LG006. P is present, O open (Indeterminate, Unsupported or 
 - **Completion evidence:** The status table and the baseline difference list.
 - **Out of scope:** API and texts.
 - **Complexity:** High.
+
+#### TASK-061 completion record
+
+Implemented on 2026-12-26. Only the backend, its tests and the stored regression cases changed. The graph, the data files, the specifications, the seven case files and the frontend are unchanged.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `application/InvestigationRelevance` (new): applies the `relevanceRule`, `missingFeatureOfGroup` and `partnerEvaluationRule` of each catalog entry, for each partner. It keeps why a link is relevant, with its records and relationships.
+- `investigation/InvestigationStatusCalculator`: the approved order of statuses, with `RESULT_RECORDED` and `WITHHELD`; every reason that applies; the missing part of a related result; the records that withhold a test. `APPLICABILITY_QUESTION` is removed.
+- `investigation/InvestigationDiscoveryService`: gives a status only to relevant links. Coverage uses Outstanding investigations and the questions with a relevant investigation.
+- `reasoning/ConditionEvaluator.recordedLow`: "recorded low" is read by the same code as a condition on a classification, so a contradiction, an unknown record or a number without a range is not low.
+- `application/AssessmentService`: a relevant investigation opens its question. New bases: `LISTED_CAUSE` and `RELATIONSHIP_CONDITION`.
+- No relationship, investigation, cause, result or age limit is named in this code.
+
+**Verification:** the complete backend suite passes: 783 tests, none skipped.
+
+Status table for one record. It was written by hand from the specifications and checked for all 288 valid records of the approved lifecycle table.
+
+| Record of the investigation | No related result | Part of it recorded | Complete related result | Withheld by the catalog |
+|---|---|---|---|---|
+| None | Outstanding: no record | Outstanding, also: only a part | Result recorded | Withheld |
+| Performance not answered, nothing that shows it | Outstanding: performance not recorded | Outstanding, also: only a part | Result recorded | Withheld |
+| Performance unknown | Outstanding: performance unknown | Outstanding, also: only a part | Result recorded | Withheld |
+| Not performed | Outstanding: not performed | Outstanding, also: only a part | Result recorded | Withheld |
+| Performed, or a result or date that shows it | Performed | Performed | Performed | Performed |
+| Not applicable | Not applicable | Not applicable | Not applicable | Not applicable |
+
+- Applicability that is unknown or not answered adds its own reason and never changes the status.
+- For two records, all 225 pairs of valid answers were checked. Any contradiction gives Record unclear.
+- A complete related result comes before Withheld.
+
+| Criterion | Tests |
+|---|---|
+| 1 | `InvestigationStatusCalculatorTests` (table of 288 records in four situations, 225 pairs); `InvestigationResponseTests` (the same table through the API) |
+| 2 | The same table; `PartnerEvaluationRuleTests.unknownAnswersNeverHideTheSuggestion` |
+| 3 | `InvestigationRelevanceTests.aSuggestionEndsWithARecordAndReturnsWithoutIt`, `InvestigationStatusCalculatorTests.eachRelatedResultAnswersOnlyItsOwnQuestion` |
+| 4 | `InvestigationRelevanceTests.fshAloneLeavesTheMeasurementSuggestedAndNamesLh`, `InvestigationStatusCalculatorTests.aPartOfTheResultNamesWhatIsMissing` |
+| 5 | `InvestigationRelevanceTests`: one test for each rule, and `theRuleOfTheEntryDecidesForAnyLink` with synthetic entries; `PartnerEvaluationRuleTests` |
+| 6 | `InvestigationRelevanceTests.theTestOfAMissingFeatureIsRelevantOnlyWhileTheFeatureIsOpenAndCounts` and `underTheLimitTheUltrasoundIsStillSuggestedForEndometriosis` |
+| 7 | `InvestigationRelevanceTests.lowFshWithholdsOnlyTheTwoTestsOfItsRule`, `InvestigationStatusCalculatorTests.onlyAnEstablishedLowResultOfTheSamePartnerWithholdsATest` and `aSyntheticRuleWithholdsAnotherInvestigation` |
+| 8 | `InvestigationDiscoveryServiceTests.aWithheldQuestionIsNoCoverageAndLeavesTheOtherQuestionAsItIs` |
+| 9 | `InvestigationResponseTests.contradictionsWithoutAnOpenQuestionAreReturnedAndCreateNothing`, and the last part of the criterion 3 test |
+
+**Differences of the stored baseline.** No candidate, group or evaluated relationship changed in any case. Two cases are identical: `interface-empty` and `interface-pain-absent`. In the others, the list of investigations changed. In 21 of them, the stored coverage changed too. `graphEdges` follows from both.
+
+| Case | After | Requirement |
+|---|---|---|
+| `interface-vignette-1` | Suggested: 17-hydroxyprogesterone. Before: questions about ovulation assessment and FSH and LH | NSR-001, `CONDITION` |
+| `prepared-vignette-1`, `interface-vignette-1-oligomenorrhea` | Suggested: 17-hydroxyprogesterone, thyroid function, prolactin, FSH and LH. Before: none | `CONDITION`, `LISTED_CAUSE` |
+| `interface-vignette-1-testosterone-unclassified` | None. Before: three questions or unclear records | An open question alone is not enough |
+| `interface-vignette-2` | None. Before: three | As above |
+| `prepared-vignette-2`, `interface-vignette-2-amenorrhea` | No suggestion. Withheld: androgen assessment, ultrasound for polycystic ovaries. Result recorded: thyroid function, prolactin, FSH and LH | Amendment 3.2 and 3.5 |
+| `prepared-vignette-3`, `interface-vignette-3` | Suggested: thyroid function. Before: prolactin, ovulation assessment, FSH and LH, none as a suggestion | `LISTED_CAUSE` |
+| Vignette 4, three cases | Suggested: semen analysis. Ovarian reserve: Result recorded | Clinical Input Model 13.2, NSP 3.1 |
+| Vignette 5, three cases | Suggested: tubal patency assessment, also with unknown answers | NSP 3.1 |
+| Vignette 6, two cases | None. Before: ovulation assessment, FSH and LH, none as a suggestion | An open question alone is not enough |
+| Vignette 7, five cases | Suggested: pelvic ultrasound and semen analysis, also without a record or with unknown answers | NSP 3.1 |
+| `interface-both-partners` | Suggested for her: prolactin, thyroid function, FSH and LH with FSH missing. For him: semen analysis, and no longer a prolactin measurement | `LISTED_CAUSE`, `CONDITION`, one partner only |
+| `interface-prolactin-with-range` | Suggested: thyroid function. Before: prolactin with an unclear record | `LISTED_CAUSE` |
+| `interface-pain-conflicting`, `interface-states-without-finding` | None. Before: questions about applicability | An open question alone is not enough |
+| `semen-*`, seven cases | Pelvic ultrasound suggested without a record. Semen analysis with unknown performance is suggested. Contradictory records stay Record unclear and now give every reason | NSP 3.0 and 3.1, REST API contract 7.5 |
+
+These results agree with the table worked out by hand in Frontend Specification 44.4.
+
+**Changed expectations.** Tests that expected the withdrawn status, no reasons for Outstanding, or an investigation for a question that is only open were changed under NSP Section 3 and contract 7.5: `InvestigationStatusCalculatorTests`, `InvestigationDiscoveryServiceTests`, `PartnerEvaluationRuleTests`, `PartnerEligibilityTests`, `AssessmentServiceTests`, `ExplanationBuilderTests`, `AssessmentApiTests`, `AssessmentResponseTests`, `InvestigationResponseTests`, `VignetteAssessmentTests`, `ResponseAssertions` and the two baseline tests of investigations. The tests for the smallest combinations and their ties have the same expected combinations. Because a missing record is now a suggestion, they end a suggestion with a performed record instead of leaving it out. No test was disabled.
+
+**Details not stated by a specification**
+
+1. The question about a missing feature has the basis `GROUP_2_CANDIDATE`, because it belongs to a cause to consider. The approved list has no separate value.
+2. If one record leaves a question unanswered and another answers it, "not recorded" is not a reason.
+3. If two FSH records of the same partner differ, low FSH is not established and FSH withholds nothing. The same holds for estradiol. Either result alone is enough to withhold.
+4. A relevant question that is performed, answered, withheld or unclear still prevents a complete coverage combination, as before. In vignette 4, semen analysis is therefore suggested without a combination.
+
+**For later tasks**
+
+1. Until TASK-063, the API returns the new statuses, reasons and bases, but not why a test is withheld, which part is missing, or why an investigation is relevant. This interim state must not be released.
+2. The contract examples 11.2 and 11.6.2 still show the earlier status and reasons. The tests name each difference. TASK-063 replaces the examples.
+3. The frontend and its fixtures still use the earlier statuses.
+4. Still open from TASK-058, and not touched here: the sentence in Clinical Input Model 13.2, and the missing hirsutism in the example of Explainability 3.9.
 
 ### TASK-062 — Explanations and further information
 

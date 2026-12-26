@@ -39,6 +39,7 @@ import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Reason;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
@@ -234,7 +235,10 @@ class AssessmentServiceTests {
         assertTrue(explanation.validationIssues().isEmpty());
         assertTrue(explanation.edgeTraces().stream().anyMatch(trace -> trace.edge().id().equals("E052")
                 && trace.result() != null && trace.result().outcome() == EvaluationOutcome.INDETERMINATE));
-        assertEquals("PELVIC_ULTRASOUND", explanation.investigations().getFirst().investigationId());
+        // An open question alone makes no investigation relevant (Next-Step Prioritization Section 3).
+        assertTrue(explanation.investigations().isEmpty());
+        assertEquals(List.of("ENDOMETRIOSIS"), explanation.coverage().unresolvedTargets().stream()
+                .map(target -> target.targetId()).toList());
     }
 
     private static ClinicalInput contradictory(String concept, SubjectAttribution subject) {
@@ -247,8 +251,8 @@ class AssessmentServiceTests {
         AssessmentResult result = service.evaluate(caseWith(menstrual("m1", "OLIGOMENORRHEA", ONE)));
 
         assertTrue(ids(result.differential().group2()).contains("UNEXPLAINED_INFERTILITY"));
-        assertEquals(List.of("PCOS"), result.unresolvedTargets().stream()
-                .map(target -> target.targetId()).toList());
+        assertEquals(List.of("HYPERPROLACTINEMIA", "OVULATORY_DYSFUNCTION", "PCOS", "THYROID_DYSFUNCTION"),
+                result.unresolvedTargets().stream().map(target -> target.targetId()).toList());
     }
 
     @Test
@@ -277,8 +281,9 @@ class AssessmentServiceTests {
 
         var ultrasound = result.investigations().investigations().getFirst();
         assertTrue(ultrasound.records().isEmpty());
-        assertEquals(Status.APPLICABILITY_QUESTION, ultrasound.questions().getFirst().status());
-        assertTrue(result.investigations().alternatives().isEmpty());
+        assertEquals(Status.OUTSTANDING, ultrasound.questions().getFirst().status());
+        // The record outside the catalog is not read, so it does not count as "not performed".
+        assertEquals(List.of(Reason.NO_RECORD), ultrasound.questions().getFirst().reasons());
     }
 
     private static List<String> ids(List<CandidatePresentation> candidates) {

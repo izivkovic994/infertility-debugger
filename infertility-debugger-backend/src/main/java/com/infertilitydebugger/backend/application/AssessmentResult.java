@@ -93,7 +93,11 @@ public record AssessmentResult(
             GROUP_1_CANDIDATE,
             GROUP_2_CANDIDATE,
             /** Both partners are being evaluated. No finding points to the target. */
-            PARTNER_EVALUATION
+            PARTNER_EVALUATION,
+            /** The graph lists the target as a possible cause of an established result. It is not a candidate. */
+            LISTED_CAUSE,
+            /** The own condition of the relationship to an investigation of the target is satisfied. */
+            RELATIONSHIP_CONDITION
         }
     }
 }

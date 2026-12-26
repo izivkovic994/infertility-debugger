@@ -42,6 +42,11 @@ public final class VocabularyRegistry {
         return registryVersion;
     }
 
+    /** Every vocabulary of an input. */
+    public List<FieldDefinition> definitions(String inputKey) {
+        return definitions.values().stream().filter(definition -> definition.inputKey().equals(inputKey)).toList();
+    }
+
     public FieldDefinition definition(String inputKey, String valuePath) {
         return definitions.get(inputKey + "\u0000" + valuePath);
     }

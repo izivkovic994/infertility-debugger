@@ -276,6 +276,11 @@ public final class CandidateAggregator {
                         : "Applicable evaluated relationships provide no eligible satisfied support.");
     }
 
+    /** Whether a group places the cause itself and is not only a member of another counted group of the cause. */
+    public boolean countsDirectly(String candidateId, String groupId) {
+        return !membersOfCountedGroups(candidateId).contains(groupId);
+    }
+
     /** The relationships and groups that belong, directly or through a group, to a counted group of the cause. */
     private Set<String> membersOfCountedGroups(String candidateId) {
         List<KnowledgeGraph.LogicalGroup> open = new ArrayList<>(graph.logicalGroups().stream()

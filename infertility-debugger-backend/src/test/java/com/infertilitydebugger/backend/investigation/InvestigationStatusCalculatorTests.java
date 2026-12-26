@@ -35,9 +35,11 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.ConflictKind;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.QuestionStatus;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RecordConflict;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Entry;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.ResultAssociation;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
+import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.StringNode;
@@ -45,6 +47,7 @@ import tools.jackson.databind.node.StringNode;
 /** Uses the real catalog, input mapping and graph. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class InvestigationStatusCalculatorTests {
+    private static final String GONADOTROPINS = "investigation.gonadotropin_measurement";
     private static final String RESERVE = "investigation.ovarian_reserve_assessment";
     private static final String ULTRASOUND = "investigation.pelvic_ultrasound";
     private static final String TUBAL = "investigation.tubal_patency_assessment";
@@ -52,32 +55,38 @@ public class InvestigationStatusCalculatorTests {
     private static final SubjectAttribution TWO = SubjectAttribution.partnerTwo();
 
     /**
-     * Written by hand from Next-Step Prioritization 3.1 and Clinical Input Model 13.2, not from the code. Columns:
-     * applicability | performance | does the record hold nothing that shows performance? | number of valid records |
-     * status | status with a related result. "nothing" matters only without a performance answer; the test
-     * recognizes it by what it may contain, where the rule lists what counts as evidence. The numbers were
-     * counted from the approved table in REST API contract 5.7.3.
+     * Written by hand from Next-Step Prioritization 3.1, REST API contract 7.5 and Clinical Input Model 13.2, not
+     * from the code. Columns: applicability | performance | does the record hold nothing that shows performance? |
+     * number of valid records | status without a related result | with a part of the related results | with a
+     * complete related result | while the catalog withholds the test. "nothing" matters only without a performance
+     * answer; the test recognizes it by what it may contain, where the rule lists what counts as evidence. The
+     * numbers were counted from the approved table in REST API contract 5.7.3.
+     *
+     * <p>PNR, ANR and so on are the reasons, spelled out in {@link #REASONS}.
      */
     private static final String APPROVED = """
-            omitted              | omitted       | nothing   | 9  | APPLICABILITY_QUESTION                   | RECORD_UNCLEAR RELATED_RESULT_RECORDED
-            omitted              | omitted       | something | 25 | PERFORMED                                | PERFORMED
-            omitted              | PERFORMED     | -         | 40 | PERFORMED                                | PERFORMED
-            omitted              | NOT_PERFORMED | -         | 4  | APPLICABILITY_QUESTION                   | RECORD_UNCLEAR RELATED_RESULT_RECORDED
-            omitted              | UNKNOWN       | -         | 11 | RECORD_UNCLEAR PERFORMANCE_UNKNOWN       | RECORD_UNCLEAR RELATED_RESULT_RECORDED PERFORMANCE_UNKNOWN
-            APPLICABLE           | omitted       | nothing   | 9  | RECORD_UNCLEAR PERFORMANCE_NOT_RECORDED  | RECORD_UNCLEAR RELATED_RESULT_RECORDED PERFORMANCE_NOT_RECORDED
-            APPLICABLE           | omitted       | something | 25 | PERFORMED                                | PERFORMED
-            APPLICABLE           | PERFORMED     | -         | 40 | PERFORMED                                | PERFORMED
-            APPLICABLE           | NOT_PERFORMED | -         | 4  | OUTSTANDING                              | RECORD_UNCLEAR RELATED_RESULT_RECORDED
-            APPLICABLE           | UNKNOWN       | -         | 11 | RECORD_UNCLEAR PERFORMANCE_UNKNOWN       | RECORD_UNCLEAR RELATED_RESULT_RECORDED PERFORMANCE_UNKNOWN
-            UNKNOWN              | omitted       | nothing   | 9  | APPLICABILITY_QUESTION                   | RECORD_UNCLEAR RELATED_RESULT_RECORDED
-            UNKNOWN              | omitted       | something | 25 | PERFORMED                                | PERFORMED
-            UNKNOWN              | PERFORMED     | -         | 40 | PERFORMED                                | PERFORMED
-            UNKNOWN              | NOT_PERFORMED | -         | 4  | APPLICABILITY_QUESTION                   | RECORD_UNCLEAR RELATED_RESULT_RECORDED
-            UNKNOWN              | UNKNOWN       | -         | 11 | RECORD_UNCLEAR PERFORMANCE_UNKNOWN       | RECORD_UNCLEAR RELATED_RESULT_RECORDED PERFORMANCE_UNKNOWN
-            KNOWN_NOT_APPLICABLE | omitted       | nothing   | 9  | NOT_APPLICABLE                           | NOT_APPLICABLE
-            KNOWN_NOT_APPLICABLE | NOT_PERFORMED | -         | 6  | NOT_APPLICABLE                           | NOT_APPLICABLE
-            KNOWN_NOT_APPLICABLE | UNKNOWN       | -         | 6  | NOT_APPLICABLE                           | NOT_APPLICABLE
+            omitted              | omitted       | nothing   | 9  | OUTSTANDING PNR ANR | OUTSTANDING PNR ANR PART | RESULT_RECORDED PNR ANR FULL | WITHHELD
+            omitted              | omitted       | something | 25 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            omitted              | PERFORMED     | -         | 40 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            omitted              | NOT_PERFORMED | -         | 4  | OUTSTANDING NP ANR  | OUTSTANDING NP ANR PART  | RESULT_RECORDED NP ANR FULL  | WITHHELD
+            omitted              | UNKNOWN       | -         | 11 | OUTSTANDING PU ANR  | OUTSTANDING PU ANR PART  | RESULT_RECORDED PU ANR FULL  | WITHHELD
+            APPLICABLE           | omitted       | nothing   | 9  | OUTSTANDING PNR     | OUTSTANDING PNR PART     | RESULT_RECORDED PNR FULL     | WITHHELD
+            APPLICABLE           | omitted       | something | 25 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            APPLICABLE           | PERFORMED     | -         | 40 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            APPLICABLE           | NOT_PERFORMED | -         | 4  | OUTSTANDING NP      | OUTSTANDING NP PART      | RESULT_RECORDED NP FULL      | WITHHELD
+            APPLICABLE           | UNKNOWN       | -         | 11 | OUTSTANDING PU      | OUTSTANDING PU PART      | RESULT_RECORDED PU FULL      | WITHHELD
+            UNKNOWN              | omitted       | nothing   | 9  | OUTSTANDING PNR AU  | OUTSTANDING PNR AU PART  | RESULT_RECORDED PNR AU FULL  | WITHHELD
+            UNKNOWN              | omitted       | something | 25 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            UNKNOWN              | PERFORMED     | -         | 40 | PERFORMED           | PERFORMED                | PERFORMED                    | PERFORMED
+            UNKNOWN              | NOT_PERFORMED | -         | 4  | OUTSTANDING NP AU   | OUTSTANDING NP AU PART   | RESULT_RECORDED NP AU FULL   | WITHHELD
+            UNKNOWN              | UNKNOWN       | -         | 11 | OUTSTANDING PU AU   | OUTSTANDING PU AU PART   | RESULT_RECORDED PU AU FULL   | WITHHELD
+            KNOWN_NOT_APPLICABLE | omitted       | nothing   | 9  | NOT_APPLICABLE      | NOT_APPLICABLE           | NOT_APPLICABLE               | NOT_APPLICABLE
+            KNOWN_NOT_APPLICABLE | NOT_PERFORMED | -         | 6  | NOT_APPLICABLE      | NOT_APPLICABLE           | NOT_APPLICABLE               | NOT_APPLICABLE
+            KNOWN_NOT_APPLICABLE | UNKNOWN       | -         | 6  | NOT_APPLICABLE      | NOT_APPLICABLE           | NOT_APPLICABLE               | NOT_APPLICABLE
             """;
+    private static final Map<String, String> REASONS = Map.of("NP", "NOT_PERFORMED", "PU", "PERFORMANCE_UNKNOWN",
+            "PNR", "PERFORMANCE_NOT_RECORDED", "AU", "APPLICABILITY_UNKNOWN", "ANR", "APPLICABILITY_NOT_RECORDED",
+            "PART", "PARTIAL_RELATED_RESULT", "FULL", "RELATED_RESULT_RECORDED");
 
     @Autowired
     private InvestigationTargetMappingCatalog catalog;
@@ -85,28 +94,77 @@ public class InvestigationStatusCalculatorTests {
     private MappingRegistry mapping;
     @Autowired
     private KnowledgeGraph graph;
+    @Autowired
+    private ConditionEvaluator conditions;
 
     @Test
-    void all288ValidRecordsMatchTheApprovedTableWithAndWithoutARelatedResult() {
+    void all288ValidRecordsMatchTheApprovedTable() {
         Map<String, String[]> table = approvedTable();
         assertEquals(18, table.size());
-        List<ClinicalInput> valid = validRecords(RESERVE);
+        List<ClinicalInput> valid = validRecords(GONADOTROPINS);
         assertEquals(288, valid.size());
+        ClinicalInput fsh = classified("fsh", "lab.fsh_result", "LOW", ONE);
+        ClinicalInput lh = classified("lh", "lab.lh_result", "NORMAL", ONE);
         Map<String, Integer> counted = new HashMap<>();
         for (ClinicalInput record : valid) {
-            String key = rowOf(record);
-            String[] row = table.get(key);
-            counted.merge(key, 1, Integer::sum);
-            assertEquals(row[4], text(status("E039", Subject.PARTNER_ONE, record)), record::toString);
-            assertEquals(row[5], text(status("E039", Subject.PARTNER_ONE, record, amh(ONE))), record::toString);
-            assertEquals(List.of(), calculator().conflicts(List.of(record, amh(ONE))));
+            counted.merge(rowOf(record), 1, Integer::sum);
+            assertEquals(approved(record, 4), text(status("E070", Subject.PARTNER_ONE, record)), record::toString);
+            assertEquals(approved(record, 5), text(status("E070", Subject.PARTNER_ONE, record, fsh)),
+                    record::toString);
+            assertEquals(approved(record, 6), text(status("E070", Subject.PARTNER_ONE, record, fsh, lh)),
+                    record::toString);
+            // The same record of an investigation that low FSH withholds.
+            ClinicalInput androgen = input("i", "investigation.androgen_assessment", record.state(), record.value(),
+                    ONE, record.investigationLifecycle());
+            assertEquals(approved(record, 4), text(status("E018", Subject.PARTNER_ONE, androgen)));
+            QuestionStatus withheld = status("E018", Subject.PARTNER_ONE, androgen, fsh);
+            assertEquals(approved(record, 7), text(withheld), record::toString);
+            assertEquals(withheld.status() == Status.WITHHELD ? List.of("fsh") : List.of(), withheld.withheldBy());
+            // A complete related result comes before the rule that withholds the test.
+            assertEquals(approved(record, 6), text(status("E018", Subject.PARTNER_ONE, androgen, fsh,
+                    classified("t", "lab.testosterone_result", "NORMAL", ONE))));
+            assertEquals(List.of(), calculator().conflicts(List.of(record, fsh, lh)));
         }
         table.forEach((key, row) -> assertEquals(Integer.parseInt(row[3]), counted.get(key), key));
     }
 
-    /** The approved status and reasons of one record, separated by spaces. */
-    public static String approved(ClinicalInput record, boolean withRelatedResult) {
-        return approvedTable().get(rowOf(record))[withRelatedResult ? 5 : 4];
+    /** The approved status and reasons of one record without a related result, separated by spaces. */
+    public static String approved(ClinicalInput record) {
+        return approved(record, 4);
+    }
+
+    private static String approved(ClinicalInput record, int column) {
+        return Arrays.stream(approvedTable().get(rowOf(record))[column].split(" "))
+                .map(word -> REASONS.getOrDefault(word, word)).collect(java.util.stream.Collectors.joining(" "));
+    }
+
+    /** Two records of one investigation: the pairs whose status differs from what one of them gives alone. */
+    @Test
+    void everyPairOfAnswersFollowsThePrecedence() {
+        int pairs = 0;
+        for (Applicability a1 : answers(Applicability.values())) for (Performance p1 : answers(Performance.values())) {
+            for (Applicability a2 : answers(Applicability.values())) for (Performance p2 : answers(Performance.values())) {
+                if (a1 == Applicability.KNOWN_NOT_APPLICABLE && p1 == Performance.PERFORMED
+                        || a2 == Applicability.KNOWN_NOT_APPLICABLE && p2 == Performance.PERFORMED) continue;
+                List<Applicability> applicability = Arrays.asList(a1, a2);
+                List<Performance> performance = Arrays.asList(p1, p2);
+                boolean performed = performance.contains(Performance.PERFORMED);
+                boolean notApplicable = applicability.contains(Applicability.KNOWN_NOT_APPLICABLE);
+                String expected = performed && (performance.contains(Performance.NOT_PERFORMED) || notApplicable)
+                        || notApplicable && applicability.contains(Applicability.APPLICABLE) ? "RECORD_UNCLEAR"
+                        : performed ? "PERFORMED" : notApplicable ? "NOT_APPLICABLE" : "OUTSTANDING";
+                assertEquals(expected, status("E039", Subject.PARTNER_ONE, record("1", RESERVE, ONE, a1, p1),
+                        record("2", RESERVE, ONE, a2, p2)).status().name(), applicability + " " + performance);
+                pairs++;
+            }
+        }
+        assertEquals(15 * 15, pairs);
+    }
+
+    private static <T> List<T> answers(T[] values) {
+        List<T> answers = new ArrayList<>(Arrays.asList(values));
+        answers.add(null);
+        return answers;
     }
 
     private static Map<String, String[]> approvedTable() {
@@ -133,11 +191,11 @@ public class InvestigationStatusCalculatorTests {
 
     @Test
     void withoutARecordNothingIsAssumed() {
-        assertEquals("APPLICABILITY_QUESTION", text(status("E039", Subject.PARTNER_ONE)));
-        assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED",
+        assertEquals("OUTSTANDING NO_RECORD", text(status("E039", Subject.PARTNER_ONE)));
+        assertEquals("RESULT_RECORDED NO_RECORD RELATED_RESULT_RECORDED",
                 text(status("E039", Subject.PARTNER_ONE, amh(ONE))));
         // A record without a lifecycle answers neither question.
-        assertEquals("APPLICABILITY_QUESTION", text(status("E039", Subject.PARTNER_ONE,
+        assertEquals("OUTSTANDING PERFORMANCE_NOT_RECORDED APPLICABILITY_NOT_RECORDED", text(status("E039", Subject.PARTNER_ONE,
                 input("r", RESERVE, InformationState.UNKNOWN, null, ONE, null))));
     }
 
@@ -148,7 +206,7 @@ public class InvestigationStatusCalculatorTests {
                 new InvestigationLifecycle(Applicability.APPLICABLE, null, null, null));
         assertEquals("PERFORMED", text(status("E041", Subject.PARTNER_ONE, unanswered)));
         assertNull(unanswered.investigationLifecycle().performance());
-        assertEquals("RECORD_UNCLEAR PERFORMANCE_UNKNOWN", text(status("E041", Subject.PARTNER_ONE,
+        assertEquals("OUTSTANDING PERFORMANCE_UNKNOWN", text(status("E041", Subject.PARTNER_ONE,
                 input("t", TUBAL, InformationState.POSITIVE, open, ONE,
                         new InvestigationLifecycle(Applicability.APPLICABLE, Performance.UNKNOWN, null, null)))));
         // Without a lifecycle the performance question is unanswered too.
@@ -178,36 +236,129 @@ public class InvestigationStatusCalculatorTests {
         }
         assertTrue(compared > 0);
         for (InformationState state : List.of(InformationState.POSITIVE, InformationState.NEGATIVE)) {
-            assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED", text(status("E039", Subject.PARTNER_ONE,
+            assertEquals("RESULT_RECORDED NO_RECORD RELATED_RESULT_RECORDED", text(status("E039", Subject.PARTNER_ONE,
                     input("a", "lab.amh_result", state, null, ONE, null))));
         }
     }
 
+    /** Written from Clinical Input Model 13.2: the question each result answers, and whether completely. */
     @Test
-    void eachApprovedAssociationMakesOnlyItsOwnInvestigationUnclear() {
-        assertEquals(9, catalog.resultAssociations().size());
-        for (ResultAssociation association : catalog.resultAssociations()) {
-            ClinicalInput result = input("r", association.inputKey(), InformationState.UNKNOWN,
-                    StringNode.valueOf("as reported"), ONE, null);
+    void eachRelatedResultAnswersOnlyItsOwnQuestion() {
+        Map<String, String> answers = Map.of("lab.prolactin_result", "E025", "imaging.pcom_report", "E019",
+                "imaging.uterine_structural_report", "E040", "lab.testosterone_result", "E018",
+                "lab.amh_result", "E039", "lab.tsh_result", "E032", "lab.progesterone_result", "E058",
+                "lab.fsh_result", "E070", "lab.lh_result", "E070");
+        assertEquals(answers.keySet(), catalog.resultAssociations().stream().map(ResultAssociation::inputKey)
+                .collect(java.util.stream.Collectors.toSet()));
+        answers.forEach((inputKey, edgeId) -> {
+            ClinicalInput result = input("r", inputKey, InformationState.UNKNOWN, StringNode.valueOf("as reported"),
+                    ONE, null);
             for (Entry link : catalog.entries()) {
                 if (!link.discoveryApproved()) continue;
-                boolean own = link.investigationId().equals(association.investigationId());
-                assertEquals(own ? "RECORD_UNCLEAR RELATED_RESULT_RECORDED" : "APPLICABILITY_QUESTION",
-                        text(status(link.edgeId(), Subject.PARTNER_ONE, result)));
-                assertEquals(own ? List.of(new InvestigationStatusCalculator.RelatedResult("r", association))
-                        : List.of(), calculator().relatedResults(link.investigationId(), Subject.PARTNER_ONE,
-                                List.of(result)));
+                QuestionStatus status = status(link.edgeId(), Subject.PARTNER_ONE, result);
+                boolean part = edgeId.equals("E070");
+                assertEquals(!link.edgeId().equals(edgeId) ? "OUTSTANDING NO_RECORD"
+                        : part ? "OUTSTANDING NO_RECORD PARTIAL_RELATED_RESULT"
+                        : "RESULT_RECORDED NO_RECORD RELATED_RESULT_RECORDED", text(status), inputKey + link.edgeId());
+                // The result stays visible with the investigation, also at its other questions.
+                boolean own = catalog.entries().stream().anyMatch(entry -> entry.edgeId().equals(edgeId)
+                        && entry.investigationId().equals(link.investigationId()));
+                assertEquals(own ? List.of("r") : List.of(), calculator().relatedResults(link.investigationId(),
+                        Subject.PARTNER_ONE, List.of(result)).stream().map(related -> related.inputId()).toList());
             }
-        }
+        });
         // A result without an approved association is not related to anything.
-        assertEquals("APPLICABILITY_QUESTION", text(status("E039", Subject.PARTNER_ONE,
-                input("f", "assessment.antral_follicle_count", InformationState.UNKNOWN, StringNode.valueOf("9"), ONE, null))));
+        assertEquals("OUTSTANDING NO_RECORD", text(status("E039", Subject.PARTNER_ONE,
+                input("f", "assessment.antral_follicle_count", InformationState.UNKNOWN, StringNode.valueOf("9"), ONE,
+                        null))));
+    }
+
+    @Test
+    void aPartOfTheResultNamesWhatIsMissing() {
+        ClinicalInput fsh = classified("fsh", "lab.fsh_result", "NORMAL", ONE);
+        ClinicalInput lh = classified("lh", "lab.lh_result", "NORMAL", ONE);
+        assertEquals(List.of("lab.lh_result"), status("E070", Subject.PARTNER_ONE, fsh).missingInputKeys());
+        assertEquals(List.of("lab.fsh_result"), status("E070", Subject.PARTNER_ONE, lh).missingInputKeys());
+        assertEquals(List.of(), status("E070", Subject.PARTNER_ONE).missingInputKeys());
+        assertEquals(List.of(), status("E070", Subject.PARTNER_ONE, fsh, lh).missingInputKeys());
+        // Unknown is not a result, and the other partner's result completes nothing.
+        for (ClinicalInput other : List.of(input("lh", "lab.lh_result", InformationState.UNKNOWN, null, ONE, null),
+                classified("lh", "lab.lh_result", "NORMAL", TWO))) {
+            assertEquals(List.of("lab.lh_result"),
+                    status("E070", Subject.PARTNER_ONE, fsh, other).missingInputKeys());
+        }
+    }
+
+    /** Amendment Section 3.5. */
+    @Test
+    void onlyAnEstablishedLowResultOfTheSamePartnerWithholdsATest() {
+        for (String inputKey : List.of("lab.fsh_result", "lab.estradiol_result")) {
+            ClinicalInput low = classified("low", inputKey, "LOW", ONE);
+            ClinicalInput unknown = input("u", inputKey, InformationState.UNKNOWN, null, ONE, null);
+            for (Entry link : catalog.entries()) {
+                if (!link.discoveryApproved()) continue;
+                boolean withheld = List.of("E018", "E019").contains(link.edgeId());
+                QuestionStatus status = status(link.edgeId(), Subject.PARTNER_ONE, low);
+                assertEquals(withheld ? Status.WITHHELD : Status.OUTSTANDING, status.status(), link.edgeId());
+                assertEquals(withheld ? List.of("low") : List.of(), status.withheldBy());
+                if (withheld) assertEquals(List.of(), status.reasons());
+            }
+            assertWithheld(true, below(inputKey));
+            assertWithheld(true, low, classified("again", inputKey, "LOW", ONE));
+            assertWithheld(false, classified("n", inputKey, "NORMAL", ONE));
+            assertWithheld(false, classified("n", inputKey, "RAISED", ONE));
+            assertWithheld(false, low, classified("n", inputKey, "NORMAL", ONE));
+            assertWithheld(false, low, unknown);
+            assertWithheld(false, unknown);
+            assertWithheld(false, input("t", inputKey, InformationState.POSITIVE, StringNode.valueOf("low"), ONE, null));
+            assertWithheld(false, classified("his", inputKey, "LOW", TWO));
+        }
+        // One low result is enough, whatever the other one says.
+        assertWithheld(true, classified("low", "lab.fsh_result", "LOW", ONE),
+                classified("e", "lab.estradiol_result", "NORMAL", ONE));
+        assertWithheld(false, classified("lh", "lab.lh_result", "LOW", ONE));
+    }
+
+    private void assertWithheld(boolean expected, ClinicalInput... inputs) {
+        assertEquals(expected ? Status.WITHHELD : Status.OUTSTANDING,
+                status("E019", Subject.PARTNER_ONE, inputs).status(), List.of(inputs)::toString);
+    }
+
+    /** The rule belongs to its catalog entry, so it works the same for any other link and result. */
+    @Test
+    void aSyntheticRuleWithholdsAnotherInvestigation() {
+        Entry real = link("E041");
+        var rule = new InvestigationTargetMappingCatalog.WithheldRule(List.of("lab.tsh_result"), "synthetic",
+                "SRC-003", "p. 1");
+        Entry entry = new Entry(real.edgeId(), real.investigationId(), real.targetId(), real.sourceReferences(),
+                real.catalogueInclusion(), real.discoveryAuthorization(), real.subjectApplicabilityAuthorization(),
+                real.resultInterpretationAuthorization(), null, real.relevanceRule(), null, rule);
+        for (String value : List.of("LOW", "NORMAL", "RAISED")) {
+            var inputs = List.of(classified("t", "lab.tsh_result", value, ONE));
+            assertEquals(value.equals("LOW") ? Status.WITHHELD : Status.OUTSTANDING,
+                    calculator().status(entry, Subject.PARTNER_ONE, inputs).status());
+            assertEquals(Status.OUTSTANDING, calculator().status(real, Subject.PARTNER_ONE, inputs).status());
+        }
+    }
+
+    private static ClinicalInput classified(String id, String concept, String value, SubjectAttribution subject) {
+        return input(id, concept, InformationState.POSITIVE, tools.jackson.databind.json.JsonMapper.builder().build()
+                .createObjectNode().put("classification", value), subject, null);
+    }
+
+    /** Below its entered range and without a classification. The numbers have no medical meaning. */
+    private static ClinicalInput below(String concept) {
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        return new ClinicalInput("b", concept, InformationState.POSITIVE,
+                ClinicalInput.decimalValue(new java.math.BigDecimal("1")), ONE,
+                new InputProvenance(InputProvenance.Origin.OTHER, null, null, null, null), "synthetic",
+                json.createObjectNode().put("low", 2).put("high", 3).put("unit", "synthetic"));
     }
 
     @Test
     void theAssociationsComeFromTheCatalog() {
         var without = new InvestigationTargetMappingCatalog("test", "1", "graph", "3.0.0", catalog.entries());
-        assertEquals("APPLICABILITY_QUESTION", text(new InvestigationStatusCalculator(without, mapping, graph)
+        assertEquals("OUTSTANDING NO_RECORD", text(new InvestigationStatusCalculator(without, mapping, graph, conditions)
                 .status(link("E039"), Subject.PARTNER_ONE, List.of(amh(ONE)))));
     }
 
@@ -215,7 +366,7 @@ public class InvestigationStatusCalculatorTests {
     void aRelatedInputWithoutAResultIsNotARelatedResult() {
         for (InformationState state : List.of(InformationState.UNKNOWN, InformationState.MISSING_NOT_RECORDED,
                 InformationState.NOT_ASSESSED, InformationState.NOT_APPLICABLE)) {
-            assertEquals("APPLICABILITY_QUESTION", text(status("E039", Subject.PARTNER_ONE,
+            assertEquals("OUTSTANDING NO_RECORD", text(status("E039", Subject.PARTNER_ONE,
                     input("a", "lab.amh_result", state, null, ONE, null))));
         }
     }
@@ -237,16 +388,16 @@ public class InvestigationStatusCalculatorTests {
         ClinicalInput unknown = record("u", RESERVE, ONE, Applicability.UNKNOWN, Performance.UNKNOWN);
         ClinicalInput byResult = input("r", RESERVE, InformationState.NEGATIVE, null, ONE, null);
 
-        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT", List.of("p", "n"), List.of(PERFORMANCE),
+        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT NOT_PERFORMED APPLICABILITY_NOT_RECORDED", List.of("p", "n"), List.of(PERFORMANCE),
                 performed, notPerformed);
-        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT", List.of("n", "r"), List.of(PERFORMANCE),
+        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT NOT_PERFORMED APPLICABILITY_NOT_RECORDED", List.of("n", "r"), List.of(PERFORMANCE),
                 notPerformed, byResult);
         assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT PERFORMANCE_NOT_RECORDED", List.of("a", "x"),
                 List.of(APPLICABILITY), applicable, notApplicable);
         assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT", List.of("p", "x"),
                 List.of(PERFORMED_AND_NOT_APPLICABLE), performed, notApplicable);
         // Every kind and reason together; the unknown record is not part of the contradiction.
-        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT RELATED_RESULT_RECORDED PERFORMANCE_UNKNOWN",
+        assertConflict("RECORD_UNCLEAR RECORDS_CONTRADICT PERFORMANCE_UNKNOWN NOT_PERFORMED APPLICABILITY_UNKNOWN RELATED_RESULT_RECORDED",
                 List.of("p", "n", "a", "x"),
                 List.of(PERFORMANCE, APPLICABILITY, PERFORMED_AND_NOT_APPLICABLE),
                 performed, unknown, notPerformed, amh(ONE), applicable, notApplicable);
@@ -264,15 +415,15 @@ public class InvestigationStatusCalculatorTests {
         ClinicalInput unknown = record("u", RESERVE, ONE, Applicability.UNKNOWN, Performance.UNKNOWN);
         assertCombined("PERFORMED", unknown, record("p", RESERVE, ONE, null, Performance.PERFORMED));
         assertCombined("NOT_APPLICABLE", unknown, record("x", RESERVE, ONE, Applicability.KNOWN_NOT_APPLICABLE, null));
-        assertCombined("RECORD_UNCLEAR PERFORMANCE_UNKNOWN", unknown,
+        assertCombined("OUTSTANDING PERFORMANCE_UNKNOWN NOT_PERFORMED APPLICABILITY_UNKNOWN", unknown,
                 record("n", RESERVE, ONE, Applicability.APPLICABLE, Performance.NOT_PERFORMED));
         // An unanswered record beside an answer adds nothing.
-        assertCombined("RECORD_UNCLEAR PERFORMANCE_UNKNOWN",
+        assertCombined("OUTSTANDING PERFORMANCE_UNKNOWN",
                 record("u", RESERVE, ONE, null, Performance.UNKNOWN),
                 record("a", RESERVE, ONE, Applicability.APPLICABLE, null));
-        assertCombined("OUTSTANDING", record("n", RESERVE, ONE, null, Performance.NOT_PERFORMED),
+        assertCombined("OUTSTANDING NOT_PERFORMED", record("n", RESERVE, ONE, null, Performance.NOT_PERFORMED),
                 record("a", RESERVE, ONE, Applicability.APPLICABLE, null));
-        assertCombined("APPLICABILITY_QUESTION", record("q", RESERVE, ONE, Applicability.UNKNOWN, null),
+        assertCombined("OUTSTANDING NOT_PERFORMED APPLICABILITY_UNKNOWN", record("q", RESERVE, ONE, Applicability.UNKNOWN, null),
                 record("n", RESERVE, ONE, Applicability.APPLICABLE, Performance.NOT_PERFORMED));
     }
 
@@ -305,7 +456,7 @@ public class InvestigationStatusCalculatorTests {
                 record("x", RESERVE, ONE, Applicability.KNOWN_NOT_APPLICABLE, null)));
         for (int i = 0; i < several.size(); i++) {
             Collections.rotate(several, 1);
-            assertEquals("RECORD_UNCLEAR RECORDS_CONTRADICT RELATED_RESULT_RECORDED PERFORMANCE_UNKNOWN",
+            assertEquals("RECORD_UNCLEAR RECORDS_CONTRADICT PERFORMANCE_UNKNOWN NOT_PERFORMED RELATED_RESULT_RECORDED",
                     text(status("E039", Subject.PARTNER_ONE, several.toArray(ClinicalInput[]::new))));
         }
     }
@@ -331,11 +482,11 @@ public class InvestigationStatusCalculatorTests {
                     SubjectAttribution.unresolved())) {
                 ClinicalInput theirs = input("o", RESERVE, record.state(), record.value(), other,
                         record.investigationLifecycle());
-                assertEquals("OUTSTANDING", text(status("E039", Subject.PARTNER_ONE, mine, theirs, amh(other))));
+                assertEquals("OUTSTANDING NOT_PERFORMED", text(status("E039", Subject.PARTNER_ONE, mine, theirs, amh(other))));
                 assertEquals(List.of(), calculator().conflicts(List.of(mine, theirs)));
             }
         }
-        assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED",
+        assertEquals("RESULT_RECORDED NO_RECORD RELATED_RESULT_RECORDED",
                 text(status("E039", Subject.PARTNER_TWO, mine, amh(TWO))));
         for (Subject subject : List.of(Subject.COUPLE, Subject.UNRESOLVED)) {
             assertThrows(IllegalArgumentException.class, () -> status("E039", subject));
@@ -350,8 +501,9 @@ public class InvestigationStatusCalculatorTests {
             QuestionStatus status = status(edgeId, Subject.PARTNER_ONE, performed);
             assertEquals("PERFORMED", text(status));
             assertEquals(edgeId, status.link().edgeId());
-            // The report prevents a suggestion for every question, and establishes performance for none.
-            assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED", text(status(edgeId, Subject.PARTNER_ONE, pcom,
+            // The report answers only the question it names, and establishes performance for none.
+            assertEquals(edgeId.equals("E019") ? "RESULT_RECORDED NOT_PERFORMED RELATED_RESULT_RECORDED"
+                    : "OUTSTANDING NOT_PERFORMED", text(status(edgeId, Subject.PARTNER_ONE, pcom,
                     record("n", ULTRASOUND, ONE, Applicability.APPLICABLE, Performance.NOT_PERFORMED))));
         }
         assertEquals(2, List.of("E019", "E043").stream()
@@ -381,7 +533,7 @@ public class InvestigationStatusCalculatorTests {
     }
 
     private InvestigationStatusCalculator calculator() {
-        return new InvestigationStatusCalculator(catalog, mapping, graph);
+        return new InvestigationStatusCalculator(catalog, mapping, graph, conditions);
     }
 
     private QuestionStatus status(String edgeId, Subject partner, ClinicalInput... inputs) {

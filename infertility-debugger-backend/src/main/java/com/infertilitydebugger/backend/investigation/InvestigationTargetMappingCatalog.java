@@ -52,8 +52,9 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
     public enum Answers { COMPLETE, PART }
 
     /**
-     * Approved exception to discovery from an open question only: the target is opened for a partner whose own
-     * record names the investigation without it having been done, while the couple input is recorded.
+     * Approved exception to discovery from an open question only: while the couple input is recorded, the target is
+     * opened for the partner the link applies to, unless the investigation is performed or not applicable. No
+     * record of the investigation is needed.
      */
     public record PartnerEvaluationRule(String requiredCoupleInput) {
     }

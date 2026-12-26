@@ -125,6 +125,29 @@ public final class ConditionEvaluator {
             List<RangeComparison> comparisons) {
         if (edge.conditionOutcomePolicy() == null) return EvaluationOutcome.UNSUPPORTED;
         if (!completePolicy(edge.conditionOutcomePolicy())) return EvaluationOutcome.UNSUPPORTED;
+        Set<String> qualifying = new HashSet<>();
+        for (JsonNode value : condition.value()) {
+            if (value.isString()) qualifying.add(value.asString());
+        }
+        return evaluateOneOf(matching, registry.lookupConditionField(edge.id(), condition.field())
+                .map(ConditionFieldMapping::valuePath).orElse(null), qualifying, comparisons);
+    }
+
+    /**
+     * Whether the records of one laboratory result, taken together, establish that it is low: by classification
+     * or, without one, by a comparison below the entered range. Differing records establish nothing.
+     */
+    public boolean recordedLow(List<ClinicalInput> records) {
+        if (records.isEmpty() || vocabulary == null) return false;
+        return vocabulary.definitions(records.getFirst().concept()).stream()
+                .filter(definition -> definition.recognizedValues().equals(RangeComparison.CLASSIFICATIONS))
+                .anyMatch(definition -> evaluateOneOf(records, definition.valuePath(),
+                        RangeComparison.Position.BELOW.possibleClassifications(), new ArrayList<>())
+                        == EvaluationOutcome.SATISFIED);
+    }
+
+    private EvaluationOutcome evaluateOneOf(List<ClinicalInput> matching, String valuePath, Set<String> qualifying,
+            List<RangeComparison> comparisons) {
         if (matching.isEmpty()) return EvaluationOutcome.INDETERMINATE;
 
         boolean positive = matching.stream().anyMatch(i -> i.state() == InformationState.POSITIVE);
@@ -144,8 +167,6 @@ public final class ConditionEvaluator {
         }
         if (!positive) return EvaluationOutcome.INDETERMINATE;
 
-        String valuePath = registry.lookupConditionField(edge.id(), condition.field())
-                .map(ConditionFieldMapping::valuePath).orElse(null);
         var definition = valuePath == null || vocabulary == null
                 ? null : vocabulary.definition(matching.getFirst().concept(), valuePath);
         // One entry per record: its classification, or every value its range comparison can stand for.
@@ -186,10 +207,6 @@ public final class ConditionEvaluator {
         recorded.forEach(possible::addAll);
         if (definition == null || !definition.recognizedValues().containsAll(possible)) {
             return EvaluationOutcome.UNSUPPORTED;
-        }
-        Set<String> qualifying = new HashSet<>();
-        for (JsonNode value : condition.value()) {
-            if (value.isString()) qualifying.add(value.asString());
         }
         if (qualifying.containsAll(possible)) return EvaluationOutcome.SATISFIED;
         boolean open = possible.stream().anyMatch(value -> qualifying.contains(value)

@@ -39,21 +39,34 @@ class VignetteAssessmentTests {
         assertEquals(List.of("ENDOMETRIOSIS"), supported(7));
     }
 
+    /**
+     * Written from the approved results in Frontend Specification 44.4. The stored cases hold her cycle pattern for
+     * 1, 2 and 4 to 7. TASK-064 checks the vignettes completely.
+     */
     @Test
-    void everyLinkedInvestigationHasItsStatusAndNoneIsSuggestedOrRepeated() throws IOException {
-        // Statuses of the earlier rules with the relationships of graph 3.0.0. TASK-061 adds the approved relevance
-        // rules; the approved results of the vignettes are checked in TASK-064.
-        String gonadotropins = "GONADOTROPIN_MEASUREMENT APPLICABILITY_QUESTION";
-        String ovulation = "OVULATION_ASSESSMENT RECORD_UNCLEAR";
-        assertEquals(List.of(), statuses(1));
-        assertEquals(List.of("THYROID_FUNCTION_ASSESSMENT RECORD_UNCLEAR"), statuses(2));
-        assertEquals(List.of(gonadotropins, ovulation, "PROLACTIN_MEASUREMENT RECORD_UNCLEAR"), statuses(3));
-        assertEquals(List.of("GONADOTROPIN_MEASUREMENT RECORD_UNCLEAR", "OVARIAN_RESERVE_ASSESSMENT RECORD_UNCLEAR",
-                ovulation, "SEMEN_ANALYSIS APPLICABILITY_QUESTION"), statuses(4));
-        assertEquals(List.of(gonadotropins, ovulation, "TUBAL_PATENCY_ASSESSMENT RECORD_UNCLEAR"), statuses(5));
-        assertEquals(List.of(gonadotropins, ovulation), statuses(6));
-        assertEquals(List.of(gonadotropins, ovulation, "PELVIC_ULTRASOUND RECORD_UNCLEAR",
-                "SEMEN_ANALYSIS APPLICABILITY_QUESTION"), statuses(7));
+    void everyRelevantInvestigationHasItsApprovedStatus() throws IOException {
+        assertEquals(List.of("GONADOTROPIN_MEASUREMENT OUTSTANDING", "HYDROXYPROGESTERONE_MEASUREMENT OUTSTANDING",
+                "PROLACTIN_MEASUREMENT OUTSTANDING", "THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(1));
+        assertEquals(List.of("ANDROGEN_ASSESSMENT WITHHELD", "GONADOTROPIN_MEASUREMENT RESULT_RECORDED",
+                "PELVIC_ULTRASOUND WITHHELD", "PROLACTIN_MEASUREMENT RESULT_RECORDED",
+                "THYROID_FUNCTION_ASSESSMENT RESULT_RECORDED"), statuses(2));
+        assertEquals(List.of("THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(3));
+        assertEquals(List.of("OVARIAN_RESERVE_ASSESSMENT RESULT_RECORDED", "SEMEN_ANALYSIS OUTSTANDING"), statuses(4));
+        assertEquals(List.of("TUBAL_PATENCY_ASSESSMENT OUTSTANDING"), statuses(5));
+        assertEquals(List.of(), statuses(6));
+        assertEquals(List.of("PELVIC_ULTRASOUND OUTSTANDING", "SEMEN_ANALYSIS OUTSTANDING"), statuses(7));
+    }
+
+    @Test
+    void theSuggestionsAfterTheDoctorsClassificationAreTheApprovedOnes() throws IOException {
+        ObjectNode request = (ObjectNode) JsonMapper.builder().build().readTree(body(3));
+        ObjectNode periods = (ObjectNode) request.at("/partnerOne/inputs").valueStream()
+                .filter(input -> input.get("concept").asString().equals("history.menstrual_pattern"))
+                .findFirst().orElseThrow();
+        ((ObjectNode) periods.get("value")).put("classification", "IRREGULAR");
+        periods.set("classificationProvenance", periods.get("provenance").deepCopy());
+        assertEquals(List.of("GONADOTROPIN_MEASUREMENT OUTSTANDING", "OVULATION_ASSESSMENT OUTSTANDING",
+                "THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(new ApiClient(port).assess(request.toString())));
     }
 
     @Test
@@ -99,11 +112,11 @@ class VignetteAssessmentTests {
             JsonNode response = new ApiClient(port).assess(exchanged);
             assertTrue(response.get("candidates").valueStream().map(item -> item.at("/node/id").asString())
                     .allMatch("HYPERPROLACTINEMIA"::equals));
-            // Prolactin applies to both partners. Its recorded result makes the measurement unclear, not a suggestion.
-            assertEquals(number == 3 ? List.of("PARTNER_TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR") : List.of(),
+            // Every case records how long the couple has tried, and his semen analysis is now recorded for her.
+            assertEquals(List.of("PARTNER_TWO SEMEN_ANALYSIS OUTSTANDING"),
                     response.get("investigations").valueStream().map(item -> item.get("subject").asString() + " "
                             + item.at("/node/id").asString() + " " + item.at("/targets/0/status").asString()).toList());
-            assertEquals(0, response.at("/coverage/alternatives").size());
+            assertEquals(1, response.at("/coverage/alternatives").size());
             // Only the normal prolactin result of vignette 2 is evaluated for him, by E068, and it supports nothing.
             assertEquals(number == 2 ? List.of("E068") : List.of(), response.at("/relationships/reached").valueStream()
                     .filter(item -> item.get("outcome").asString().equals("NOT_SATISFIED"))
@@ -146,7 +159,11 @@ class VignetteAssessmentTests {
     }
 
     private List<String> statuses(int number) throws IOException {
-        return response(number).get("investigations").valueStream()
+        return statuses(response(number));
+    }
+
+    private static List<String> statuses(JsonNode response) {
+        return response.get("investigations").valueStream()
                 .flatMap(entry -> entry.get("targets").valueStream().map(target -> entry.at("/node/id").asString()
                         + " " + target.get("status").asString())).sorted().toList();
     }

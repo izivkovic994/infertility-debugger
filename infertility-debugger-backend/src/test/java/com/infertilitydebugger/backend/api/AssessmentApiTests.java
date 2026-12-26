@@ -282,18 +282,20 @@ class AssessmentApiTests {
     }
 
     @Test
-    void investigationsAreSuggestedOnlyWhenRecordedAsApplicableAndNotPerformed() {
+    void aRelevantInvestigationIsSuggestedWithAndWithoutARecord() {
         String finding = dysmenorrhea("a", "POSITIVE", ONE);
         JsonNode without = api.assess(caseOf(finding));
-        assertEquals("APPLICABILITY_QUESTION", without.at("/investigations/0/targets/0/status").asString());
+        assertEquals("OUTSTANDING", without.at("/investigations/0/targets/0/status").asString());
+        assertEquals("[\"NO_RECORD\"]", without.at("/investigations/0/targets/0/reasons").toString());
         assertEquals("[]", without.at("/investigations/0/records").toString());
-        assertEquals("[]", without.at("/coverage/alternatives").toString());
+        assertEquals(1, without.at("/coverage/alternatives").size());
         assertEquals("ENDOMETRIOSIS", without.at("/coverage/unresolvedTargets/0/node/id").asString());
         assertTrue(without.at("/coverage/unresolvedTargets/0/discoverable").asBoolean());
 
         JsonNode with = api.assess(caseOf(finding, notPerformed("u", "investigation.pelvic_ultrasound", ONE)));
         assertEquals("PELVIC_ULTRASOUND", with.at("/investigations/0/node/id").asString());
         assertEquals("OUTSTANDING", with.at("/investigations/0/targets/0/status").asString());
+        assertEquals("[\"NOT_PERFORMED\"]", with.at("/investigations/0/targets/0/reasons").toString());
         assertFalse(with.at("/coverage/alternatives/0/tied").asBoolean());
         // A record of the other partner changes nothing.
         assertEquals(without.get("investigations"), api.assess(caseOf(finding,

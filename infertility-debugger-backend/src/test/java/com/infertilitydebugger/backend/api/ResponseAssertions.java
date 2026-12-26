@@ -75,7 +75,8 @@ final class ResponseAssertions {
             List<String> statuses = texts(entry.get("targets"), "status");
             entry.get("targets").forEach(target -> {
                 withStatus.add(subject + " " + target.get("targetNodeId").asString());
-                assertEquals(target.get("status").asString().equals("RECORD_UNCLEAR"), !target.get("reasons").isEmpty());
+                assertEquals(List.of("OUTSTANDING", "RECORD_UNCLEAR", "RESULT_RECORDED")
+                        .contains(target.get("status").asString()), !target.get("reasons").isEmpty());
                 if (target.get("status").asString().equals("OUTSTANDING")) {
                     outstanding.add(subject + " " + target.get("edgeId").asString());
                 }
@@ -88,7 +89,15 @@ final class ResponseAssertions {
             if (target.get("discoverable").asBoolean()) discoverable.add(target.get("subject").asString() + " "
                     + target.at("/node/id").asString());
         });
-        assertEquals(discoverable, withStatus);
+        // A question with an approved link that is not relevant now stays discoverable and has no entry (7.6).
+        assertTrue(discoverable.containsAll(withStatus), () -> withStatus + " " + discoverable);
+        response.at("/coverage/unresolvedTargets").forEach(target -> {
+            if (target.get("bases").valueStream().map(JsonNode::asString).anyMatch(List.of("PARTNER_EVALUATION",
+                    "LISTED_CAUSE", "RELATIONSHIP_CONDITION")::contains)) {
+                assertTrue(withStatus.contains(target.get("subject").asString() + " "
+                        + target.at("/node/id").asString()));
+            }
+        });
         for (JsonNode alternative : response.at("/coverage/alternatives")) {
             alternative.get("coveringEdges").forEach(edge -> assertTrue(outstanding.contains(
                     edge.get("subject").asString() + " " + edge.get("edgeId").asString())));

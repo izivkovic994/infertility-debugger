@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -22,10 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
-import com.infertilitydebugger.backend.application.AssessmentExplanation;
-import com.infertilitydebugger.backend.application.AssessmentService;
-import com.infertilitydebugger.backend.application.ExplanationBuilder;
-import com.infertilitydebugger.backend.application.SyntheticAssessments;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.InformationState;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
@@ -55,10 +50,6 @@ class InvestigationResponseTests {
     private int port;
     @Autowired
     private KnowledgeGraph graph;
-    @Autowired
-    private AssessmentService service;
-    @Autowired
-    private ExplanationBuilder builder;
 
     /** Criteria 18 and 39. The expected values are the hand-written tables, not output of the code. */
     @Test
@@ -72,7 +63,8 @@ class InvestigationResponseTests {
                 JsonNode response = assess(related ? new String[] {FINDING, submitted.toString(), PCOM}
                         : new String[] {FINDING, submitted.toString()});
                 JsonNode entry = only(response.get("investigations"));
-                assertEquals(InvestigationStatusCalculatorTests.approved(record, related), status(entry),
+                // The report about the ovaries is shown, but does not answer the question of endometriosis.
+                assertEquals(InvestigationStatusCalculatorTests.approved(record), status(entry),
                         record::toString);
                 assertEquals(submitted, response.at("/inputs/1/input"));
                 assertEquals(List.of("u"), texts(entry.get("records"), "inputId"));
@@ -138,7 +130,7 @@ class InvestigationResponseTests {
         int open = 0;
         for (ClinicalInput record : validRecords()) {
             JsonNode response = assess(TRYING, submitted("s", SEMEN, TWO, record).toString());
-            String approved = InvestigationStatusCalculatorTests.approved(record, false);
+            String approved = InvestigationStatusCalculatorTests.approved(record);
             if (List.of("PERFORMED", "NOT_APPLICABLE").contains(approved)) {
                 assertEquals("[]", response.get("investigations").toString());
                 assertEquals("[]", response.at("/coverage/unresolvedTargets").toString());
@@ -149,7 +141,7 @@ class InvestigationResponseTests {
                 assertEquals("[\"s\",\"trying\"]",
                         response.at("/coverage/unresolvedTargets/0/upstreamInputIds").toString());
             }
-            assertEquals(approved.equals("OUTSTANDING") ? 1 : 0, response.at("/coverage/alternatives").size());
+            assertEquals(approved.startsWith("OUTSTANDING") ? 1 : 0, response.at("/coverage/alternatives").size());
         }
         assertEquals(3 * (9 + 4 + 11), open);
     }
@@ -164,7 +156,7 @@ class InvestigationResponseTests {
         String open = notPerformed("n", ULTRASOUND, ONE);
         String again = notPerformed("n2", ULTRASOUND, ONE);
         JsonNode first = assess(FINDING, performed, open, PCOM);
-        String expected = "RECORD_UNCLEAR RECORDS_CONTRADICT RELATED_RESULT_RECORDED";
+        String expected = "RECORD_UNCLEAR RECORDS_CONTRADICT NOT_PERFORMED";
         for (List<String> variant : List.of(List.of(FINDING, performed, open, PCOM), List.of(PCOM, open, performed, FINDING),
                 List.of(open, FINDING, dated, PCOM), List.of(FINDING, performed, open, again, PCOM))) {
             JsonNode response = assess(variant.toArray(String[]::new));
@@ -206,7 +198,7 @@ class InvestigationResponseTests {
         JsonNode entry = only(response.get("investigations"));
         assertEquals("OVARIAN_RESERVE_ASSESSMENT", entry.at("/node/id").asString());
         assertEquals("PARTNER_ONE", entry.get("subject").asString());
-        assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED", status(entry));
+        assertEquals("RESULT_RECORDED NO_RECORD RELATED_RESULT_RECORDED", status(entry));
         assertEquals("[]", entry.get("records").toString());
         assertEquals("[]", entry.get("limitations").toString());
         assertEquals("[{\"inputId\":\"amh1\",\"edgeId\":\"E039\"}]", entry.get("relatedResults").toString());
@@ -214,23 +206,32 @@ class InvestigationResponseTests {
         assertEquals(assess(hers).get("investigations"), response.get("investigations"));
     }
 
-    /**
-     * Criterion 43. The question about hyperprolactinemia opens only through a prolactin result, so the other
-     * partner is unclear here. InvestigationDiscoveryServiceTests covers performed beside Outstanding.
-     */
+    /** Criterion 43. Prolactin measurement applies to both partners. Only her absent periods make it relevant. */
     @Test
     void anInvestigationPerformedForOnePartnerIsNotPerformedForTheOtherAndIsNoCoverage() {
         String prolactin = "investigation.prolactin_measurement";
-        String hers = classified("r1", "lab.prolactin_result", "RAISED", ONE);
-        String his = classified("r2", "lab.prolactin_result", "RAISED", TWO);
-        JsonNode mixed = assess(hers, input("m1", prolactin, "NOT_ASSESSED", ONE, lifecycle("APPLICABLE",
-                "PERFORMED", "NO_RESULT_RECORD")), his, notPerformed("m2", prolactin, TWO));
-        assertEquals(List.of("PARTNER_ONE PERFORMED", "PARTNER_TWO RECORD_UNCLEAR RELATED_RESULT_RECORDED"),
-                mixed.get("investigations").valueStream()
-                        .map(entry -> entry.get("subject").asString() + " " + status(entry)).toList());
-        assertEquals(List.of("[m1]", "[m2]"), mixed.get("investigations").valueStream()
-                .map(entry -> texts(entry.get("records"), "inputId").toString()).toList());
-        assertEquals("[]", mixed.at("/coverage/alternatives").toString());
+        String cycle = menstrual("m", "AMENORRHEA", ONE);
+        String performed = lifecycle("APPLICABLE", "PERFORMED", "NO_RESULT_RECORD");
+        JsonNode his = assess(cycle, input("m2", prolactin, "NOT_ASSESSED", TWO, performed));
+        JsonNode suggested = investigation(his, "PROLACTIN_MEASUREMENT");
+        assertEquals("PARTNER_ONE OUTSTANDING NO_RECORD", suggested.get("subject").asString() + " " + status(suggested));
+        assertEquals("[]", suggested.get("records").toString());
+        assertEquals(1, his.at("/coverage/alternatives").size());
+
+        JsonNode hers = assess(cycle, input("m1", prolactin, "NOT_ASSESSED", ONE, performed),
+                notPerformed("m2", prolactin, TWO));
+        JsonNode done = investigation(hers, "PROLACTIN_MEASUREMENT");
+        assertEquals("PARTNER_ONE PERFORMED", done.get("subject").asString() + " " + status(done));
+        assertEquals(List.of("m1"), texts(done.get("records"), "inputId"));
+        assertEquals("[]", hers.at("/coverage/alternatives").toString());
+    }
+
+    /** The only entry of the investigation. */
+    private static JsonNode investigation(JsonNode response, String id) {
+        var entries = ApiJson.MAPPER.createArrayNode();
+        response.get("investigations").valueStream().filter(entry -> entry.at("/node/id").asString().equals(id))
+                .forEach(entries::add);
+        return only(entries);
     }
 
     /**
@@ -316,28 +317,24 @@ class InvestigationResponseTests {
                 api().errors(caseOf(scoped)));
     }
 
-    /** Criterion 47 and the contract example of Section 11.6.1. */
+    /** Criterion 47 and the contract example of Section 11.6.1. Raised testosterone opens the second question. */
     @Test
     void twoQuestionsOfOneInvestigationKeepTheirOwnStatus() throws IOException {
-        ClinicalInput report = clinical("p1-uterine-report", "imaging.uterine_structural_report", null);
-        ClinicalInput performed = clinical("p1-ultrasound", ULTRASOUND, new InvestigationLifecycle(
-                Applicability.APPLICABLE, Performance.PERFORMED, null, Instant.parse("2026-12-01T00:00:00Z")));
-        AssessmentExplanation explanation = SyntheticAssessments.twoQuestions(graph, service, builder, performed,
-                report);
-        JsonNode response = ApiJson.MAPPER.valueToTree(new AssessmentResponseMapper(graph).toResponse(explanation, null));
+        JsonNode response = assess(dysmenorrhea("p1-dysmenorrhea", "POSITIVE", ONE),
+                classified("p1-testosterone", "lab.testosterone_result", "RAISED", ONE), ApiFixtures.age(30, ONE),
+                input("p1-ultrasound", ULTRASOUND, "POSITIVE", ONE, "\"investigationLifecycle\":{\"applicability\":"
+                        + "\"APPLICABLE\",\"performance\":\"PERFORMED\",\"performedAt\":\"2026-12-01T00:00:00Z\"}"),
+                input("p1-uterine-report", "imaging.uterine_structural_report", "POSITIVE", ONE));
 
-        assertConsistent(response);
         JsonNode documented = example("#### 11.6.1");
+        JsonNode ultrasound = investigation(response, "PELVIC_ULTRASOUND");
         // Questions follow the order of the catalog. The order has no clinical meaning.
-        assertEquals(List.of("E019", "E043"), texts(response.at("/investigations/0/targets"), "edgeId"));
-        assertEquals(documented.get("investigations"), response.get("investigations"));
-        List<JsonNode> questions = response.at("/coverage/unresolvedTargets").valueStream().toList();
-        assertEquals(3, questions.size());
-        for (int i = 0; i < 3; i++) {
-            for (String property : documented.at("/coverage/unresolvedTargets/" + i).propertyNames()) {
-                assertEquals(documented.at("/coverage/unresolvedTargets/" + i + "/" + property),
-                        questions.get(i).get(property));
-            }
+        assertEquals(List.of("E019", "E043"), texts(ultrasound.get("targets"), "edgeId"));
+        assertEquals(documented.at("/investigations/0"), ultrasound);
+        for (JsonNode expected : documented.at("/coverage/unresolvedTargets")) {
+            JsonNode question = response.at("/coverage/unresolvedTargets").valueStream()
+                    .filter(target -> target.get("node").equals(expected.get("node"))).findFirst().orElseThrow();
+            expected.propertyNames().forEach(name -> assertEquals(expected.get(name), question.get(name)));
         }
     }
 
@@ -352,18 +349,16 @@ class InvestigationResponseTests {
         records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"value\":\"tubes open\"")));
         JsonNode response = api().assess(request.toString());
 
+        // The report about the ovaries no longer answers the question of endometriosis (Clinical Input Model 13.2).
+        // TASK-063 replaces the example.
         JsonNode documented = example("#### 11.6.2");
+        ObjectNode ultrasound = (ObjectNode) documented.at("/investigations/0");
+        ((ObjectNode) ultrasound.at("/targets/0")).put("status", "OUTSTANDING").putArray("reasons").add("NOT_PERFORMED");
+        ultrasound.set("limitations", example("### 11.2").at("/investigations/0/limitations"));
         documented.propertyNames().forEach(name -> assertEquals(documented.get(name), response.get(name)));
         JsonNode properties = example("#### 11.6.3");
         properties.propertyNames().forEach(name -> assertEquals(properties.get(name),
                 candidate(response, "ENDOMETRIOSIS").get(name)));
-    }
-
-    private static ClinicalInput clinical(String id, String concept, InvestigationLifecycle lifecycle) {
-        ClinicalInput plain = ClinicalCaseMapper.toCase(new AssessmentRequestReader()
-                .read(bytes(caseOf(input(id, concept, "POSITIVE", ONE))))).allInputs().getFirst();
-        return new ClinicalInput(id, concept, plain.state(), null, plain.attribution(), plain.provenance(), null, null,
-                null, lifecycle);
     }
 
     private static JsonNode example(String heading) throws IOException {

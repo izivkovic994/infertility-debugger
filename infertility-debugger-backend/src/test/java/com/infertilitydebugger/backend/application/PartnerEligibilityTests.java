@@ -82,9 +82,8 @@ class PartnerEligibilityTests {
                 assertEquals(Set.of("MALE_FACTOR_INFERTILITY"), result.unresolvedTargets().stream()
                         .map(target -> target.targetId()).filter(id -> !id.equals("HYPERPROLACTINEMIA"))
                         .collect(Collectors.toSet()));
-                // Galactorrhea opens the question about hyperprolactinemia. The recorded prolactin result makes the
-                // unperformed measurement unclear instead of a suggestion.
-                assertEquals(Set.of("TWO SEMEN_ANALYSIS OUTSTANDING", "TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR"),
+                // Nothing established for him lists hyperprolactinemia as a cause, so the measurement is not relevant.
+                assertEquals(Set.of("TWO SEMEN_ANALYSIS OUTSTANDING"),
                         investigations(result), classification);
                 assertTrue(result.traversal().evaluatedEdges().stream()
                         .allMatch(edge -> edge.derivedConceptResult() == null));
@@ -97,8 +96,10 @@ class PartnerEligibilityTests {
         AssessmentResult result = service.evaluate(everything(ONE, "RAISED", "AMENORRHEA"));
         assertFalse(candidates(result).contains("MALE_FACTOR_INFERTILITY"));
         assertTrue(investigations(result).stream().noneMatch(entry -> entry.startsWith("ONE SEMEN_ANALYSIS")));
-        assertTrue(result.unresolvedTargets().stream()
-                .noneMatch(target -> target.targetId().equals("MALE_FACTOR_INFERTILITY")));
+        // The partner evaluation rule asks about him, and only about him, although all records are hers.
+        assertEquals(List.of(TWO.subject()), result.unresolvedTargets().stream()
+                .filter(target -> target.targetId().equals("MALE_FACTOR_INFERTILITY"))
+                .map(target -> target.subject()).toList());
     }
 
     @Test

@@ -29,8 +29,8 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Discovery;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Question;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.RelevantLink;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
-import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
@@ -55,8 +55,8 @@ public final class AssessmentService {
     private final GraphTraversalEngine traversalEngine;
     private final RelationshipEvaluator relationships;
     private final LogicalGroupEvaluator groupEvaluator;
+    private final InvestigationRelevance relevance;
     private final CandidateAggregator candidateAggregator;
-    private final InvestigationTargetMappingCatalog investigationCatalog;
     private final InvestigationStatusCalculator statusCalculator;
     private final InvestigationDiscoveryService discoveryService;
     private final ExplanationBuilder explanationBuilder;
@@ -76,8 +76,9 @@ public final class AssessmentService {
         this.relationships = Objects.requireNonNull(relationships);
         this.groupEvaluator = Objects.requireNonNull(groupEvaluator);
         this.candidateAggregator = Objects.requireNonNull(candidateAggregator);
-        this.investigationCatalog = Objects.requireNonNull(investigationCatalog);
         this.statusCalculator = Objects.requireNonNull(statusCalculator);
+        this.relevance = new InvestigationRelevance(graph, policy, investigationCatalog, relationships,
+                candidateAggregator, statusCalculator);
         this.discoveryService = Objects.requireNonNull(discoveryService);
         this.explanationBuilder = Objects.requireNonNull(explanationBuilder);
     }
@@ -100,8 +101,10 @@ public final class AssessmentService {
         List<PartnerGroupResult> groups = evaluateGroups(clinicalCase, traversal);
         var differential = candidateAggregator.aggregate(traversal.evaluatedEdges(),
                 groups.stream().map(PartnerGroupResult::result).toList());
-        Map<Question, TargetTrace> open = openQuestions(clinicalCase, traversal, groups, differential);
-        Discovery discovery = discoveryService.discover(List.copyOf(open.keySet()), clinicalCase.allInputs());
+        List<RelevantLink> relevant = relevance.relevantLinks(clinicalCase, traversal, groups, differential);
+        Map<Question, TargetTrace> open = openQuestions(traversal, groups, differential, relevant);
+        Discovery discovery = discoveryService.discover(List.copyOf(open.keySet()), relevant,
+                clinicalCase.allInputs());
         List<UnresolvedTarget> targets = open.entrySet().stream()
                 .map(entry -> new UnresolvedTarget(entry.getKey().targetId(), entry.getKey().subject(),
                         entry.getValue().bases(), !discovery.notEvaluable().contains(entry.getKey()),
@@ -262,11 +265,11 @@ public final class AssessmentService {
 
     /**
      * Approved rule: concepts targeted by an indeterminate relationship, plus ordinary Group 1 and
-     * Group 2 candidates, each only for the partner whose own results made it relevant. A partner
-     * evaluation rule can add a target that no finding made relevant. The order is partner, then concept.
+     * Group 2 candidates, each only for the partner whose own results made it relevant. A relevant
+     * investigation opens the question it assesses. The order is partner, then concept.
      */
-    private Map<Question, TargetTrace> openQuestions(ClinicalCase clinicalCase, TraversalResult traversal,
-            List<PartnerGroupResult> groups, CandidateAggregator.CandidateDifferential differential) {
+    private Map<Question, TargetTrace> openQuestions(TraversalResult traversal, List<PartnerGroupResult> groups,
+            CandidateAggregator.CandidateDifferential differential, List<RelevantLink> relevant) {
         Map<Question, TargetTrace> traces = new TreeMap<>(Comparator.comparing(Question::subject)
                 .thenComparing(Question::targetId));
         for (TraversedEdge traversed : traversal.traversedEdges()) {
@@ -279,7 +282,7 @@ public final class AssessmentService {
                 EvaluationOutcome.SATISFIED, traversal, groups);
         addCandidates(traces, differential.group2(), Basis.GROUP_2_CANDIDATE,
                 EvaluationOutcome.INDETERMINATE, traversal, groups);
-        addPartnerEvaluations(traces, clinicalCase);
+        relevant.forEach(link -> addRelevant(traces, link));
         return traces;
     }
 
@@ -321,34 +324,22 @@ public final class AssessmentService {
         return counted.isEmpty() ? group.reachedEdgeResults() : counted;
     }
 
-    /**
-     * Next-Step Prioritization Section 3.0. Applies only to a partner the relationship is eligible for and
-     * the case itself names on a record of that investigation. The records taken together stop the rule when
-     * their status is Performed or Not applicable; contradictory records do not.
-     */
-    private void addPartnerEvaluations(Map<Question, TargetTrace> traces, ClinicalCase clinicalCase) {
-        for (InvestigationTargetMappingCatalog.Entry entry : investigationCatalog.entries()) {
-            if (entry.partnerEvaluationRule() == null || !entry.discoveryApproved()) continue;
-            List<String> context = clinicalCase.coupleContext().inputs().stream()
-                    .filter(input -> input.attribution().subject() == Subject.COUPLE
-                            && input.state() == InformationState.POSITIVE
-                            && input.concept().equals(entry.partnerEvaluationRule().requiredCoupleInput()))
-                    .map(ClinicalInput::id).toList();
-            if (context.isEmpty()) continue;
-            for (Subject partner : PARTNERS) {
-                if (!policy.appliesTo(entry.edgeId(), partner)) continue;
-                List<ClinicalInput> records = statusCalculator.records(entry.investigationId(), partner,
-                        clinicalCase.allInputs());
-                if (records.isEmpty()) continue;
-                Status status = statusCalculator.status(entry, partner, clinicalCase.allInputs()).status();
-                if (status == Status.PERFORMED || status == Status.NOT_APPLICABLE) continue;
-                TargetTrace trace = traces.computeIfAbsent(new Question(entry.targetId(), partner), key ->
-                        new TargetTrace(EnumSet.noneOf(Basis.class), new TreeSet<>(), new TreeSet<>()));
-                trace.bases().add(Basis.PARTNER_EVALUATION);
-                trace.inputIds().addAll(context);
-                records.forEach(input -> trace.inputIds().add(input.id()));
-            }
-        }
+    private static void addRelevant(Map<Question, TargetTrace> traces, RelevantLink link) {
+        Basis basis = switch (link.relevance()) {
+            case SUPPORTED_CAUSE -> Basis.GROUP_1_CANDIDATE;
+            // The cause itself, or a feature that a cause to consider still needs.
+            case CAUSE_TO_CONSIDER -> Basis.GROUP_2_CANDIDATE;
+            case LISTED_CAUSE -> Basis.LISTED_CAUSE;
+            case CONDITION -> Basis.RELATIONSHIP_CONDITION;
+            case PARTNER_EVALUATION -> Basis.PARTNER_EVALUATION;
+        };
+        TargetTrace trace = traces.computeIfAbsent(link.question(), key ->
+                new TargetTrace(EnumSet.noneOf(Basis.class), new TreeSet<>(), new TreeSet<>()));
+        // The question of a candidate already names how the candidate was reached.
+        boolean candidate = basis == Basis.GROUP_1_CANDIDATE || basis == Basis.GROUP_2_CANDIDATE;
+        if (!trace.bases().add(basis) && candidate) return;
+        trace.inputIds().addAll(link.inputIds());
+        trace.edgeIds().addAll(link.edgeIds());
     }
 
     private static void add(Map<Question, TargetTrace> traces, String nodeId, Basis basis,

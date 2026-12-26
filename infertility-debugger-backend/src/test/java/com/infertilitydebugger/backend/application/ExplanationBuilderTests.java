@@ -12,7 +12,6 @@ import static com.infertilitydebugger.backend.application.AssessmentFixtures.syn
 import static com.infertilitydebugger.backend.application.AssessmentFixtures.traversal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,6 +49,7 @@ import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingC
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.mapping.MappingStatus;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
+import com.infertilitydebugger.backend.reasoning.ConditionEvaluator;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult.ProcessingStatus;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
@@ -79,6 +79,8 @@ class ExplanationBuilderTests {
     private LogicalGroupEvaluator groupEvaluator;
     @Autowired
     private RelationshipEvaluator relationships;
+    @Autowired
+    private ConditionEvaluator conditions;
     @Autowired
     private CandidateAggregator aggregator;
     @Autowired
@@ -368,7 +370,7 @@ class ExplanationBuilderTests {
         var catalog = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.0.0", List.of(
                 entry("E043", "PELVIC_ULTRASOUND"), entry("E041", "TUBAL_PATENCY_ASSESSMENT")));
         var tiedService = SyntheticAssessments.service(catalog, graph, mapping, engine, relationships, groupEvaluator, aggregator,
-                policy, builder);
+                policy, conditions, builder);
         AssessmentExplanation explanation = tiedService.assess(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), menstrual("m1", "REGULAR", ONE),
                 notPerformed("u1", "investigation.pelvic_ultrasound", ONE),
@@ -446,7 +448,7 @@ class ExplanationBuilderTests {
         assertEquals(List.of(Subject.PARTNER_ONE),
                 explanation.investigations().stream().map(InvestigationExplanation::subject).toList());
         assertTrue(explanation.investigations().getFirst().records().isEmpty());
-        assertEquals(Status.APPLICABILITY_QUESTION,
+        assertEquals(Status.OUTSTANDING,
                 explanation.investigations().getFirst().questions().getFirst().status());
     }
 
@@ -456,10 +458,14 @@ class ExplanationBuilderTests {
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE), investigation("u1",
                         "investigation.pelvic_ultrasound", ONE, applicability, performance, availability)));
         InvestigationExplanation ultrasound = explanation.investigations().getFirst();
-        assertNotEquals(Status.OUTSTANDING, ultrasound.questions().getFirst().status());
-        assertTrue(ultrasound.limitations().isEmpty());
+        // Only a performed investigation ends the suggestion. An unknown answer does not.
+        boolean performed = performance == Performance.PERFORMED;
+        assertEquals(performed ? Status.PERFORMED : Status.OUTSTANDING,
+                ultrasound.questions().getFirst().status());
+        assertEquals(performed ? List.of() : List.of(Code.NOT_AN_INSTRUCTION_TO_ORDER),
+                codes(ultrasound.limitations()));
         var record = ultrasound.records().getFirst();
-        assertTrue(explanation.coverage().alternatives().isEmpty());
+        assertEquals(performed, explanation.coverage().alternatives().isEmpty());
         return codes(record.limitations());
     }
 

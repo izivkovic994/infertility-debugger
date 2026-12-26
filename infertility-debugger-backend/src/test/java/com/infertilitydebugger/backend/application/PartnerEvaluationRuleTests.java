@@ -56,11 +56,6 @@ class PartnerEvaluationRuleTests {
     }
 
     @Test
-    void aSemenAnalysisRecordedForTheFemalePartnerSuggestsNothing() {
-        assertNone(TRYING, notPerformed("s", SEMEN, ONE));
-    }
-
-    @Test
     void itNeverPlacesMaleFactorInfertilityAmongTheCandidates() {
         AssessmentResult result = service.evaluate(caseWith(TRYING, notPerformed("s", SEMEN, TWO)));
         assertTrue(result.differential().group1().isEmpty());
@@ -69,12 +64,13 @@ class PartnerEvaluationRuleTests {
     }
 
     @Test
-    void unknownApplicabilityStaysAnApplicabilityQuestion() {
-        assertOpen(Status.APPLICABILITY_QUESTION, List.of(), investigation("s", SEMEN, TWO,
+    void unknownAnswersNeverHideTheSuggestion() {
+        assertOpen(Status.OUTSTANDING, List.of(Reason.NO_RECORD));
+        assertOpen(Status.OUTSTANDING, List.of(Reason.NOT_PERFORMED, Reason.APPLICABILITY_UNKNOWN), investigation("s", SEMEN, TWO,
                 Applicability.UNKNOWN, Performance.NOT_PERFORMED, ResultAvailability.NO_RESULT_RECORD));
     }
 
-    /** The four situations of the amended rule. None of them is a suggestion. */
+    /** The four situations of the amended rule. Only an unknown performance leaves a suggestion. */
     @Test
     void theRecordsTakenTogetherDecideWhetherTheQuestionIsOpen() {
         ClinicalInput notPerformed = notPerformed("s", SEMEN, TWO);
@@ -84,13 +80,13 @@ class PartnerEvaluationRuleTests {
         ClinicalInput result = finding("r", SEMEN, InformationState.POSITIVE, TWO);
         for (List<ClinicalInput> contradiction : List.of(List.of(notPerformed, performed), List.of(notPerformed, result),
                 List.of(notPerformed, notApplicable), List.of(performed, notApplicable))) {
-            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.RECORDS_CONTRADICT),
+            assertContradiction(
                     contradiction.toArray(ClinicalInput[]::new));
-            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.RECORDS_CONTRADICT),
+            assertContradiction(
                     contradiction.reversed().toArray(ClinicalInput[]::new));
         }
         for (InformationState finding : List.of(InformationState.POSITIVE, InformationState.NEGATIVE)) {
-            assertOpen(Status.RECORD_UNCLEAR, List.of(Reason.PERFORMANCE_UNKNOWN),
+            assertOpen(Status.OUTSTANDING, List.of(Reason.PERFORMANCE_UNKNOWN, Reason.APPLICABILITY_NOT_RECORDED),
                     record("s", finding, false, Performance.UNKNOWN, null));
         }
         assertNone(TRYING, record("s", InformationState.UNKNOWN, true, null, null));
@@ -98,7 +94,16 @@ class PartnerEvaluationRuleTests {
                 Instant.parse("2026-12-01T00:00:00Z")));
     }
 
+    private void assertContradiction(ClinicalInput... records) {
+        QuestionStatus question = assertOpen(Status.RECORD_UNCLEAR, records);
+        assertEquals(Reason.RECORDS_CONTRADICT, question.reasons().getFirst());
+    }
+
     private void assertOpen(Status status, List<Reason> reasons, ClinicalInput... records) {
+        assertEquals(reasons, assertOpen(status, records).reasons());
+    }
+
+    private QuestionStatus assertOpen(Status status, ClinicalInput... records) {
         List<ClinicalInput> inputs = new ArrayList<>(List.of(records));
         inputs.add(TRYING);
         AssessmentResult result = service.evaluate(caseWith(inputs.toArray(ClinicalInput[]::new)));
@@ -106,8 +111,8 @@ class PartnerEvaluationRuleTests {
         assertEquals(Set.of(Basis.PARTNER_EVALUATION), result.unresolvedTargets().getFirst().bases());
         QuestionStatus question = result.investigations().investigations().getFirst().questions().getFirst();
         assertEquals(status, question.status());
-        assertEquals(reasons, question.reasons());
-        assertTrue(result.investigations().alternatives().isEmpty());
+        assertEquals(status != Status.OUTSTANDING, result.investigations().alternatives().isEmpty());
+        return question;
     }
 
     private static ClinicalInput record(String id, InformationState state, boolean withValue,
@@ -119,13 +124,19 @@ class PartnerEvaluationRuleTests {
     }
 
     @Test
-    void nothingIsSuggestedWithoutANamedProviderOrTheCoupleContext() {
-        assertNone(TRYING);
-        assertNone(TRYING, finding("d", "symptom.acne", InformationState.POSITIVE, ONE));
+    void theCoupleContextIsEnoughAndNothingElseReplacesIt() {
+        assertNone(finding("d", "symptom.acne", InformationState.POSITIVE, ONE));
         assertNone(notPerformed("s", SEMEN, TWO));
         assertNone(finding("t", "couple.trying_duration", InformationState.UNKNOWN, SubjectAttribution.couple()),
                 notPerformed("s", SEMEN, TWO));
-        assertNone(TRYING, notPerformed("s", SEMEN, SubjectAttribution.unresolved()));
+        // A record that belongs to nobody known, or to her, changes nothing for him.
+        for (SubjectAttribution other : List.of(SubjectAttribution.unresolved(), ONE)) {
+            AssessmentResult result = service.evaluate(caseWith(TRYING, notPerformed("s", SEMEN, other)));
+            Investigation suggestion = result.investigations().investigations().getFirst();
+            assertEquals(TWO.subject(), suggestion.subject());
+            assertEquals(List.of(Reason.NO_RECORD), suggestion.questions().getFirst().reasons());
+            assertEquals(List.of("t"), result.unresolvedTargets().getFirst().upstreamInputIds());
+        }
     }
 
     @Test
@@ -140,7 +151,7 @@ class PartnerEvaluationRuleTests {
 
     @Test
     void otherInvestigationsThatWereNotDoneStillNeedAnOpenQuestion() {
-        assertNone(TRYING, notPerformed("p", "investigation.pelvic_ultrasound", ONE),
+        assertNone(notPerformed("p", "investigation.pelvic_ultrasound", ONE),
                 notPerformed("a", "investigation.tubal_patency_assessment", ONE));
     }
 
