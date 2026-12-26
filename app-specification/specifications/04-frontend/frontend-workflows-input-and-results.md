@@ -758,7 +758,7 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 | No record | Nothing is submitted. It is not shown as negative, normal, unknown or outstanding. |
 | State Unknown, Nothing recorded, Not assessed or Not applicable | Submitted and shown as that state. |
 | Optional field left empty | Omitted. No default is supplied. |
-| Input without a graph mapping (6 inputs) | Recorded and submitted in full. The interface shows W1, and for time trying to conceive W2. |
+| Input without a graph mapping (6 inputs) | Recorded and submitted in full. The interface shows W1 if this version has no approved use for the input, and W2 for time trying to conceive. The age of the Female partner has neither text, because it decides which PCOS criteria apply (Graph Evaluation Semantics Section 7.2). The age of the Male partner has no such use and shows W1. |
 | Information without an approved input | Other information, with W8. |
 | Relationship reported as `UNSUPPORTED` | Not an input error. Presentation belongs to TASK-021. |
 
@@ -797,7 +797,7 @@ W3 and W4 depend only on the returned `upstreamInputIds`.
 | FCI-126 | The accessible name shall state the action, the field and the partner, for example "Edit Age, Female partner". If the section has several records of the field, it shall also state which one, for example "Edit Menstrual pattern, record 2 of 2, Female partner". | UX-007, FCI-110 |
 | FCI-127 | Remove shall ask for confirmation. The question shall name the field, the partner and the entry, so that two records of one field can be told apart. Cancelling changes nothing and returns the focus to the icon. | UX-007; FWF-055 |
 | FCI-128 | "Add another" is no longer an action of a card. A further record of the same field is added through "Add information". If the field already has a record for this partner, the form shall say so before confirmation with W14. It opens empty and copies nothing, and all records stay. | UX-007; FWF-051, FWF-052; FCI-091 |
-| FCI-129 | A card shall show only what was recorded: the entry, the state, unit and range, classification, answers, origin, source and context, each only if present. It shall not show "Unanswered" or an origin that is not established. "Not classified" shall stay visible for a recorded menstrual pattern and for a recorded result of the six fields that offer a classification, because it decides whether the record can be evaluated. | UX-009; FCI-051 |
+| FCI-129 | A card shall show only what was recorded: the entry, the state, unit and range, classification, answers, origin, source and context, each only if present. It shall not show "Unanswered" or an origin that is not established. "Not classified" shall stay visible for a recorded menstrual pattern and for a recorded result of the ten other fields that offer a classification: the LH, FSH, estradiol, AMH, prolactin, TSH and testosterone results (Section 20.1), tubal patency assessment, semen analysis and uterine structural findings (Section 20.2). The classification can decide whether and how the record is evaluated. | UX-009; FCI-051 |
 
 While a record is open in the form, the form replaces its card and icons. The choice between several records of one investigation keeps its text buttons, because it is a selection and not a card.
 
@@ -956,7 +956,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 - **CI-21** Edit opens the current content and changes only the edited fields of that record. Adding the same field again opens an empty record with W14, and no function copies a record. Remove asks first and deletes one record. The input of a record cannot be changed. **FCI-090 to FCI-092, FCI-128**
 - **CI-22** Two records of the same input that differ in one field can be told apart, two identical records both stay, and none is marked as preferred. **FCI-093, FCI-094**
 - **CI-23** An entry that cannot be confirmed says why at the field concerned and keeps everything entered. Omitting any optional field or the origin does not prevent confirmation. **FCI-095, FCI-096**
-- **CI-24** Each of the six inputs without a graph mapping can be recorded in full, is submitted, and shows W1, or W2 for time trying to conceive. Empty optional fields are omitted from the request. **FCI-098**
+- **CI-24** Each of the six inputs without a graph mapping can be recorded in full, and is submitted. Acne, progesterone result, pregnancy test result, antral follicle count and the age of the Male partner show W1. Time trying to conceive shows W2. The age of the Female partner shows neither, because it decides which PCOS criteria apply. Empty optional fields are omitted from the request. **FCI-098**
 - **CI-25** Loading each vignette gives exactly the records in Section 26, and each can be edited, added to and removed. The backend accepts all seven cases. **FCI-100, FCI-101**
 - **CI-26** A record with a value and the state Nothing recorded, Not assessed or Not applicable cannot be confirmed. The interface names the contradiction and keeps both the state and the value. **FCI-038**
 - **CI-27** "Does not apply" for an investigation is submitted with the state `NOT_APPLICABLE` and accepted. "Report available" is not offered, and an existing record that contains it keeps it. A result entered together with "Not performed" or "Does not apply" is kept, and the form asks which is right. If the record is confirmed anyway, the backend's error is shown and nothing is lost. **FCI-039**
@@ -1250,7 +1250,7 @@ M3 is withdrawn. The status and its text now say what is not established.
 | `MAPPED`, with at least one other reached relationship whose outcome is not `UNSUPPORTED` | At the cause, conclusion or question it concerns. If there is none, under "Other recorded information" with M25, M26 or M27. |
 | `MAPPED`, with reached relationships that are all `UNSUPPORTED` | W5 |
 | `MAPPED`, without reached relationships | W6 |
-| `UNMAPPED` | W1; for time trying to conceive W3 or W4 |
+| `UNMAPPED` | W1, but not for the age of the Female partner (Section 25.2); for time trying to conceive W3 or W4 |
 | `OUT_OF_CONTRACT` | W8 |
 
 | ID | Requirement | Source |
@@ -1622,12 +1622,12 @@ The seven vignettes and their 62 records are unchanged. No applicability, perfor
 
 | Kind | Items |
 |---|---|
-| Changed requirements | FWF-005, FWF-007, FWF-046, FWF-076, FCI-002, FCI-023, FCI-044, FCI-052, FCI-056, FCI-081, FAR-063 |
+| Changed requirements | FWF-005, FWF-007, FWF-046, FWF-076, FCI-002, FCI-023, FCI-044, FCI-052, FCI-056, FCI-081, FCI-129, FAR-063 |
 | New requirements | FWF-092, FCI-130, FAR-112 to FAR-117 |
 | Changed criteria | Section 11 items 1, 16 and 31; CI-1, CI-6, CI-18, CI-24, CI-29; RS-19, RS-21, RS-39 |
 | New criteria | Section 11 item 32; RS-46 to RS-51 |
 | Texts | M31 to M38 and W15 added; M14 changed; M11, M12 and M15 replaced or withdrawn |
-| Changed sections | 8, 16, 18, 19, 20.1, 21, 24, 24.1, 25.2, 28.1, 30.3, 34, 38.2, 39, 41.1 |
+| Changed sections | 8, 16, 18, 19, 20.1, 21, 24, 24.1, 25.2, 28.1, 30.3, 34, 36, 38.2, 39, 41.1 |
 | New section | 20.2 |
 
 The two new inputs are offered for the Female partner only (Section 18). They need no vignette record. The seven vignettes and their 62 records are unchanged.

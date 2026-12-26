@@ -3121,6 +3121,13 @@ Completed on 2026-12-26. Only the frontend and this file changed. The backend, g
 
 Code, tests, policy, mappings and the API contract are unchanged.
 
+**Second clarification of 2026-12-26 (documentation only).** Two passages of the frontend specification now match the forms:
+
+- **FCI-129:** "Not classified" stays visible for menstrual pattern and for ten other fields, not six: seven laboratory results, tubes, semen and uterus.
+- **CI-24, with Sections 25.2 and 36:** W1 applies only to inputs without an approved use. The age of the Female partner has no graph mapping, but it decides which PCOS criteria apply, so it shows neither W1 nor W2. The age of the Male partner keeps W1.
+
+The form already behaves this way. The results still show W1 at the age of the Female partner; this belongs to TASK-066. Code, tests, policy, mappings and the API contract are unchanged.
+
 **For TASK-066:** The results still use the wording of the earlier contract. Known: W1 at the age of the Female partner, M9 for a result that the backend evaluated by its range, and no display of missing classifications, range comparisons and guideline notes.
 
 ### TASK-066 — Frontend results: the new contract and investigations
