@@ -1,4 +1,5 @@
 // Drives the packaged application: npm run test:packaged [-- "path\to\Infertility Debugger.exe"]
+// The journeys through the forms are in acceptance\. JOURNEY="Scenario" runs only those named so.
 // Uses only processes it started itself, and its own temporary user folder.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -6,6 +7,10 @@ import http from 'node:http';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+
+import { verifyPackage } from '../scripts/verify-package.mjs';
+import { journeys } from './acceptance/journeys.mjs';
+import { openPage } from './acceptance/page.mjs';
 
 const executable = path.resolve(
   process.argv[2] ??
@@ -18,23 +23,22 @@ const executable = path.resolve(
       'Infertility Debugger.exe',
     ),
 );
-const SUPPORTED = 'Graph-supported provisional candidates';
-const CLARIFY = 'Candidates requiring clarification';
-const EXPECTED = [
-  { [SUPPORTED]: ['Polycystic ovary syndrome (PCOS)'] },
-  { [CLARIFY]: ['Functional hypothalamic amenorrhea (FHA)'] },
-  { [SUPPORTED]: ['Hyperprolactinemia'] },
-  { [SUPPORTED]: ['Diminished ovarian reserve'] },
-  { [SUPPORTED]: ['Tubal factor infertility'] },
-  {},
-  { [SUPPORTED]: ['Endometriosis'] },
-];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-let failed = false;
-function check(name, passed, detail = '') {
-  failed ||= !passed;
-  console.log(`${passed ? 'ok  ' : 'FAIL'} ${name}${passed ? '' : ` ${JSON.stringify(detail)}`}`);
+let failures = 0;
+let checks = 0;
+/** Prints a failure with its details. Checks of the running program are printed in any case. */
+function verify(name, passed, detail = '', quiet = false) {
+  checks++;
+  if (!passed) failures++;
+  if (!passed || !quiet)
+    console.log(
+      `${passed ? 'ok  ' : 'FAIL'} ${name}${passed ? '' : `\n       ${JSON.stringify(detail)}`}`,
+    );
 }
+const check = (name, passed, detail) => verify(name, passed, detail);
+const checkQuietly = Object.assign((name, passed, detail) => verify(name, passed, detail, true), {
+  failures: () => failures,
+});
 const powershell = (script) =>
   execFileSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' }).trim();
 const alive = (pid) => {
@@ -53,10 +57,14 @@ async function until(condition, limit = 20_000) {
   return false;
 }
 
+/** Ended after a failure, so that no window stays open. The backend ends with its window. */
+const started = [];
+
 async function launch(debugPort) {
   const userData = mkdtempSync(path.join(tmpdir(), 'desktop-user-'));
   const args = [`--user-data-dir=${userData}`, `--remote-debugging-port=${debugPort}`];
   const child = spawn(executable, args, { stdio: 'ignore' });
+  started.push(child);
   const java = () =>
     Number(
       powershell(
@@ -78,9 +86,11 @@ async function connect({ debugPort }) {
   await new Promise((resolve) => (socket.onopen = resolve));
   const answers = new Map();
   const problems = [];
+  const listeners = [];
   let id = 0;
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
+    for (const [method, use] of listeners) if (message.method === method) use(message.params);
     if (message.id) answers.get(message.id)(message);
     else if (
       message.method === 'Runtime.exceptionThrown' ||
@@ -109,40 +119,32 @@ async function connect({ debugPort }) {
     return result.result.value;
   };
   await until(() => run(`!!document.querySelector('app-start-case button')`));
-  await run(`
-    window.pause = (ms) => new Promise((r) => setTimeout(r, ms));
-    window.press = async (label) => {
-      const button = [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(label));
-      if (!button) throw new Error('No button ' + label);
-      button.click(); await pause(60);
-    };
-    window.assessed = async () => { for (let i = 0; i < 100 && /in progress/.test(document.body.innerText); i++) await pause(50); await pause(50); };
-    window.vignette = async (number) => {
-      if (!document.querySelector('app-start-case')) await press('Start or load another case');
-      await press('Vignette ' + number);
-      if (document.querySelector('.dialog')) await press('Replace the case');
-      await press('Assess this case'); await assessed();
-    };
-    window.groups = (label) => {
-      const found = {}; let heading = '';
-      for (const e of document.querySelector('section[aria-label="' + label + '"] app-result-part').querySelectorAll('h4,h5')) {
-        if (e.closest('details')) continue;
-        if (e.closest('.candidate')) found[heading].push(e.textContent.trim());
-        else { heading = e.textContent.trim(); found[heading] = []; }
-      }
-      return found;
-    }; 0`);
-  return { run, problems, close: () => socket.close() };
+  const page = await openPage({
+    send,
+    run,
+    listen: (method, use) => listeners.push([method, use]),
+  });
+  return { run, page, problems, close: () => socket.close() };
+}
+
+/** The graph, the policies and the backend in the package are those of the repository. */
+function approvedFiles() {
+  try {
+    const hashes = verifyPackage(path.join(path.dirname(executable), 'resources'));
+    check(`the package contains the ${Object.keys(hashes).length} approved data files`, true);
+  } catch (error) {
+    check('the package contains the approved data files', false, error.message);
+  }
 }
 
 async function ordinaryUse() {
   // Another program on port 8080 must not matter.
   const blocker = net.createServer().listen(8080, '127.0.0.1');
   blocker.on('error', () => {});
-  const started = Date.now();
+  const start = Date.now();
   const application = await launch(9341);
-  const { run, problems, close } = await connect(application);
-  console.log(`     ready after ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  const { run, page, problems, close } = await connect(application);
+  console.log(`     ready after ${((Date.now() - start) / 1000).toFixed(1)} s`);
   const java = application.java();
   check(
     'the backend runs on the packaged runtime',
@@ -150,32 +152,6 @@ async function ordinaryUse() {
       path.join(path.dirname(executable), 'resources', 'runtime', 'bin', 'java.exe'),
   );
 
-  for (const [index, expected] of EXPECTED.entries()) {
-    await run(`vignette(${index + 1})`);
-    const female = await run(`groups('Female partner')`);
-    const other = await run(`[groups('Male partner'), groups('Couple-level findings')]`);
-    const actual = Object.fromEntries(
-      [SUPPORTED, CLARIFY].filter((k) => female[k]?.length).map((k) => [k, female[k]]),
-    );
-    check(`vignette ${index + 1}`, JSON.stringify(actual) === JSON.stringify(expected), actual);
-    check(
-      `vignette ${index + 1}: partner and couple`,
-      !other[0][SUPPORTED]?.length &&
-        !other[0][CLARIFY]?.length &&
-        JSON.stringify(other[1]['Listed for context, unresolved']) ===
-          '["Unexplained infertility"]',
-      other,
-    );
-  }
-
-  check('one private origin', (await run('location.origin')) === 'app://infertility-debugger');
-  check('no error or policy violation in the page', problems.length === 0, problems);
-  check(
-    'no Node.js or Electron in the page',
-    await run(
-      `['require','process','module','electron','Buffer'].every((n) => typeof window[n] === 'undefined')`,
-    ),
-  );
   const listeners = powershell(
     `(Get-NetTCPConnection -OwningProcess ${java} -State Listen | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ','`,
   );
@@ -185,6 +161,22 @@ async function ordinaryUse() {
     listeners,
   );
   const port = Number(listeners.split(':')[1]);
+  await journeys({
+    page,
+    check: checkQuietly,
+    port,
+    resources: path.join(path.dirname(executable), 'resources'),
+    only: (name) => !process.env.JOURNEY || name.includes(process.env.JOURNEY),
+  })();
+
+  check('one private origin', (await run('location.origin')) === 'app://infertility-debugger');
+  check('no error or policy violation in the page', problems.length === 0, problems);
+  check(
+    'no Node.js or Electron in the page',
+    await run(
+      `['require','process','module','electron','Buffer'].every((n) => typeof window[n] === 'undefined')`,
+    ),
+  );
   const answer = (origin) =>
     new Promise((resolve) => {
       const request = http.request(
@@ -218,7 +210,8 @@ async function ordinaryUse() {
     ),
   );
   check('no new window opens', await run(`window.open('about:blank') === null`));
-  await run(`location.href = 'https://example.org/'; pause(500)`);
+  await run(`location.href = 'https://example.org/'`);
+  await sleep(500);
   check(
     'the page cannot navigate away',
     (await run('location.href')) === 'app://infertility-debugger/',
@@ -248,9 +241,10 @@ async function ordinaryUse() {
 async function forcedEnd(name, debugPort, ready) {
   const application = await launch(debugPort);
   if (ready) {
-    const page = await connect(application);
-    await page.run('vignette(1)');
-    page.close();
+    const opened = await connect(application);
+    await opened.page.start('Vignette 1');
+    await opened.page.assess();
+    opened.close();
   }
   const java = await until(() => application.java());
   process.kill(application.child.pid, 'SIGKILL'); // TerminateProcess for Electron's main process only
@@ -260,14 +254,17 @@ async function forcedEnd(name, debugPort, ready) {
 }
 
 try {
+  approvedFiles();
   await Promise.all([
     ordinaryUse(),
     forcedEnd('the backend ends after a forced end of Electron', 9342, true),
     forcedEnd('the backend ends after a forced end during startup', 9343, false),
   ]);
 } catch (error) {
-  failed = true;
+  failures++;
   console.error(error);
+  for (const child of started) if (child.exitCode === null) child.kill();
 }
-console.log(failed ? 'PROBLEMS' : 'ALL OK');
-process.exit(failed ? 1 : 0);
+console.log(`${checks} checks, ${failures} failed`);
+console.log(failures ? 'PROBLEMS' : 'ALL OK');
+process.exit(failures ? 1 : 0);

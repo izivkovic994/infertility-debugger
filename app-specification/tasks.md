@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066 and TASK-067 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067 and TASK-068 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3280,7 +3280,7 @@ Completed on 2026-12-26. Only the frontend and this file changed. The backend, g
 
 ### TASK-068 — Automated validation of the complete application
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-068-completion-record).
 - **Objective:** Prove the vignettes and scenarios in the real application, from the form to the shown result.
 - **Description:** Extend the existing test that drives the built application (`npm run test:packaged`). It uses the real frontend and backend and needs no new package.
 - **Dependencies:** TASK-067.
@@ -3298,6 +3298,125 @@ Completed on 2026-12-26. Only the frontend and this file changed. The backend, g
 - **Completion evidence:** The complete output of the run.
 - **Out of scope:** Publishing or replacing an installer or release.
 - **Complexity:** Medium.
+
+#### TASK-068 completion record
+
+Completed on 2026-12-26. Only the desktop test, a build option and documentation changed. The backend, frontend, graph, policies, case files and vignette records are unchanged. No package was added.
+
+**What was added**
+
+- `infertility-debugger-desktop/test/acceptance/vignettes.mjs`: the facts of the assignment (frontend Section 26) and the expected results (Section 44.4, the tables of TASK-064, the amendment and the graph conditions).
+- `test/acceptance/page.mjs`: uses the page with real mouse clicks and typed text. An element that is hidden, covered or not unique is an error. Only the options of native selection lists are set directly.
+- `test/acceptance/journeys.mjs`: 23 journeys, and one that proves the detection of a wrong expectation.
+- `test/packaged.mjs`: runs the journeys and checks the data files by checksum. Its old vignette checks looked for headings that TASK-066 and TASK-067 had replaced; the journeys replace them.
+- `npm run build:unpacked`: the production application without an installer. The installer of version 0.1.0 is unchanged (same checksum).
+
+**After every assessment** the test compares the page with the received answer: causes, groups, statuses and the number of missing classifications. It confirms that no cause is shown that was not returned, and that every entry is readable without "Reference details". It sends the same request to the packaged backend again and expects the same answer.
+
+**Seven vignettes.** Each is entered in the forms and, separately, loaded. The request holds exactly the stated facts. The classification is given through "Go to this record".
+
+| # | As loaded | After the doctor's answer | Entered | Loaded |
+|---|---|---|---|---|
+| 1 | PCOS supported, 2 of 3. Suggested: 17-hydroxyprogesterone | Oligomenorrhea: 3 of 3. Also thyroid function, prolactin, FSH and LH; G4 | Pass | Pass |
+| 2 | None supported; FHA and thyroid dysfunction cannot be evaluated yet | Amenorrhea: FHA supported, PCOS to consider, 1 of 3. None suggested, two withheld; G2 | Pass | Pass |
+| 3 | Hyperprolactinemia. Suggested: thyroid function | Irregular: also FSH and LH, ovulation assessment; G3 | Pass | Pass |
+| 4 | Diminished ovarian reserve. Suggested: semen analysis | Regular: G1 | Pass | Pass |
+| 5 | Tubal factor by risk history. Suggested: tubal patency | Regular: unchanged | Pass | Pass |
+| 6 | None supported; uterine factor cannot be evaluated yet | Affects the cavity: uterine factor. None suggested | Pass | Pass |
+| 7 | Endometriosis. Suggested: pelvic ultrasound, semen analysis | Regular: unchanged | Pass | Pass |
+
+**Scenarios and interaction**
+
+| Journey | Steps | Result |
+|---|---|---|
+| Blocked tubes | Both sides, one side, corrected to open, removed. The last answer equals the first | Pass |
+| Abnormal semen analysis | Outside, corrected to within, removed, first record entered again | Pass |
+| Raised TSH | Raised, corrected to normal, removed (equals the first answer), number above the entered range | Pass |
+| Galactorrhea and prolactin | No result: suggested. Raised or normal result: ends. Removed: suggested again. Galactorrhea absent: ends | Pass |
+| Age | Nothing is sent without the age of the Female partner; the field opens. The age of the Male partner is optional | Pass |
+| PCOS | Two features at 18: supported. At 17: to consider. With infrequent periods at 17: supported | Pass |
+| New inputs | 17-hydroxyprogesterone not applicable, performed, removed; FSH and LH not performed; FSH without LH | Pass |
+| Unclear classifications | Uterus, tubes, semen, periods. Each ends the request for a classification and adds no cause | Pass |
+| Investigations not suggested | Five closed; each opens and closes alone, also with the keyboard | Pass |
+| Wrong expectation | Reported with vignette, partner, expected and actual result | Pass |
+
+**Differences.** None in the application. The first runs showed four errors in the test expectations. Each was corrected from an approved text:
+
+| Expectation | Approved text |
+|---|---|
+| FHA rests on LH and estradiol only | E011 and E013 also read FSH and the recorded amenorrhea |
+| The prolactin suggestion of vignette 1 shows SRC-003 p. 4 | That page is the indication for galactorrhea. E025 itself cites SRC-011 p. 2 |
+| The thyroid and prolactin suggestions show the passage of the listed cause directly | The card shows the source of the test (NSR-002). The passage of the listed cause is under "Makes it relevant" in "Reference details" |
+| "Other or ambiguous" periods make no investigation relevant | E058 accepts it. In vignette 6 the progesterone result answers it: Result recorded |
+
+**Acceptance criteria**
+
+| # | Checked by |
+|---|---|
+| 1, 2, 3 | The tables above |
+| 4 | "no error or policy violation in the page"; "the result is current" after every assessment |
+| 5 | Both production builds; "the package contains the 7 approved data files" |
+| 6 | The other checks of `packaged.mjs`; backend failure in `backend.test.mjs` |
+
+**Results:** packaged application 2,723 checks, none failed, repeated with the same result. Desktop unit tests: 11 passed. Frontend: 723 passed, and the production build succeeded. Backend tests were not run, because nothing in the backend changed.
+
+**Limitations**
+
+- One of four complete frontend runs had one failed test. Its name was not kept. Three later runs passed, one of them under load. The frontend was not changed. A time limit on a busy computer is likely, but not proven.
+- The test runs on Windows only and uses the unpacked application, not an installed one. No new installer was made.
+- The results agree with approved rules. This is not clinical validation.
+
+**Complete output of the run**
+
+```text
+ok   the package contains the 7 approved data files
+ok   the backend ends after a forced end during startup
+     backend ended 112 ms after Electron
+     ready after 4.3 s
+ok   the backend runs on the packaged runtime
+ok   the backend listens only on the loopback address
+ok   the backend ends after a forced end of Electron
+     backend ended 1502 ms after Electron
+ok   Vignette 1, entered in the forms
+ok   Vignette 1, loaded
+ok   Vignette 2, entered in the forms
+ok   Vignette 2, loaded
+ok   Vignette 3, entered in the forms
+ok   Vignette 3, loaded
+ok   Vignette 4, entered in the forms
+ok   Vignette 4, loaded
+ok   Vignette 5, entered in the forms
+ok   Vignette 5, loaded
+ok   Vignette 6, entered in the forms
+ok   Vignette 6, loaded
+ok   Vignette 7, entered in the forms
+ok   Vignette 7, loaded
+ok   Scenario, blocked fallopian tubes
+ok   Scenario, abnormal semen analysis
+ok   Scenario, raised TSH
+ok   Galactorrhea and prolactin
+ok   Age of both partners
+ok   PCOS criteria at 17 and 18 years
+ok   New classification and investigation inputs
+ok   Unclear classifications
+ok   Investigations that are not suggested, opened one by one
+ok   A deliberately wrong expectation is detected
+ok   one private origin
+ok   no error or policy violation in the page
+ok   no Node.js or Electron in the page
+ok   the backend still refuses other origins
+ok   the page cannot call the backend or the web directly
+ok   the page cannot run text as code
+ok   no new window opens
+ok   the page cannot navigate away
+ok   a second start opens no second instance
+ok   the first instance keeps its backend
+ok   closing the window ends the application
+ok   closing the window ends the backend
+ok   the backend shut down gracefully
+2723 checks, 0 failed
+ALL OK
+```
 
 ### Coverage of implementation-plan Section 19
 

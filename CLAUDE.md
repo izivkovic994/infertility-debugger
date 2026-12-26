@@ -36,7 +36,8 @@ Windows installer, from `infertility-debugger-desktop/` (needs `JAVA_HOME` at a 
 ```powershell
 npm test                                             # unit tests of the Electron shell
 npm run dist                                         # all tests, full build, installer in dist\ (never replaces one)
-npm run test:packaged                                # drives the built application; run dist first
+npm run build:unpacked                               # builds only the application, no installer, no other tests
+npm run test:packaged                                # drives the built application; run dist or build:unpacked first
 ```
 
 - The backend has no linter or formatter.

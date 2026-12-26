@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
     "dist": "node scripts/build.mjs",
+    "build:unpacked": "node scripts/build.mjs --unpacked",
     "test:packaged": "node test/packaged.mjs"
   },
   "devDependencies": {

@@ -1,4 +1,5 @@
 // Builds the Windows installer from the current source: npm run dist
+// With --unpacked, builds only the application that the packaged test drives: npm run build:unpacked
 import { spawn } from 'node:child_process';
 import {
   copyFileSync,
@@ -24,6 +25,8 @@ const build = path.join(desktop, 'build');
 const resources = path.join(build, 'resources');
 const JAVA_MODULES = 'java.se,jdk.crypto.ec,jdk.management,jdk.unsupported';
 
+const unpacked = process.argv.includes('--unpacked');
+
 if (process.platform !== 'win32') throw new Error('The Windows installer is built on Windows.');
 const jdk = findJdk();
 
@@ -32,7 +35,7 @@ const jdk = findJdk();
 const output = path.join(build, 'package');
 const { version } = JSON.parse(readFileSync(path.join(desktop, 'package.json'), 'utf8'));
 const installer = path.join(desktop, 'dist', `Infertility-Debugger-Setup-${version}.exe`);
-if (existsSync(installer))
+if (!unpacked && existsSync(installer))
   throw new Error(
     `${installer} already exists. Raise the version in package.json, or move that file.`,
   );
@@ -42,7 +45,9 @@ mkdirSync(path.join(resources, 'backend'), { recursive: true });
 mkdirSync(path.join(build, 'app'), { recursive: true });
 
 await Promise.all([
-  run('.\\mvnw.cmd', ['-q', 'package'], backend, 'backend tests and jar'),
+  unpacked
+    ? run('.\\mvnw.cmd', ['-q', 'package', '-DskipTests'], backend, 'backend jar')
+    : run('.\\mvnw.cmd', ['-q', 'package'], backend, 'backend tests and jar'),
   buildFrontend(),
   run(
     `"${path.join(jdk, 'bin', 'jlink.exe')}"`,
@@ -78,14 +83,18 @@ copyFileSync(
 
 await run(
   'npx',
-  ['electron-builder', '--win', '--x64', '--publish', 'never'],
+  ['electron-builder', '--win', ...(unpacked ? ['dir'] : []), '--x64', '--publish', 'never'],
   desktop,
-  'installer',
+  unpacked ? 'application' : 'installer',
 );
 
 // Repeats the check of the afterPack hook, so that nothing is published if the hook did not run.
 const verified = verifyPackage(path.join(output, 'win-unpacked', 'resources'));
 for (const name of DATA_FILES) console.log(`identical  ${verified[name]}  ${name}`);
+if (unpacked) {
+  console.log(`\n${path.join(output, 'win-unpacked')}\nNo installer was made.`);
+  process.exit();
+}
 
 mkdirSync(path.dirname(installer), { recursive: true });
 renameSync(path.join(output, path.basename(installer)), installer);
@@ -98,7 +107,7 @@ async function buildFrontend() {
     await run('npm', ['ci'], frontend, 'frontend packages');
   const output = `"${path.join(build, 'app', 'web-build')}"`;
   await Promise.all([
-    run('npm', ['test', '--', '--watch=false'], frontend, 'frontend tests'),
+    unpacked || run('npm', ['test', '--', '--watch=false'], frontend, 'frontend tests'),
     run(
       'npx',
       ['ng', 'build', '--configuration', 'production,desktop', '--output-path', output],

@@ -25,7 +25,10 @@ This runs the backend and frontend tests, builds everything from the current sou
 | Command | Checks |
 |---|---|
 | `npm test` | Private address, content policy, forwarding, backend control and package verification |
-| `npm run test:packaged` | The built application: seven vignettes, isolation, normal and forced end. Needs `npm run dist` first |
+| `npm run build:unpacked` | Builds only the application, from the current source, without an installer and without running other tests. `dist\` stays unchanged |
+| `npm run test:packaged` | The built application, used through its forms: seven vignettes entered and loaded, three results entered, corrected and removed, isolation, normal and forced end. Needs `npm run dist` or `npm run build:unpacked` first |
+
+The journeys are in `test\acceptance\`. The expected results come from the approved specifications; do not adapt them to the output. To run only some, name them: `$env:JOURNEY = "Scenario"`.
 
 ### Clean Windows, without developer tools or network
 
