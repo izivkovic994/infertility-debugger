@@ -40,6 +40,7 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.CoverageAlternative;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.Investigation;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.RelevantLink;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
@@ -107,7 +108,8 @@ public final class ExplanationBuilder {
                 assessment.clinicalCase().allInputs().stream()
                         .map(input -> inputTrace(input, assessment)).toList(),
                 assessment.validation().issues(), candidates, causes,
-                assessment.investigations().investigations().stream().map(this::investigation).toList(),
+                assessment.investigations().investigations().stream().map(investigation -> investigation(investigation,
+                        assessment.investigations().relevantLinks())).toList(),
                 assessment.recordConflicts(), coverage(assessment), edgeTraces, groups,
                 assessment.traversal().cycleBoundaries(),
                 furtherInformation.build(assessment),
@@ -241,7 +243,7 @@ public final class ExplanationBuilder {
     }
 
     /** The limitations of a record stay on the record and are not repeated for the investigation. */
-    private InvestigationExplanation investigation(Investigation investigation) {
+    private InvestigationExplanation investigation(Investigation investigation, List<RelevantLink> relevantLinks) {
         Set<Limitation> limitations = new LinkedHashSet<>();
         if (investigation.questions().stream().anyMatch(question -> question.status() == Status.OUTSTANDING)) {
             limitations.add(Limitation.of(Code.NOT_AN_INSTRUCTION_TO_ORDER, investigation.investigationId()));
@@ -249,7 +251,10 @@ public final class ExplanationBuilder {
         investigation.questions().forEach(question -> limitations.addAll(
                 evidenceLimitations(evidence(edges.get(question.link().edgeId()).evidence()))));
         return new InvestigationExplanation(investigation.investigationId(), investigation.subject(),
-                investigation.questions(), investigation.records().stream()
+                investigation.questions(), relevantLinks.stream()
+                        .filter(link -> link.subject() == investigation.subject()
+                                && link.link().investigationId().equals(investigation.investigationId())).toList(),
+                investigation.records().stream()
                         .map(record -> new InvestigationRecord(record, recordLimitations(record))).toList(),
                 investigation.relatedResults(), List.copyOf(limitations));
     }

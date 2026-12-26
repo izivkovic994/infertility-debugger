@@ -132,7 +132,11 @@ class RegressionBaselineTests {
     @Test
     void onlyThePropertiesOfTheApprovedContractMayBeAdded() {
         assertEquals(List.of("/causeCoverage", "/investigationRecordConflicts", "/candidates/*/sourceSummaries",
-                "/candidates/*/unevaluatedConnectedCauses", "/graphEdges/*/shortDescription"),
+                "/candidates/*/unevaluatedConnectedCauses", "/graphEdges/*/shortDescription", "/missingClassifications",
+                "/workupWithoutRecord", "/guidelineNotes", "/inputs/*/rangeComparison", "/candidates/*/toConsider",
+                "/candidates/*/consideration", "/candidates/*/criterion", "/candidates/*/notFitting",
+                "/logicalGroups/*/requiredCount", "/logicalGroups/*/members/*/refType",
+                "/logicalGroups/*/members/*/countsAs"),
                 ResponseAssertions.texts(RegressionBaseline.APPROVED.get("newProperties"), "path"));
     }
 
@@ -152,7 +156,9 @@ class RegressionBaselineTests {
         String name = "interface-vignette-7-both-applicable";
         for (String property : List.of("/causeCoverage", "/investigationRecordConflicts",
                 "/candidates/0/sourceSummaries", "/candidates/0/unevaluatedConnectedCauses",
-                "/graphEdges/0/shortDescription")) {
+                "/graphEdges/0/shortDescription", "/missingClassifications", "/workupWithoutRecord",
+                "/guidelineNotes", "/inputs/0/rangeComparison", "/candidates/0/toConsider",
+                "/candidates/0/consideration", "/candidates/0/criterion", "/candidates/0/notFitting")) {
             ObjectNode response = amended(name);
             int end = property.lastIndexOf('/');
             object(response, property.substring(0, end)).remove(property.substring(end + 1));
@@ -336,6 +342,17 @@ class RegressionBaselineTests {
         response.get("candidates").forEach(candidate -> {
             ((ObjectNode) candidate).putArray("sourceSummaries");
             ((ObjectNode) candidate).putArray("unevaluatedConnectedCauses");
+            ((ObjectNode) candidate).put("toConsider", false).putNull("criterion").putArray("consideration");
+            ((ObjectNode) candidate).putArray("notFitting");
+        });
+        for (String part : List.of("missingClassifications", "workupWithoutRecord", "guidelineNotes")) {
+            response.putArray(part);
+        }
+        response.get("inputs").forEach(input -> ((ObjectNode) input).putNull("rangeComparison"));
+        response.get("logicalGroups").forEach(group -> {
+            ((ObjectNode) group).putNull("requiredCount");
+            group.get("members").forEach(member ->
+                    ((ObjectNode) member).put("refType", "EDGE").putNull("countsAs"));
         });
         if (approved.has("unresolvedTargetsAfter")) {
             object(response, "/coverage").set("unresolvedTargets", approved.get("unresolvedTargetsAfter").deepCopy());

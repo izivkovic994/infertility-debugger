@@ -338,7 +338,9 @@ Two kinds of recorded result are different evidence.
 
 A related result never creates or changes an investigation record, and an investigation record never creates or changes a result (TASK-020, A5). If the doctor knows that the investigation was performed, they record this in the investigation's own record.
 
-**Catalog.** The associations belong in `investigation-target-mappings-v1.json` as a new required list, `resultAssociations`. Each entry holds `inputKey`, `investigationId`, `edgeId`, `sourceReferences` and `limitation`. Startup shall fail unless each input key exists in the mapping catalog; each edge exists, starts at the named investigation and has approved discovery in `entries`; each source is registered; and no pair of input and investigation is repeated. The catalog is version 2.0.0 (2026-12-26). The current code reads version 1.2.0.
+**Context only.** A uterine report counts as a record of a pelvic ultrasound for the coverage of the basic work-up. This does not make it diagnostic evidence for a cause, and it does not satisfy a relationship to a cause. E040 is therefore an association for the record only: it opens no question, and the report answers no question about a cause.
+
+**Catalog.** The associations belong in `investigation-target-mappings-v1.json` as a new required list, `resultAssociations`. Each entry holds `inputKey`, `investigationId`, `edgeId`, `sourceReferences` and `limitation`. Startup shall fail unless each input key exists in the mapping catalog; each edge exists, starts at the named investigation and has an entry in `entries` that is approved for discovery or, as for E040, is context only (relevance rule `NONE`); each source is registered; and no pair of input and investigation is repeated. The catalog is version 2.0.0 (2026-12-26).
 
 ### 13.3 Question scope of an investigation (added 2026-12-24)
 

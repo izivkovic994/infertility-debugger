@@ -1,9 +1,9 @@
 {
   "baselineCommit": "f8503c25483e96f5df3ec256079c8637ead99647",
   "recordedAgain": {
-    "task": "TASK-061",
+    "task": "TASK-063",
     "graphVersion": "3.0.0",
-    "note": "The results of the 35 cases and the lists of investigations below describe graph 3.0.0 with counted groups, the age rule, causes to consider, and the relevance and status rules of investigations. The differences of each recording and their requirements are listed in the completion records of TASK-058, TASK-060 and TASK-061. The earlier results are in the Git history. The property investigations inside a stored response is the replaced format and is kept unchanged."
+    "note": "The results of the 35 cases and the lists of investigations below describe graph 3.0.0 with counted groups, the age rule, causes to consider, the relevance and status rules of investigations, and the required age of partner one. The differences of each recording and their requirements are listed in the completion records of TASK-058, TASK-060, TASK-061 and TASK-063. The earlier results are in the Git history. The property investigations inside a stored response is the replaced format and is kept unchanged."
   },
   "newProperties": [
     {
@@ -25,11 +25,22 @@
     {
       "path": "/graphEdges/*/shortDescription",
       "requirement": "REST API contract 7.9, API-068"
-    }
+    },
+    {"path": "/missingClassifications", "requirement": "REST API contract 16.2, API-076"},
+    {"path": "/workupWithoutRecord", "requirement": "REST API contract 16.2, API-076"},
+    {"path": "/guidelineNotes", "requirement": "REST API contract 16.2, API-076"},
+    {"path": "/inputs/*/rangeComparison", "requirement": "REST API contract 16.1, API-073"},
+    {"path": "/candidates/*/toConsider", "requirement": "REST API contract 7.4"},
+    {"path": "/candidates/*/consideration", "requirement": "REST API contract 16.2"},
+    {"path": "/candidates/*/criterion", "requirement": "REST API contract 16.2"},
+    {"path": "/candidates/*/notFitting", "requirement": "REST API contract 16.2"},
+    {"path": "/logicalGroups/*/requiredCount", "requirement": "REST API contract 7.8"},
+    {"path": "/logicalGroups/*/members/*/refType", "requirement": "REST API contract 7.8"},
+    {"path": "/logicalGroups/*/members/*/countsAs", "requirement": "REST API contract 7.8"}
   ],
   "additionalGraphEdges": {
     "requirement": "REST API contract 7.9 and 15",
-    "rule": "Only edges named in investigations, sourceSummaries or unevaluatedConnectedCauses."
+    "rule": "Only edges named in investigations, sourceSummaries, unevaluatedConnectedCauses, consideration or notFitting."
   },
   "investigations": {
     "requirement": "Next-Step Prioritization 3.1; REST API contract 7.5, API-064",
@@ -166,6 +177,8 @@
     },
     "interface-both-partners": {
       "investigationsAfter": [
+        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "POLYCYSTIC_OVARIAN_MORPHOLOGY", "edgeId": "E019", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
         {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "OUTSTANDING", "reasons": ["NOT_PERFORMED"]},
         {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
         {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD", "PARTIAL_RELATED_RESULT"]},

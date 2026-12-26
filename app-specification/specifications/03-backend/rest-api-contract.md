@@ -2,16 +2,14 @@
 
 **Status: Approved** (Project Owner, 2026-12-23; amended the same day for the fixed partner roles, TASK-037; amended 2026-12-24 for investigation statuses and result presentation)
 
-**Amended on 2026-12-26** by the Project Owner: range comparison, classifications, suggestions, counted criteria and further texts. Approved, not implemented. Section 16 holds the new response parts and the list of differences; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: range comparison, classifications, suggestions, counted criteria and further texts. The backend implements it since TASK-063. Section 16 holds the new response parts and the list of differences; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
 
 > **Which text applies**
 >
-> - **Target contract (normative):** Sections 1 to 10 as amended on 2026-12-24, with the examples of Sections 11.2 and 11.6. This is the approved API. The backend returns it since TASK-046, accepted on 2026-12-25. The amendment changes only the response: Sections 5.7.4, 7.1, 7.4 to 7.6, 7.9 and 8.1.
-> - **Earlier format (not normative):** release 0.1.0 returns the response as it was before the amendment, and the frontend reads it until TASK-047.
+> - **Current contract (normative):** Sections 1 to 14 and 16, with the examples of Section 11. The backend returns it since TASK-063.
+> - **Earlier formats (not normative):** release 0.1.0 returns the response as it was before 2026-12-24. The frontend reads the format of 2026-12-24 until TASK-066, and until then it cannot be used with this backend.
 >
-> - **Next contract (approved 2026-12-26, not implemented):** Section 16, and the sentences of Sections 5 to 14 that name it. The backend returns the contract of 2026-12-24 until it is implemented. The examples of Section 11 show that earlier contract.
->
-> If they differ, the target contract governs. Section 15 lists every difference.
+> If they differ, the current contract governs. Sections 15 and 16.3 list every difference.
 
 ## 1. Purpose and authority
 
@@ -193,7 +191,7 @@ Numbers inside an object `value` have no such field; a client that must keep the
 | Detect inconsistent units | Partly supported | A difference in unit text is reported. A range without `unit`, or a unit written only in `text`, is not checked. |
 | Decide whether units are equivalent or incompatible | **Not supported** | Differently written equivalent units are reported as different, and no verdict is given. |
 | Validate a reference range | **Not supported** | Only types are checked, not, for example, that `low` is below `high`. |
-| Compare a value with its range | Specified 2026-12-26, not implemented | The position of the number relative to the entered range (Section 16.1). |
+| Compare a value with its range | Yes, since TASK-063 | The position of the number relative to the entered range (Section 16.1). |
 
 - **API-053** The API shall not state that units are equivalent or incompatible. It shall compare a value only with the range submitted in the same record, only if the unit texts allow it, and return the position without calling it normal, low or raised. The absence of a validation issue shall not be described as confirmation that units or ranges are consistent.
 
@@ -328,7 +326,7 @@ How the frontend asks the doctor about applicability is defined in the frontend 
 
 Validation decides whether the request can be evaluated faithfully. It never decides clinical significance.
 
-- **API-021** Validation shall run in two stages. Stage 1 checks JSON, types, required properties, enumerations and unknown properties. Stage 2 checks identifiers, attribution, the age of partner one, lifecycle and `valueAsRecorded` against `value`, and runs only if stage 1 finds no errors. All errors found in the failing stage shall be returned together, except that malformed JSON may stop at the first error.
+- **API-021** Validation shall run in two stages. Stage 1 checks JSON, types, required properties, enumerations and unknown properties. Stage 2 checks identifiers, attribution, the age of partner one, lifecycle, `valueAsRecorded` against `value` and `reportedValue` against `reportedDetails`, and runs only if stage 1 finds no errors. All errors found in the failing stage shall be returned together, except that malformed JSON may stop at the first error.
 - **API-022** If validation fails, the response shall be `400` and nothing shall be evaluated. No partial assessment is returned.
 
 In the table, `MALFORMED_REQUEST` is the response code. The other `400` codes are entries in `errors` of a `VALIDATION_FAILED` response (Section 9).
@@ -349,6 +347,7 @@ In the table, `MALFORMED_REQUEST` is the response code. The other `400` codes ar
 | `valueAsRecorded` is not a decimal number, or its comma is ambiguous | `400`, `INVALID_VALUE` |
 | `valueAsRecorded` without a numeric `value` | `400`, `VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE` |
 | `valueAsRecorded` and `value` are different quantities | `400`, `VALUE_AS_RECORDED_MISMATCH` |
+| `reportedValue` and `reportedDetails` are both numbers and differ (API-074) | `400`, `REPORTED_VALUE_MISMATCH` |
 | `concept` unmapped or outside the mapping catalog | Accepted; mapping status and a limitation are returned |
 | Numeric value without a unit or reference range | Accepted; returned in `validationIssues` |
 | Value and range units with different text | Accepted; returned in `validationIssues` |
@@ -375,6 +374,9 @@ The response states each fact once and refers to it by identifier. Input identif
 | `validationIssues` | Accepted laboratory data that is incomplete or has differing units (7.3). |
 | `candidates` | Provisional candidates (7.4). |
 | `causeCoverage` | Which causes this version can evaluate for each partner (7.4.1). |
+| `missingClassifications` | Results that need a classification before they can be evaluated (16.2). |
+| `workupWithoutRecord` | Parts of the basic work-up without a record (16.2). |
+| `guidelineNotes` | Guideline notes that apply (16.2). |
 | `investigations` | Investigations linked to an open question, with their status (7.5). |
 | `investigationRecordConflicts` | Contradictory records of one investigation (7.5.2). |
 | `coverage` | Unresolved targets and graph coverage (7.6). |
@@ -389,7 +391,7 @@ The response states each fact once and refers to it by identifier. Input identif
 
 ### 7.2 Inputs
 
-Each entry contains `input` (the complete submitted record), `mapping` (`status`, `graphNodeIds`, `subjectScope`, `restrictions`), `reachedEdgeIds`, and `limitations`.
+Each entry contains `input` (the complete submitted record), `mapping` (`status`, `graphNodeIds`, `subjectScope`, `restrictions`), `reachedEdgeIds`, `rangeComparison` (16.1; `null` for anything but a laboratory result) and `limitations`.
 
 | `mapping.status` | Meaning |
 |---|---|
@@ -420,6 +422,8 @@ The first two apply to any numeric value, because the input model does not decid
 | `contextCategory` | `NONE`, `STRUCTURAL_OR_UNSUPPORTED`, `NO_CURRENT_GRAPH_SUPPORTED_SUPPORT` or `NOT_EVALUABLE`. |
 | `presentation` | `ORDINARY` or `PARALLEL_UNRESOLVED_COUPLE_CANDIDATE`. |
 | `provisional` | Always `true`. |
+| `toConsider` | `true` if the cause is only to consider: it is relevant and not supported (Differential Ranking). Never `true` in Group 1. |
+| `consideration`, `criterion`, `notFitting` | Section 16.2. |
 | `support` | Supporting results: `kind` (`EDGE_RESULT`, `LOGICAL_GROUP_RESULT`, `D7_4_POLICY_PRESENTATION`), `subject`, `edgeId`, `logicalGroupId`, `originalInputIds`. |
 | `reasoning` | Per subject: `subject`, `traceIds`, `logicalGroupTraceIds`. Subjects are never combined. |
 | `policyRelationships` | Couple-level relationships behind a policy-presented candidate: `edgeId`, `subject`, `processingStatus`, `traceId` (`null` if unreached). |
@@ -437,7 +441,8 @@ The first two apply to any numeric value, because the input model does not decid
 `causeCoverage` contains:
 
 - `supportable`: one entry for `PARTNER_ONE` and one for `PARTNER_TWO`, each with `subject` and `causes` (`{id, name}`).
-- `notEvaluated`: the causes (`{id, name}`) that can find support for neither partner.
+- `considerOnly`: the same form, for causes that can only be raised for consideration and never be supported. They are not repeated in `supportable`.
+- `notEvaluated`: the causes (`{id, name}`) that can be neither supported nor raised for consideration for either partner.
 
 - **API-063** `causeCoverage` shall be derived from the loaded artifacts under Explainability and Clinical Safety Section 3.8. It shall not depend on the case and shall be returned for every case, including an empty one. Unexplained infertility is not part of it. `causes`, `notEvaluated` and the causes of `unevaluatedConnectedCauses` shall follow the order of the nodes in the knowledge graph.
 
@@ -453,7 +458,7 @@ The first two apply to any numeric value, because the input model does not decid
 | `relatedResults` | Related results of this partner: `inputId` and `edgeId`, the basis of the association. `[]` if there is none. |
 | `limitations` | Limitation codes. |
 
-Each target contains `targetNodeId`, `edgeId`, `status` and `reasons`.
+Each target contains `targetNodeId`, `edgeId`, `status`, `reasons`, `missingInputKeys` and `withheld` (16.2), and `relevance` (API-072).
 
 | `status` | Meaning |
 |---|---|
@@ -484,7 +489,7 @@ The status Not evaluable belongs to an open question without an approved link. N
 
 - **API-028** A suggestion shall not be described as necessary, urgent, prioritized or ordered.
 - **API-064** `status` and `reasons` shall follow Next-Step Prioritization Section 3.1. `reasons` shall contain every reason that applies, in the order above, for `OUTSTANDING`, `RECORD_UNCLEAR` and `RESULT_RECORDED`, and shall otherwise be `[]`. A `WITHHELD` target returns its reason under Section 16.2.
-- **API-072** Each target shall return `relevance` (`OPEN_CAUSE`, `LISTED_CAUSE`, `CONDITION`, `PARTNER_EVALUATION`) and the edges that made it relevant.
+- **API-072** Each target shall return `relevance` (`OPEN_CAUSE`, `LISTED_CAUSE`, `CONDITION`, `PARTNER_EVALUATION`) and the edges that made it relevant. It is a list, because several rules can apply to one target. Each entry has `rule` and `edgeIds`; `edgeIds` is `[]` for `PARTNER_EVALUATION`. `OPEN_CAUSE` covers a supported cause and a cause to consider; the candidate says which.
 - **API-065** A derived status shall not change a returned input. In particular, `performance` stays `null` when it was not supplied, also when the status is `PERFORMED`.
 - **API-066** `relatedResults` shall be returned with every status, including `PERFORMED` and `NOT_APPLICABLE`. It shall not be presented as this investigation's result.
 - **API-070** Every relevant open question shall have its own target with its own `status` and `reasons`, also when several questions share one investigation and have the same status. The backend shall not merge them or return one status for the whole investigation. A client shall read the status from the target and shall not transfer it to another question. Section 11.6.1 shows an example.
@@ -512,7 +517,7 @@ Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputI
 - `limitations`: limitation codes.
 
 - **API-029** All equally small alternatives shall be returned with `tied: true`. Coverage describes graph structure, not the clinically best or fewest necessary tests.
-- **API-071** `discoverable` exists only on an entry of `unresolvedTargets`, so it always describes a question that is open in this case. `true` means that at least one investigation link is approved for this question and partner; the question then has a target with a status in `investigations`. `false` means that no such link is approved. Only this is Not evaluable.
+- **API-071** `discoverable` exists only on an entry of `unresolvedTargets`, so it always describes a question that is open in this case. `true` means that at least one investigation link is approved for this question and partner; the question has a target with a status in `investigations` if the relevance rule of a link applies. `false` means that no such link is approved. Only this is Not evaluable.
 
 | Situation | How it is returned |
 |---|---|
@@ -559,15 +564,15 @@ Each entry of `investigationRecordConflicts` contains `node`, `subject`, `inputI
 
 ### 7.8 Logical groups
 
-Each entry contains `logicalGroupTraceId` (unique within the response), `groupId`, `subject`, `target` (`{id, name}`), `operator`, `description`, `outcome`, `requiredCount` (`null` for `OR`), `members` (`memberId`, `refType`, `traceId` or `null` if unreached, `outcome`, `countsAs`: `PRESENT`, `ABSENT`, `CANNOT_COUNT` or `OPEN`), `evidence` (as in 7.9) and `limitations`. A group appears for a partner only when at least one member was reached for that partner. Partners are never combined.
+Each entry contains `logicalGroupTraceId` (unique within the response), `groupId`, `subject`, `target` (`{id, name}`), `operator`, `description`, `outcome`, `requiredCount` (`null` for `OR`), `members` (`memberId`, `refType`: `EDGE` or `LOGICAL_GROUP`, `traceId` or `null` if unreached, `outcome`, `countsAs`: `PRESENT`, `ABSENT`, `CANNOT_COUNT` or `OPEN`, and `null` in an `OR` group or for a member that does not count at the recorded age), `evidence` (as in 7.9) and `limitations`. A group appears for a partner only when at least one member was reached for that partner. Partners are never combined.
 
 ### 7.9 Graph edges and evidence
 
 Each `graphEdges` entry contains `id`, `type`, `source`, `target` (`{id, name}`), `description`, `shortDescription` and `evidence`. Direction is always `source` to `target`.
 
-- **API-068** `description` is the complete graph text. `shortDescription` is the text of Explainability and Clinical Safety Section 3.6 for a relationship of type `supports` or `indicates`, and `null` for every other type. Only the 12 supporting relationships of that section are checked at startup. For any other one whose description does not allow a short text, it shall be `null`. It shall never hold a partial text that the rule does not allow.
+- **API-068** `description` is the complete graph text. `shortDescription` is the text of Explainability and Clinical Safety Section 3.6 for a relationship of type `supports` or `indicates`, and `null` for every other type. Only the 17 supporting relationships of that section are checked at startup. For any other one whose description does not allow a short text, it shall be `null`. It shall never hold a partial text that the rule does not allow.
 
-`graphEdges` also contains the edges named in `sourceSummaries`, `unevaluatedConnectedCauses` and `relatedResults`.
+`graphEdges` also contains the edges named in `sourceSummaries`, `unevaluatedConnectedCauses`, `consideration`, `notFitting`, `relevance` and `relatedResults`.
 
 Each evidence entry contains the citation recorded in the graph (`sourceId`, `document`, `year`, `sourceVersion`, `locator`, `passageSummary`, `status`, `doi`, `pmid`, `url`), `limitations`, and `registry`, which is `null` if the source is not registered:
 
@@ -657,10 +662,6 @@ CORS only controls which web pages a browser lets read the API. It does not make
 
 ## 11. Examples
 
-> **Required age (2026-12-26).** The examples were made before the age became required (API-077). A complete request also has this record in `partnerOne.inputs`:
->
-> `{"id": "p1-age", "concept": "person.age", "state": "POSITIVE", "value": 33, "attribution": {"subject": "PARTNER_ONE"}, "provenance": {"origin": "PATIENT_REPORTED"}}`
-
 ### 11.1 Request
 
 ```json
@@ -669,6 +670,19 @@ CORS only controls which web pages a browser lets read the API. It does not make
   "evaluationContext": {"evaluatedAt": "2026-12-23T11:00:00Z"},
   "partnerOne": {
     "inputs": [
+      {
+        "id": "p1-age",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "value": 33,
+        "attribution": {"subject": "PARTNER_ONE"},
+        "provenance": {
+          "origin": "PATIENT_REPORTED",
+          "sourceDescription": "History",
+          "recordedAt": "2026-12-22T10:00:00Z"
+        },
+        "unit": "years"
+      },
       {
         "id": "p1-dysmenorrhea",
         "concept": "symptom.dysmenorrhea",
@@ -753,7 +767,7 @@ CORS only controls which web pages a browser lets read the API. It does not make
 
 ### 11.2 Response, abridged
 
-This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-23 and updated to the amended format on 2026-12-25; the case identifier, evaluation description and provenance text, which are only echoed, were replaced for readability. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them. The test `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse` compares this example with the real response.
+This is engine output for the request above, arranged in the response shape. It was produced on 2026-12-26 with graph 3.0.0. For length only, it omits: the inputs other than `p1-dysmenorrhea`, `p1-tsh` and `c-duration`; the contextual candidate `MALE_FACTOR_INFERTILITY`; the reached traces for E019, E040 and E042; the edge definitions other than E052; and most `notReached` identifiers. A real response contains all of them. The test `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse` compares this example with the real response. The complete response is stored in `infertility-debugger-backend/src/test/resources/contract-example/complete-response.json`.
 
 ```json
 {
@@ -794,6 +808,7 @@ This is engine output for the request above, arranged in the response shape. It 
         ]
       },
       "reachedEdgeIds": ["E052"],
+      "rangeComparison": null,
       "limitations": []
     },
     {
@@ -818,15 +833,19 @@ This is engine output for the request above, arranged in the response shape. It 
       },
       "mapping": {
         "status": "MAPPED",
-        "graphNodeIds": [
-          "TSH"
-        ],
+        "graphNodeIds": ["TSH"],
         "subjectScope": "PERSON",
         "restrictions": [
-          "Analyte identity only; do not infer thyroid dysfunction or exclude thyroid disease."
+          "Analyte identity only. Thyroid dysfunction is considered only as E064 requires; a normal result does not exclude thyroid disease."
         ]
       },
-      "reachedEdgeIds": [],
+      "reachedEdgeIds": ["E064"],
+      "rangeComparison": {
+        "position": "NOT_COMPARED",
+        "reason": "NO_RANGE",
+        "differsFromClassification": false,
+        "usedInEvaluation": false
+      },
       "limitations": []
     },
     {
@@ -853,11 +872,10 @@ This is engine output for the request above, arranged in the response shape. It 
         "status": "UNMAPPED",
         "graphNodeIds": [],
         "subjectScope": "COUPLE",
-        "restrictions": [
-          "Keep couple-attributed; do not map to a diagnosis or apply an unapproved threshold."
-        ]
+        "restrictions": ["Keep couple-attributed; do not map to a diagnosis or apply an unapproved threshold."]
       },
       "reachedEdgeIds": [],
+      "rangeComparison": null,
       "limitations": [
         {"code": "INPUT_UNMAPPED", "relatedIds": ["c-duration"]},
         {"code": "INFORMATION_NOT_ESTABLISHED", "relatedIds": ["c-duration"]}
@@ -865,6 +883,12 @@ This is engine output for the request above, arranged in the response shape. It 
     }
   ],
   "validationIssues": [
+    {
+      "inputId": "p1-age",
+      "field": "referenceRange",
+      "code": "NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED",
+      "message": "No reference range was supplied; no normality or abnormality is inferred."
+    },
     {
       "inputId": "p1-tsh",
       "field": "referenceRange",
@@ -879,7 +903,7 @@ This is engine output for the request above, arranged in the response shape. It 
       "contextCategory": "NONE",
       "presentation": "ORDINARY",
       "provisional": true,
-      "limitationText": "Provisional graph-supported candidate; no diagnosis is established.",
+      "toConsider": false,
       "support": [
         {
           "kind": "EDGE_RESULT",
@@ -889,24 +913,38 @@ This is engine output for the request above, arranged in the response shape. It 
           "originalInputIds": ["p1-dysmenorrhea"]
         }
       ],
-      "reasoning": [
-        {
-          "subject": "PARTNER_ONE",
-          "traceIds": ["T1", "T4"],
-          "logicalGroupTraceIds": []
-        }
-      ],
+      "consideration": [],
+      "criterion": null,
+      "notFitting": [],
+      "reasoning": [{"subject": "PARTNER_ONE", "traceIds": ["T1", "T4"], "logicalGroupTraceIds": []}],
       "policyRelationships": [],
-      "sourceSummaries": [
-        {"subject": "PARTNER_ONE", "passages": [{"edgeId": "E052", "evidenceIndex": 0}]}
-      ],
+      "sourceSummaries": [{"subject": "PARTNER_ONE", "passages": [{"edgeId": "E052", "evidenceIndex": 0}]}],
       "unevaluatedConnectedCauses": [],
+      "limitationText": "Provisional graph-supported candidate; no diagnosis is established.",
       "limitations": [
-        {
-          "code": "PROVISIONAL_DECISION_SUPPORT_ONLY",
-          "relatedIds": ["ENDOMETRIOSIS"]
-        },
+        {"code": "PROVISIONAL_DECISION_SUPPORT_ONLY", "relatedIds": ["ENDOMETRIOSIS"]},
         {"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E043"]}
+      ]
+    },
+    {
+      "node": {"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"},
+      "category": "GROUP_2_CANDIDATES_REQUIRING_CLARIFICATION",
+      "contextCategory": "NONE",
+      "presentation": "ORDINARY",
+      "provisional": true,
+      "toConsider": false,
+      "support": [],
+      "consideration": [],
+      "criterion": null,
+      "notFitting": [],
+      "reasoning": [{"subject": "PARTNER_ONE", "traceIds": ["T6"], "logicalGroupTraceIds": []}],
+      "policyRelationships": [],
+      "sourceSummaries": [],
+      "unevaluatedConnectedCauses": [],
+      "limitationText": "Relevant information is incomplete or conflicting; candidate remains provisional.",
+      "limitations": [
+        {"code": "PROVISIONAL_DECISION_SUPPORT_ONLY", "relatedIds": ["THYROID_DYSFUNCTION"]},
+        {"code": "RELATIONSHIP_INDETERMINATE", "relatedIds": ["E064"]}
       ]
     },
     {
@@ -915,11 +953,14 @@ This is engine output for the request above, arranged in the response shape. It 
       "contextCategory": "NONE",
       "presentation": "PARALLEL_UNRESOLVED_COUPLE_CANDIDATE",
       "provisional": true,
-      "limitationText": "Parallel unresolved couple-level candidate; incomplete or missing E045-E049 sufficiency does not establish unexplained infertility.",
+      "toConsider": false,
       "support": [],
+      "consideration": [],
+      "criterion": null,
+      "notFitting": [],
       "reasoning": [
         {"subject": "PARTNER_ONE", "traceIds": ["T5"], "logicalGroupTraceIds": []},
-        {"subject": "PARTNER_TWO", "traceIds": ["T7"], "logicalGroupTraceIds": []}
+        {"subject": "PARTNER_TWO", "traceIds": ["T8"], "logicalGroupTraceIds": []}
       ],
       "policyRelationships": [
         {
@@ -955,11 +996,9 @@ This is engine output for the request above, arranged in the response shape. It 
       ],
       "sourceSummaries": [],
       "unevaluatedConnectedCauses": [],
+      "limitationText": "Parallel unresolved couple-level candidate; incomplete or missing E045-E049 sufficiency does not establish unexplained infertility.",
       "limitations": [
-        {
-          "code": "PROVISIONAL_DECISION_SUPPORT_ONLY",
-          "relatedIds": ["UNEXPLAINED_INFERTILITY"]
-        },
+        {"code": "PROVISIONAL_DECISION_SUPPORT_ONLY", "relatedIds": ["UNEXPLAINED_INFERTILITY"]},
         {"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E048"]},
         {"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E049"]}
       ]
@@ -975,26 +1014,47 @@ This is engine output for the request above, arranged in the response shape. It 
           {"id": "HYPERPROLACTINEMIA", "name": "Hyperprolactinemia"},
           {"id": "DIMINISHED_OVARIAN_RESERVE", "name": "Diminished ovarian reserve"},
           {"id": "ENDOMETRIOSIS", "name": "Endometriosis"},
-          {"id": "TUBAL_FACTOR_INFERTILITY", "name": "Tubal factor infertility"}
+          {"id": "TUBAL_FACTOR_INFERTILITY", "name": "Tubal factor infertility"},
+          {"id": "UTERINE_FACTOR_INFERTILITY", "name": "Uterine factor infertility"}
         ]
       },
       {
         "subject": "PARTNER_TWO",
         "causes": [
-          {"id": "HYPERPROLACTINEMIA", "name": "Hyperprolactinemia"}
+          {"id": "HYPERPROLACTINEMIA", "name": "Hyperprolactinemia"},
+          {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}
         ]
       }
     ],
+    "considerOnly": [
+      {
+        "subject": "PARTNER_ONE",
+        "causes": [{"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"}]
+      },
+      {"subject": "PARTNER_TWO", "causes": []}
+    ],
     "notEvaluated": [
-      {"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"},
       {"id": "DRUG_INDUCED_HYPERPROLACTINEMIA", "name": "Drug-induced hyperprolactinemia"},
       {"id": "RENAL_FAILURE", "name": "Renal failure"},
       {"id": "PROLACTINOMA", "name": "Prolactinoma"},
       {"id": "CONGENITAL_ADRENAL_HYPERPLASIA", "name": "Congenital adrenal hyperplasia"},
-      {"id": "PREMATURE_OVARIAN_INSUFFICIENCY", "name": "Premature ovarian insufficiency (POI)"},
-      {"id": "MALE_FACTOR_INFERTILITY", "name": "Male-factor infertility"}
+      {"id": "PREMATURE_OVARIAN_INSUFFICIENCY", "name": "Premature ovarian insufficiency (POI)"}
     ]
   },
+  "missingClassifications": [
+    {
+      "inputId": "p1-tsh",
+      "subject": "PARTNER_ONE",
+      "causes": [{"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"}],
+      "findings": [],
+      "recognizedValues": ["LOW", "NORMAL", "RAISED"]
+    }
+  ],
+  "workupWithoutRecord": [
+    {"node": {"id": "OVULATION_ASSESSMENT", "name": "Ovulation assessment"}, "subject": "PARTNER_ONE"},
+    {"node": {"id": "TUBAL_PATENCY_ASSESSMENT", "name": "Tubal patency assessment"}, "subject": "PARTNER_ONE"}
+  ],
+  "guidelineNotes": [],
   "investigations": [
     {
       "node": {"id": "PELVIC_ULTRASOUND", "name": "Pelvic ultrasound"},
@@ -1004,17 +1064,15 @@ This is engine output for the request above, arranged in the response shape. It 
           "targetNodeId": "ENDOMETRIOSIS",
           "edgeId": "E043",
           "status": "OUTSTANDING",
-          "reasons": []
+          "reasons": ["NOT_PERFORMED"],
+          "missingInputKeys": [],
+          "withheld": null,
+          "relevance": [{"rule": "OPEN_CAUSE", "edgeIds": ["E052"]}]
         }
       ],
       "records": [{"inputId": "p1-ultrasound", "limitations": []}],
       "relatedResults": [],
-      "limitations": [
-        {
-          "code": "NOT_AN_INSTRUCTION_TO_ORDER",
-          "relatedIds": ["PELVIC_ULTRASOUND"]
-        }
-      ]
+      "limitations": [{"code": "NOT_AN_INSTRUCTION_TO_ORDER", "relatedIds": ["PELVIC_ULTRASOUND"]}]
     }
   ],
   "investigationRecordConflicts": [],
@@ -1027,6 +1085,14 @@ This is engine output for the request above, arranged in the response shape. It 
         "discoverable": true,
         "upstreamInputIds": ["p1-dysmenorrhea"],
         "upstreamEdgeIds": ["E052"]
+      },
+      {
+        "node": {"id": "THYROID_DYSFUNCTION", "name": "Thyroid dysfunction"},
+        "subject": "PARTNER_ONE",
+        "bases": ["INDETERMINATE_RELATIONSHIP", "GROUP_2_CANDIDATE"],
+        "discoverable": true,
+        "upstreamInputIds": ["p1-tsh"],
+        "upstreamEdgeIds": ["E064"]
       }
     ],
     "alternatives": [
@@ -1049,21 +1115,16 @@ This is engine output for the request above, arranged in the response shape. It 
         "outcome": "SATISFIED",
         "conditionOutcome": "SATISFIED",
         "eligibilityDisposition": "ELIGIBLE_PERSON",
-        "explanation": "Outcome reflects only the approved structured edge condition; it does not establish the target diagnosis.",
         "originalInputIds": ["p1-dysmenorrhea"],
         "contributingInputIds": ["p1-dysmenorrhea"],
         "excludedInputIds": [],
-        "inputApplicability": [
-          {
-            "inputId": "p1-dysmenorrhea",
-            "disposition": "ELIGIBLE"
-          }
-        ],
+        "inputApplicability": [{"inputId": "p1-dysmenorrhea", "disposition": "ELIGIBLE"}],
         "availability": "DIRECT_MAPPING",
         "nodePath": ["DYSMENORRHEA"],
         "edgePath": [],
         "upstreamTraceId": null,
         "derivedConceptId": null,
+        "explanation": "Outcome reflects only the approved structured edge condition; it does not establish the target diagnosis.",
         "limitations": []
       },
       {
@@ -1074,27 +1135,17 @@ This is engine output for the request above, arranged in the response shape. It 
         "outcome": "UNSUPPORTED",
         "conditionOutcome": null,
         "eligibilityDisposition": "ELIGIBLE_PERSON",
-        "explanation": "Investigation identity is retained as context, not as a result.",
         "originalInputIds": ["p1-ultrasound"],
         "contributingInputIds": [],
         "excludedInputIds": ["p1-ultrasound"],
-        "inputApplicability": [
-          {
-            "inputId": "p1-ultrasound",
-            "disposition": "ELIGIBLE"
-          }
-        ],
+        "inputApplicability": [{"inputId": "p1-ultrasound", "disposition": "ELIGIBLE"}],
         "availability": "DIRECT_MAPPING",
         "nodePath": ["PELVIC_ULTRASOUND"],
         "edgePath": [],
         "upstreamTraceId": null,
         "derivedConceptId": null,
-        "limitations": [
-          {
-            "code": "RELATIONSHIP_UNSUPPORTED",
-            "relatedIds": ["E043"]
-          }
-        ]
+        "explanation": "Investigation identity is retained as context, not as a result.",
+        "limitations": [{"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E043"]}]
       },
       {
         "traceId": "T5",
@@ -1104,57 +1155,57 @@ This is engine output for the request above, arranged in the response shape. It 
         "outcome": "UNSUPPORTED",
         "conditionOutcome": null,
         "eligibilityDisposition": "ELIGIBLE_COUPLE",
-        "explanation": "Evaluated subject does not match the policy evaluation scope.",
         "originalInputIds": ["p1-ultrasound"],
         "contributingInputIds": [],
         "excludedInputIds": ["p1-ultrasound"],
-        "inputApplicability": [
-          {
-            "inputId": "p1-ultrasound",
-            "disposition": "NOT_EVALUABLE"
-          }
-        ],
+        "inputApplicability": [{"inputId": "p1-ultrasound", "disposition": "NOT_EVALUABLE"}],
         "availability": "DIRECT_MAPPING",
         "nodePath": ["PELVIC_ULTRASOUND"],
         "edgePath": [],
         "upstreamTraceId": null,
         "derivedConceptId": null,
-        "limitations": [
-          {
-            "code": "RELATIONSHIP_UNSUPPORTED",
-            "relatedIds": ["E048"]
-          }
-        ]
+        "explanation": "Evaluated subject does not match the policy evaluation scope.",
+        "limitations": [{"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E048"]}]
       },
       {
-        "traceId": "T7",
+        "traceId": "T6",
+        "edgeId": "E064",
+        "subject": "PARTNER_ONE",
+        "processingStatus": "EVALUATED",
+        "outcome": "INDETERMINATE",
+        "conditionOutcome": "INDETERMINATE",
+        "eligibilityDisposition": "ELIGIBLE_PERSON",
+        "originalInputIds": ["p1-tsh"],
+        "contributingInputIds": ["p1-tsh"],
+        "excludedInputIds": [],
+        "inputApplicability": [{"inputId": "p1-tsh", "disposition": "ELIGIBLE"}],
+        "availability": "DIRECT_MAPPING",
+        "nodePath": ["TSH"],
+        "edgePath": [],
+        "upstreamTraceId": null,
+        "derivedConceptId": null,
+        "explanation": "Outcome reflects only the approved structured edge condition; it does not establish the target diagnosis.",
+        "limitations": [{"code": "RELATIONSHIP_INDETERMINATE", "relatedIds": ["E064"]}]
+      },
+      {
+        "traceId": "T8",
         "edgeId": "E049",
         "subject": "PARTNER_TWO",
         "processingStatus": "RELEVANT_BUT_UNRESOLVED",
         "outcome": "UNSUPPORTED",
         "conditionOutcome": null,
         "eligibilityDisposition": "ELIGIBLE_COUPLE",
-        "explanation": "Evaluated subject does not match the policy evaluation scope.",
         "originalInputIds": ["p2-semen-analysis"],
         "contributingInputIds": [],
         "excludedInputIds": ["p2-semen-analysis"],
-        "inputApplicability": [
-          {
-            "inputId": "p2-semen-analysis",
-            "disposition": "NOT_EVALUABLE"
-          }
-        ],
+        "inputApplicability": [{"inputId": "p2-semen-analysis", "disposition": "NOT_EVALUABLE"}],
         "availability": "DIRECT_MAPPING",
         "nodePath": ["SEMEN_ANALYSIS"],
         "edgePath": [],
         "upstreamTraceId": null,
         "derivedConceptId": null,
-        "limitations": [
-          {
-            "code": "RELATIONSHIP_UNSUPPORTED",
-            "relatedIds": ["E049"]
-          }
-        ]
+        "explanation": "Evaluated subject does not match the policy evaluation scope.",
+        "limitations": [{"code": "RELATIONSHIP_UNSUPPORTED", "relatedIds": ["E049"]}]
       }
     ],
     "notReached": [
@@ -1348,11 +1399,11 @@ With `"valueAsRecorded": "5,21"`, the response is `400`:
 
 ### 11.6 Further examples (approved 2026-12-24)
 
-These examples follow the normative Sections 7.4 to 7.6. They are hand-written, not engine output, and show only the parts named.
+These examples were produced by the backend on 2026-12-26 and show only the parts named. Tests compare them with the real response.
 
 #### 11.6.1 One investigation, two questions
 
-One pelvic ultrasound of partner one was performed. Two questions linked to it are open. A third question, PCOS, is open but has no approved link. The ultrasound record and the related uterine report are listed once, and each question has its own status:
+Partner one is 30 years old. Dysmenorrhea is present, testosterone is recorded as raised, there is a uterine report, and one pelvic ultrasound was performed. Two questions linked to it are open. A third question, PCOS, is open but has no approved link. The ultrasound record and the related uterine report are listed once, and each question has its own status:
 
 ```json
 {
@@ -1365,21 +1416,25 @@ One pelvic ultrasound of partner one was performed. Two questions linked to it a
           "targetNodeId": "POLYCYSTIC_OVARIAN_MORPHOLOGY",
           "edgeId": "E019",
           "status": "PERFORMED",
-          "reasons": []
+          "reasons": [],
+          "missingInputKeys": [],
+          "withheld": null,
+          "relevance": [{"rule": "OPEN_CAUSE", "edgeIds": ["E015"]}]
         },
         {
           "targetNodeId": "ENDOMETRIOSIS",
           "edgeId": "E043",
           "status": "PERFORMED",
-          "reasons": []
+          "reasons": [],
+          "missingInputKeys": [],
+          "withheld": null,
+          "relevance": [{"rule": "OPEN_CAUSE", "edgeIds": ["E052"]}]
         }
       ],
       "records": [
         {
           "inputId": "p1-ultrasound",
-          "limitations": [
-            {"code": "RESULT_INTERPRETATION_NOT_APPROVED", "relatedIds": ["p1-ultrasound"]}
-          ]
+          "limitations": [{"code": "RESULT_INTERPRETATION_NOT_APPROVED", "relatedIds": ["p1-ultrasound"]}]
         }
       ],
       "relatedResults": [{"inputId": "p1-uterine-report", "edgeId": "E040"}],
@@ -1388,11 +1443,7 @@ One pelvic ultrasound of partner one was performed. Two questions linked to it a
   ],
   "coverage": {
     "unresolvedTargets": [
-      {
-        "node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"},
-        "subject": "PARTNER_ONE",
-        "discoverable": true
-      },
+      {"node": {"id": "ENDOMETRIOSIS", "name": "Endometriosis"}, "subject": "PARTNER_ONE", "discoverable": true},
       {
         "node": {"id": "PCOS", "name": "Polycystic ovary syndrome (PCOS)"},
         "subject": "PARTNER_ONE",
@@ -1411,13 +1462,12 @@ One pelvic ultrasound of partner one was performed. Two questions linked to it a
 - `PERFORMED` on both targets does not say that either question was assessed.
 - The two statuses are equal because Version 1 has no input that distinguishes the questions (Next-Step Prioritization Sections 3.1 and 5.1). They stay separate values, and a client shall not rely on their being equal.
 - PCOS is Not evaluable. It has `discoverable: false` and appears in no investigation entry.
-- `UTERINE_STRUCTURAL_FINDING` is also linked to the ultrasound (E040), but its question is not open here. It is therefore absent from both lists, which is different from Not evaluable.
-- For length, `bases`, `upstreamInputIds`, `upstreamEdgeIds` and the other coverage properties are omitted.
-- The example shows the format. With graph 2.2.0 and the current policies, Endometriosis is the only question that can open for the ultrasound, so a test of two questions needs a synthetic question.
+- The uterine report is related to the ultrasound (E040). It is only context: E040 opens no question, and the report answers neither question.
+- For length, the other investigations and open questions, `bases`, `upstreamInputIds`, `upstreamEdgeIds` and the other coverage properties are omitted.
 
 #### 11.6.2 Related result and a record without an open question
 
-This is a hand-written illustration, not engine output. It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the result "tubes open". The related result changes the ultrasound from `OUTSTANDING` to `RECORD_UNCLEAR`. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
+It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the result "tubes open". The report about the ovaries is listed as a related result, but it does not answer the question of endometriosis, so the ultrasound stays `OUTSTANDING`. The androgen assessment, which the report also makes relevant, is omitted here. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
 
 ```json
 {
@@ -1429,32 +1479,76 @@ This is a hand-written illustration, not engine output. It continues the case of
         {
           "targetNodeId": "ENDOMETRIOSIS",
           "edgeId": "E043",
-          "status": "RECORD_UNCLEAR",
-          "reasons": ["RELATED_RESULT_RECORDED"]
+          "status": "OUTSTANDING",
+          "reasons": ["NOT_PERFORMED"],
+          "missingInputKeys": [],
+          "withheld": null,
+          "relevance": [{"rule": "OPEN_CAUSE", "edgeIds": ["E052"]}]
         }
       ],
       "records": [{"inputId": "p1-ultrasound", "limitations": []}],
       "relatedResults": [{"inputId": "p1-pcom", "edgeId": "E019"}],
-      "limitations": []
+      "limitations": [{"code": "NOT_AN_INSTRUCTION_TO_ORDER", "relatedIds": ["PELVIC_ULTRASOUND"]}]
     }
   ],
   "investigationRecordConflicts": []
 }
 ```
 
-Without `p1-pcom`, the target has `"status": "OUTSTANDING"` and `"reasons": []`, `relatedResults` is `[]`, and the entry carries `NOT_AN_INSTRUCTION_TO_ORDER`.
-
 #### 11.6.3 Candidate properties
 
-For the endometriosis candidate of Section 11.6.2, the new properties are:
+In the case of Section 11.6.1, PCOS is a cause to consider: one of the two required features is present, and nothing supports it yet. Some of its properties are:
 
 ```json
 {
-  "sourceSummaries": [
-    {"subject": "PARTNER_ONE", "passages": [{"edgeId": "E052", "evidenceIndex": 0}]}
-  ],
+  "toConsider": true,
+  "support": [],
+  "consideration": [],
+  "criterion": {
+    "groupId": "LG006",
+    "requiredCount": 2,
+    "present": ["LG001"],
+    "absent": [],
+    "open": ["E016", "E017"],
+    "cannotCount": [],
+    "notCounted": [],
+    "ageGroup": "ADULT",
+    "ageInputIds": ["p1-age"],
+    "adultMinimumAge": 18
+  },
+  "notFitting": [],
+  "sourceSummaries": [],
   "unevaluatedConnectedCauses": []
 }
+```
+
+#### 11.6.4 Withheld investigation
+
+In vignette 2, FSH and estradiol are recorded as low. The target of the androgen assessment is:
+
+```json
+{
+  "targetNodeId": "BIOCHEMICAL_HYPERANDROGENISM",
+  "edgeId": "E018",
+  "status": "WITHHELD",
+  "reasons": [],
+  "missingInputKeys": [],
+  "withheld": {
+    "reason": "FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal.",
+    "inputIds": ["v2-8", "v2-9"],
+    "sourceReference": "SRC-003",
+    "locator": "PDF p. 4, printed p. 1030"
+  },
+  "relevance": [{"rule": "OPEN_CAUSE", "edgeIds": ["E016"]}]
+}
+```
+
+#### 11.6.5 Range comparison
+
+TSH of partner one, recorded as `{"reportedDetails": "5,20", "reportedValue": 5.2}` with the unit `mIU/L`, the range 0.4 to 4.0 `mIU/L` and no classification. The entry in `inputs` has this `rangeComparison`, and the returned `input` stays as it was sent:
+
+```json
+{"position": "ABOVE", "reason": null, "differsFromClassification": false, "usedInEvaluation": true}
 ```
 
 ## 12. Acceptance criteria
@@ -1478,7 +1572,7 @@ The implementation satisfies this contract when tests demonstrate that:
 15. Every `traceId`, `logicalGroupTraceId`, input identifier and edge identifier used in the response resolves within it, and every referenced edge carries its evidence. **API-024, API-033**
 16. A case with only the age of partner one returns `200` with no candidates; unexplained infertility appears only under API-027. **API-013, API-027**
 17. Equally small coverage alternatives are all returned as tied, and no score, rank or probability property exists. **API-026, API-029**
-18. An investigation that was not recorded is never `OUTSTANDING`, and its unresolved target is still returned. One recorded as applicable and not performed is `OUTSTANDING` when linked to an unresolved target, unless a related result is recorded. **API-020, API-055, API-064**
+18. A relevant investigation without a record is `OUTSTANDING` with `NO_RECORD`. One recorded as not performed is `OUTSTANDING` when it is relevant, unless a related result answers its question. **API-020, API-055, API-064**
 19. Error responses, including a forced `500` and malformed JSON, contain no stack trace, class name, file path or submitted value, also with development tooling active. **API-037, API-043**
 20. Log output captured during successful, invalid and failing requests contains no submitted value, free text or identifier. **API-042**
 21. The server listens on loopback by default, and no database, file or session holds case data after a request. **API-039, API-041**
@@ -1491,25 +1585,28 @@ The implementation satisfies this contract when tests demonstrate that:
 28. `5.2` with `"5.20"` and with `"5,20"` is accepted, and the text is returned unchanged. `"5.21"`, `"5,21"`, `"5.20 mIU/L"`, and `valueAsRecorded` without a numeric `value` each return `400`. When it is omitted, `null` is returned. **API-049, API-050, API-052**
 29. Two cases that differ only in `valueAsRecorded` (`"5.2"` and `"5.20"`) give assessments that differ only in that echoed text. **API-051**
 30. Free-text timing is returned unchanged, and changing it or a timestamp changes no outcome, candidate, suggestion or coverage. An existing limitation that reports a missing performance time may change. **API-047, API-048**
-31. A numeric value with an absent or blank unit, or without a range, is reported. No response contains an in-range, low, high, equivalent-unit or incompatible-unit statement. **API-017, API-053**
+31. A numeric value with an absent or blank unit, or without a range, is reported. No validation issue contains an in-range, low, high, equivalent-unit or incompatible-unit statement. A position relative to the entered range is returned only in `rangeComparison`. **API-017, API-053**
 32. `0,125` with `0.125` is accepted. `1,234` is rejected with both `1.234` and `1234`, and `1,234.5`, `1.234,5` and `1 234` are rejected. **API-049, API-056**
 33. A range with any subset of `low`, `high`, `unit` and `text` is returned unchanged with nothing added. A non-numeric limit or an unknown property returns `400`. `low` above `high` is accepted. **API-008, API-057**
 34. A numeric value whose range is `{}` or contains only `unit` is reported as having no range; a range with only `text` is not. **API-058**
-35. Different unit texts produce `REFERENCE_RANGE_UNIT_DIFFERS` with status `200`, and evaluation results equal those of the same case with identical texts. Identical texts, or a missing unit on either side, do not produce it. **API-059**
+35. Different unit texts produce `REFERENCE_RANGE_UNIT_DIFFERS` with status `200`, and evaluation results equal those of the same case without a range, because the value is not compared (Section 16.1). Identical texts, or a missing unit on either side, do not produce it. **API-059**
 36. `performance: UNKNOWN` with omitted `resultAvailability` returns `200` with `resultAvailability: null`, and nothing in the response reports the result as negative or the report as unavailable. The same record with `UNKNOWN` availability returns `400` with rule L9. **API-018, API-060**
 37. A label that matches the role of its container is accepted. One that contradicts it returns `400` with `PARTNER_LABEL_ROLE_MISMATCH`. **API-061**
 38. The seven vignettes sent with both partners exchanged, and with an age added for partner one, return no condition or suggestion for the wrong partner, and every record is returned unchanged. **API-014**
 39. For all 288 valid single records, with and without a related result, `status` and `reasons` match an independently written table, and every input is returned unchanged. **API-064, API-065**
 40. Record order, duplicates and dates change no `status`, `reasons` or conflict. **API-064, API-067**
 41. Contradictory records of an investigation without an open target give an entry in `investigationRecordConflicts` and no entry in `investigations`. The response is `200`. **API-067**
-42. An AMH result is listed in `relatedResults` of the ovarian reserve assessment for the same partner only, with `RECORD_UNCLEAR`, and no record is created. **API-064, API-066**
+42. An AMH result is listed in `relatedResults` of the ovarian reserve assessment for the same partner only, with `RESULT_RECORDED`, and no record is created. **API-064, API-066**
 43. No `alternatives` entry contains an investigation that is not `OUTSTANDING` for the partner concerned. **API-029, API-064**
-44. `causeCoverage` is identical for a case with only the age and all seven vignettes. It names six causes for `PARTNER_ONE`, one for `PARTNER_TWO` and seven in `notEvaluated`, including Male-factor infertility and Premature ovarian insufficiency (POI). Every list is in graph order. **API-063**
+44. `causeCoverage` is identical for a case with only the age and all seven vignettes. It names seven causes for `PARTNER_ONE`, two for `PARTNER_TWO`, Thyroid dysfunction as `considerOnly` for `PARTNER_ONE` and five in `notEvaluated`, including Premature ovarian insufficiency (POI). Every list is in graph order. **API-063**
 45. Every `evidenceIndex` resolves within the response, and `shortDescription` ends before the marker for each supporting relationship while `description` stays complete. **API-062, API-068**
 46. A request with `questionScope` is rejected with `UNKNOWN_PROPERTY` until that input is approved. **API-008**
-47. With two synthetic open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**
-48. Each entry with `discoverable: true` has at least one target in `investigations` for the same partner. Each entry with `discoverable: false` has none. A question that is not open appears in neither. An invalid mapping catalog prevents startup, and a forced failure returns `500` without an assessment. **API-071**
+47. With two open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**
+48. Each entry with `discoverable: true` and a relevance rule that applies has at least one target in `investigations` for the same partner. Each entry with `discoverable: false` has none. A question that is not open appears in neither. An invalid mapping catalog prevents startup, and a forced failure returns `500` without an assessment. **API-071**
 49. A case without an age of partner one, with an age only for partner two, the couple or `unresolvedInputs`, or with an age that is Unknown, text, 0, negative or in months returns `400` with `AGE_REQUIRED` and no assessment. Two ages of partner one return `AGE_NOT_UNIQUE`. All seven vignettes are accepted unchanged, although none has an age of partner two. **API-077**
+50. `reportedValue` 5.20 with `reportedDetails` "5.2" or "5,20" is accepted, and both are returned unchanged. With "5.21" the request returns `400` with `REPORTED_VALUE_MISMATCH`. A text that is no unambiguous number, such as "<0.5" or "1,234", is accepted and not compared. **API-074**
+51. `rangeComparison` appears beside `input` for every laboratory result and only there. A recorded classification stays the basis of the evaluation when it differs from the position. **API-073**
+52. Every part of Section 16.2 is returned for a case in which it applies, and is `null` or `[]` otherwise. Without these parts, the assessment is the same. **API-011, API-075, API-076**
 
 ## 13. Traceability
 
@@ -1558,7 +1655,7 @@ The Project Owner approved this contract with the following limitations on 2026-
 | Requirement | Met in V1 | Not met in V1 | Needed to close it |
 |---|---|---|---|
 | `CIN-015` | Missing units and ranges are reported for numeric values. Differing unit texts are reported. Nothing is guessed or converted. | Whether units are equivalent or incompatible is not determined. Non-numeric values, a range without `unit`, and units inside `text` are not checked. | An approved unit vocabulary, and rules for which inputs need a unit. |
-| `REQ-006` | Value, unit and range are accepted and returned as reported. | No interpretation relative to the range is presented by the current implementation. | Implementation of Section 16.1. The rules for boundaries, one-sided ranges and wording were approved on 2026-12-26. |
+| `REQ-006` | Value, unit and range are accepted and returned as reported. | The backend returns the position relative to the entered range (Section 16.1). The frontend does not show it yet. | Presentation in the frontend (TASK-066). |
 
 Other limitations:
 
@@ -1593,7 +1690,7 @@ The approval state of each part, and the version of the investigation catalog, a
 
 ## 16. Amendment of 2026-12-26: new response parts and differences
 
-**Approved as a specification, not implemented.** The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) defines the rules. This section defines how they are returned.
+The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) defines the rules. This section defines how they are returned.
 
 ### 16.1 Range comparison
 
@@ -1607,7 +1704,7 @@ Each entry of `inputs` (Section 7.2) for a laboratory result gains `rangeCompari
 | `usedInEvaluation` | `true` if a condition used the comparison because no classification was recorded |
 
 - **API-073** `rangeComparison` shall never be written into `input`, and shall never be returned as a classification.
-- **API-074** If `reportedValue` is supplied, `reportedDetails` shall keep the original text. If both are numbers and differ, the request shall be rejected.
+- **API-074** If `reportedValue` is supplied, `reportedDetails` shall keep the original text. If both are numbers and differ, the request shall be rejected. A text is a number under the rules of Section 5.6.1; any other text is kept and not compared.
 
 ### 16.2 Other parts
 
@@ -1618,9 +1715,9 @@ Each entry of `inputs` (Section 7.2) for a laboratory result gains `rangeCompari
 | Candidate: `criterion` | For a cause with an `AT_LEAST` group: `groupId`, `requiredCount`, the present, absent, open and cannot-count members, `notCounted` for members that do not count at the recorded age, and `ageGroup`: `ADULT`, `ADOLESCENT` or `NOT_ESTABLISHED`, with `ageInputIds` and `adultMinimumAge`. For a group without an age rule, `ageGroup` is `null`. `requiredCount` is the number for this age group. Otherwise `null` |
 | Candidate: `consideration` | Satisfied relationships marked `CONSIDERATION_ONLY`, in the form of `support`. They are not repeated in `support` |
 | Candidate: `notFitting` | Recorded results that do not meet the condition of a relationship to this cause: `edgeId`, `inputIds` |
-| `missingClassifications` | `inputId`, `subject`, the affected `causes` and `findings`, and the recognized values |
-| `workupWithoutRecord` | The investigations of the basic work-up without a record, in graph order, each with its subject |
-| `guidelineNotes` | The identifiers `G1` to `G4` that apply, with their subject |
+| `missingClassifications` | `inputId`, `subject`, the affected `causes` and `findings`, and `recognizedValues` |
+| `workupWithoutRecord` | The investigations of the basic work-up without a record, in graph order, each with `node` and `subject` |
+| `guidelineNotes` | The identifiers `G1` to `G4` that apply, each with its `subject` and `sourceReferences`, the identifiers of its registered sources |
 
 - **API-075** These parts are information. They shall not change a candidate, its group, a status or a suggestion.
 - **API-076** The backend decides when a part applies. The client shall not derive it.

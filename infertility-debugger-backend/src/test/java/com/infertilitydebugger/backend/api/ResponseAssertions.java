@@ -21,7 +21,11 @@ final class ResponseAssertions {
             "upstreamEdgeIds");
     private static final Set<String> GROUPS = Set.of("LG001", "LG006");
     private static final Set<String> INPUT_PROPERTIES = Set.of("inputId", "originalInputIds",
-            "contributingInputIds", "excludedInputIds", "upstreamInputIds", "inputIds");
+            "contributingInputIds", "excludedInputIds", "upstreamInputIds", "inputIds",
+            "ageInputIds");
+
+    private static final Set<String> STATUSES = Set.of("OUTSTANDING", "RECORD_UNCLEAR", "RESULT_RECORDED",
+            "WITHHELD", "PERFORMED", "NOT_APPLICABLE");
 
     private ResponseAssertions() {
     }
@@ -61,6 +65,58 @@ final class ResponseAssertions {
         assertEdgePartition(response);
         assertInvestigations(response);
         assertCards(response);
+        assertInformationParts(response);
+    }
+
+    /** REST API contract 7.8 and Section 16: each part is present exactly when it applies. */
+    private static void assertInformationParts(JsonNode response) {
+        for (JsonNode use : response.get("inputs")) {
+            JsonNode comparison = use.get("rangeComparison");
+            assertFalse(use.get("input").has("rangeComparison"));
+            assertEquals(comparison.isNull(), !use.at("/input/concept").asString().startsWith("lab."));
+            if (comparison.isNull()) continue;
+            boolean compared = !comparison.get("position").asString().equals("NOT_COMPARED");
+            assertEquals(compared, comparison.get("reason").isNull());
+            assertTrue(compared || !comparison.get("differsFromClassification").asBoolean()
+                    && !comparison.get("usedInEvaluation").asBoolean());
+        }
+        for (JsonNode entry : response.get("investigations")) {
+            for (JsonNode target : entry.get("targets")) {
+                assertTrue(STATUSES.contains(target.get("status").asString()));
+                assertEquals(target.get("status").asString().equals("WITHHELD"), !target.get("withheld").isNull());
+                assertEquals(target.get("reasons").toString().contains("PARTIAL_RELATED_RESULT"),
+                        !target.get("missingInputKeys").isEmpty());
+                assertFalse(target.get("relevance").isEmpty());
+                target.get("relevance").forEach(relevance -> assertEquals(
+                        relevance.get("rule").asString().equals("PARTNER_EVALUATION"),
+                        relevance.get("edgeIds").isEmpty()));
+            }
+        }
+        for (JsonNode candidate : response.get("candidates")) {
+            if (candidate.get("toConsider").asBoolean()) {
+                assertTrue(candidate.get("category").asString().startsWith("GROUP_2"));
+                assertTrue(candidate.get("support").isEmpty());
+            }
+            candidate.get("consideration").forEach(result ->
+                    assertFalse(candidate.get("support").valueStream().anyMatch(result::equals)));
+        }
+        for (JsonNode group : response.get("logicalGroups")) {
+            boolean counted = !group.get("operator").asString().equals("OR");
+            assertTrue(counted || group.get("requiredCount").isNull());
+            JsonNode criterion = response.get("candidates").valueStream()
+                    .map(candidate -> candidate.get("criterion")).filter(item -> !item.isNull()
+                            && item.get("groupId").equals(group.get("groupId"))).findFirst().orElse(null);
+            for (JsonNode member : group.get("members")) {
+                assertEquals(GROUPS.contains(member.get("memberId").asString()) ? "LOGICAL_GROUP" : "EDGE",
+                        member.get("refType").asString());
+                String countsAs = member.get("countsAs").asString(null);
+                assertTrue(counted || countsAs == null);
+                if (criterion == null) continue;
+                String list = countsAs == null ? "notCounted" : Map.of("PRESENT", "present", "ABSENT", "absent",
+                        "OPEN", "open", "CANNOT_COUNT", "cannotCount").get(countsAs);
+                assertTrue(criterion.get(list).valueStream().anyMatch(member.get("memberId")::equals));
+            }
+        }
     }
 
     /** REST API contract 7.5, 7.6 and API-069: questions, statuses, coverage and limitations agree. */

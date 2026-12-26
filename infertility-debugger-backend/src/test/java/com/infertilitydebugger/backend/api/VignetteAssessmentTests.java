@@ -17,6 +17,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Records what the one generic engine concludes for the seven prepared cases, gaps included. */
@@ -109,7 +110,9 @@ class VignetteAssessmentTests {
             String exchanged = body(number).replace("\"partnerOne\"", "\"x\"").replace("\"partnerTwo\"", "\"partnerOne\"")
                     .replace("\"x\"", "\"partnerTwo\"").replace("PARTNER_ONE", "PARTNER_X")
                     .replace("PARTNER_TWO", "PARTNER_ONE").replace("PARTNER_X", "PARTNER_TWO");
-            JsonNode response = new ApiClient(port).assess(exchanged);
+            ObjectNode request = (ObjectNode) JsonMapper.builder().build().readTree(exchanged);
+            ((ArrayNode) request.at("/partnerOne/inputs")).add(JsonMapper.builder().build().readTree(ApiFixtures.AGE));
+            JsonNode response = new ApiClient(port).assess(request.toString());
             assertTrue(response.get("candidates").valueStream().map(item -> item.at("/node/id").asString())
                     .allMatch("HYPERPROLACTINEMIA"::equals));
             // Every case records how long the couple has tried, and his semen analysis is now recorded for her.

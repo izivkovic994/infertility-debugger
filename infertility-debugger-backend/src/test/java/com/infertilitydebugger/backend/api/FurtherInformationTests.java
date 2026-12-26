@@ -184,7 +184,8 @@ class FurtherInformationTests {
         assertEquals(List.of("E017"), young.criterion().notCounted());
         assertEquals(AgeGroup.ADOLESCENT, young.criterion().ageGroup());
 
-        PartnerCriterion unknown = criterion(explain(pcom(), raisedTestosterone()), "PCOS");
+        PartnerCriterion unknown = criterion(explain(ApiFixtures.caseExactly("c", pcom(), raisedTestosterone())),
+                "PCOS");
         assertNull(unknown.criterion().requiredCount());
         assertEquals(AgeGroup.NOT_ESTABLISHED, unknown.criterion().ageGroup());
 

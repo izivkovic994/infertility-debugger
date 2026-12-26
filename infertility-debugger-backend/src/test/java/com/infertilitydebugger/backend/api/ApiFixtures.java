@@ -2,7 +2,11 @@ package com.infertilitydebugger.backend.api;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -15,6 +19,10 @@ final class ApiFixtures {
     static final String TWO = "PARTNER_TWO";
     static final String COUPLE = "COUPLE";
     static final String UNRESOLVED = "UNRESOLVED";
+
+    /** A usable age. The text of the range avoids a remark that no range was supplied. */
+    static final String AGE = input("added-age", "person.age", "POSITIVE", ONE, "\"value\":30",
+            "\"unit\":\"years\"", "\"referenceRange\":{\"text\":\"none\"}");
 
     private ApiFixtures() {
     }
@@ -56,12 +64,29 @@ final class ApiFixtures {
                 .formatted(applicability, performance, availability);
     }
 
-    /** Places each input in the container that matches its subject. */
+    /**
+     * Places each input in the container that matches its subject. Without an age of partner one, {@link #AGE} is
+     * added as the last record of partner one, because the API needs it (API-077).
+     */
     static String caseOf(String... inputs) {
         return caseWithId("case-1", inputs);
     }
 
     static String caseWithId(String caseId, String... inputs) {
+        boolean hasAge = Arrays.stream(inputs).map(ApiJson.MAPPER::readTree).anyMatch(input -> input.path("concept")
+                .asString().equals("person.age") && !List.of(TWO, COUPLE, UNRESOLVED)
+                        .contains(input.path("attribution").path("subject").asString()));
+        return hasAge ? caseExactly(caseId, inputs)
+                : caseExactly(caseId, Stream.concat(Arrays.stream(inputs), Stream.of(AGE)).toArray(String[]::new));
+    }
+
+    /** Replaces the first occurrence only, so that the age added at the end stays as it is. */
+    static String replaceFirst(String text, String old, String replacement) {
+        return text.replaceFirst(Pattern.quote(old), Matcher.quoteReplacement(replacement));
+    }
+
+    /** The records exactly as given, without an added age. */
+    static String caseExactly(String caseId, String... inputs) {
         ObjectNode root = ApiJson.MAPPER.createObjectNode().put("caseId", caseId);
         ArrayNode one = root.putObject("partnerOne").putArray("inputs");
         ArrayNode two = root.putObject("partnerTwo").putArray("inputs");

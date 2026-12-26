@@ -70,52 +70,14 @@ class AssessmentResponseTests {
 
     @Test
     void contractExampleProducesTheDocumentedResponse() throws IOException {
-        // The example shows graph 2.2.0 until TASK-063 replaces it (REST API contract Section 16). With graph 3.0.0
-        // it differs only in the causes that can be evaluated and through the TSH record. Without that record the
-        // rest of the example is compared as before.
         String contract = Files.readString(CONTRACT);
-        ObjectNode request = (ObjectNode) ApiJson.MAPPER.readTree(example(contract, "### 11.1"));
-        ObjectNode documented = (ObjectNode) ApiJson.MAPPER.readTree(example(contract, "### 11.2"));
-        ObjectNode withoutTsh = request.deepCopy();
-        remove(withoutTsh.at("/partnerOne/inputs"), "/id");
-        remove(documented.get("inputs"), "/input/id");
-        remove(documented.get("validationIssues"), "/inputId");
-        JsonNode shown = documented.remove("causeCoverage");
-        ObjectNode comparable = (ObjectNode) assess(withoutTsh.toString());
-        assertEquals(List.of("UTERINE_FACTOR_INFERTILITY", "THYROID_DYSFUNCTION"),
-                List.of(added(shown, comparable, 0, 1), added(shown, comparable, 0, 0)));
-        assertEquals("MALE_FACTOR_INFERTILITY", added(shown, comparable, 1, 0));
-        comparable.remove("causeCoverage");
-        // An outstanding investigation now gives its reason (contract 7.5). TASK-063 replaces the example.
-        ((ObjectNode) documented.at("/investigations/0/targets/0")).putArray("reasons").add("NOT_PERFORMED");
-        assertContains(documented, comparable, "");
+        JsonNode response = assess(example(contract, "### 11.1"));
 
-        // The TSH record now reaches E064. Without a classification nothing is concluded from the number.
-        JsonNode response = assess(request.toString());
         assertConsistent(response);
-        assertEquals("[\"E064\"]", response.at("/inputs/1/reachedEdgeIds").toString());
-        assertEquals("INDETERMINATE", reached(response, "E064").get("outcome").asString());
-        assertEquals(List.of("p1-dysmenorrhea", "p1-tsh", "p1-ultrasound", "p2-semen-analysis", "c-duration"),
-                response.get("inputs").valueStream().map(use -> use.at("/input/id").asString()).toList());
-        assertEquals("2.10", response.at("/inputs/1/input/valueAsRecorded").asString());
-        assertEquals("[]", response.get("logicalGroups").toString());
-    }
-
-    private static void remove(JsonNode records, String idPath) {
-        var items = (tools.jackson.databind.node.ArrayNode) records;
-        for (int i = items.size() - 1; i >= 0; i--) {
-            if (items.get(i).at(idPath).asString().equals("p1-tsh")) items.remove(i);
-        }
-    }
-
-    /** A cause of this partner that the example does not list yet. */
-    private static String added(JsonNode shown, JsonNode response, int partner, int index) {
-        List<String> before = texts(shown.at("/supportable/" + partner + "/causes"), "id");
-        List<String> now = texts(response.at("/causeCoverage/supportable/" + partner + "/causes"), "id");
-        assertTrue(now.containsAll(before));
-        List<String> added = now.stream().filter(id -> !before.contains(id)).toList();
-        assertEquals(partner == 0 ? 2 : 1, added.size());
-        return added.get(index);
+        assertContains(ApiJson.MAPPER.readTree(example(contract, "### 11.2")), response, "");
+        // The contract omits parts of the example for length only. The stored response is complete.
+        assertEquals(ApiJson.MAPPER.readTree(Files.readString(
+                Path.of("src", "test", "resources", "contract-example", "complete-response.json"))), response);
     }
 
     @Test

@@ -34,8 +34,8 @@ class AssessmentRequestValidationTests {
                    "valueAsRecorded":"5,20","unit":"mIU/L","referenceRange":{"low":0.40,"high":4.0,"unit":"u","text":"t"},
                    "attribution":{"subject":"PARTNER_ONE","reportedPartnerLabel":{"label":"FEMALE_PARTNER","sourceText":"she"}},
                    "provenance":{"origin":"LABORATORY_REPORTED","sourceDescription":"s","sourceReference":"r",
-                     "recordedAt":"2026-12-22T10:00:00Z","methodOrContext":"cycle day 3"}}]},
-                 "partnerTwo":{"inputs":[]},"couple":{"inputs":[]},"unresolvedInputs":[]}""");
+                     "recordedAt":"2026-12-22T10:00:00Z","methodOrContext":"cycle day 3"}},%s]},
+                 "partnerTwo":{"inputs":[]},"couple":{"inputs":[]},"unresolvedInputs":[]}""".formatted(ApiFixtures.AGE));
         assertEquals(" Case/1 ", request.caseId());
         assertEquals(Instant.parse("2026-12-23T11:00:00Z"), request.evaluationContext().evaluatedAt());
         ClinicalInputDto input = request.partnerOne().inputs().getFirst();
@@ -112,7 +112,7 @@ class AssessmentRequestValidationTests {
         assertEquals("{\"reported\":null,\"other\":[null]}", nested.value().toString());
 
         assertEquals(List.of("REQUIRED /partnerOne/inputs/0/state c"),
-                reject(caseOf(dysmenorrhea("c", "POSITIVE", ONE)).replace("\"POSITIVE\"", "null")));
+                reject(replaceFirst(caseOf(dysmenorrhea("c", "POSITIVE", ONE)), "\"POSITIVE\"", "null")));
         assertNull(accept(caseOf(lab("d", "1"))).partnerOne().inputs().getFirst().referenceRange());
         assertNotNull(accept(caseOf(lab("d", "1", "\"referenceRange\":{}")))
                 .partnerOne().inputs().getFirst().referenceRange());
@@ -134,7 +134,7 @@ class AssessmentRequestValidationTests {
     void contradictoryAttributionIsRejectedAndNotReassigned() {
         for (String subject : List.of(TWO, COUPLE, UNRESOLVED)) {
             assertEquals(List.of("SUBJECT_ATTRIBUTION_MISMATCH /partnerOne/inputs/0/attribution/subject x"),
-                    reject(caseOf(dysmenorrhea("x", "POSITIVE", ONE)).replace(ONE, subject)), subject);
+                    reject(replaceFirst(caseOf(dysmenorrhea("x", "POSITIVE", ONE)), ONE, subject)), subject);
         }
         assertEquals(List.of("SUBJECT_ATTRIBUTION_MISMATCH /unresolvedInputs/0/attribution/subject x"),
                 reject(caseOf(dysmenorrhea("x", "POSITIVE", UNRESOLVED)).replace(UNRESOLVED, ONE)));
@@ -150,13 +150,13 @@ class AssessmentRequestValidationTests {
     void aLabelThatContradictsTheFixedRoleIsRejectedAndNeverMovesTheRecord() {
         for (String[] role : new String[][] {{ONE, "partnerOne", "FEMALE_PARTNER", "MALE_PARTNER"},
                 {TWO, "partnerTwo", "MALE_PARTNER", "FEMALE_PARTNER"}}) {
-            String request = caseOf(input("x", "person.age", "UNKNOWN", role[0]));
+            String request = caseOf(input("x", "symptom.acne", "UNKNOWN", role[0]));
             String plain = "\"" + role[0] + "\"}";
             String labeled = "\"" + role[0] + "\",\"reportedPartnerLabel\":{\"label\":\"%s\",\"sourceText\":\"text\"}}";
-            accept(request.replace(plain, labeled.formatted(role[2])));
+            accept(replaceFirst(request, plain, labeled.formatted(role[2])));
             assertEquals(List.of("PARTNER_LABEL_ROLE_MISMATCH /" + role[1]
                             + "/inputs/0/attribution/reportedPartnerLabel/label x"),
-                    reject(request.replace(plain, labeled.formatted(role[3]))));
+                    reject(replaceFirst(request, plain, labeled.formatted(role[3]))));
         }
     }
 
@@ -229,8 +229,93 @@ class AssessmentRequestValidationTests {
         assertEquals(List.of("REQUIRED /caseId"), reject(inPartnerOne(first, second).replace("\"c\"", "\"\"")));
     }
 
+    /** API-077 and Clinical Input Model 6.6. */
+    @Test
+    void partnerOneNeedsExactlyOneUsableAge() {
+        for (String usable : List.of("29", "17.5", "0.1", "1.80e1")) {
+            accept(onlyAge("POSITIVE", "\"value\":" + usable));
+            accept(onlyAge("POSITIVE", "\"value\":" + usable, "\"unit\":\"years\""));
+        }
+        accept(onlyAge("POSITIVE", "\"value\":29", "\"unit\":\" \""));
+        accept(onlyAge("POSITIVE", "\"value\":29", "\"unit\":null"));
+
+        List<String> unusable = List.of("AGE_REQUIRED /partnerOne/inputs/0 age");
+        for (InformationState state : InformationState.values()) {
+            if (state == InformationState.POSITIVE) continue;
+            assertEquals(unusable, reject(onlyAge(state.name(), "\"value\":29")), state.name());
+        }
+        for (String value : List.of("null", "0", "0.0", "-29", "\"about thirty\"", "\"28-32\"", "\"1997-03-01\"",
+                "{\"low\":28,\"high\":32}", "[29]", "true", "{}")) {
+            assertEquals(unusable, reject(onlyAge("POSITIVE", "\"value\":" + value)), value);
+        }
+        assertEquals(unusable, reject(onlyAge("POSITIVE")));
+        for (String unit : List.of("months", "days", "Years old")) {
+            assertEquals(unusable, reject(onlyAge("POSITIVE", "\"value\":348", "\"unit\":\"" + unit + "\"")), unit);
+        }
+    }
+
+    @Test
+    void anAgeOfAnyoneElseIsNeverUsedForPartnerOne() {
+        List<String> missing = List.of("AGE_REQUIRED /partnerOne/inputs");
+        assertEquals(missing, reject(ApiFixtures.caseExactly("c")));
+        for (String subject : List.of(TWO, COUPLE, UNRESOLVED)) {
+            String other = input("x", "person.age", "POSITIVE", subject, "\"value\":34");
+            assertEquals(missing, reject(ApiFixtures.caseExactly("c", other)), subject);
+            accept(caseOf(other));
+        }
+    }
+
+    @Test
+    void everyFurtherAgeOfPartnerOneIsReported() {
+        String second = input("age2", "person.age", "POSITIVE", ONE, "\"value\":29");
+        String third = input("age3", "person.age", "UNKNOWN", ONE);
+        assertEquals(List.of("AGE_NOT_UNIQUE /partnerOne/inputs/1 age2"),
+                reject(ApiFixtures.caseExactly("c", ApiFixtures.AGE, second)));
+        assertEquals(List.of("AGE_REQUIRED /partnerOne/inputs/0 age3", "AGE_NOT_UNIQUE /partnerOne/inputs/1 age2",
+                "AGE_NOT_UNIQUE /partnerOne/inputs/2 added-age"),
+                reject(ApiFixtures.caseExactly("c", third, second, ApiFixtures.AGE)));
+    }
+
+    @Test
+    void theAgeIsReportedTogetherWithTheOtherContradictions() {
+        String finding = dysmenorrhea("x", "POSITIVE", ONE);
+        assertEquals(List.of("DUPLICATE_INPUT_ID /partnerOne/inputs/1/id x",
+                "REPORTED_VALUE_MISMATCH /partnerTwo/inputs/0/value/reportedValue y",
+                "AGE_REQUIRED /partnerOne/inputs"),
+                reject(ApiFixtures.caseExactly("c", finding, finding,
+                        reported("y", TWO, "5.2", "\"5.3\""))));
+    }
+
+    /** API-074. Only two numbers that differ are a contradiction. Every accepted text is kept. */
+    @Test
+    void aReportedValueMustNotContradictItsOriginalText() {
+        for (String[] pair : new String[][] {{"5.20", "\"5.2\""}, {"5.2", "\"5,20\""}, {"5.2", "\" 5.2 \""},
+                {"5.2", "5.20"}, {"5000", "\"5e3\""}, {"0.5", "\"<0.5\""}, {"1234", "\"1,234\""},
+                {"5.2", "\"5.2 mIU/L\""}, {"5.2", "\"\""}, {"5.2", "null"}, {"\"5.2\"", "\"5.3\""}}) {
+            ClinicalInputDto input = accept(caseOf(reported("a", ONE, pair[0], pair[1])))
+                    .partnerOne().inputs().getFirst();
+            assertEquals("{\"reportedValue\":" + pair[0] + ",\"reportedDetails\":" + pair[1] + "}",
+                    input.value().toString());
+        }
+        accept(caseOf(lab("a", "{\"reportedValue\":5.2}")));
+        for (String[] pair : new String[][] {{"5.2", "\"5.21\""}, {"5.2", "\"52\""},
+                {"5.2", "6"}, {"1234", "\"1.234\""}}) {
+            assertEquals(List.of("REPORTED_VALUE_MISMATCH /partnerOne/inputs/0/value/reportedValue a"),
+                    reject(caseOf(reported("a", ONE, pair[0], pair[1]))), pair[1]);
+        }
+    }
+
+    private static String reported(String id, String subject, String value, String details) {
+        return input(id, "lab.tsh_result", "POSITIVE", subject, "\"value\":{\"reportedValue\":" + value
+                + ",\"reportedDetails\":" + details + "}");
+    }
+
+    private static String onlyAge(String state, String... extra) {
+        return ApiFixtures.caseExactly("c", input("age", "person.age", state, ONE, extra));
+    }
+
     private static String inPartnerOne(String... inputs) {
-        return "{\"caseId\":\"c\",\"partnerOne\":{\"inputs\":[" + String.join(",", inputs)
+        return "{\"caseId\":\"c\",\"partnerOne\":{\"inputs\":[" + String.join(",", inputs) + "," + ApiFixtures.AGE
                 + "]},\"partnerTwo\":{\"inputs\":[]},\"couple\":{\"inputs\":[]},\"unresolvedInputs\":[]}";
     }
 

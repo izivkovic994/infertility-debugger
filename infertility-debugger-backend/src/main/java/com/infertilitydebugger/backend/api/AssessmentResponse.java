@@ -1,5 +1,6 @@
 package com.infertilitydebugger.backend.api;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation;
@@ -14,6 +15,8 @@ import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.EdgeEligibilityDisposition;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RangeComparison;
 import com.infertilitydebugger.backend.traversal.TraversalAvailability;
 
 /** The assessment (contract section 7). Absent values are null and are always written. */
@@ -25,6 +28,9 @@ record AssessmentResponse(
         List<ValidationIssue> validationIssues,
         List<Candidate> candidates,
         CauseCoverageDto causeCoverage,
+        List<MissingClassification> missingClassifications,
+        List<WorkupPart> workupWithoutRecord,
+        List<GuidelineNote> guidelineNotes,
         List<Investigation> investigations,
         List<InvestigationRecordConflict> investigationRecordConflicts,
         Coverage coverage,
@@ -39,8 +45,13 @@ record AssessmentResponse(
     record NodeRef(String id, String name) {
     }
 
+    /** @param rangeComparison beside the record and never part of it; null if it is no laboratory result */
     record InputUse(ClinicalInputDto input, Mapping mapping, List<String> reachedEdgeIds,
-            List<LimitationDto> limitations) {
+            RangeComparisonDto rangeComparison, List<LimitationDto> limitations) {
+    }
+
+    record RangeComparisonDto(RangeComparison.Position position, RangeComparison.Reason reason,
+            boolean differsFromClassification, boolean usedInEvaluation) {
     }
 
     record Mapping(MappingStatus status, List<String> graphNodeIds, String subjectScope,
@@ -50,12 +61,26 @@ record AssessmentResponse(
     record ValidationIssue(String inputId, String field, InputValidationIssue.Code code, String message) {
     }
 
+    /**
+     * @param toConsider whether the cause is only to consider. It is then not supported.
+     * @param consideration results that only raise consideration. They are not part of the support.
+     * @param notFitting results that do not support this cause. They are not evidence against it.
+     */
     record Candidate(NodeRef node, CandidateAggregator.CandidateCategory category,
             CandidateAggregator.ContextCategory contextCategory,
-            CandidateAggregator.D7_4Presentation presentation, boolean provisional, List<Support> support,
+            CandidateAggregator.D7_4Presentation presentation, boolean provisional, boolean toConsider,
+            List<Support> support, List<Support> consideration, CriterionDto criterion, List<NotFitting> notFitting,
             List<Reasoning> reasoning, List<PolicyRelationship> policyRelationships,
             List<SourceSummary> sourceSummaries, List<UnevaluatedConnectedCauses> unevaluatedConnectedCauses,
             String limitationText, List<LimitationDto> limitations) {
+    }
+
+    record CriterionDto(String groupId, Integer requiredCount, List<String> present, List<String> absent,
+            List<String> open, List<String> cannotCount, List<String> notCounted,
+            LogicalGroupEvaluator.AgeGroup ageGroup, List<String> ageInputIds, BigDecimal adultMinimumAge) {
+    }
+
+    record NotFitting(String edgeId, List<String> inputIds) {
     }
 
     record SourceSummary(Subject subject, List<Passage> passages) {
@@ -81,10 +106,21 @@ record AssessmentResponse(
             EdgeEvaluationResult.ProcessingStatus processingStatus, String traceId) {
     }
 
-    record CauseCoverageDto(List<SupportableCauses> supportable, List<NodeRef> notEvaluated) {
+    record CauseCoverageDto(List<PartnerCauses> supportable, List<PartnerCauses> considerOnly,
+            List<NodeRef> notEvaluated) {
     }
 
-    record SupportableCauses(Subject subject, List<NodeRef> causes) {
+    record PartnerCauses(Subject subject, List<NodeRef> causes) {
+    }
+
+    record MissingClassification(String inputId, Subject subject, List<NodeRef> causes, List<NodeRef> findings,
+            List<String> recognizedValues) {
+    }
+
+    record WorkupPart(NodeRef node, Subject subject) {
+    }
+
+    record GuidelineNote(String id, Subject subject, List<String> sourceReferences) {
     }
 
     record Investigation(NodeRef node, Subject subject, List<InvestigationTarget> targets,
@@ -93,8 +129,17 @@ record AssessmentResponse(
     }
 
     record InvestigationTarget(String targetNodeId, String edgeId, InvestigationStatusCalculator.Status status,
-            List<InvestigationStatusCalculator.Reason> reasons) {
+            List<InvestigationStatusCalculator.Reason> reasons, List<String> missingInputKeys, Withheld withheld,
+            List<Relevance> relevance) {
     }
+
+    record Withheld(String reason, List<String> inputIds, String sourceReference, String locator) {
+    }
+
+    record Relevance(RelevanceRule rule, List<String> edgeIds) {
+    }
+
+    enum RelevanceRule { OPEN_CAUSE, LISTED_CAUSE, CONDITION, PARTNER_EVALUATION }
 
     record InvestigationRecord(String inputId, List<LimitationDto> limitations) {
     }
@@ -142,11 +187,18 @@ record AssessmentResponse(
 
     record LogicalGroup(String logicalGroupTraceId, String groupId, Subject subject, NodeRef target,
             KnowledgeGraph.GroupOperator operator, String description, EvaluationOutcome outcome,
+            Integer requiredCount,
             List<Member> members, List<Evidence> evidence, List<LimitationDto> limitations) {
     }
 
-    record Member(String memberId, String traceId, EvaluationOutcome outcome) {
+    /** @param countsAs null in a group that counts nothing, and for a member that does not count at this age */
+    record Member(String memberId, RefType refType, String traceId, EvaluationOutcome outcome,
+            CountsAs countsAs) {
     }
+
+    enum RefType { EDGE, LOGICAL_GROUP }
+
+    enum CountsAs { PRESENT, ABSENT, CANNOT_COUNT, OPEN }
 
     record CycleBoundaryDto(String edgeId, String repeatedNodeId, List<String> nodePath,
             List<String> edgePath) {

@@ -36,7 +36,10 @@ record ApiError(Code code, String message, List<Entry> errors) {
         PARTNER_LABEL_ROLE_MISMATCH("The partner label contradicts the fixed role of the partner."),
         CONTRADICTORY_INVESTIGATION_LIFECYCLE("The investigation facts contradict each other."),
         VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE("valueAsRecorded requires a numeric value."),
-        VALUE_AS_RECORDED_MISMATCH("valueAsRecorded and value are different quantities.");
+        VALUE_AS_RECORDED_MISMATCH("valueAsRecorded and value are different quantities."),
+        REPORTED_VALUE_MISMATCH("reportedValue and reportedDetails are different quantities."),
+        AGE_REQUIRED("Partner one needs one age: a number of years above 0, recorded as known."),
+        AGE_NOT_UNIQUE("Partner one has more than one age record.");
 
         final String message;
 

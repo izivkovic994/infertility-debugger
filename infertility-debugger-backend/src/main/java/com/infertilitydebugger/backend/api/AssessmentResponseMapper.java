@@ -21,14 +21,17 @@ import com.infertilitydebugger.backend.application.AssessmentExplanation.GroupTr
 import com.infertilitydebugger.backend.application.AssessmentExplanation.InputTrace;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.InvestigationExplanation;
 import com.infertilitydebugger.backend.application.AssessmentExplanation.Limitation;
-import com.infertilitydebugger.backend.casemodel.ClinicalInput;
-import com.infertilitydebugger.backend.application.AssessmentExplanation.PartnerCauses;
 import com.infertilitydebugger.backend.application.CandidateCardBuilder.PartnerCard;
+import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.QuestionStatus;
+import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidateCategory;
+import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidateSupportTrace;
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
+import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator.Criterion;
 
 /**
  * Arranges an existing explanation in the response format. Shared results are written once and
@@ -37,10 +40,8 @@ import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 final class AssessmentResponseMapper {
 
     private final Map<String, NodeRef> nodes;
-    private final List<KnowledgeGraph.GraphNode> graphOrder;
 
     AssessmentResponseMapper(KnowledgeGraph graph) {
-        this.graphOrder = List.copyOf(graph.nodes());
         this.nodes = graph.nodes().stream().collect(Collectors.toUnmodifiableMap(
                 KnowledgeGraph.GraphNode::id, node -> new NodeRef(node.id(), node.name())));
     }
@@ -77,9 +78,17 @@ final class AssessmentResponseMapper {
                     issue.field(), issue.code(), issue.message()));
             var candidates = map(explanation.candidates(), this::candidate);
             var causes = explanation.causeCoverage();
-            var causeCoverage = new CauseCoverageDto(map(causes.supportable(), partner -> new SupportableCauses(
-                    partner.subject(), causes(partner))),
-                    map(causes.notEvaluated(), cause -> node(cause.id())));
+            var causeCoverage = new CauseCoverageDto(
+                    map(causes.supportable(), partner -> causes(partner.subject(), partner.causes())),
+                    map(causes.supportable(), partner -> causes(partner.subject(), partner.considerOnly())),
+                    nodes(causes.notEvaluated()));
+            var further = explanation.furtherInformation();
+            var missing = map(further.missingClassifications(), entry -> new MissingClassification(entry.inputId(),
+                    entry.subject(), nodes(entry.causes()), nodes(entry.findings()), entry.recognizedValues()));
+            var workup = map(further.workupWithoutRecord(), part -> new WorkupPart(node(part.investigationId()),
+                    part.subject()));
+            var notes = map(further.guidelineNotes(), note -> new GuidelineNote(note.id(), note.subject(),
+                    note.sourceReferences()));
             var investigations = map(explanation.investigations(), this::investigation);
             var conflicts = map(explanation.recordConflicts(), conflict -> new InvestigationRecordConflict(
                     node(conflict.investigationId()), conflict.subject(), conflict.inputIds(), conflict.kinds()));
@@ -91,13 +100,8 @@ final class AssessmentResponseMapper {
             // Last, because the conversions above collect the referenced edges.
             return new AssessmentResponse(explanation.caseId(), evaluationContext,
                     limitations(explanation.limitations()), inputs, issues, candidates, causeCoverage,
-                    investigations, conflicts, coverage, relationships, logicalGroups, cycles, graphEdges());
-        }
-
-        /** The format has no separate place yet for causes that can only be considered (TASK-063). */
-        private List<NodeRef> causes(PartnerCauses partner) {
-            return graphOrder.stream().filter(node -> partner.causes().contains(node)
-                    || partner.considerOnly().contains(node)).map(cause -> node(cause.id())).toList();
+                    missing, workup, notes, investigations, conflicts, coverage, relationships,
+                    logicalGroups, cycles, graphEdges());
         }
 
         private InputUse inputUse(InputTrace trace) {
@@ -105,7 +109,14 @@ final class AssessmentResponseMapper {
             return new InputUse(ClinicalCaseMapper.toDto(trace.input()),
                     new Mapping(mapping.status(), mapping.graphNodeTargets(), mapping.subjectScope(),
                             mapping.restrictions()),
-                    edges(trace.reachedEdgeIds()), limitations(trace.limitations()));
+                    edges(trace.reachedEdgeIds()), rangeComparison(trace), limitations(trace.limitations()));
+        }
+
+        private static RangeComparisonDto rangeComparison(InputTrace trace) {
+            if (trace.rangeComparison() == null) return null;
+            var comparison = trace.rangeComparison().comparison();
+            return new RangeComparisonDto(comparison.position(), comparison.reason(),
+                    comparison.differsFromClassification(), trace.rangeComparison().usedInEvaluation());
         }
 
         private Candidate candidate(CandidateExplanation candidate) {
@@ -115,8 +126,9 @@ final class AssessmentResponseMapper {
                     ? candidate.cards() : List.<PartnerCard>of();
             return new Candidate(node(presentation.candidateNodeId()), presentation.category(),
                     presentation.contextCategory(), presentation.d7_4Presentation(), presentation.provisional(),
-                    map(presentation.supportTraces(), support -> new Support(support.kind(), support.subject(),
-                            edge(support.edgeId()), support.logicalGroupId(), ids(support.originalInputs()))),
+                    presentation.toConsider(), map(presentation.supportTraces(), this::support),
+                    map(presentation.considerationTraces(), this::support), criterion(candidate),
+                    map(candidate.notFitting(), result -> new NotFitting(edge(result.edgeId()), result.inputIds())),
                     map(candidate.reasoning(), reasoning -> new Reasoning(reasoning.subject(),
                             map(reasoning.edges(), this::traceId),
                             map(reasoning.groups(), groupTraceIds::get))),
@@ -132,15 +144,52 @@ final class AssessmentResponseMapper {
                     presentation.limitation(), limitations(candidate.limitations()));
         }
 
+        private Support support(CandidateSupportTrace trace) {
+            return new Support(trace.kind(), trace.subject(), edge(trace.edgeId()), trace.logicalGroupId(),
+                    ids(trace.originalInputs()));
+        }
+
+        /** The format holds one criterion. With the approved policy a counted group applies to one partner only. */
+        private static CriterionDto criterion(CandidateExplanation candidate) {
+            if (candidate.criteria().isEmpty()) return null;
+            if (candidate.criteria().size() > 1) {
+                throw new IllegalStateException("A cause with several criteria cannot be returned");
+            }
+            var partner = candidate.criteria().getFirst();
+            var criterion = partner.criterion();
+            return new CriterionDto(partner.groupId(), criterion.requiredCount(), criterion.present(),
+                    criterion.absent(), criterion.open(), criterion.cannotCount(), criterion.notCounted(),
+                    criterion.ageGroup(), criterion.ageInputIds(), criterion.adultMinimumAge());
+        }
+
         private Investigation investigation(InvestigationExplanation investigation) {
             return new Investigation(node(investigation.investigationId()), investigation.subject(),
                     map(investigation.questions(), question -> new InvestigationTarget(question.link().targetId(),
-                            edge(question.link().edgeId()), question.status(), question.reasons())),
+                            edge(question.link().edgeId()), question.status(), question.reasons(),
+                            question.missingInputKeys(), withheld(question), relevance(investigation, question))),
                     map(investigation.records(), record -> new InvestigationRecord(record.input().id(),
                             limitations(record.limitations()))),
                     map(investigation.relatedResults(), related -> new RelatedResult(related.inputId(),
                             edge(related.association().edgeId()))),
                     limitations(investigation.limitations()));
+        }
+
+        private static Withheld withheld(QuestionStatus question) {
+            if (question.status() != Status.WITHHELD) return null;
+            var rule = question.link().withheldWhen();
+            return new Withheld(rule.reason(), question.withheldBy(), rule.sourceReference(), rule.locator());
+        }
+
+        private List<Relevance> relevance(InvestigationExplanation investigation, QuestionStatus question) {
+            return investigation.relevantLinks().stream()
+                    .filter(link -> link.link().edgeId().equals(question.link().edgeId()))
+                    .map(link -> new Relevance(switch (link.relevance()) {
+                        // The candidate itself says whether the cause is supported or to consider.
+                        case SUPPORTED_CAUSE, CAUSE_TO_CONSIDER -> RelevanceRule.OPEN_CAUSE;
+                        case LISTED_CAUSE -> RelevanceRule.LISTED_CAUSE;
+                        case CONDITION -> RelevanceRule.CONDITION;
+                        case PARTNER_EVALUATION -> RelevanceRule.PARTNER_EVALUATION;
+                    }, edges(link.edgeIds()))).toList();
         }
 
         private Coverage coverage(CoverageExplanation coverage) {
@@ -191,14 +240,23 @@ final class AssessmentResponseMapper {
             var result = trace.group().result();
             return new LogicalGroup(groupTraceIds.get(trace), result.groupId(), trace.group().subject(),
                     node(result.targetNodeId()), result.operator(), result.description(), result.outcome(),
+                    result.criterion() == null ? null : result.criterion().requiredCount(),
                     map(result.memberEvaluations(), member -> {
                         String memberId = member.memberReference().refId();
-                        if (member.memberReference() instanceof KnowledgeGraph.EdgeMemberReference) {
-                            edge(memberId);
-                        }
-                        return new Member(memberId, traceIds.get(member.edgeResult()), member.memberOutcome());
+                        boolean isEdge = member.memberReference() instanceof KnowledgeGraph.EdgeMemberReference;
+                        if (isEdge) edge(memberId);
+                        return new Member(memberId, isEdge ? RefType.EDGE : RefType.LOGICAL_GROUP,
+                                traceIds.get(member.edgeResult()), member.memberOutcome(),
+                                countsAs(result.criterion(), memberId));
                     }),
                     map(trace.evidence(), this::evidence), limitations(trace.limitations()));
+        }
+
+        private static CountsAs countsAs(Criterion criterion, String memberId) {
+            return criterion == null ? null : criterion.present().contains(memberId) ? CountsAs.PRESENT
+                    : criterion.absent().contains(memberId) ? CountsAs.ABSENT
+                    : criterion.cannotCount().contains(memberId) ? CountsAs.CANNOT_COUNT
+                    : criterion.open().contains(memberId) ? CountsAs.OPEN : null;
         }
 
         private List<GraphEdge> graphEdges() {
@@ -244,6 +302,14 @@ final class AssessmentResponseMapper {
             referencedEdges.addAll(edgeIds);
             return edgeIds;
         }
+    }
+
+    private AssessmentResponse.PartnerCauses causes(Subject partner, List<KnowledgeGraph.GraphNode> causes) {
+        return new AssessmentResponse.PartnerCauses(partner, nodes(causes));
+    }
+
+    private List<NodeRef> nodes(List<KnowledgeGraph.GraphNode> graphNodes) {
+        return map(graphNodes, node -> node(node.id()));
     }
 
     private NodeRef node(String nodeId) {

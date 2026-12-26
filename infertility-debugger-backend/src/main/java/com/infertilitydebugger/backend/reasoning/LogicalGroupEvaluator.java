@@ -9,7 +9,6 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
-import com.infertilitydebugger.backend.casemodel.InformationState;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy.CountRule;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy.GroupAgeRule;
@@ -242,11 +241,7 @@ public final class LogicalGroupEvaluator {
 
     /** Clinical Input Model Section 6.6: one record of the same partner with one number of years above 0. */
     private static BigDecimal usableAge(List<ClinicalInput> ages, GroupAgeRule rule) {
-        if (ages.size() != 1 || ages.getFirst().state() != InformationState.POSITIVE) return null;
-        ClinicalInput age = ages.getFirst();
-        if (age.unit() != null && !age.unit().isBlank() && !age.unit().strip().equals(rule.unit())) return null;
-        BigDecimal years = RangeComparison.decimal(age.value());
-        return years == null || years.signum() <= 0 ? null : years;
+        return ages.size() != 1 ? null : AgeInYears.of(ages.getFirst(), rule.unit());
     }
 
     private EvaluationOutcome evaluateAtLeast(CountRule rule, List<MemberEvaluation> members) {

@@ -15,6 +15,7 @@ import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.CoverageAlternative;
+import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryService.RelevantLink;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.QuestionStatus;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RecordConflict;
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RelatedResult;
@@ -198,12 +199,15 @@ public record AssessmentExplanation(
      * @param records every record of the investigation for this partner, also when none answers a question
      * @param relatedResults results recorded elsewhere, which are not results of this investigation
      */
+    /** @param relevantLinks why each question is relevant. A question can have several reasons. */
     public record InvestigationExplanation(String investigationId, Subject subject, List<QuestionStatus> questions,
-            List<InvestigationRecord> records, List<RelatedResult> relatedResults, List<Limitation> limitations) {
+            List<RelevantLink> relevantLinks, List<InvestigationRecord> records,
+            List<RelatedResult> relatedResults, List<Limitation> limitations) {
         public InvestigationExplanation {
             Objects.requireNonNull(investigationId);
             Objects.requireNonNull(subject);
             questions = List.copyOf(questions);
+            relevantLinks = List.copyOf(relevantLinks);
             records = List.copyOf(records);
             relatedResults = List.copyOf(relatedResults);
             limitations = List.copyOf(limitations);

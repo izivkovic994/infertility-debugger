@@ -44,6 +44,8 @@ class InvestigationResponseTests {
     private static final String SEMEN = "investigation.semen_analysis";
     private static final String FINDING = dysmenorrhea("pain", "POSITIVE", ONE);
     private static final String TRYING = input("trying", "couple.trying_duration", "POSITIVE", COUPLE);
+    /** At this age the ovarian report is no feature of PCOS, so it opens no further question. */
+    private static final String YOUNG = ApiFixtures.age(15, ONE);
     private static final String PCOM = input("pcom", "imaging.pcom_report", "POSITIVE", ONE);
 
     @LocalServerPort
@@ -60,7 +62,7 @@ class InvestigationResponseTests {
         for (ClinicalInput record : records) {
             ObjectNode submitted = submitted("u", ULTRASOUND, ONE, record);
             for (boolean related : new boolean[] {false, true}) {
-                JsonNode response = assess(related ? new String[] {FINDING, submitted.toString(), PCOM}
+                JsonNode response = assess(related ? new String[] {FINDING, submitted.toString(), PCOM, YOUNG}
                         : new String[] {FINDING, submitted.toString()});
                 JsonNode entry = only(response.get("investigations"));
                 // The report about the ovaries is shown, but does not answer the question of endometriosis.
@@ -155,10 +157,11 @@ class InvestigationResponseTests {
                 "\"investigationLifecycle\":{\"performance\":\"PERFORMED\",\"performedAt\":\"2020-01-01T00:00:00Z\"}");
         String open = notPerformed("n", ULTRASOUND, ONE);
         String again = notPerformed("n2", ULTRASOUND, ONE);
-        JsonNode first = assess(FINDING, performed, open, PCOM);
+        JsonNode first = assess(FINDING, performed, open, PCOM, YOUNG);
         String expected = "RECORD_UNCLEAR RECORDS_CONTRADICT NOT_PERFORMED";
-        for (List<String> variant : List.of(List.of(FINDING, performed, open, PCOM), List.of(PCOM, open, performed, FINDING),
-                List.of(open, FINDING, dated, PCOM), List.of(FINDING, performed, open, again, PCOM))) {
+        for (List<String> variant : List.of(List.of(FINDING, performed, open, PCOM, YOUNG),
+                List.of(YOUNG, PCOM, open, performed, FINDING), List.of(open, FINDING, dated, PCOM, YOUNG),
+                List.of(FINDING, performed, open, again, PCOM, YOUNG))) {
             JsonNode response = assess(variant.toArray(String[]::new));
             assertEquals(expected, status(only(response.get("investigations"))));
             JsonNode conflict = only(response.get("investigationRecordConflicts"));
@@ -202,7 +205,8 @@ class InvestigationResponseTests {
         assertEquals("[]", entry.get("records").toString());
         assertEquals("[]", entry.get("limitations").toString());
         assertEquals("[{\"inputId\":\"amh1\",\"edgeId\":\"E039\"}]", entry.get("relatedResults").toString());
-        assertEquals(2, response.get("inputs").size());
+        assertEquals(List.of("amh1", "added-age", "amh2"),
+                response.get("inputs").valueStream().map(use -> use.at("/input/id").asString()).toList());
         assertEquals(assess(hers).get("investigations"), response.get("investigations"));
     }
 
@@ -235,8 +239,8 @@ class InvestigationResponseTests {
     }
 
     /**
-     * Criterion 44. The lists are written from Explainability Section 3.8 in the order of the graph nodes. Until
-     * TASK-062 the list does not yet say that thyroid dysfunction can only be raised for consideration.
+     * Criterion 44. The lists are written from Explainability Section 3.8 in the order of the graph nodes.
+     * Thyroid dysfunction can only be raised for consideration, so it is not named as supportable.
      */
     @Test
     void causeCoverageIsTheSameForEveryCase() throws IOException {
@@ -248,7 +252,10 @@ class InvestigationResponseTests {
         assertEquals(List.of("PARTNER_ONE", "PARTNER_TWO"), texts(empty.get("supportable"), "subject"));
         assertEquals(new TreeSet<>(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "HYPERPROLACTINEMIA",
                 "DIMINISHED_OVARIAN_RESERVE", "TUBAL_FACTOR_INFERTILITY", "ENDOMETRIOSIS",
-                "UTERINE_FACTOR_INFERTILITY", "THYROID_DYSFUNCTION")), new TreeSet<>(one));
+                "UTERINE_FACTOR_INFERTILITY")), new TreeSet<>(one));
+        assertEquals(ApiJson.MAPPER.readTree("""
+                [{"subject":"PARTNER_ONE","causes":[{"id":"THYROID_DYSFUNCTION","name":"Thyroid dysfunction"}]},
+                 {"subject":"PARTNER_TWO","causes":[]}]"""), empty.get("considerOnly"));
         assertEquals(List.of("HYPERPROLACTINEMIA", "MALE_FACTOR_INFERTILITY"), two);
         assertEquals(new TreeSet<>(List.of("DRUG_INDUCED_HYPERPROLACTINEMIA", "RENAL_FAILURE", "PROLACTINOMA",
                 "CONGENITAL_ADRENAL_HYPERPLASIA", "PREMATURE_OVARIAN_INSUFFICIENCY")), new TreeSet<>(none));
@@ -317,11 +324,12 @@ class InvestigationResponseTests {
                 api().errors(caseOf(scoped)));
     }
 
-    /** Criterion 47 and the contract example of Section 11.6.1. Raised testosterone opens the second question. */
+    /** Criterion 47 and the contract examples of Sections 11.6.1 and 11.6.3. Raised testosterone opens the second question. */
     @Test
     void twoQuestionsOfOneInvestigationKeepTheirOwnStatus() throws IOException {
         JsonNode response = assess(dysmenorrhea("p1-dysmenorrhea", "POSITIVE", ONE),
-                classified("p1-testosterone", "lab.testosterone_result", "RAISED", ONE), ApiFixtures.age(30, ONE),
+                classified("p1-testosterone", "lab.testosterone_result", "RAISED", ONE),
+                input("p1-age", "person.age", "POSITIVE", ONE, "\"value\":30"),
                 input("p1-ultrasound", ULTRASOUND, "POSITIVE", ONE, "\"investigationLifecycle\":{\"applicability\":"
                         + "\"APPLICABLE\",\"performance\":\"PERFORMED\",\"performedAt\":\"2026-12-01T00:00:00Z\"}"),
                 input("p1-uterine-report", "imaging.uterine_structural_report", "POSITIVE", ONE));
@@ -336,29 +344,26 @@ class InvestigationResponseTests {
                     .filter(target -> target.get("node").equals(expected.get("node"))).findFirst().orElseThrow();
             expected.propertyNames().forEach(name -> assertEquals(expected.get(name), question.get(name)));
         }
+        JsonNode properties = example("#### 11.6.3");
+        properties.propertyNames().forEach(name -> assertEquals(properties.get(name),
+                candidate(response, "PCOS").get(name), name));
     }
 
-    /** The contract examples of Sections 11.6.2 and 11.6.3 continue the request of Section 11.1. */
+    /** The contract example of Section 11.6.2 continues the request of Section 11.1. */
     @Test
-    void theExampleWithARelatedResultAndTheCandidatePropertiesMatchTheResponse() throws IOException {
+    void theExampleWithARelatedResultMatchesTheResponse() throws IOException {
         ObjectNode request = (ObjectNode) example("### 11.1");
         var records = (tools.jackson.databind.node.ArrayNode) request.at("/partnerOne/inputs");
-        // The TSH record opens a further question with graph 3.0.0. TASK-063 replaces the examples.
-        assertEquals("p1-tsh", records.remove(1).get("id").asString());
         records.add(ApiJson.MAPPER.readTree(input("p1-pcom", "imaging.pcom_report", "POSITIVE", ONE)));
         records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"value\":\"tubes open\"")));
         JsonNode response = api().assess(request.toString());
 
-        // The report about the ovaries no longer answers the question of endometriosis (Clinical Input Model 13.2).
-        // TASK-063 replaces the example.
+        // The report about the ovaries does not answer the question of endometriosis (Clinical Input Model 13.2).
         JsonNode documented = example("#### 11.6.2");
-        ObjectNode ultrasound = (ObjectNode) documented.at("/investigations/0");
-        ((ObjectNode) ultrasound.at("/targets/0")).put("status", "OUTSTANDING").putArray("reasons").add("NOT_PERFORMED");
-        ultrasound.set("limitations", example("### 11.2").at("/investigations/0/limitations"));
-        documented.propertyNames().forEach(name -> assertEquals(documented.get(name), response.get(name)));
-        JsonNode properties = example("#### 11.6.3");
-        properties.propertyNames().forEach(name -> assertEquals(properties.get(name),
-                candidate(response, "ENDOMETRIOSIS").get(name)));
+        assertEquals(documented.at("/investigations/0"), investigation(response, "PELVIC_ULTRASOUND"));
+        assertEquals(documented.get("investigationRecordConflicts"), response.get("investigationRecordConflicts"));
+        assertTrue(response.get("investigations").valueStream()
+                .noneMatch(entry -> entry.at("/node/id").asString().equals("TUBAL_PATENCY_ASSESSMENT")));
     }
 
     private static JsonNode example(String heading) throws IOException {

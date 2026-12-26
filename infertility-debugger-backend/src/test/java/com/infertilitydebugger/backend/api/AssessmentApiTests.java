@@ -53,12 +53,13 @@ class AssessmentApiTests {
         assertEquals("Case/1 ü", response.get("caseId").asString());
         assertEquals(new TreeSet<>(Set.of("caseId", "evaluationContext", "limitations", "inputs",
                 "validationIssues", "candidates", "causeCoverage", "investigations", "investigationRecordConflicts",
-                "coverage", "relationships", "logicalGroups", "cycleBoundaries", "graphEdges")), new TreeSet<>(response.propertyNames()));
+                "coverage", "relationships", "logicalGroups", "cycleBoundaries", "graphEdges", "missingClassifications",
+                "workupWithoutRecord", "guidelineNotes")), new TreeSet<>(response.propertyNames()));
         assertTrue(response.get("evaluationContext").isNull());
-        assertEquals(List.of("a", "s", "c", "u"), inputIds(response));
+        assertEquals(List.of("a", "added-age", "s", "c", "u"), inputIds(response));
         assertEquals("[{\"code\":\"SUBJECT_UNRESOLVED\",\"relatedIds\":[\"u\"]}]",
-                response.at("/inputs/3/limitations").toString());
-        assertEquals("[]", response.at("/inputs/3/reachedEdgeIds").toString());
+                response.at("/inputs/4/limitations").toString());
+        assertEquals("[]", response.at("/inputs/4/reachedEdgeIds").toString());
         assertConsistent(response);
     }
 
@@ -67,7 +68,8 @@ class AssessmentApiTests {
         JsonNode response = api.assess(caseOf());
 
         assertConsistent(response);
-        for (String section : List.of("inputs", "validationIssues", "candidates", "investigations",
+        assertEquals(List.of("added-age"), inputIds(response));
+        for (String section : List.of("validationIssues", "candidates", "investigations",
                 "investigationRecordConflicts", "logicalGroups", "cycleBoundaries", "graphEdges")) {
             assertEquals("[]", response.get(section).toString(), section);
         }
@@ -88,7 +90,7 @@ class AssessmentApiTests {
     void everyInformationStateIsEchoedAndNoneIsInvented() {
         for (InformationState state : InformationState.values()) {
             JsonNode response = api.assess(caseOf(dysmenorrhea("a", state.name(), ONE)));
-            assertEquals(1, response.get("inputs").size());
+            assertEquals(List.of("a", "added-age"), inputIds(response));
             assertEquals(state.name(), response.at("/inputs/0/input/state").asString());
             assertConsistent(response);
         }
@@ -192,7 +194,7 @@ class AssessmentApiTests {
                 api.errors(caseOf(dysmenorrhea("x", "POSITIVE", ONE), dysmenorrhea("x", "POSITIVE", TWO),
                         dysmenorrhea("x", "POSITIVE", COUPLE), dysmenorrhea("x", "POSITIVE", UNRESOLVED))));
         assertEquals(List.of("SUBJECT_ATTRIBUTION_MISMATCH /partnerOne/inputs/0/attribution/subject"),
-                api.errors(caseOf(dysmenorrhea("x", "POSITIVE", ONE)).replace(ONE, TWO)));
+                api.errors(replaceFirst(caseOf(dysmenorrhea("x", "POSITIVE", ONE)), ONE, TWO)));
     }
 
     @Test
@@ -349,6 +351,8 @@ class AssessmentApiTests {
         collectNames(api.assess(caseOf(dysmenorrhea("a", "POSITIVE", ONE), menstrual("m", "OLIGOMENORRHEA", ONE),
                 notPerformed("u", "investigation.pelvic_ultrasound", ONE), lab("t", "9", "\"unit\":\"x\"",
                         "\"referenceRange\":{\"low\":1,\"high\":2,\"unit\":\"y\"}"))), names);
+        // The approved names of the counted criterion (contract 7.8 and 16.2). They count findings, not evidence.
+        names.removeAll(Set.of("requiredCount", "notCounted", "cannotCount", "countsAs"));
         for (String name : names) {
             assertFalse(name.toLowerCase().matches(".*(score|rank|probab|percent|likel|weight|priorit|urgen|count|"
                     + "abnormal|normal|inrange|flag|user|account|email|password|token|patientname).*"), name);

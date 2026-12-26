@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061 and TASK-062 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062 and TASK-063 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2790,7 +2790,7 @@ Implemented on 2026-12-26. The graph, the approved data files, the seven case fi
 
 ### TASK-063 — API: required age and the new response
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-063-completion-record).
 - **Objective:** Implement the approved request and response once, completely.
 - **Description:** Validate the required age and `reportedValue`, and return all new parts and statuses. Update the regression cases for the new contract.
 - **Dependencies:** TASK-062.
@@ -2810,6 +2810,61 @@ Implemented on 2026-12-26. The graph, the approved data files, the seven case fi
 - **Completion evidence:** One full request and response, and the baseline difference list.
 - **Out of scope:** The frontend, which cannot read the response until TASK-066.
 - **Complexity:** High.
+
+#### TASK-063 completion record
+
+Implemented on 2026-12-26. The graph, the approved data files, the seven case files and the frontend are unchanged.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `api/AssessmentRequestValidator` and `ApiError`: the age of partner one is required and must be unique. A `reportedValue` that contradicts its original text is rejected. New codes: `AGE_REQUIRED`, `AGE_NOT_UNIQUE`, `REPORTED_VALUE_MISMATCH`.
+- `reasoning/AgeInYears` (new): the one rule for a usable age, used by the request check and by the counted criterion.
+- `api/AssessmentResponse` and `AssessmentResponseMapper`: all parts of contract Section 16 and the extended logical groups.
+- `application/AssessmentExplanation` and `ExplanationBuilder`: each investigation carries the reasons that made it relevant.
+- No relationship, group, cause or vignette is named in this code.
+
+**Corrected specifications.** REST API contract: the parts below, outdated status notes, examples 11.1, 11.2 and 11.6 made again from the real backend, and criteria 18, 31, 35, 42, 44, 47 and 48, which contradicted the rules approved on 2026-12-26. Clinical Input Model 13.2: a relationship may be context only. A uterine report counts as a record of a pelvic ultrasound for the work-up, but it is no evidence for a cause. The Project Owner requested this correction with TASK-063; the mapping and its behavior are unchanged.
+
+**Verification:** the complete backend suite passes: 838 tests, none skipped.
+
+| Criterion | Tests |
+|---|---|
+| 1 | `AssessmentRequestValidationTests.partnerOneNeedsExactlyOneUsableAge`, `anAgeOfAnyoneElseIsNeverUsedForPartnerOne`, `everyFurtherAgeOfPartnerOneIsReported` |
+| 2 | `CompleteResponseTests.theAgeOfPartnerTwoIsOptionalAndChangesNoResult`, `theAgeOfPartnerOneDecidesWhichFeaturesCount` |
+| 3 | `AssessmentRequestValidationTests.aReportedValueMustNotContradictItsOriginalText`; `CompleteResponseTests.theClassificationOfTheDoctorStaysTheBasisWhenItDiffers` |
+| 4 | The other tests of `CompleteResponseTests`; `ResponseAssertions.assertInformationParts` on every tested response, including the 35 stored cases |
+| 5 | The status check in `ResponseAssertions`; the six statuses and nine reasons are the only ones the code has |
+| 6 | `AssessmentRequestValidationTests.theAgeIsReportedTogetherWithTheOtherContradictions`; `AssessmentApiTests.nothingSubmittedIsLoggedOrRepeatedInErrors` |
+| 7 | `ApiStartupTests`, `ApiIsolationTests`, `ApiFailureTests` and the CORS and session tests of `AssessmentApiTests`; `CompleteResponseTests.aChangedOrRemovedRecordLeavesNoTrace` |
+| 8 | `RegressionBaselineTests`; `VignetteAssessmentTests` |
+
+**One full request and response:** the request is contract Section 11.1. The complete response is `infertility-debugger-backend/src/test/resources/contract-example/complete-response.json`, compared exactly by `AssessmentResponseTests.contractExampleProducesTheDocumentedResponse`.
+
+**Baseline differences**
+
+| Stored cases | Difference | Requirement |
+|---|---|---|
+| The 22 cases with an age | None in the stored results | — |
+| The 13 cases without an age | One added record, `added-age`, 30 years, in the request and in `inputs`; its `validationIssues` entry, because a number has no reference range | API-077; contract 7.3 |
+| `interface-both-partners` only | PCOS can now be evaluated by the adult criterion. Androgen assessment and pelvic ultrasound become relevant and are suggested, with their open questions, coverage and relationships E018 and E019 | Differential Ranking 11; Next-Step Prioritization 3 |
+| All | The new properties, listed in `approved-differences.json` and checked by the tests above | Contract 7.4, 7.8 and 16 |
+
+**Changed expectations.** Test requests without an age receive one of 30 years as the last record of partner one. Two tests about a single question use the age of 15 instead, so that a report of the ovaries opens no question about PCOS. The number of compared stored statuses is 59 instead of 57 (two new ones in `interface-both-partners`). Cause coverage expects thyroid dysfunction as consider-only. The check for score-like names allows the four approved names of the counted criterion. No test was weakened or disabled.
+
+**Details not stated by a specification.** They are now in the contract.
+
+1. `REPORTED_VALUE_MISMATCH` is the code for API-074. A text that is no unambiguous number, such as "<0.5" or "1,234", is kept and not compared.
+2. `causeCoverage.considerOnly` returns the causes that can only be considered. Explainability 3.8 needs them, and the contract had no field.
+3. `toConsider` on a candidate. Group 2 also holds causes whose information is only incomplete, and the client must not derive the difference (API-076).
+4. `relevance` is a list of `rule` and `edgeIds`, because several rules can apply to one question.
+5. `countsAs` is `null` in an `OR` group, and for a feature that does not count at the recorded age. The criterion names that feature in `notCounted`.
+6. `guidelineNotes` also return the identifiers of their sources, as the Project Owner asked with this task.
+
+**For later tasks**
+
+1. The frontend cannot use this backend until TASK-066. This interim state must not be released.
+2. For TASK-067: replace the text "{Cause} cannot be evaluated yet" where the cause is already supported (Project Owner, 2026-12-26). It is criterion 10 there.
+3. For TASK-066: every request now has an age without a reference range, so every response has the remark `NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED` for it. The contract requires the remark for any number. It is not useful for an age, and the frontend task needs to decide how to show it.
 
 ### TASK-064 — Backend validation: seven vignettes and three scenarios
 
@@ -2919,6 +2974,7 @@ Implemented on 2026-12-26. The graph, the approved data files, the seven case fi
   7. Evidence, passages and "Reference details" are complete for every new relationship.
   8. No text claims a diagnosis or a function listed under Known limitations.
   9. New parts are readable at 420 pixels, keep the heading order, and do not depend on color alone.
+  10. "{Cause} cannot be evaluated yet", or an equal text, is not used for a cause that is already supported. There the text says that one or more related findings still need classification (Project Owner, 2026-12-26).
 - **Tests:** RS-46 to RS-51; ages 17 and 18 with stored real responses; each comparison text; the inventory test; the tests of TASK-049, TASK-054 and TASK-055; browser check with the real backend.
 - **Completion evidence:** Pictures of a supported cause, a cause to consider and a differing classification.
 - **Out of scope:** A new visual design.

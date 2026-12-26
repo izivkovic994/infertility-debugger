@@ -143,6 +143,8 @@ final class RegressionBaseline {
         for (JsonNode candidate : actual.path("candidates")) {
             collectEdges(candidate.path("sourceSummaries"));
             collectEdges(candidate.path("unevaluatedConnectedCauses"));
+            collectEdges(candidate.path("consideration"));
+            collectEdges(candidate.path("notFitting"));
         }
     }
 
