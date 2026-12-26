@@ -12,6 +12,7 @@ import org.springframework.core.io.Resource;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph.RelationshipType;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.RelevanceRule;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.reasoning.EdgeEligibilityDisposition;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
@@ -24,7 +25,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Loads the static TASK-015 catalog and validates graph, V2 identity and source references. */
 public final class InvestigationTargetMappingLoader {
-    private static final String VERSION = "1.2.0";
+    private static final String VERSION = "2.0.0";
 
     private final ObjectMapper mapper;
     public InvestigationTargetMappingLoader(ObjectMapper mapper) { this.mapper = mapper; }
@@ -43,7 +44,7 @@ public final class InvestigationTargetMappingLoader {
             if (!VERSION.equals(root.path("version").asString())) {
                 throw new IllegalStateException("Investigation mapping version must be " + VERSION);
             }
-            if (!"2.2.0".equals(root.path("graphVersion").asString())
+            if (!"3.0.0".equals(root.path("graphVersion").asString())
                     || !graph.metadata().version().equals(root.path("graphVersion").asString())) {
                 throw new IllegalStateException("Investigation mapping graph version mismatch");
             }
@@ -67,9 +68,13 @@ public final class InvestigationTargetMappingLoader {
                         && policy.disposition() != EdgeEligibilityDisposition.ELIGIBLE_PERSON) {
                     throw new IllegalStateException("TASK-011 blocks discovery for " + edgeId);
                 }
+                RelevanceRule relevance = RelevanceRule.valueOf(row.path("relevanceRule").asString());
                 if ("BLOCKED".equals(row.path("discoveryAuthorization").asString())
-                        && !Set.of("E021", "E032", "E033").contains(edgeId)) {
-                    throw new IllegalStateException("Unexpected discovery block " + edgeId);
+                        != (relevance == RelevanceRule.NONE)) {
+                    throw new IllegalStateException("Discovery and relevance rule contradict each other " + edgeId);
+                }
+                if (relevance == RelevanceRule.CONDITION && (edge.conditions() == null || edge.conditions().isEmpty())) {
+                    throw new IllegalStateException("Relevance by condition needs a graph condition " + edgeId);
                 }
                 if (!"BLOCKED".equals(row.path("resultInterpretationAuthorization").asString())) {
                     throw new IllegalStateException("V1 investigation interpretation must remain blocked: " + edgeId);
@@ -82,15 +87,19 @@ public final class InvestigationTargetMappingLoader {
                 String expectedInputKey = "investigation." + investigation.toLowerCase(java.util.Locale.ROOT);
                 if (v2.graphNodeMappings().stream().noneMatch(m -> m.status().name().equals("MAPPED")
                         && m.inputKey().equals(expectedInputKey)
-                        && m.graphNodeTargets().equals(List.of(investigation)))) {
+                        && m.graphNodeTargets().contains(investigation) && m.targetConditions().stream()
+                                .noneMatch(condition -> condition.graphNodeTarget().equals(investigation)))) {
                     throw new IllegalStateException("No V2 investigation identity mapping for " + investigation);
                 }
                 entries.add(new InvestigationTargetMappingCatalog.Entry(edgeId, investigation, target, refs,
                         auth(row, "catalogueInclusion"), auth(row, "discoveryAuthorization"),
                         auth(row, "subjectApplicabilityAuthorization"), auth(row, "resultInterpretationAuthorization"),
-                        partnerEvaluationRule(row, v2)));
+                        partnerEvaluationRule(row, v2), relevance, countedGroup(row, graph),
+                        withheldRule(row, v2, sources)));
             }
-            if (entries.size() != 14) throw new IllegalStateException("Expected 14 investigation mappings");
+            if (entries.size() != graph.edges().stream().filter(e -> e.type() == RelationshipType.ASSESSES).count()) {
+                throw new IllegalStateException("Every assesses relationship needs one investigation mapping");
+            }
             return new InvestigationTargetMappingCatalog(root.path("artifactId").asString(),
                     root.path("version").asString(), root.path("graphId").asString(),
                     root.path("graphVersion").asString(), entries,
@@ -121,7 +130,8 @@ public final class InvestigationTargetMappingLoader {
                 throw new IllegalStateException("Result association " + name
                         + " names an edge of another investigation: " + edgeId);
             }
-            if (entries.stream().noneMatch(e -> e.edgeId().equals(edgeId) && e.discoveryApproved())) {
+            if (entries.stream().noneMatch(e -> e.edgeId().equals(edgeId)
+                    && (e.discoveryApproved() || e.relevanceRule() == RelevanceRule.NONE))) {
                 throw new IllegalStateException("Result association " + name
                         + " names an edge without approved discovery: " + edgeId);
             }
@@ -133,9 +143,37 @@ public final class InvestigationTargetMappingLoader {
                 }
             }
             associations.add(new InvestigationTargetMappingCatalog.ResultAssociation(
-                    inputKey, investigation, edgeId, refs, row.path("limitation").asString()));
+                    inputKey, investigation, edgeId, refs,
+                    InvestigationTargetMappingCatalog.Answers.valueOf(row.path("answers").asString()),
+                    row.path("limitation").asString()));
         }
         return associations;
+    }
+    private static String countedGroup(JsonNode row, KnowledgeGraph graph) {
+        if (!row.has("missingFeatureOfGroup")) return null;
+        String id = row.path("missingFeatureOfGroup").asString();
+        if (graph.logicalGroups().stream().noneMatch(group -> group.id().equals(id)
+                && group.operator() == KnowledgeGraph.GroupOperator.AT_LEAST)) {
+            throw new IllegalStateException("Missing feature of an unknown counted group: " + id);
+        }
+        return id;
+    }
+    private static InvestigationTargetMappingCatalog.WithheldRule withheldRule(JsonNode row, MappingCatalog v2,
+            SourceRegistry sources) {
+        if (!row.has("withheldWhen")) return null;
+        JsonNode rule = row.path("withheldWhen");
+        List<String> inputs = rule.path("anyInputRecordedLow").valueStream().map(JsonNode::asString).toList();
+        String source = rule.path("sourceReference").asString();
+        for (String input : inputs) {
+            if (v2.graphNodeMappings().stream().noneMatch(m -> m.inputKey().equals(input))) {
+                throw new IllegalStateException("Withheld rule with unknown input " + input);
+            }
+        }
+        if (sources.find(source).isEmpty()) {
+            throw new IllegalStateException("Withheld rule names unregistered source " + source);
+        }
+        return new InvestigationTargetMappingCatalog.WithheldRule(inputs, rule.path("reason").asString(), source,
+                rule.path("locator").asString());
     }
     private String read(Resource r) throws IOException {
         try (var in = r.getInputStream()) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }

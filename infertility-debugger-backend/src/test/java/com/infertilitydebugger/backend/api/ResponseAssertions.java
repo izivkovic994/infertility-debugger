@@ -19,6 +19,7 @@ final class ResponseAssertions {
     private static final Set<String> TRACE_PROPERTIES = Set.of("traceId", "traceIds", "upstreamTraceId");
     private static final Set<String> EDGE_PROPERTIES = Set.of("edgeId", "edgeIds", "edgePath", "reachedEdgeIds",
             "upstreamEdgeIds");
+    private static final Set<String> GROUPS = Set.of("LG001", "LG006");
     private static final Set<String> INPUT_PROPERTIES = Set.of("inputId", "originalInputIds",
             "contributingInputIds", "excludedInputIds", "upstreamInputIds", "inputIds");
 
@@ -44,8 +45,14 @@ final class ResponseAssertions {
                 check(section.getValue(), traces, groups, inputs, referenced);
             }
         }
-        response.get("logicalGroups").forEach(group -> group.get("members")
-                .forEach(member -> referenced.add(member.get("memberId").asString())));
+        // A member is a relationship or another group. A group has no edge definition and no trace of its own.
+        response.get("logicalGroups").forEach(group -> group.get("members").forEach(member -> {
+            if (!GROUPS.contains(member.get("memberId").asString())) {
+                referenced.add(member.get("memberId").asString());
+            } else {
+                assertTrue(member.get("traceId").isNull());
+            }
+        }));
         assertEquals(referenced, new TreeSet<>(edges), "exactly the referenced edges are defined");
         response.get("graphEdges").forEach(edge -> {
             assertFalse(edge.get("evidence").isEmpty(), edge.get("id").asString());
@@ -132,7 +139,7 @@ final class ResponseAssertions {
                 }
             }
             reached.forEach(edge -> assertTrue(all.add(edge), edge + " is both reached and unreached"));
-            assertEquals(57, all.size());
+            assertEquals(59, all.size());
         }
     }
 

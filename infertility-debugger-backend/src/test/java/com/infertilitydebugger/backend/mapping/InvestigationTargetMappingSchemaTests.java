@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -112,30 +113,43 @@ class InvestigationTargetMappingSchemaTests {
     }
 
     @Test
-    void rejectsVersion110() {
-        ObjectNode changed = copyCatalog();
-        changed.put("version", "1.1.0");
-        assertSchemaRejects(changed);
+    void rejectsEarlierVersions() {
+        for (String version : List.of("1.1.0", "1.2.0")) {
+            ObjectNode changed = copyCatalog();
+            changed.put("version", version);
+            assertSchemaRejects(changed);
+        }
     }
 
     @Test
-    void requiresExactlyFiveResultAssociations() {
+    void rejectsAMissingOrUnknownRelevanceRule() {
+        ObjectNode missing = copyCatalog();
+        ((ObjectNode) missing.path("entries").get(0)).remove("relevanceRule");
+        assertSchemaRejects(missing);
+
+        ObjectNode unknown = copyCatalog();
+        ((ObjectNode) unknown.path("entries").get(0)).put("relevanceRule", "ALWAYS");
+        assertSchemaRejects(unknown);
+    }
+
+    @Test
+    void requiresExactlyNineResultAssociations() {
         ObjectNode missing = copyCatalog();
         missing.remove("resultAssociations");
         assertSchemaRejects(missing);
 
-        ObjectNode four = copyCatalog();
-        ((ArrayNode) four.path("resultAssociations")).remove(0);
-        assertSchemaRejects(four);
+        ObjectNode eight = copyCatalog();
+        ((ArrayNode) eight.path("resultAssociations")).remove(0);
+        assertSchemaRejects(eight);
 
-        ObjectNode six = copyCatalog();
-        ArrayNode associations = (ArrayNode) six.path("resultAssociations");
+        ObjectNode ten = copyCatalog();
+        ArrayNode associations = (ArrayNode) ten.path("resultAssociations");
         associations.add(associations.get(0).deepCopy());
-        assertSchemaRejects(six);
+        assertSchemaRejects(ten);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"inputKey", "investigationId", "edgeId", "sourceReferences", "limitation"})
+    @ValueSource(strings = {"inputKey", "investigationId", "edgeId", "sourceReferences", "answers", "limitation"})
     void everyResultAssociationPropertyIsRequiredAndNotEmpty(String property) {
         ObjectNode missing = copyCatalog();
         association(missing).remove(property);

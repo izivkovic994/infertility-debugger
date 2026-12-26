@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import org.springframework.context.ConfigurableApplicationContext;
 
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph.EdgeMemberReference;
+import com.infertilitydebugger.backend.graph.KnowledgeGraph.LogicalGroupMemberReference;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -44,13 +46,13 @@ class GraphSnapshotTests {
 
         assertEquals(authoritativeModel, graph,
                 "validated Spring graph bean must preserve every schema-defined graph property");
-        assertEquals("2.2.0", graph.metadata().version());
+        assertEquals("3.0.0", graph.metadata().version());
         assertEquals("2.0.0", graph.metadata().schemaVersion());
-        assertEquals(52, graph.nodes().size());
-        assertEquals(57, graph.edges().size());
-        assertEquals(1, graph.logicalGroups().size());
-        assertEquals(75, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
-        assertEquals(1, graph.logicalGroups().stream().mapToInt(group -> group.evidence().size()).sum());
+        assertEquals(54, graph.nodes().size());
+        assertEquals(59, graph.edges().size());
+        assertEquals(2, graph.logicalGroups().size());
+        assertEquals(85, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
+        assertEquals(3, graph.logicalGroups().stream().mapToInt(group -> group.evidence().size()).sum());
     }
 
     @Test
@@ -97,6 +99,16 @@ class GraphSnapshotTests {
         assertEquals(KnowledgeGraph.GroupOperator.OR, group.operator());
         assertEquals(new EdgeMemberReference("E014"), group.members().get(0));
         assertEquals(new EdgeMemberReference("E015"), group.members().get(1));
+
+        KnowledgeGraph.LogicalGroup counted = graph.logicalGroups().get(1);
+        assertEquals("LG006", counted.id());
+        assertEquals(KnowledgeGraph.GroupOperator.AT_LEAST, counted.operator());
+        assertEquals(2, counted.requiredCount());
+        assertEquals("PCOS", counted.targetNode());
+        assertEquals(List.of(new LogicalGroupMemberReference("LG001"), new EdgeMemberReference("E016"),
+                new EdgeMemberReference("E017")), counted.members());
+        assertEquals(22, graph.edges().stream()
+                .filter(edge -> edge.conditions() != null && !edge.conditions().isEmpty()).count());
     }
 
     @Test
@@ -137,7 +149,7 @@ class GraphSnapshotTests {
                 InfertilityDebuggerBackendApplication.class)
                 .web(WebApplicationType.NONE)
                 .run("--app.graph.registry-path=" + temporaryRegistry)) {
-            assertEquals(52, context.getBean(KnowledgeGraph.class).nodes().size());
+            assertEquals(54, context.getBean(KnowledgeGraph.class).nodes().size());
         } finally {
             Files.deleteIfExists(temporaryRegistry);
         }

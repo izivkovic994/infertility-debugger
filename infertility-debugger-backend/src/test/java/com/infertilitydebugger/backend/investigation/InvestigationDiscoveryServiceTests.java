@@ -44,17 +44,17 @@ class InvestigationDiscoveryServiceTests {
 
     /** The 11 approved links and their partners, written from the catalog and the partner table (GES-048). */
     private static final String LINKS = """
-            E002 OVULATION_ASSESSMENT OVULATION one
             E018 ANDROGEN_ASSESSMENT BIOCHEMICAL_HYPERANDROGENISM one
             E019 PELVIC_ULTRASOUND POLYCYSTIC_OVARIAN_MORPHOLOGY one
-            E024 PROLACTIN_MEASUREMENT PROLACTIN both
             E025 PROLACTIN_MEASUREMENT HYPERPROLACTINEMIA both
+            E032 THYROID_FUNCTION_ASSESSMENT THYROID_DYSFUNCTION one
             E039 OVARIAN_RESERVE_ASSESSMENT DIMINISHED_OVARIAN_RESERVE one
-            E040 PELVIC_ULTRASOUND UTERINE_STRUCTURAL_FINDING one
             E041 TUBAL_PATENCY_ASSESSMENT TUBAL_FACTOR_INFERTILITY one
             E042 SEMEN_ANALYSIS MALE_FACTOR_INFERTILITY two
             E043 PELVIC_ULTRASOUND ENDOMETRIOSIS one
-            E051 TUBAL_PATENCY_ASSESSMENT FALLOPIAN_TUBES one
+            E058 OVULATION_ASSESSMENT OVULATORY_DYSFUNCTION one
+            E069 HYDROXYPROGESTERONE_MEASUREMENT CONGENITAL_ADRENAL_HYPERPLASIA one
+            E070 GONADOTROPIN_MEASUREMENT OVULATORY_DYSFUNCTION one
             """;
 
     @Autowired
@@ -67,11 +67,11 @@ class InvestigationDiscoveryServiceTests {
     private RelationshipEligibilityPolicy policy;
 
     @Test
-    void theCatalogBlocksThreeLinksAndEveryResultInterpretation() {
-        assertEquals(14, catalog.entries().size());
+    void theCatalogBlocksTwoLinksAndEveryResultInterpretation() {
+        assertEquals(13, catalog.entries().size());
         assertTrue(catalog.entries().stream()
                 .allMatch(entry -> entry.resultInterpretationAuthorization() == Authorization.BLOCKED));
-        assertEquals(List.of("E021", "E032", "E033"), catalog.entries().stream()
+        assertEquals(List.of("E002", "E040"), catalog.entries().stream()
                 .filter(entry -> entry.discoveryAuthorization() == Authorization.BLOCKED).map(Entry::edgeId).toList());
     }
 
@@ -87,8 +87,11 @@ class InvestigationDiscoveryServiceTests {
                     assertNotEvaluable(link[2], partner);
                     continue;
                 }
-                Investigation found = discovery.investigations().getFirst();
-                assertEquals(1, discovery.investigations().size());
+                // Two investigations answer the question about ovulatory dysfunction. Every other has one.
+                assertEquals(LINKS.lines().filter(other -> other.split(" ")[2].equals(link[2])).count(),
+                        discovery.investigations().size());
+                Investigation found = discovery.investigations().stream()
+                        .filter(entry -> entry.investigationId().equals(link[1])).findFirst().orElseThrow();
                 assertEquals(link[1], found.investigationId());
                 assertEquals(partner, found.subject());
                 assertEquals(link[0], found.questions().getFirst().link().edgeId());
@@ -101,8 +104,8 @@ class InvestigationDiscoveryServiceTests {
 
     @Test
     void anOpenQuestionWithoutAnApprovedLinkNamesNoInvestigation() {
-        // Without any link, and with only blocked links (E021, E032, E033).
-        for (String target : List.of("PCOS", "CONGENITAL_ADRENAL_HYPERPLASIA", "THYROID_DYSFUNCTION", "TSH")) {
+        // Without any link, and with only blocked links (E002, E040).
+        for (String target : List.of("PCOS", "UTERINE_FACTOR_INFERTILITY", "TSH", "OVULATION", "UTERINE_STRUCTURAL_FINDING")) {
             assertNotEvaluable(target, ONE);
         }
     }
@@ -120,7 +123,7 @@ class InvestigationDiscoveryServiceTests {
 
     @Test
     void notEvaluableIsNeitherAnAbsentQuestionNorAnError() {
-        // E040 is linked to the ultrasound, but its question is not open.
+        // E019 is linked to the ultrasound too, but its question is not open.
         Discovery discovery = discover(List.of(new Question("ENDOMETRIOSIS", ONE), new Question("PCOS", ONE)));
         assertEquals(List.of(new Question("PCOS", ONE)), discovery.notEvaluable());
         assertEquals(1, discovery.investigations().getFirst().questions().size());
@@ -201,7 +204,10 @@ class InvestigationDiscoveryServiceTests {
                         Performance.PERFORMED),
                 result("u", ULTRASOUND, SubjectAttribution.partnerOne()))) {
             Discovery discovery = discover(questions, performed);
-            assertEquals(3, discovery.investigations().getFirst().questions().size());
+            assertEquals(1, discovery.investigations().size());
+            assertEquals(2, discovery.investigations().getFirst().questions().size());
+            // The uterus is context only (E040), so its question names no investigation.
+            assertEquals(List.of(new Question("UTERINE_STRUCTURAL_FINDING", ONE)), discovery.notEvaluable());
             assertTrue(discovery.investigations().getFirst().questions().stream()
                     .allMatch(question -> question.status() == Status.PERFORMED));
             assertTrue(discovery.alternatives().isEmpty());
@@ -287,13 +293,13 @@ class InvestigationDiscoveryServiceTests {
         assertFalse(only.tied());
     }
 
-    /** V1 has one investigation for each question, so a tie needs synthetic links. */
+    /** A tie needs synthetic links here. */
     @Test
     void equallySmallAlternativesStayTiedAndLargerOnesAreLeftOut() {
         InvestigationDiscoveryService synthetic = service(List.of(
                 link("E043", "PELVIC_ULTRASOUND", "ENDOMETRIOSIS"), link("E019", "PELVIC_ULTRASOUND", PCOM),
                 link("E041", "TUBAL_PATENCY_ASSESSMENT", "ENDOMETRIOSIS"),
-                link("E051", "TUBAL_PATENCY_ASSESSMENT", PCOM),
+                link("E040", "TUBAL_PATENCY_ASSESSMENT", PCOM),
                 link("E002", "OVULATION_ASSESSMENT", "ENDOMETRIOSIS"),
                 link("E018", "ANDROGEN_ASSESSMENT", PCOM)));
         List<ClinicalInput> inputs = new ArrayList<>();

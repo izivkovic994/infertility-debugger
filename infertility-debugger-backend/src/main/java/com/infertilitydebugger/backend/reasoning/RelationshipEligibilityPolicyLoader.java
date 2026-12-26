@@ -46,18 +46,19 @@ public final class RelationshipEligibilityPolicyLoader {
             if (!errors.isEmpty()) throw new IllegalArgumentException("policy schema errors: " + errors);
             JsonNode document = mapper.readTree(policyJson);
             if (!"Approved".equals(document.path("status").asString())
-                    || !"1.1.0".equals(document.path("policyVersion").asString())) {
-                throw new IllegalArgumentException("only approved policy version 1.1.0 is supported");
+                    || !"1.2.0".equals(document.path("policyVersion").asString())) {
+                throw new IllegalArgumentException("only approved policy version 1.2.0 is supported");
             }
-            if (!"2.2.0".equals(document.path("graphVersion").asString())
+            if (!"3.0.0".equals(document.path("graphVersion").asString())
                     || !"2.0.0".equals(document.path("graphSchemaVersion").asString())
-                    || !"2.2.0".equals(graph.metadata().version())
+                    || !"3.0.0".equals(graph.metadata().version())
                     || !"2.0.0".equals(graph.metadata().schemaVersion())) {
-                throw new IllegalArgumentException("policy and graph must share content version 2.2.0 and schema version 2.0.0");
+                throw new IllegalArgumentException("policy and graph must share content version 3.0.0 and schema version 2.0.0");
             }
             checkRoles(document.path("partnerRoles"));
             return parseEdges(document.path("edges"),
-                    partnerSpecificConcepts(document.path("partnerSpecificConcepts"), graph), graph);
+                    partnerSpecificConcepts(document.path("partnerSpecificConcepts"), graph),
+                    groupAgeRules(document.path("groupAgeRules"), graph), graph);
         } catch (IOException exception) {
             throw new IllegalStateException("Could not read relationship eligibility policy", exception);
         }
@@ -103,8 +104,52 @@ public final class RelationshipEligibilityPolicyLoader {
         return partners;
     }
 
-    private RelationshipEligibilityPolicy parseEdges(JsonNode entries, Map<String, Subject> partnerSpecificConcepts,
+    /** The policy repeats parts of the graph for its reviewers. A copy that differs would mislead them. */
+    private void checkCopy(JsonNode entry, KnowledgeGraph.GraphEdge edge) {
+        List<KnowledgeGraph.Condition> conditions = entry.path("conditions").valueStream()
+                .map(value -> mapper.treeToValue(value, KnowledgeGraph.Condition.class)).toList();
+        List<KnowledgeGraph.EvidenceReference> evidence = entry.path("evidence").valueStream()
+                .map(value -> mapper.treeToValue(value, KnowledgeGraph.EvidenceReference.class)).toList();
+        if (!edge.description().equals(entry.path("graphDescription").asString())
+                || !conditions.equals(edge.conditions() == null ? List.of() : edge.conditions())
+                || !evidence.equals(edge.evidence())) {
+            throw new IllegalArgumentException("policy copy differs from graph edge " + edge.id());
+        }
+    }
+
+    private static List<RelationshipEligibilityPolicy.GroupAgeRule> groupAgeRules(JsonNode entries,
             KnowledgeGraph graph) {
+        List<RelationshipEligibilityPolicy.GroupAgeRule> rules = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (JsonNode entry : entries) {
+            String id = entry.path("groupId").asString();
+            KnowledgeGraph.LogicalGroup group = graph.logicalGroups().stream()
+                    .filter(candidate -> candidate.id().equals(id)).findFirst().orElse(null);
+            if (!seen.add(id) || group == null || group.operator() != KnowledgeGraph.GroupOperator.AT_LEAST) {
+                throw new IllegalArgumentException("age rule needs one counted logical group: " + id);
+            }
+            rules.add(new RelationshipEligibilityPolicy.GroupAgeRule(id, entry.path("inputKey").asString(),
+                    entry.path("unit").asString(), entry.path("adultMinimumAge").decimalValue(),
+                    countRule(entry.path("adult"), group), countRule(entry.path("belowMinimumAge"), group)));
+        }
+        return rules;
+    }
+
+    private static RelationshipEligibilityPolicy.CountRule countRule(JsonNode entry,
+            KnowledgeGraph.LogicalGroup group) {
+        List<String> counted = entry.path("countedMembers").valueStream().map(JsonNode::asString).toList();
+        int required = entry.path("requiredCount").asInt();
+        if (!group.members().stream().map(KnowledgeGraph.MemberReference::refId).toList().containsAll(counted)) {
+            throw new IllegalArgumentException("age rule counts a member the group does not have: " + group.id());
+        }
+        if (required > counted.size()) {
+            throw new IllegalArgumentException("age rule requires more members than it counts: " + group.id());
+        }
+        return new RelationshipEligibilityPolicy.CountRule(counted, required);
+    }
+
+    private RelationshipEligibilityPolicy parseEdges(JsonNode entries, Map<String, Subject> partnerSpecificConcepts,
+            List<RelationshipEligibilityPolicy.GroupAgeRule> groupAgeRules, KnowledgeGraph graph) {
         var graphEdges = graph.edges().stream().collect(java.util.stream.Collectors.toMap(
                 KnowledgeGraph.GraphEdge::id, edge -> edge));
         Set<String> seen = new HashSet<>();
@@ -118,15 +163,18 @@ public final class RelationshipEligibilityPolicyLoader {
                     || !graphEdge.type().jsonValue().equals(entry.path("relationshipType").asString())) {
                 throw new IllegalArgumentException("policy edge does not uniquely match graph edge " + id);
             }
+            checkCopy(entry, graphEdge);
             List<String> combinations = new ArrayList<>();
             entry.path("eligibleAttributionCombinations").forEach(value -> combinations.add(value.asString()));
             String status = entry.has("coupleTargetStatus") ? entry.path("coupleTargetStatus").asString() : null;
             result.add(new RelationshipEligibilityPolicy.EdgePolicy(id, graphEdge.source(), graphEdge.target(),
                     entry.path("scope").path("evaluation").asString(),
                     EdgeEligibilityDisposition.valueOf(entry.path("eligibilityDisposition").asString()),
-                    eligiblePartners(entry, combinations, partnerSpecificConcepts), combinations, status));
+                    eligiblePartners(entry, combinations, partnerSpecificConcepts), combinations, status,
+                    entry.has("contributionLimit") ? RelationshipEligibilityPolicy.ContributionLimit.valueOf(
+                            entry.path("contributionLimit").asString()) : null));
         }
         if (seen.size() != graph.edges().size()) throw new IllegalArgumentException("policy must cover every graph edge");
-        return new RelationshipEligibilityPolicy(result);
+        return new RelationshipEligibilityPolicy(result, groupAgeRules);
     }
 }

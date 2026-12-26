@@ -1,8 +1,10 @@
 package com.infertilitydebugger.backend.reasoning;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -11,9 +13,34 @@ import com.infertilitydebugger.backend.casemodel.SubjectAttribution.Subject;
 
 /** Immutable in-memory view of the owner-approved V1 eligibility policy. */
 public final class RelationshipEligibilityPolicy {
+    /** Limits what a satisfied relationship may do for its cause. */
+    public enum ContributionLimit { CONSIDERATION_ONLY }
+
+    /** Which members of a counted group count, and how many of them are required. */
+    public record CountRule(List<String> countedMembers, int requiredCount) {
+        public CountRule {
+            countedMembers = List.copyOf(countedMembers);
+        }
+    }
+
+    /** The approved count rules of a group from the minimum adult age, in years, and below it. */
+    public record GroupAgeRule(String groupId, String inputKey, String unit, BigDecimal adultMinimumAge,
+            CountRule adult, CountRule belowMinimumAge) {
+        public GroupAgeRule {
+            Objects.requireNonNull(groupId);
+            Objects.requireNonNull(inputKey);
+            Objects.requireNonNull(unit);
+            Objects.requireNonNull(adultMinimumAge);
+            Objects.requireNonNull(adult);
+            Objects.requireNonNull(belowMinimumAge);
+        }
+    }
+
+    /** @param contributionLimit {@code null} for a relationship without a limit */
     public record EdgePolicy(String edgeId, String sourceNodeId, String targetNodeId,
             String evaluationScope, EdgeEligibilityDisposition disposition,
-            Set<Subject> eligiblePartners, List<String> eligibleAttributionCombinations, String coupleTargetStatus) {
+            Set<Subject> eligiblePartners, List<String> eligibleAttributionCombinations, String coupleTargetStatus,
+            ContributionLimit contributionLimit) {
         public EdgePolicy {
             Objects.requireNonNull(edgeId);
             Objects.requireNonNull(sourceNodeId);
@@ -26,14 +53,22 @@ public final class RelationshipEligibilityPolicy {
     }
 
     private final Map<String, EdgePolicy> edges;
+    private final Map<String, GroupAgeRule> groupAgeRules;
 
-    public RelationshipEligibilityPolicy(List<EdgePolicy> edges) {
+    public RelationshipEligibilityPolicy(List<EdgePolicy> edges, List<GroupAgeRule> groupAgeRules) {
         Objects.requireNonNull(edges);
+        this.groupAgeRules = groupAgeRules.stream()
+                .collect(Collectors.toUnmodifiableMap(GroupAgeRule::groupId, Function.identity()));
         this.edges = edges.stream().collect(Collectors.toUnmodifiableMap(EdgePolicy::edgeId, Function.identity()));
     }
 
     public EdgePolicy forEdge(String edgeId) {
         return edges.get(Objects.requireNonNull(edgeId));
+    }
+
+    /** The age rule of a counted group, if the policy has one. */
+    public Optional<GroupAgeRule> ageRule(String groupId) {
+        return Optional.ofNullable(groupAgeRules.get(Objects.requireNonNull(groupId)));
     }
 
     /**

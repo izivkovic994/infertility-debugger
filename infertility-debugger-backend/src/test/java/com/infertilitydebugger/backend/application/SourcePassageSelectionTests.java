@@ -53,15 +53,13 @@ class SourcePassageSelectionTests {
                 + "infertility.";
         SHORT.put("E011", "Low or low-normal LH is part of the characteristic profile described; interpret with the "
                 + "full evaluation, not alone.");
-        SHORT.put("E012", "Normal FSH, usually higher than LH, is part of the characteristic profile described; not a "
-                + "stand-alone rule.");
         SHORT.put("E013", "Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that "
                 + "no single estradiol value confirms FHA.");
+        SHORT.put("E014", "Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and "
+                + "must not be substituted for the criterion.");
         SHORT.put("E015", "Adult pathway; assess with source-recommended methods and assay-specific reference ranges.");
         SHORT.put("E016", "One possible PCOS feature; it is not sufficient by itself.");
         SHORT.put("E017", "PCOM is one criterion only; PCOM alone must not establish PCOS.");
-        SHORT.put("E026", "Result must exceed the applicable upper limit and be interpreted with the source's sampling "
-                + "qualification; it does not identify a cause.");
         SHORT.put("E052", endometriosis);
         SHORT.put("E053", endometriosis);
         SHORT.put("E055", "Raises consideration of diminished ovarian reserve only when the AMH result is recorded as "
@@ -69,6 +67,23 @@ class SourcePassageSelectionTests {
                 + "conception, does not establish POI and does not by itself explain infertility.");
         SHORT.put("E056", tubal);
         SHORT.put("E057", tubal + " The location and treatment of the ectopic pregnancy are not inferred.");
+        SHORT.put("E060", "Raises consideration of hyperprolactinemia only; galactorrhea neither proves "
+                + "hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without "
+                + "symptoms.");
+        SHORT.put("E064", "A TSH result outside its laboratory range raises consideration of thyroid dysfunction "
+                + "only. It does not confirm thyroid disease; the source interprets TSH together with free "
+                + "T4, which is not part of this graph.");
+        SHORT.put("E065", "Raises a tubal factor on the basis of a demonstrated occlusion, distinct from risk "
+                + "history. It does not establish that the occlusion causes the infertility; a proximal "
+                + "occlusion suggested by HSG or laparoscopy may need confirmation.");
+        SHORT.put("E066", "Raises consideration of a male factor only. Semen parameters vary between tests, one "
+                + "abnormal analysis should be repeated, and semen results alone do not show whether a man "
+                + "is fertile. No specific male condition is identified.");
+        SHORT.put("E067", "Raises a uterine factor as a possible cause only when the doctor has recorded that the "
+                + "finding affects the uterine cavity. It does not establish that the finding causes the "
+                + "infertility. A fibroid or its location in report text alone has no effect.");
+        SHORT.put("E068", "Result must exceed the applicable upper limit and be interpreted with the source's "
+                + "sampling qualification; it does not identify a cause.");
     }
 
     @Autowired
@@ -83,7 +98,7 @@ class SourcePassageSelectionTests {
     private Path folder;
 
     @Test
-    void theTwelveRelationshipsHaveTheApprovedText() {
+    void theSeventeenRelationshipsHaveTheApprovedText() {
         Map<String, String> actual = new LinkedHashMap<>();
         coverage.supportingRelationships().forEach(edge ->
                 actual.put(edge.id(), ShortDescription.of(edge).orElseThrow()));
@@ -94,11 +109,13 @@ class SourcePassageSelectionTests {
     }
 
     @Test
-    void theTwelveRelationshipsHaveTheApprovedEvidence() {
+    void theSeventeenRelationshipsHaveTheApprovedEvidence() {
         Map<String, List<Integer>> approved = new LinkedHashMap<>();
         SHORT.keySet().forEach(edgeId -> approved.put(edgeId, List.of(0)));
         approved.put("E013", List.of(0, 1));
+        approved.put("E014", List.of(0, 1));
         approved.put("E057", List.of(1));
+        approved.put("E065", List.of(0, 1));
         for (GraphEdge edge : graph.edges()) {
             assertEquals(approved.getOrDefault(edge.id(), List.of()), started.evidenceIndexes(edge.id()), edge.id());
         }
@@ -122,13 +139,19 @@ class SourcePassageSelectionTests {
     }
 
     @Test
+    void anEarlierVersionIsRejected() throws IOException {
+        assertTrue(read(RESOURCE).contains("\"selectionVersion\": \"1.1.0\""));
+        assertRejected("schema", read(RESOURCE).replace("\"1.1.0\"", "\"1.0.0\""));
+    }
+
+    @Test
     void entriesMustBeExactlyTheSupportingRelationships() throws IOException {
         for (int index = 0; index < SHORT.size(); index++) {
             int removed = index;
             assertRejected(List.copyOf(SHORT.keySet()).get(index) + " has no entry",
                     resource(entries -> entries.remove(removed)));
         }
-        for (String other : List.of("E035", "E001", "E024", "E999")) {
+        for (String other : List.of("E035", "E001", "E025", "E999")) {
             assertRejected(other + " is not a supporting relationship", resource(entries ->
                     entries.add(((ObjectNode) entries.get(0).deepCopy()).put("edgeId", other))));
         }
@@ -158,7 +181,7 @@ class SourcePassageSelectionTests {
     }
 
     @Test
-    void aMalformedDescriptionOfTheTwelveIsRejected() throws IOException {
+    void aMalformedDescriptionOfTheSeventeenIsRejected() throws IOException {
         String marker = "Reasoning contribution:";
         for (String malformed : List.of("", " ", marker + " Notes.", " " + marker + " Notes.", ". " + marker,
                 "No full stop " + marker + " Notes.", "One. " + marker + " Two. " + marker + " Three.")) {
@@ -174,16 +197,16 @@ class SourcePassageSelectionTests {
 
     @Test
     void otherRelationshipsNeverHaveAPartialText() {
-        assertEquals(Optional.empty(), ShortDescription.of(edge("E024")));
+        assertEquals(Optional.empty(), ShortDescription.of(edge("E025")));
         assertEquals(Optional.empty(), ShortDescription.of(withDescription(edge("E035"), "No full stop "
                 + "Reasoning contribution: Notes.")));
-        assertEquals(13, graph.edges().stream().filter(CauseCoverage::isSupportType)
+        assertEquals(12, graph.edges().stream().filter(CauseCoverage::isSupportType)
                 .filter(edge -> !SHORT.containsKey(edge.id())).count());
     }
 
     @Test
     void theApplicationDoesNotStartWithAMalformedDescription() throws IOException {
-        // E011 is one of the 12 and E035 is not.
+        // E011 is one of the 17 and E035 is not.
         String broken = "One. Reasoning contribution: Two. Reasoning contribution: Three.";
         RuntimeException failure = assertThrows(RuntimeException.class, () -> start("E011", broken));
         StringBuilder messages = new StringBuilder();
@@ -193,15 +216,22 @@ class SourcePassageSelectionTests {
     }
 
     private void start(String edgeId, String description) throws IOException {
-        ObjectNode changed = (ObjectNode) mapper.readTree(Files.readString(
-                Path.of("..", "fertility-knowledge-graph", "fertility-knowledge-graph.json")));
-        for (var edge : changed.get("edges")) {
-            if (edge.get("id").asString().equals(edgeId)) ((ObjectNode) edge).put("description", description);
-        }
-        Path file = folder.resolve(edgeId + ".json");
-        Files.writeString(file, mapper.writeValueAsString(changed));
+        // The policy repeats the description, and a copy that differs stops the startup earlier.
+        Path graphFile = changed(Path.of("..", "fertility-knowledge-graph", "fertility-knowledge-graph.json"),
+                "id", edgeId, "description", description);
+        Path policyFile = changed(Path.of("..", "app-specification",
+                "task-011-v1-relationship-eligibility-policy.json"), "edgeId", edgeId, "graphDescription", description);
         new SpringApplicationBuilder(InfertilityDebuggerBackendApplication.class).web(WebApplicationType.NONE)
-                .run("--app.graph.path=" + file).close();
+                .run("--app.graph.path=" + graphFile, "--app.reasoning.policy-path=" + policyFile).close();
+    }
+
+    private Path changed(Path original, String idProperty, String edgeId, String property, String value)
+            throws IOException {
+        ObjectNode document = (ObjectNode) mapper.readTree(Files.readString(original));
+        for (var edge : document.get("edges")) {
+            if (edge.get(idProperty).asString().equals(edgeId)) ((ObjectNode) edge).put(property, value);
+        }
+        return Files.writeString(folder.resolve(edgeId + original.getFileName()), mapper.writeValueAsString(document));
     }
 
     private static String read(String resource) throws IOException {

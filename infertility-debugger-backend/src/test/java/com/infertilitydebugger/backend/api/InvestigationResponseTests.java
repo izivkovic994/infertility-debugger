@@ -233,7 +233,10 @@ class InvestigationResponseTests {
         assertEquals("[]", mixed.at("/coverage/alternatives").toString());
     }
 
-    /** Criterion 44. The lists are written from Explainability Section 3.8 in the order of the graph nodes. */
+    /**
+     * Criterion 44. The lists are written from Explainability Section 3.8 in the order of the graph nodes. Until
+     * TASK-062 the list does not yet say that thyroid dysfunction can only be raised for consideration.
+     */
     @Test
     void causeCoverageIsTheSameForEveryCase() throws IOException {
         JsonNode empty = assess().get("causeCoverage");
@@ -243,10 +246,11 @@ class InvestigationResponseTests {
         List<String> none = texts(empty.get("notEvaluated"), "id");
         assertEquals(List.of("PARTNER_ONE", "PARTNER_TWO"), texts(empty.get("supportable"), "subject"));
         assertEquals(new TreeSet<>(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "HYPERPROLACTINEMIA",
-                "DIMINISHED_OVARIAN_RESERVE", "TUBAL_FACTOR_INFERTILITY", "ENDOMETRIOSIS")), new TreeSet<>(one));
-        assertEquals(List.of("HYPERPROLACTINEMIA"), two);
-        assertEquals(7, none.size());
-        assertTrue(none.containsAll(List.of("MALE_FACTOR_INFERTILITY", "PREMATURE_OVARIAN_INSUFFICIENCY")));
+                "DIMINISHED_OVARIAN_RESERVE", "TUBAL_FACTOR_INFERTILITY", "ENDOMETRIOSIS",
+                "UTERINE_FACTOR_INFERTILITY", "THYROID_DYSFUNCTION")), new TreeSet<>(one));
+        assertEquals(List.of("HYPERPROLACTINEMIA", "MALE_FACTOR_INFERTILITY"), two);
+        assertEquals(new TreeSet<>(List.of("DRUG_INDUCED_HYPERPROLACTINEMIA", "RENAL_FAILURE", "PROLACTINOMA",
+                "CONGENITAL_ADRENAL_HYPERPLASIA", "PREMATURE_OVARIAN_INSUFFICIENCY")), new TreeSet<>(none));
         assertTrue(Stream.of(one, none).flatMap(List::stream).noneMatch("UNEXPLAINED_INFERTILITY"::equals));
         for (List<String> list : List.of(one, none)) {
             assertEquals(list.stream().sorted((a, b) -> order.indexOf(a) - order.indexOf(b)).toList(), list);
@@ -340,6 +344,8 @@ class InvestigationResponseTests {
     void theExampleWithARelatedResultAndTheCandidatePropertiesMatchTheResponse() throws IOException {
         ObjectNode request = (ObjectNode) example("### 11.1");
         var records = (tools.jackson.databind.node.ArrayNode) request.at("/partnerOne/inputs");
+        // The TSH record opens a further question with graph 3.0.0. TASK-063 replaces the examples.
+        assertEquals("p1-tsh", records.remove(1).get("id").asString());
         records.add(ApiJson.MAPPER.readTree(input("p1-pcom", "imaging.pcom_report", "POSITIVE", ONE)));
         records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"value\":\"tubes open\"")));
         JsonNode response = api().assess(request.toString());

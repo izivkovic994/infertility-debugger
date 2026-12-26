@@ -51,7 +51,7 @@ public final class VocabularyRegistryLoader {
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException("vocabulary registry schema errors: " + errors);
             }
-            if (!"1.2.0".equals(registryDocument.path("registryVersion").asString())
+            if (!"1.3.0".equals(registryDocument.path("registryVersion").asString())
                     || !"Clinical Input Model".equals(registryDocument.path("authority").asString())) {
                 throw new IllegalArgumentException("unsupported or incorrectly owned vocabulary registry");
             }
@@ -67,9 +67,15 @@ public final class VocabularyRegistryLoader {
                 }
                 Set<String> values = new HashSet<>();
                 for (JsonNode value : entry.path("recognizedValues")) values.add(value.asString());
+                Set<String> inconclusive = new HashSet<>();
+                for (JsonNode value : entry.path("inconclusiveValues")) inconclusive.add(value.asString());
+                if (!values.containsAll(inconclusive)) {
+                    throw new IllegalArgumentException("inconclusive value is not a recognized value of "
+                            + inputKey + valuePath);
+                }
                 definitions.add(new VocabularyRegistry.FieldDefinition(inputKey, valuePath,
                         entry.path("expectedValueType").asString(),
-                        entry.path("vocabularyId").asString(), values));
+                        entry.path("vocabularyId").asString(), values, inconclusive));
             }
             return new VocabularyRegistry(registryDocument.path("registryVersion").asString(), definitions);
         } catch (IllegalArgumentException | tools.jackson.core.JacksonException exception) {

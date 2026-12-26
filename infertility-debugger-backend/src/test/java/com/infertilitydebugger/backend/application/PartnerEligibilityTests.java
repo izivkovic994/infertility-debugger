@@ -58,7 +58,8 @@ class PartnerEligibilityTests {
             "investigation.ovulation_assessment", "investigation.androgen_assessment",
             "investigation.prolactin_measurement", "investigation.thyroid_function_assessment",
             "investigation.pelvic_ultrasound", "investigation.tubal_patency_assessment",
-            "investigation.semen_analysis");
+            "investigation.semen_analysis", "investigation.gonadotropin_measurement",
+            "investigation.hydroxyprogesterone_measurement");
 
     @Autowired
     private AssessmentService service;
@@ -81,9 +82,9 @@ class PartnerEligibilityTests {
                 assertEquals(Set.of("MALE_FACTOR_INFERTILITY"), result.unresolvedTargets().stream()
                         .map(target -> target.targetId()).filter(id -> !id.equals("HYPERPROLACTINEMIA"))
                         .collect(Collectors.toSet()));
-                // The recorded prolactin result makes the unperformed measurement unclear instead of a suggestion.
-                assertEquals(!classification.equals("RAISED") ? Set.of("TWO SEMEN_ANALYSIS OUTSTANDING")
-                        : Set.of("TWO SEMEN_ANALYSIS OUTSTANDING", "TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR"),
+                // Galactorrhea opens the question about hyperprolactinemia. The recorded prolactin result makes the
+                // unperformed measurement unclear instead of a suggestion.
+                assertEquals(Set.of("TWO SEMEN_ANALYSIS OUTSTANDING", "TWO PROLACTIN_MEASUREMENT RECORD_UNCLEAR"),
                         investigations(result), classification);
                 assertTrue(result.traversal().evaluatedEdges().stream()
                         .allMatch(edge -> edge.derivedConceptResult() == null));
@@ -176,15 +177,16 @@ class PartnerEligibilityTests {
                 .collect(Collectors.toSet());
         Set<String> male = graph.edges().stream().map(KnowledgeGraph.GraphEdge::id)
                 .filter(id -> !policy.appliesTo(id, Subject.PARTNER_ONE)).collect(Collectors.toSet());
-        assertEquals(Set.of("E023", "E024", "E025", "E026", "E027", "E029", "E030", "E031", "E033"), both);
-        assertEquals(Set.of("E042", "E049"), male);
+        assertEquals(Set.of("E023", "E025", "E029", "E030", "E031", "E060", "E062", "E068"), both);
+        assertEquals(Set.of("E042", "E049", "E066"), male);
         assertFalse(policy.appliesTo("E999", Subject.PARTNER_ONE));
     }
 
     /** Project Owner decision of 2026-12-24: the cited sources discuss women. */
     @Test
     void relationshipsWithEvidenceOnWomenOnlyApplyToTheFemalePartnerOnly() {
-        for (String edgeId : List.of("E003", "E007", "E008", "E018", "E021", "E022", "E032", "E034", "E054")) {
+        for (String edgeId : List.of("E003", "E007", "E008", "E018", "E022", "E032", "E054", "E064", "E069",
+                "E071")) {
             assertTrue(policy.appliesTo(edgeId, Subject.PARTNER_ONE), edgeId);
             assertFalse(policy.appliesTo(edgeId, Subject.PARTNER_TWO), edgeId);
         }
@@ -207,10 +209,10 @@ class PartnerEligibilityTests {
             Path file = Files.writeString(directory.resolve("policy.json"), invalid);
             assertThrows(IllegalArgumentException.class, () -> loader.load(file, SCHEMA, graph));
         }
-        // E023 is structural and lists no combinations, so E024 is the first entry that can disagree.
-        int e024 = other.indexOf("\"eligiblePartners\"", other.indexOf("\"edgeId\":  \"E024\","));
-        Path file = Files.writeString(directory.resolve("policy.json"), other.substring(0, e024)
-                + other.substring(e024).replaceFirst("\\[\"PARTNER_ONE\", \"PARTNER_TWO\"]", "[\"PARTNER_ONE\"]"));
+        // E023 is structural and lists no combinations, so E025 is the first entry that can disagree.
+        int second = other.indexOf("\"eligiblePartners\"", other.indexOf("\"edgeId\":  \"E025\","));
+        Path file = Files.writeString(directory.resolve("policy.json"), other.substring(0, second)
+                + other.substring(second).replaceFirst("\\[\"PARTNER_ONE\", \"PARTNER_TWO\"]", "[\"PARTNER_ONE\"]"));
         assertThrows(IllegalArgumentException.class, () -> loader.load(file, SCHEMA, graph));
     }
 
@@ -221,7 +223,7 @@ class PartnerEligibilityTests {
         inputs.add(finding("t", "couple.trying_duration", InformationState.POSITIVE, SubjectAttribution.couple()));
         LABORATORY.forEach(concept -> inputs.add(classified(concept, classification, subject)));
         OTHER_FINDINGS.forEach(concept -> inputs.add(finding(concept, concept, InformationState.POSITIVE, subject)));
-        assertEquals(32, inputs.size() + INVESTIGATIONS.size(), "all approved inputs");
+        assertEquals(34, inputs.size() + INVESTIGATIONS.size(), "all approved inputs");
         INVESTIGATIONS.forEach(concept -> inputs.add(notPerformed(concept, concept, subject)));
         return caseWith(inputs.toArray(ClinicalInput[]::new));
     }

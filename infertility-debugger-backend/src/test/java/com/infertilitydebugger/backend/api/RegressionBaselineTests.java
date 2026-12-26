@@ -54,10 +54,10 @@ class RegressionBaselineTests {
             "semen-value-with-unknown-state", 3,
             "semen-performed-at-only", 4);
 
-    /** SHA-256 with normalized line ends. None of these files may change during Proposals A and B. */
+    /** SHA-256 with normalized line ends. The graph is version 3.0.0. No implementation task may change these files. */
     private static final Map<String, String> PROTECTED = Map.of(
             "fertility-knowledge-graph/fertility-knowledge-graph.json",
-            "4550489f845e8e992c125045e6c025e9e347a7bd4bc73c18ff182387b4fd1472",
+            "f4e18423b222db0ab236d51141de7580969bcf7aba6a6575acddc27efedfdf1a",
             "fertility-knowledge-graph/data/graph.schema.json",
             "31e7357fa06ad5cabe64358511cb9b85cd4ce99861d57e2ea6e8171d8940e950",
             "fertility-knowledge-graph/data/sources.json",
@@ -218,8 +218,9 @@ class RegressionBaselineTests {
                                 stored(seven).at("/coverage/unresolvedTargets/2"))),
                 change("basis of an open question", seven, "/coverage/unresolvedTargets/0/bases",
                         response -> array(response, "/coverage/unresolvedTargets/0/bases").add("GROUP_2_CANDIDATE")),
-                change("coverage", seven, "/coverage/alternatives",
-                        response -> array(response, "/coverage/alternatives").removeAll()),
+                // Until TASK-061 no stored case has a combination, so one that is not stored is added.
+                change("coverage", seven, "/coverage/alternatives", response -> array(response,
+                        "/coverage/alternatives").addObject().putArray("investigationIds").add("PELVIC_ULTRASOUND")),
                 change("investigation removed", seven, "/investigations",
                         response -> array(response, "/investigations").remove(0)),
                 change("unapproved property", seven, "/score", response -> response.put("score", 1)),

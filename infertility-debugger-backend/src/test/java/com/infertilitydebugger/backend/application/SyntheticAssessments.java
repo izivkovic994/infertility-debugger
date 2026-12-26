@@ -38,7 +38,7 @@ public final class SyntheticAssessments {
         var input = dysmenorrhea("d1", InformationState.POSITIVE, ONE);
         return builder.build(service.evaluate(caseWith(input), traversal(
                 synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E006", "E007")),
-                synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E034", "E007")))));
+                synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E071", "E007")))));
     }
 
     /** V1 has one investigation per target, so a tie needs a synthetic second mapping. */
@@ -56,7 +56,7 @@ public final class SyntheticAssessments {
 
     /**
      * The open questions of REST API contract Section 11.6.1. Only one question can open for the ultrasound with
-     * graph 2.2.0, so the question about ovarian morphology is synthetic.
+     * graph 3.0.0, so the question about ovarian morphology is synthetic.
      */
     public static AssessmentExplanation twoQuestions(KnowledgeGraph graph, AssessmentService service,
             ExplanationBuilder builder, ClinicalInput... records) {

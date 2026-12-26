@@ -175,14 +175,14 @@ class ExplanationBuilderTests {
     void equalResultsFromDifferentPathsStaySeparate() {
         var input = dysmenorrhea("d1", InformationState.POSITIVE, ONE);
         var first = synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E006", "E007"));
-        var second = synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E034", "E007"));
+        var second = synthetic(graph, "E052", EvaluationOutcome.SATISFIED, input, List.of("E071", "E007"));
         assertEquals(first.result(), second.result());
 
         AssessmentExplanation explanation = builder.build(
                 service.evaluate(caseWith(input), traversal(first, second)));
 
         CandidateExplanation candidate = candidate(explanation, "ENDOMETRIOSIS");
-        assertEquals(List.of(List.of("E006", "E007"), List.of("E034", "E007")),
+        assertEquals(List.of(List.of("E006", "E007"), List.of("E071", "E007")),
                 candidate.reasoning().getFirst().edges().stream().map(edge -> edge.path().edgePath()).toList());
         assertEquals(1, candidate.presentation().supportTraces().size());
     }

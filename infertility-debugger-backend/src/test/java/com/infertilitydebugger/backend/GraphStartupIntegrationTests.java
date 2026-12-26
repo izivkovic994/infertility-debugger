@@ -16,7 +16,13 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
+import com.infertilitydebugger.backend.application.SourcePassageSelection;
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
+import com.infertilitydebugger.backend.mapping.MappingCatalog;
+import com.infertilitydebugger.backend.mapping.VocabularyRegistry;
+import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
+import com.infertilitydebugger.backend.traversal.TraversalPropagationPolicy;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -40,9 +46,18 @@ class GraphStartupIntegrationTests {
     void startsWithValidatedAuthoritativeGraphAndPublishesGraphBean() {
         try (ConfigurableApplicationContext context = start()) {
             KnowledgeGraph graph = context.getBean(KnowledgeGraph.class);
-            assertEquals(52, graph.nodes().size());
-            assertEquals(57, graph.edges().size());
-            assertEquals(1, graph.logicalGroups().size());
+            assertEquals(54, graph.nodes().size());
+            assertEquals(59, graph.edges().size());
+            assertEquals(2, graph.logicalGroups().size());
+            assertEquals("3.0.0", graph.metadata().version());
+            assertEquals("3.0.0", context.getBean(MappingCatalog.class).catalogVersion());
+            assertEquals("1.3.0", context.getBean(VocabularyRegistry.class).registryVersion());
+            assertEquals("2.0.0", context.getBean(InvestigationTargetMappingCatalog.class).version());
+            assertEquals("1.1.0", context.getBean(TraversalPropagationPolicy.class).policyVersion());
+            // The policy and the passage selection have no version in the application. Their loaders accept only
+            // 1.2.0 and 1.1.0.
+            assertTrue(context.getBean(RelationshipEligibilityPolicy.class).ageRule("LG006").isPresent());
+            assertEquals(List.of(0, 1), context.getBean(SourcePassageSelection.class).evidenceIndexes("E065"));
         }
     }
 
@@ -76,6 +91,35 @@ class GraphStartupIntegrationTests {
         Path graphPath = writeGraph(graph -> object(graph.withArray("edges").get(0))
                 .put("target", "UNKNOWN_NODE"));
         assertStartupFailure(graphPath, "STRUCTURAL", "--app.graph.path=" + graphPath);
+    }
+
+    @Test
+    void aMissingMemberACircularGroupOrAnUnreachableCountPreventsStartup() throws IOException {
+        List<java.util.function.Consumer<ObjectNode>> changes = List.of(
+                graph -> object(group(graph, 1).withArray("members").get(1)).put("ref_id", "E999"),
+                graph -> group(graph, 0).withArray("members").addObject().put("ref_type", "logical_group")
+                        .put("ref_id", "LG006"),
+                graph -> group(graph, 1).put("required_count", 4),
+                graph -> object(graph.get("metadata")).put("version", "2.2.0"));
+        for (var change : changes) {
+            Path graphPath = writeGraph(change);
+            assertStartupFailure(graphPath, "STRUCTURAL", "--app.graph.path=" + graphPath);
+        }
+    }
+
+    @Test
+    void aPolicyThatDiffersFromTheGraphPreventsStartup() throws IOException {
+        ObjectNode policy = (ObjectNode) mapper.readTree(Files.readString(Path.of("..", "app-specification",
+                "task-011-v1-relationship-eligibility-policy.json")));
+        object(policy.withArray("edges").get(0)).put("graphDescription", "Another description.");
+        Path file = Files.writeString(temporaryDirectory.resolve("policy.json"), mapper.writeValueAsString(policy));
+        RuntimeException failure = assertThrows(RuntimeException.class,
+                () -> start("--app.reasoning.policy-path=" + file));
+        assertTrue(causeMessages(failure).contains("policy copy differs from graph edge E001"));
+    }
+
+    private ObjectNode group(ObjectNode graph, int index) {
+        return object(graph.withArray("logical_groups").get(index));
     }
 
     @Test

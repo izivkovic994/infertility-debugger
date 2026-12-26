@@ -1,5 +1,10 @@
 {
   "baselineCommit": "f8503c25483e96f5df3ec256079c8637ead99647",
+  "recordedAgain": {
+    "task": "TASK-058",
+    "graphVersion": "3.0.0",
+    "note": "The results of the 35 cases and the lists of investigations below describe graph 3.0.0. The differences from graph 2.2.0 and their requirements are listed in the completion record of TASK-058. The earlier results are in the Git history. The property investigations inside a stored response is the replaced format and is kept unchanged."
+  },
   "newProperties": [
     {
       "path": "/causeCoverage",
@@ -64,33 +69,51 @@
   ],
   "cases": {
     "interface-vignette-1": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
     },
     "interface-vignette-2": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
     },
     "interface-vignette-3": {
       "investigationsAfter": [
-        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-4": {
       "investigationsAfter": [
         {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-5": {
       "investigationsAfter": [
-        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "APPLICABILITY_QUESTION", "reasons": []}
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-6": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
     },
     "interface-vignette-7": {
       "investigationsAfter": [
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
@@ -99,38 +122,52 @@
     },
     "interface-vignette-1-testosterone-unclassified": {
       "investigationsAfter": [
-        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-2-amenorrhea": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
     },
     "interface-vignette-4-semen-applicable": {
       "investigationsAfter": [
         {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": []}
       ]
     },
     "interface-vignette-5-tubal-applicable": {
       "investigationsAfter": [
-        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "OUTSTANDING", "reasons": []}
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "OUTSTANDING", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-7-ultrasound-applicable": {
       "investigationsAfter": [
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "OUTSTANDING", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-7-ultrasound-unknown": {
       "investigationsAfter": [
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "interface-vignette-7-both-applicable": {
       "investigationsAfter": [
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "OUTSTANDING", "reasons": []},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": []}
       ]
     },
@@ -144,6 +181,7 @@
     },
     "interface-states-without-finding": {
       "investigationsAfter": [
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
@@ -165,30 +203,43 @@
       "investigationsAfter": []
     },
     "prepared-vignette-2": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+      ]
     },
     "prepared-vignette-3": {
       "investigationsAfter": [
-        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]}
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "prepared-vignette-4": {
       "investigationsAfter": [
         {"investigation": "OVARIAN_RESERVE_ASSESSMENT", "subject": "PARTNER_ONE", "target": "DIMINISHED_OVARIAN_RESERVE", "edgeId": "E039", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "prepared-vignette-5": {
       "investigationsAfter": [
-        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]}
+        {"investigation": "TUBAL_PATENCY_ASSESSMENT", "subject": "PARTNER_ONE", "target": "TUBAL_FACTOR_INFERTILITY", "edgeId": "E041", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },
     "prepared-vignette-6": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []}
+      ]
     },
     "prepared-vignette-7": {
       "investigationsAfter": [
         {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "ENDOMETRIOSIS", "edgeId": "E043", "status": "RECORD_UNCLEAR", "reasons": ["PERFORMANCE_UNKNOWN"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "RECORD_UNCLEAR", "reasons": ["RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "APPLICABILITY_QUESTION", "reasons": []},
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "APPLICABILITY_QUESTION", "reasons": []}
       ]
     },

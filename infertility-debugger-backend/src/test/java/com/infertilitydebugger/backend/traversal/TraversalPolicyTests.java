@@ -61,6 +61,18 @@ class TraversalPolicyTests {
     }
 
     @Test
+    void rejectsAnEarlierVersion() throws Exception {
+        String policy = new ClassPathResource("traversal/traversal-propagation-policy-v1.json")
+                .getContentAsString(StandardCharsets.UTF_8);
+        String schema = new ClassPathResource("traversal/traversal-propagation-policy-v1.schema.json")
+                .getContentAsString(StandardCharsets.UTF_8);
+        for (String used : new String[] {schema, schema.replace("\"1.1.0\"", "\"1.0.0\"")}) {
+            assertThrows(TraversalPolicyException.class, () -> loader.load(policy.replace("\"1.1.0\"", "\"1.0.0\""),
+                    used, graph, eligibility));
+        }
+    }
+
+    @Test
     void rejectsDuplicateMalformedAndDanglingRules() throws Exception {
         String policyJson = Files.readString(
                 new ClassPathResource("traversal/traversal-propagation-policy-v1.json")

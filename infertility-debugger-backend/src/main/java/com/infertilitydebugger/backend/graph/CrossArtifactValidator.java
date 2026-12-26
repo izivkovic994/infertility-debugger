@@ -18,15 +18,15 @@ public final class CrossArtifactValidator {
     public static void validate(KnowledgeGraph graph, MappingCatalog catalog,
             VocabularyRegistry vocabulary) {
         List<String> errors = new ArrayList<>();
-        if (!"2.2.0".equals(graph.metadata().version())
+        if (!"3.0.0".equals(graph.metadata().version())
                 || !"2.0.0".equals(graph.metadata().schemaVersion())) {
-            errors.add("graph content/schema version must be 2.2.0/2.0.0");
+            errors.add("graph content/schema version must be 3.0.0/2.0.0");
         }
-        if (!"2.2.0".equals(catalog.catalogVersion())) {
-            errors.add("mapping catalog version must be 2.2.0");
+        if (!"3.0.0".equals(catalog.catalogVersion())) {
+            errors.add("mapping catalog version must be 3.0.0");
         }
-        if (!"1.2.0".equals(vocabulary.registryVersion())) {
-            errors.add("vocabulary registry version must be 1.2.0");
+        if (!"1.3.0".equals(vocabulary.registryVersion())) {
+            errors.add("vocabulary registry version must be 1.3.0");
         }
 
         Set<String> nodeIds = new HashSet<>();

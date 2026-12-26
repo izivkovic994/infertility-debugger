@@ -231,9 +231,9 @@ class CandidateAggregatorTests {
 
     @Test
     void samePartnerAttributionIsRetainedForEachPartnersSupport() {
-        EdgeEvaluationResult one = edgeResult("E026", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult one = edgeResult("E068", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_ONE, input("m1"));
-        EdgeEvaluationResult two = edgeResult("E026", EvaluationOutcome.SATISFIED,
+        EdgeEvaluationResult two = edgeResult("E068", EvaluationOutcome.SATISFIED,
                 SubjectAttribution.Subject.PARTNER_TWO, input("m2", SubjectAttribution.partnerTwo()));
 
         var traces = aggregator.aggregate(List.of(one, two), List.of())

@@ -40,15 +40,19 @@ class VignetteAssessmentTests {
 
     @Test
     void everyLinkedInvestigationHasItsStatusAndNoneIsSuggestedOrRepeated() throws IOException {
-        for (int number : new int[] {1, 2, 6}) {
-            assertEquals(List.of(), statuses(number), "vignette " + number);
-        }
-        assertEquals(List.of("PROLACTIN_MEASUREMENT RECORD_UNCLEAR"), statuses(3));
-        assertEquals(List.of("OVARIAN_RESERVE_ASSESSMENT RECORD_UNCLEAR", "SEMEN_ANALYSIS APPLICABILITY_QUESTION"),
-                statuses(4));
-        assertEquals(List.of("TUBAL_PATENCY_ASSESSMENT RECORD_UNCLEAR"), statuses(5));
-        assertEquals(List.of("PELVIC_ULTRASOUND RECORD_UNCLEAR", "SEMEN_ANALYSIS APPLICABILITY_QUESTION"),
-                statuses(7));
+        // Statuses of the earlier rules with the relationships of graph 3.0.0. TASK-061 adds the approved relevance
+        // rules; the approved results of the vignettes are checked in TASK-064.
+        String gonadotropins = "GONADOTROPIN_MEASUREMENT APPLICABILITY_QUESTION";
+        String ovulation = "OVULATION_ASSESSMENT RECORD_UNCLEAR";
+        assertEquals(List.of(), statuses(1));
+        assertEquals(List.of("THYROID_FUNCTION_ASSESSMENT RECORD_UNCLEAR"), statuses(2));
+        assertEquals(List.of(gonadotropins, ovulation, "PROLACTIN_MEASUREMENT RECORD_UNCLEAR"), statuses(3));
+        assertEquals(List.of("GONADOTROPIN_MEASUREMENT RECORD_UNCLEAR", "OVARIAN_RESERVE_ASSESSMENT RECORD_UNCLEAR",
+                ovulation, "SEMEN_ANALYSIS APPLICABILITY_QUESTION"), statuses(4));
+        assertEquals(List.of(gonadotropins, ovulation, "TUBAL_PATENCY_ASSESSMENT RECORD_UNCLEAR"), statuses(5));
+        assertEquals(List.of(gonadotropins, ovulation), statuses(6));
+        assertEquals(List.of(gonadotropins, ovulation, "PELVIC_ULTRASOUND RECORD_UNCLEAR",
+                "SEMEN_ANALYSIS APPLICABILITY_QUESTION"), statuses(7));
     }
 
     @Test
@@ -99,8 +103,10 @@ class VignetteAssessmentTests {
                     response.get("investigations").valueStream().map(item -> item.get("subject").asString() + " "
                             + item.at("/node/id").asString() + " " + item.at("/targets/0/status").asString()).toList());
             assertEquals(0, response.at("/coverage/alternatives").size());
-            assertTrue(response.at("/relationships/reached").valueStream()
-                    .noneMatch(item -> item.get("outcome").asString().equals("NOT_SATISFIED")));
+            // Only the normal prolactin result of vignette 2 is evaluated for him, by E068, and it supports nothing.
+            assertEquals(number == 2 ? List.of("E068") : List.of(), response.at("/relationships/reached").valueStream()
+                    .filter(item -> item.get("outcome").asString().equals("NOT_SATISFIED"))
+                    .map(item -> item.get("edgeId").asString()).toList());
             assertEquals(JsonMapper.builder().build().readTree(exchanged).at("/partnerTwo/inputs").size(),
                     response.get("inputs").valueStream().filter(item -> item.at("/input/attribution/subject")
                             .asString().equals("PARTNER_TWO")).count());

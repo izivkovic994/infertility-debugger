@@ -21,13 +21,13 @@ import tools.jackson.databind.node.ArrayNode;
 /** Validates graph JSON against the local approved schema and graph-reference contract. */
 public final class GraphValidator {
 
-    private static final String EXPECTED_VERSION = "2.2.0";
+    private static final String EXPECTED_VERSION = "3.0.0";
     private static final String EXPECTED_SCHEMA_VERSION = "2.0.0";
     private static final String EXPECTED_DIALECT = "https://json-schema.org/draft/2020-12/schema";
-    private static final int EXPECTED_NODES = 52;
-    private static final int EXPECTED_EDGES = 57;
-    private static final int EXPECTED_GROUPS = 1;
-    private static final int EXPECTED_EVIDENCE = 76;
+    private static final int EXPECTED_NODES = 54;
+    private static final int EXPECTED_EDGES = 59;
+    private static final int EXPECTED_GROUPS = 2;
+    private static final int EXPECTED_EVIDENCE = 88;
 
     private final ObjectMapper mapper;
     private final Path schemaPath;
@@ -121,15 +121,21 @@ public final class GraphValidator {
                         "logical_groups[" + index + "].members[" + memberIndex + "] (ref_type="
                                 + type + ")", errors);
             }
+            if (group.path("required_count").asInt(0) > members.size()) {
+                errors.add("logical_groups[" + index + "].required_count is higher than its number of members");
+            }
         }
+        checkGroupCycles(groups, errors);
 
         JsonNode metadata = graph.path("metadata");
         if (!EXPECTED_VERSION.equals(metadata.path("version").asString())
                 || !EXPECTED_SCHEMA_VERSION.equals(metadata.path("schema_version").asString())
                 || nodes.size() != EXPECTED_NODES || edges.size() != EXPECTED_EDGES
                 || groups.size() != EXPECTED_GROUPS || evidenceCount != EXPECTED_EVIDENCE) {
-            errors.add("approved snapshot mismatch: expected versions 2.2.0/2.0.0 and counts "
-                    + "52 nodes, 57 edges, 1 logical group, 76 evidence records; got versions "
+            errors.add("approved snapshot mismatch: expected versions " + EXPECTED_VERSION + "/"
+                    + EXPECTED_SCHEMA_VERSION + " and counts " + EXPECTED_NODES + " nodes, " + EXPECTED_EDGES
+                    + " edges, " + EXPECTED_GROUPS + " logical groups, " + EXPECTED_EVIDENCE
+                    + " evidence records; got versions "
                     + metadata.path("version").asString() + "/" + metadata.path("schema_version").asString()
                     + " and counts " + nodes.size() + "/" + edges.size() + "/" + groups.size()
                     + "/" + evidenceCount);
@@ -146,6 +152,12 @@ public final class GraphValidator {
                 || !"E014".equals(approvedGroup.path("members").get(0).path("ref_id").asString())
                 || !"E015".equals(approvedGroup.path("members").get(1).path("ref_id").asString())) {
             errors.add("approved logical group LG001 does not retain OR membership E014/E015");
+        }
+        JsonNode countedGroup = findById(groups, "LG006");
+        if (!"AT_LEAST".equals(countedGroup.path("operator").asString())
+                || countedGroup.path("required_count").asInt(0) != 2
+                || !List.of("LG001", "E016", "E017").equals(memberIds(countedGroup))) {
+            errors.add("approved logical group LG006 does not retain two of LG001/E016/E017");
         }
         JsonNode approvedE001 = findById(edges, "E001");
         JsonNode conditions = approvedE001.path("conditions");
@@ -202,6 +214,30 @@ public final class GraphValidator {
             throw failure(GraphValidationException.Category.REGISTRY, graphPath,
                     errors.stream().map(error -> "registry '" + registryPath + "': " + error).toList());
         }
+    }
+
+    /** A group that contains itself, directly or through other groups, could never be evaluated. */
+    private void checkGroupCycles(JsonNode groups, List<String> errors) {
+        for (JsonNode group : groups) {
+            String id = group.path("id").asString();
+            Set<String> reached = new HashSet<>();
+            List<String> open = new ArrayList<>(memberGroups(group));
+            while (!open.isEmpty()) {
+                String next = open.removeLast();
+                if (reached.add(next)) open.addAll(memberGroups(findById(groups, next)));
+            }
+            if (reached.contains(id)) errors.add("logical group '" + id + "' contains itself");
+        }
+    }
+
+    private static List<String> memberGroups(JsonNode group) {
+        return group.path("members").valueStream()
+                .filter(member -> "logical_group".equals(member.path("ref_type").asString()))
+                .map(member -> member.path("ref_id").asString()).toList();
+    }
+
+    private static List<String> memberIds(JsonNode group) {
+        return group.path("members").valueStream().map(member -> member.path("ref_id").asString()).toList();
     }
 
     private Set<String> uniqueIds(JsonNode collection, String label, List<String> errors) {

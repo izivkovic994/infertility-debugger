@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). Nothing is started. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 is **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2320,7 +2320,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-058 — Loading graph 3.0.0 and its data files
 
-- **Readiness:** Not started. First task; no dependency.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-058-completion-record).
 - **Objective:** The backend starts with the approved graph and data files, and still refuses invalid ones.
 - **Description:** Read, validate and cross-check the approved artifacts. Every new property is loaded and available to later tasks, but not yet used in the evaluation.
 - **Specification references:** Graph Loading and Validation; Graph Evaluation Semantics Section 7.2; Next-Step Prioritization Section 16.6; eligibility policy.
@@ -2338,6 +2338,95 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** Versions and counts of the running application, and the baseline difference list.
 - **Out of scope:** Using the new properties in the evaluation.
 - **Complexity:** High.
+
+#### TASK-058 completion record
+
+Implemented on 2026-12-26. Only the backend and its tests changed. The graph, the data files, the seven cases and the frontend are unchanged.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `graph`: versions and counts of graph 3.0.0; a group may not contain itself, and a required count may not exceed the number of members.
+- `mapping`: catalog 3.0.0, vocabulary 1.3.0 and its `inconclusiveValues`.
+- `reasoning`: policy 1.2.0 with `contributionLimit` and `groupAgeRules`. The description, conditions and evidence that the policy repeats must equal the graph.
+- `investigation`: catalog 2.0.0 with `relevanceRule`, `missingFeatureOfGroup`, `withheldWhen` and `answers`. The code no longer names the blocked relationships.
+- The passage selection and the propagation policy needed no change in the code.
+
+**Running application** (own instance on port 18090): it starts and reports `UP`. Graph 3.0.0 with 54 nodes, 59 edges, 2 groups, 88 evidence records and 22 edges with conditions; policy 1.2.0; mapping 3.0.0; vocabulary 1.3.0; investigation catalog 2.0.0; passage selection 1.1.0; propagation policy 1.1.0.
+
+**Verification:** the complete backend suite passes: 638 tests, none skipped.
+
+| Criterion | Tests |
+|---|---|
+| 1 Start with the approved versions | `GraphStartupIntegrationTests.startsWithValidatedAuthoritativeGraphAndPublishesGraphBean` |
+| 2 Snapshot | `GraphSnapshotTests` |
+| 3 Counted groups | `GraphValidatorTests.rejectsMissingAndCircularMemberGroupsAndCountsThatCannotBeReached`, `GraphStartupIntegrationTests.aMissingMemberACircularGroupOrAnUnreachableCountPreventsStartup` |
+| 4 Earlier versions | `GraphValidatorTests`, `RelationshipEligibilityPolicyLoaderTests`, `VocabularyRegistryLoaderTests`, `MappingRegistryTests`, `InvestigationResultAssociationTests`, `SourcePassageSelectionTests`, `TraversalPolicyTests` |
+| 4 Policy copy, age rule, marker | `RelationshipEligibilityPolicyLoaderTests`, `GraphStartupIntegrationTests.aPolicyThatDiffersFromTheGraphPreventsStartup` |
+| 4 Relevance rule, inconclusive value | `InvestigationTargetMappingSchemaTests`, `InvestigationResultAssociationTests`, `VocabularyRegistryLoaderTests` |
+| 5 New properties | `RelationshipEligibilityPolicyLoaderTests`, `VocabularyRegistryLoaderTests`, `InvestigationResultAssociationTests` |
+| 6 `AT_LEAST` unsupported | `LogicalGroupEvaluatorTests.theCountedGroupOfTheGraphStaysUnsupported`, `AssessmentServiceTests` |
+| 7 No internal details | `ApiFailureTests`, `ApiIsolationTests`, `AssessmentApiTests`, unchanged |
+| One remaining cycle | `GraphTraversalEngineTests.theCompleteActualCycleRecordsBoundaryAndDoesNotEnqueueRepeatedFHA`, `theGraphHasNoOtherCycleAndFshLeadsNowhereBack` |
+
+**Regression baseline, recorded again.** Every difference from graph 2.2.0 belongs to one of these kinds:
+
+| Kind | Difference | Requirement |
+|---|---|---|
+| A | E012, E021, E024, E033 and E051 are gone. With E012 or E021, a contextual candidate that rested only on it is gone too (FHA, CAH) | Graph 3.0.0; plan 19.2 |
+| B | Prolactin counts through E068 instead of E026. A normal result is now evaluated as Not satisfied | Graph 3.0.0; Clinical Input Model, decisions of 2026-12-26 |
+| C | Galactorrhea reaches E060 | Graph 3.0.0, E060 |
+| D | Hirsutism is mapped and satisfies E014 | Clinical Input Model, decisions of 2026-12-26 |
+| E | TSH reaches E064. Without a classification it is Indeterminate, so thyroid dysfunction is in Group 2 and thyroid function assessment is linked | Graph 3.0.0, E064; amendment 5.2; catalog 2.0.0, E032 |
+| F | The uterine report reaches E067. Without a classification it is Indeterminate, so uterine factor is in Group 2 | Graph 3.0.0, E067; amendment 5.2 |
+| G | LG006 is listed as Unsupported | Criterion 6 |
+| H | The open question about ovulatory dysfunction has two linked investigations, E058 and E070, and coverage is stated accordingly. E058 is also reached from a record of ovulation assessment | Catalog 2.0.0; Next-Step Prioritization 16.6 |
+| I | The combination of outstanding investigations is gone, because the question of kind H is not Outstanding | Existing coverage rule with kind H |
+| J | A record of thyroid function assessment is eligible as context | Policy 1.2.0, E032 |
+| K | Texts of mapping restrictions and changed relationships, lists of relationships not reached, and trace numbers | Mapping 3.0.0, graph 3.0.0 |
+
+| Case | Kinds |
+|---|---|
+| `interface-empty`, `interface-pain-absent`, `interface-pain-conflicting`, all seven `semen-` cases | K |
+| `interface-states-without-finding` | C, K, with a link to prolactin measurement (E025) |
+| `interface-prolactin-with-range` | B, K |
+| `interface-both-partners` | A, B, G, K |
+| `interface-vignette-1`, `-testosterone-unclassified` | D, G, H, K |
+| `interface-vignette-1-oligomenorrhea` | D, G, K |
+| `interface-vignette-2` | A, B, E, H, K |
+| `interface-vignette-2-amenorrhea` | A, B, E, G, K |
+| `interface-vignette-3` | B, C, H, K |
+| `interface-vignette-4`, `-semen-applicable` | A, H, K |
+| `interface-vignette-5` | H, K |
+| `interface-vignette-5-tubal-applicable` | A, H, I, K |
+| `interface-vignette-6` | A, F, H, K |
+| `interface-vignette-7`, `-ultrasound-applicable`, `-ultrasound-unknown` | A, H, K |
+| `interface-vignette-7-both-applicable` | A, H, I, K |
+| `prepared-vignette-1` | A, D, G, H (E058 reached only), J, K |
+| `prepared-vignette-2` | A, B, E, G, H (E058 reached only), K |
+| `prepared-vignette-3` | A, B, C, H, J, K |
+| `prepared-vignette-4`, `-5`, `-7` | A, H, J, K |
+| `prepared-vignette-6` | A, F, H, J, K |
+
+The Group 1 causes of the seven prepared vignettes are the same as before. The comparison is as strict as before. No stored case has a combination of outstanding investigations until TASK-061; other tests cover combinations.
+
+**Changed expectations in other tests**
+
+| Test | Change | Requirement |
+|---|---|---|
+| Hirsutism, FSH in the FHA profile, prolactin, uterine report (`StructuredConditionReasoningTests`) | Follow E014, E013, E068 and E067 | Kinds A, B, D, F |
+| Causes that can be evaluated | Uterine factor and male factor added. Thyroid dysfunction is listed too; TASK-062 marks it as "to consider" only | Explainability 3.8 |
+| Short texts and passages | 17 relationships instead of 12 | Explainability 3.6; selection 1.1.0 |
+| Investigation links | 11 open and 2 blocked (E002, E040) of 13; nine related results | Catalog 2.0.0; Clinical Input Model 13.2 |
+| Partners of the relationships | As in the policy | Policy 1.2.0 |
+| Second cycle | Replaced by a check that the graph has exactly one cycle | Graph 3.0.0 without E012 |
+| Investigation statuses of the vignettes | **Interim:** the earlier status rules with the new links. This is not the approved vignette result, which TASK-061 implements and TASK-064 checks | Transition rule above |
+| Contract examples 11.2 and 11.6.2 | They still show graph 2.2.0. The tests compare them without the TSH record and check that record separately | API contract 16; TASK-063 replaces the examples |
+
+**For the Project Owner and later tasks**
+
+1. Clinical Input Model 13.2 contradicts itself. One sentence says that every related result needs a relationship approved for suggestions. The approved table and catalog of the same section link the uterine report to E040, which is context only. The code follows the table and catalog and accepts only a relationship with the rule `NONE` in addition. The sentence is unchanged and should be corrected.
+2. The PCOS example in Explainability 3.9 does not list hirsutism, although the vignette records it and it now supports the cause through E014. To be corrected before or with TASK-062.
+3. As approved, the results mix new relationships with old rules until TASK-062. This state must not be released.
 
 ### TASK-059 — Classifications, conditions and range comparison
 

@@ -14,17 +14,23 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
         this(artifactId, version, graphId, graphVersion, entries, List.of());
     }
 
+    /**
+     * @param missingFeatureOfGroup the counted group whose missing feature is assessed, or {@code null}
+     * @param withheldWhen when the investigation is not suggested for this target, or {@code null}
+     */
     public record Entry(String edgeId, String investigationId, String targetId, List<String> sourceReferences,
             Authorization catalogueInclusion, Authorization discoveryAuthorization,
             Authorization subjectApplicabilityAuthorization, Authorization resultInterpretationAuthorization,
-            PartnerEvaluationRule partnerEvaluationRule) {
+            PartnerEvaluationRule partnerEvaluationRule, RelevanceRule relevanceRule,
+            String missingFeatureOfGroup, WithheldRule withheldWhen) {
         public Entry { sourceReferences = List.copyOf(sourceReferences); }
 
         public Entry(String edgeId, String investigationId, String targetId, List<String> sourceReferences,
                 Authorization catalogueInclusion, Authorization discoveryAuthorization,
                 Authorization subjectApplicabilityAuthorization, Authorization resultInterpretationAuthorization) {
             this(edgeId, investigationId, targetId, sourceReferences, catalogueInclusion, discoveryAuthorization,
-                    subjectApplicabilityAuthorization, resultInterpretationAuthorization, null);
+                    subjectApplicabilityAuthorization, resultInterpretationAuthorization, null,
+                    RelevanceRule.OPEN_CAUSE, null, null);
         }
 
         public boolean discoveryApproved() {
@@ -32,6 +38,18 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
                     && subjectApplicabilityAuthorization == Authorization.APPROVED;
         }
     }
+
+    /** When an investigation is relevant for its target (Next-Step Prioritization Section 3). */
+    public enum RelevanceRule { OPEN_CAUSE, LISTED_CAUSE, CONDITION, NONE }
+
+    /** The results that, recorded as low, withhold the investigation, with the reason and its source. */
+    public record WithheldRule(List<String> anyInputRecordedLow, String reason, String sourceReference,
+            String locator) {
+        public WithheldRule { anyInputRecordedLow = List.copyOf(anyInputRecordedLow); }
+    }
+
+    /** Whether a related result answers the question of its relationship completely or in part. */
+    public enum Answers { COMPLETE, PART }
 
     /**
      * Approved exception to discovery from an open question only: the target is opened for a partner whose own
@@ -45,7 +63,7 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
      * shown as related; it never shows that the investigation was performed.
      */
     public record ResultAssociation(String inputKey, String investigationId, String edgeId,
-            List<String> sourceReferences, String limitation) {
+            List<String> sourceReferences, Answers answers, String limitation) {
         public ResultAssociation { sourceReferences = List.copyOf(sourceReferences); }
     }
 

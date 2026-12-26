@@ -74,7 +74,7 @@ class GraphValidatorTests {
 
     @Test
     void rejectsSchemaViolationInConditionStructure() throws IOException {
-        ObjectNode condition = object(object(graph.withArray("edges").get(51)).withArray("conditions").get(0));
+        ObjectNode condition = object(object(edge("E053")).withArray("conditions").get(0));
         condition.put("operator", "invented_operator");
         writeGraph();
 
@@ -128,6 +128,60 @@ class GraphValidatorTests {
         object(object(graph.withArray("logical_groups").get(0)).withArray("members").get(0)).put("ref_id", "E999");
         writeGraph();
         assertCategory(GraphValidationException.Category.STRUCTURAL);
+    }
+
+    @Test
+    void rejectsMissingAndCircularMemberGroupsAndCountsThatCannotBeReached() throws IOException {
+        object(group("LG006").withArray("members").get(0)).put("ref_id", "LG999");
+        writeGraph();
+        assertStructural("references unknown identifier 'LG999'");
+
+        reload();
+        group("LG001").withArray("members").addObject().put("ref_type", "logical_group").put("ref_id", "LG006");
+        writeGraph();
+        assertStructural("logical group 'LG001' contains itself");
+        assertStructural("logical group 'LG006' contains itself");
+
+        reload();
+        group("LG006").put("required_count", 4);
+        writeGraph();
+        assertStructural("required_count is higher than its number of members");
+    }
+
+    @Test
+    void rejectsAnotherContentVersionAndAChangedCountedGroup() throws IOException {
+        object(graph.get("metadata")).put("version", "2.2.0");
+        writeGraph();
+        assertStructural("approved snapshot mismatch");
+
+        reload();
+        group("LG006").put("required_count", 1);
+        writeGraph();
+        assertStructural("LG006 does not retain");
+    }
+
+    private void reload() throws IOException {
+        graph = (ObjectNode) mapper.readTree(Files.readString(AUTHORITATIVE_GRAPH));
+    }
+
+    private ObjectNode group(String id) {
+        return byId("logical_groups", id);
+    }
+
+    private ObjectNode edge(String id) {
+        return byId("edges", id);
+    }
+
+    private ObjectNode byId(String collection, String id) {
+        return object(graph.withArray(collection).valueStream()
+                .filter(item -> id.equals(item.path("id").asString())).findFirst().orElseThrow());
+    }
+
+    private void assertStructural(String message) {
+        GraphValidationException exception = assertThrows(GraphValidationException.class,
+                () -> validator.validate(Files.readString(graphPath), graphPath));
+        assertEquals(GraphValidationException.Category.STRUCTURAL, exception.category());
+        org.junit.jupiter.api.Assertions.assertTrue(exception.getMessage().contains(message), exception.getMessage());
     }
 
     @Test
@@ -200,8 +254,8 @@ class GraphValidatorTests {
 
         KnowledgeGraph loaded = loader.loadValidated(graphPath, validator);
 
-        assertEquals(52, loaded.nodes().size());
-        assertEquals(57, loaded.edges().size());
+        assertEquals(54, loaded.nodes().size());
+        assertEquals(59, loaded.edges().size());
     }
 
     private void assertCategory(GraphValidationException.Category category) throws IOException {

@@ -81,7 +81,10 @@ class AssessmentServiceTests {
     void lg001IsNotEvaluatedWhenPcosIsReachedOnlyThroughE016() {
         AssessmentResult result = service.evaluate(caseWith(menstrual("m1", "OLIGOMENORRHEA", ONE)));
 
-        assertTrue(result.groupResults().isEmpty());
+        assertTrue(result.groupResults().stream().noneMatch(group -> group.result().groupId().equals("LG001")));
+        // The counted group has E016 as a member. Until TASK-060 it stays unsupported.
+        assertEquals(List.of("LG006 UNSUPPORTED"), result.groupResults().stream()
+                .map(group -> group.result().groupId() + " " + group.result().outcome()).toList());
         assertTrue(ids(result.differential().group1()).contains("PCOS"));
     }
 
@@ -242,10 +245,11 @@ class AssessmentServiceTests {
     void approvedInvestigationKeysReachDiscoveryAndUncoverableTargetsDoNotBlockCoverage() {
         AssessmentResult result = service.evaluate(caseWith(
                 dysmenorrhea("d1", InformationState.POSITIVE, ONE),
-                menstrual("m1", "REGULAR", ONE),
+                finding("h1", "symptom.hirsutism", InformationState.POSITIVE, ONE),
                 notPerformed("u1", "investigation.pelvic_ultrasound", ONE)));
 
-        assertEquals(List.of("ENDOMETRIOSIS", "OVULATORY_DYSFUNCTION"), result.unresolvedTargets().stream()
+        // No approved link asks for an investigation of PCOS itself.
+        assertEquals(List.of("ENDOMETRIOSIS", "PCOS"), result.unresolvedTargets().stream()
                 .map(target -> target.targetId()).toList());
         assertEquals(List.of(true, false), result.unresolvedTargets().stream()
                 .map(UnresolvedTarget::discoverable).toList());

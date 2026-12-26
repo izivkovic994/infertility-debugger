@@ -245,7 +245,7 @@ class GraphTraversalEngineTests {
         assertTrue(graph.edges().stream().anyMatch(edge -> edge.id().equals("E007")));
         assertTrue(graph.edges().stream().anyMatch(edge -> edge.id().equals("E011")));
         assertTrue(graph.edges().stream().anyMatch(edge -> edge.id().equals("E008")));
-        assertTrue(graph.edges().stream().anyMatch(edge -> edge.id().equals("E012")));
+        assertTrue(graph.edges().stream().anyMatch(edge -> edge.id().equals("E013")));
         TraversalResult result = engine.traverse(caseWith(
                 new ClinicalInput("lh", "lab.lh_result", InformationState.POSITIVE,
                         mapper.createObjectNode(), SubjectAttribution.partnerOne(), provenance("lh"))));
@@ -253,7 +253,7 @@ class GraphTraversalEngineTests {
     }
 
     @Test
-    void completeActualCycle1RecordsBoundaryAndDoesNotEnqueueRepeatedFHA() {
+    void theCompleteActualCycleRecordsBoundaryAndDoesNotEnqueueRepeatedFHA() {
         KnowledgeGraph.GraphEdge e006 = findEdge("E006");
         KnowledgeGraph.GraphEdge e007 = findEdge("E007");
         KnowledgeGraph.GraphEdge e011 = findEdge("E011");
@@ -286,45 +286,42 @@ class GraphTraversalEngineTests {
                 .anyMatch(item -> item.currentNodeId().equals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA")
                         && item.edgePath().equals(List.of("E006", "E007", "E011"))));
         assertTrue(result.cycleBoundaries().stream()
-                .noneMatch(boundary -> boundary.edgeId().equals("E034")));
+                .noneMatch(boundary -> boundary.edgeId().equals("E071")));
         assertTrue(result.workItems().size() < 10);
     }
 
     @Test
-    void completeActualCycle2RecordsBoundaryAndDoesNotEnqueueRepeatedFHA() {
-        KnowledgeGraph.GraphEdge e006 = findEdge("E006");
-        KnowledgeGraph.GraphEdge e008 = findEdge("E008");
-        KnowledgeGraph.GraphEdge e012 = findEdge("E012");
+    void theGraphHasNoOtherCycleAndFshLeadsNowhereBack() {
+        Set<List<String>> cycles = new java.util.HashSet<>();
+        for (KnowledgeGraph.GraphEdge edge : graph.edges()) findCycles(edge.source(), List.of(edge), cycles);
+        assertEquals(Set.of(List.of("E006", "E007", "E011")), cycles);
 
-        assertEquals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", e006.source());
-        assertEquals("GNRH", e006.target());
-        assertEquals("GNRH", e008.source());
-        assertEquals("FSH", e008.target());
-        assertEquals("FSH", e012.source());
-        assertEquals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", e012.target());
+        // E006 -> E008 reaches FSH. The relationship that closed a second cycle there is no longer in the graph.
+        assertEquals("FSH", findEdge("E008").target());
+        assertTrue(graph.edges().stream().noneMatch(edge -> edge.source().equals("FSH")
+                && edge.target().equals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA")));
+        TraversalResult result = engine.traverse(caseWith(), List.of(
+                structuralSeed("fixture-fsh", "FSH", "E036",
+                        List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "GNRH", "FSH"), List.of("E006", "E008"))));
+        assertTrue(result.cycleBoundaries().isEmpty());
+        assertEquals(1, result.evaluatedEdges().size());
+    }
 
-        TraversalWorkItem first = structuralSeed("fixture-fsh",
-                "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "E006",
-                List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA"), List.of());
-        TraversalWorkItem second = structuralSeed("fixture-fsh",
-                "GNRH", "E008",
-                List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "GNRH"), List.of("E006"));
-        TraversalWorkItem third = structuralSeed("fixture-fsh",
-                "FSH", "E012",
-                List.of("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "GNRH", "FSH"),
-                List.of("E006", "E008"));
-
-        TraversalResult result = engine.traverse(caseWith(), List.of(first, second, third));
-
-        assertTrue(result.cycleBoundaries().stream()
-                .anyMatch(boundary -> boundary.edgeId().equals("E012")
-                        && boundary.repeatedNodeId().equals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA")
-                        && boundary.edgePath().equals(List.of("E006", "E008"))));
-        assertFalse(result.workItems().stream()
-                .anyMatch(item -> item.currentNodeId().equals("FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA")
-                        && item.edgePath().equals(List.of("E006", "E008", "E012"))));
-        assertTrue(result.cycleBoundaries().stream()
-                .noneMatch(boundary -> boundary.edgeId().equals("E034")));
+    /** Every cycle once, starting with its first relationship. */
+    private void findCycles(String start, List<KnowledgeGraph.GraphEdge> path, Set<List<String>> cycles) {
+        String end = path.getLast().target();
+        if (end.equals(start)) {
+            List<String> ids = path.stream().map(KnowledgeGraph.GraphEdge::id).toList();
+            if (ids.getFirst().equals(java.util.Collections.min(ids))) cycles.add(ids);
+            return;
+        }
+        if (path.stream().anyMatch(edge -> edge.source().equals(end))) return;
+        for (KnowledgeGraph.GraphEdge next : graph.edges()) {
+            if (!next.source().equals(end)) continue;
+            var longer = new java.util.ArrayList<>(path);
+            longer.add(next);
+            findCycles(start, longer, cycles);
+        }
     }
 
     @Test
@@ -339,7 +336,7 @@ class GraphTraversalEngineTests {
                 SubjectAttribution.Subject.PARTNER_ONE, "LH", "E011",
                 TraversalAvailability.DIRECT_MAPPING, Set.of("input-b"),
                 List.of(provenanceInput("input-b")), List.of("OTHER_SOURCE", "GNRH", "LH"),
-                List.of("E034", "E007"), null, null, null, List.of(),
+                List.of("E071", "E007"), null, null, null, List.of(),
                 List.of("OTHER_SOURCE", "GNRH", "LH"));
 
         TraversalResult result = engine.traverse(caseWith(), List.of(pathA, pathB));
@@ -349,7 +346,7 @@ class GraphTraversalEngineTests {
                 List.of("E006", "E007"), List.of("FHA", "GNRH", "LH"), Set.of("input-a"))));
         assertTrue(result.paths().contains(new TraversalPath(
                 SubjectAttribution.Subject.PARTNER_ONE,
-                List.of("E034", "E007"), List.of("OTHER_SOURCE", "GNRH", "LH"), Set.of("input-b"))));
+                List.of("E071", "E007"), List.of("OTHER_SOURCE", "GNRH", "LH"), Set.of("input-b"))));
     }
 
     @Test

@@ -30,8 +30,8 @@ class GraphLoaderTests {
 
         assertEquals(Path.of("../fertility-knowledge-graph/fertility-knowledge-graph.json"), path);
         KnowledgeGraph graph = loader.load(path);
-        assertEquals(52, graph.nodes().size());
-        assertEquals(57, graph.edges().size());
+        assertEquals(54, graph.nodes().size());
+        assertEquals(59, graph.edges().size());
     }
 
     @Test

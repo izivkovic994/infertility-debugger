@@ -30,13 +30,13 @@ class KnowledgeGraphModelTests {
         Path graphPath = Path.of("..", "fertility-knowledge-graph", "fertility-knowledge-graph.json");
         KnowledgeGraph graph = mapper.readValue(Files.readString(graphPath), KnowledgeGraph.class);
 
-        assertEquals("2.2.0", graph.metadata().version());
+        assertEquals("3.0.0", graph.metadata().version());
         assertEquals("2.0.0", graph.metadata().schemaVersion());
-        assertEquals(52, graph.nodes().size());
-        assertEquals(57, graph.edges().size());
-        assertEquals(1, graph.logicalGroups().size());
-        assertEquals(75, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
-        assertEquals(1, graph.logicalGroups().stream().mapToInt(group -> group.evidence().size()).sum());
+        assertEquals(54, graph.nodes().size());
+        assertEquals(59, graph.edges().size());
+        assertEquals(2, graph.logicalGroups().size());
+        assertEquals(85, graph.edges().stream().mapToInt(edge -> edge.evidence().size()).sum());
+        assertEquals(3, graph.logicalGroups().stream().mapToInt(group -> group.evidence().size()).sum());
 
         var e052 = graph.edges().stream().filter(edge -> edge.id().equals("E052")).findFirst().orElseThrow();
         var e053 = graph.edges().stream().filter(edge -> edge.id().equals("E053")).findFirst().orElseThrow();

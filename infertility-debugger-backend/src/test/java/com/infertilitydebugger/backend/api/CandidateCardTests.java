@@ -107,9 +107,9 @@ class CandidateCardTests {
     void thePreparedPcosCardMatchesSection39() {
         AssessmentResult assessment = assessRequest(RegressionBaseline.stored("prepared-vignette-1").get("request").toString());
         PartnerCard card = card(assessment, "PCOS", Subject.PARTNER_ONE);
-        assertEquals(List.of("E015 [v1-8]", "E016 [v1-2]", "E017 [v1-7]"), basis(card));
-        // One passage for all three. Each relationship keeps its own evidence.
-        assertEquals(List.of("E015/0"), passages(card));
+        assertEquals(List.of("E014 [v1-4]", "E015 [v1-8]", "E016 [v1-2]", "E017 [v1-7]"), basis(card));
+        // One passage for all four, and the passage about hirsutism. Each relationship keeps its own evidence.
+        assertEquals(List.of("E014/0", "E014/1"), passages(card));
         for (EdgeEvaluationResult result : card.supporting()) {
             var edge = graph.edges().stream().filter(item -> item.id().equals(result.edgeId())).findFirst().orElseThrow();
             assertEquals(edge.evidence(), result.graphEdge().evidence());
@@ -201,9 +201,9 @@ class CandidateCardTests {
         String hisFsh = input("p2-fsh", "lab.fsh_result", "LOW", ApiFixtures.TWO);
         AssessmentResult both = assess(hers, cycle, his, hisFsh);
 
-        assertEquals(List.of("E026 [p1-prolactin]"), basis(card(both, "HYPERPROLACTINEMIA", Subject.PARTNER_ONE)));
+        assertEquals(List.of("E068 [p1-prolactin]"), basis(card(both, "HYPERPROLACTINEMIA", Subject.PARTNER_ONE)));
         PartnerCard hisCard = card(both, "HYPERPROLACTINEMIA", Subject.PARTNER_TWO);
-        assertEquals(List.of("E026 [p2-prolactin]"), basis(hisCard));
+        assertEquals(List.of("E068 [p2-prolactin]"), basis(hisCard));
         assertTrue(hisCard.connectedCauses().isEmpty());
         assertEquals(List.of(Subject.PARTNER_ONE), cards(both).stream()
                 .filter(card -> card.candidateNodeId().equals("PCOS")).findFirst().orElseThrow()

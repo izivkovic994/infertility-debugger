@@ -1,6 +1,7 @@
 package com.infertilitydebugger.backend.investigation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +12,10 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +24,11 @@ import org.springframework.core.io.ByteArrayResource;
 
 import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Answers;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Entry;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.RelevanceRule;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.ResultAssociation;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.WithheldRule;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
@@ -38,8 +46,8 @@ class InvestigationResultAssociationTests {
     private static final Path SCHEMA = Path.of("..", "app-specification",
             "investigation-target-mappings-v1.schema.json");
 
-    /** SHA-256 of the 14 entries of catalog version 1.1.0, commit 9cbaf46, written as compact JSON. */
-    private static final String ENTRIES_OF_1_1_0 = "5bb06798c6f34ba3afb142f1ae83ab6d0f8efc9918fa1d053f9ef67e1dfcf481";
+    /** SHA-256 of the 13 entries of catalog version 2.0.0, commit f8c4e4a, written as compact JSON. */
+    private static final String ENTRIES_OF_2_0_0 = "52a346d8798ee9ae446f9d7aec272a5fbcbc3683d9d27e5029c66fada77ccc37";
 
     @Autowired
     private InvestigationTargetMappingCatalog started;
@@ -55,27 +63,44 @@ class InvestigationResultAssociationTests {
     private SourceRegistry sources;
 
     @Test
-    void startupLoadsExactlyTheFiveApprovedAssociations() {
-        assertEquals("1.2.0", started.version());
+    void startupLoadsExactlyTheNineApprovedAssociations() {
+        assertEquals("2.0.0", started.version());
         assertEquals(List.of(
-                new ResultAssociation("lab.prolactin_result", "PROLACTIN_MEASUREMENT", "E024", List.of("SRC-011"),
+                new ResultAssociation("lab.prolactin_result", "PROLACTIN_MEASUREMENT", "E025",
+                        List.of("SRC-011", "SRC-002"), Answers.COMPLETE,
                         "Does not show that the record of the measurement is complete."),
-                new ResultAssociation("imaging.pcom_report", "PELVIC_ULTRASOUND", "E019", List.of("SRC-007"),
+                new ResultAssociation("imaging.pcom_report", "PELVIC_ULTRASOUND", "E019",
+                        List.of("SRC-007"), Answers.COMPLETE,
                         "Does not show that endometriosis or the uterus was assessed."),
                 new ResultAssociation("imaging.uterine_structural_report", "PELVIC_ULTRASOUND", "E040",
-                        List.of("SRC-003"), "Does not show that the ovaries or endometriosis were assessed."),
-                new ResultAssociation("lab.testosterone_result", "ANDROGEN_ASSESSMENT", "E018", List.of("SRC-007"),
+                        List.of("SRC-003"), Answers.COMPLETE,
+                        "Does not show that the ovaries or endometriosis were assessed."),
+                new ResultAssociation("lab.testosterone_result", "ANDROGEN_ASSESSMENT", "E018",
+                        List.of("SRC-007"), Answers.COMPLETE,
                         "Does not show that the complete androgen assessment was performed."),
-                new ResultAssociation("lab.amh_result", "OVARIAN_RESERVE_ASSESSMENT", "E039", List.of("SRC-003"),
-                        "Does not show that the complete ovarian reserve assessment was performed.")),
+                new ResultAssociation("lab.amh_result", "OVARIAN_RESERVE_ASSESSMENT", "E039",
+                        List.of("SRC-003"), Answers.COMPLETE,
+                        "Does not show that the complete ovarian reserve assessment was performed."),
+                new ResultAssociation("lab.tsh_result", "THYROID_FUNCTION_ASSESSMENT", "E032",
+                        List.of("SRC-002", "SRC-003"), Answers.COMPLETE,
+                        "TSH only. Free T4 is not recorded in this version, and a normal TSH does not exclude every thyroid condition."),
+                new ResultAssociation("lab.progesterone_result", "OVULATION_ASSESSMENT", "E058",
+                        List.of("SRC-003", "SRC-002"), Answers.COMPLETE,
+                        "Does not show whether the sample was taken at the right time in the cycle. The value is not interpreted."),
+                new ResultAssociation("lab.fsh_result", "GONADOTROPIN_MEASUREMENT", "E070",
+                        List.of("SRC-002", "SRC-007"), Answers.PART,
+                        "One of the two results of this test. It is complete only when LH is recorded too."),
+                new ResultAssociation("lab.lh_result", "GONADOTROPIN_MEASUREMENT", "E070",
+                        List.of("SRC-002", "SRC-007"), Answers.PART,
+                        "One of the two results of this test. It is complete only when FSH is recorded too.")),
                 started.resultAssociations());
     }
 
     @Test
-    void theFourteenEntriesAreIdenticalToVersion110() throws Exception {
+    void theThirteenEntriesAreTheApprovedOnes() throws Exception {
         var entries = catalog().path("entries");
-        assertEquals(14, entries.size());
-        assertEquals(ENTRIES_OF_1_1_0, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+        assertEquals(13, entries.size());
+        assertEquals(ENTRIES_OF_2_0_0, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(mapper.writeValueAsString(entries).getBytes(StandardCharsets.UTF_8))));
     }
 
@@ -97,9 +122,52 @@ class InvestigationResultAssociationTests {
 
     @Test
     void anEdgeWithoutApprovedDiscoveryFails() {
-        // E021 starts at the same investigation as E018, but its discovery is blocked.
-        assertFails("edge without approved discovery: E021",
-                catalog -> association(catalog, 3).put("edgeId", "E021"));
+        assertFails("edge without approved discovery: E018", catalog -> entry(catalog, "E018")
+                .put("subjectApplicabilityAuthorization", "BLOCKED"));
+    }
+
+    @Test
+    void aRelationshipThatOnlyGivesContextKeepsItsRelatedResult() {
+        assertEquals(RelevanceRule.NONE, started("E040").relevanceRule());
+        assertFalse(started("E040").discoveryApproved());
+        assertTrue(started.resultAssociations().stream().anyMatch(row -> row.edgeId().equals("E040")));
+    }
+
+    @Test
+    void theRulesOfTheCatalogAreLoadedAsApproved() {
+        assertEquals(Map.of("E002", RelevanceRule.NONE, "E040", RelevanceRule.NONE,
+                "E025", RelevanceRule.LISTED_CAUSE, "E032", RelevanceRule.LISTED_CAUSE,
+                "E058", RelevanceRule.CONDITION, "E069", RelevanceRule.CONDITION, "E070", RelevanceRule.CONDITION),
+                started.entries().stream().filter(entry -> entry.relevanceRule() != RelevanceRule.OPEN_CAUSE)
+                        .collect(Collectors.toMap(Entry::edgeId, Entry::relevanceRule)));
+        var withheld = new WithheldRule(List.of("lab.fsh_result", "lab.estradiol_result"),
+                "FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol "
+                        + "are normal.", "SRC-003", "PDF p. 4, printed p. 1030");
+        for (Entry entry : started.entries()) {
+            boolean feature = Set.of("E018", "E019").contains(entry.edgeId());
+            assertEquals(feature ? "LG006" : null, entry.missingFeatureOfGroup(), entry.edgeId());
+            assertEquals(feature ? withheld : null, entry.withheldWhen(), entry.edgeId());
+        }
+    }
+
+    @Test
+    void rulesThatDoNotFitTheGraphOrTheInputsFail() {
+        assertFails("Discovery and relevance rule contradict each other E039",
+                catalog -> entry(catalog, "E039").put("relevanceRule", "NONE"));
+        assertFails("Discovery and relevance rule contradict each other E002",
+                catalog -> entry(catalog, "E002").put("relevanceRule", "OPEN_CAUSE"));
+        assertFails("Relevance by condition needs a graph condition E039",
+                catalog -> entry(catalog, "E039").put("relevanceRule", "CONDITION"));
+        assertFails("unknown counted group: LG999",
+                catalog -> entry(catalog, "E018").put("missingFeatureOfGroup", "LG999"));
+        assertFails("unknown counted group: LG001",
+                catalog -> entry(catalog, "E018").put("missingFeatureOfGroup", "LG001"));
+        assertFails("unknown input lab.not_an_input", catalog -> ((ArrayNode) entry(catalog, "E018")
+                .path("withheldWhen").path("anyInputRecordedLow")).add("lab.not_an_input"));
+        assertFails("unregistered source SRC-999", catalog -> ((ObjectNode) entry(catalog, "E018")
+                .path("withheldWhen")).put("sourceReference", "SRC-999"));
+        assertFails("schema errors", catalog -> entry(catalog, "E018").put("relevanceRule", "ALWAYS"));
+        assertFails("schema errors", catalog -> association(catalog, 0).put("answers", "MAYBE"));
     }
 
     @Test
@@ -112,24 +180,24 @@ class InvestigationResultAssociationTests {
     void aRepeatedPairFailsEvenWithAnotherEdgeAndLimitation() {
         assertFails("Duplicate result association lab.prolactin_result -> PROLACTIN_MEASUREMENT",
                 catalog -> association(catalog, 1).put("inputKey", "lab.prolactin_result")
-                        .put("investigationId", "PROLACTIN_MEASUREMENT").put("edgeId", "E025")
+                        .put("investigationId", "PROLACTIN_MEASUREMENT").put("edgeId", "E068")
                         .put("limitation", "Another text."));
     }
 
     @Test
-    void version110IsRejectedByTheSchemaAndByTheLoader() throws IOException {
+    void anEarlierVersionIsRejectedByTheSchemaAndByTheLoader() throws IOException {
         ObjectNode old = catalog();
-        old.put("version", "1.1.0").remove("resultAssociations");
+        old.put("version", "1.2.0").remove("resultAssociations");
         assertTrue(assertThrows(IllegalStateException.class, () -> load(old, Files.readString(SCHEMA)))
                 .getMessage().contains("schema errors"));
 
         // Also when the outdated file comes together with a schema that accepts it.
         ObjectNode oldSchema = (ObjectNode) mapper.readTree(Files.readString(SCHEMA));
-        ((ObjectNode) oldSchema.path("properties").path("version")).put("const", "1.1.0");
+        ((ObjectNode) oldSchema.path("properties").path("version")).put("const", "1.2.0");
         ((ObjectNode) oldSchema.path("properties")).remove("resultAssociations");
         ArrayNode required = (ArrayNode) oldSchema.path("required");
         required.remove(required.size() - 1);
-        assertEquals("Investigation mapping version must be 1.2.0", assertThrows(IllegalStateException.class,
+        assertEquals("Investigation mapping version must be 2.0.0", assertThrows(IllegalStateException.class,
                 () -> load(old, oldSchema.toString())).getMessage());
     }
 
@@ -147,6 +215,15 @@ class InvestigationResultAssociationTests {
 
     private ObjectNode catalog() {
         return (ObjectNode) mapper.readTree(read(CATALOG));
+    }
+
+    private Entry started(String edgeId) {
+        return started.entries().stream().filter(entry -> entry.edgeId().equals(edgeId)).findFirst().orElseThrow();
+    }
+
+    private static ObjectNode entry(ObjectNode catalog, String edgeId) {
+        return (ObjectNode) catalog.path("entries").valueStream()
+                .filter(entry -> edgeId.equals(entry.path("edgeId").asString())).findFirst().orElseThrow();
     }
 
     private static ObjectNode association(ObjectNode catalog, int index) {

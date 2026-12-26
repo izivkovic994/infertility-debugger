@@ -9,18 +9,21 @@ import java.util.stream.Collectors;
 
 /** Machine-readable recognized values owned by the Clinical Input Model. */
 public final class VocabularyRegistry {
+    /** @param inconclusiveValues recognized values that record an unclear finding */
     public record FieldDefinition(
             String inputKey,
             String valuePath,
             String expectedValueType,
             String vocabularyId,
-            Set<String> recognizedValues) {
+            Set<String> recognizedValues,
+            Set<String> inconclusiveValues) {
         public FieldDefinition {
             Objects.requireNonNull(inputKey);
             Objects.requireNonNull(valuePath);
             Objects.requireNonNull(expectedValueType);
             Objects.requireNonNull(vocabularyId);
             recognizedValues = Set.copyOf(Objects.requireNonNull(recognizedValues));
+            inconclusiveValues = Set.copyOf(Objects.requireNonNull(inconclusiveValues));
         }
     }
 

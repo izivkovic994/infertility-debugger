@@ -109,6 +109,20 @@ class LogicalGroupEvaluatorTests {
                 result.memberEvaluations().getFirst().memberReference().refId());
     }
 
+    /** Until TASK-060. Also with two satisfied members nothing is counted. */
+    @Test
+    void theCountedGroupOfTheGraphStaysUnsupported() {
+        KnowledgeGraph.LogicalGroup counted = graph.logicalGroups().stream()
+                .filter(group -> group.id().equals("LG006")).findFirst().orElseThrow();
+        var result = evaluator.evaluateWithProvenance(counted, Map.of(
+                "E016", edgeResult("E016", EvaluationOutcome.SATISFIED),
+                "E017", edgeResult("E017", EvaluationOutcome.SATISFIED)));
+        assertEquals(EvaluationOutcome.UNSUPPORTED, result.outcome());
+        assertEquals(KnowledgeGraph.GroupOperator.AT_LEAST, result.operator());
+        assertEquals(List.of("LG001", "E016", "E017"), result.memberEvaluations().stream()
+                .map(member -> member.memberReference().refId()).toList());
+    }
+
     @Test
     void lg001DoesNotCreatePCOSDerivedConceptOrPropagationPermission() {
         KnowledgeGraph.LogicalGroup lg001 = lg001();

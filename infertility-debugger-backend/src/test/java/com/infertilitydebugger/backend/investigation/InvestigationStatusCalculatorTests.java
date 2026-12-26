@@ -185,7 +185,7 @@ public class InvestigationStatusCalculatorTests {
 
     @Test
     void eachApprovedAssociationMakesOnlyItsOwnInvestigationUnclear() {
-        assertEquals(5, catalog.resultAssociations().size());
+        assertEquals(9, catalog.resultAssociations().size());
         for (ResultAssociation association : catalog.resultAssociations()) {
             ClinicalInput result = input("r", association.inputKey(), InformationState.UNKNOWN,
                     StringNode.valueOf("as reported"), ONE, null);
@@ -201,12 +201,12 @@ public class InvestigationStatusCalculatorTests {
         }
         // A result without an approved association is not related to anything.
         assertEquals("APPLICABILITY_QUESTION", text(status("E039", Subject.PARTNER_ONE,
-                input("f", "lab.fsh_result", InformationState.UNKNOWN, StringNode.valueOf("9"), ONE, null))));
+                input("f", "assessment.antral_follicle_count", InformationState.UNKNOWN, StringNode.valueOf("9"), ONE, null))));
     }
 
     @Test
     void theAssociationsComeFromTheCatalog() {
-        var without = new InvestigationTargetMappingCatalog("test", "1", "graph", "2.2.0", catalog.entries());
+        var without = new InvestigationTargetMappingCatalog("test", "1", "graph", "3.0.0", catalog.entries());
         assertEquals("APPLICABILITY_QUESTION", text(new InvestigationStatusCalculator(without, mapping, graph)
                 .status(link("E039"), Subject.PARTNER_ONE, List.of(amh(ONE)))));
     }
@@ -346,7 +346,7 @@ public class InvestigationStatusCalculatorTests {
     void eachQuestionOfASharedInvestigationHasItsOwnStatus() {
         ClinicalInput performed = record("p", ULTRASOUND, ONE, null, Performance.PERFORMED);
         ClinicalInput pcom = input("m", "imaging.pcom_report", InformationState.POSITIVE, null, ONE, null);
-        for (String edgeId : List.of("E019", "E040", "E043")) {
+        for (String edgeId : List.of("E019", "E043")) {
             QuestionStatus status = status(edgeId, Subject.PARTNER_ONE, performed);
             assertEquals("PERFORMED", text(status));
             assertEquals(edgeId, status.link().edgeId());
@@ -354,13 +354,13 @@ public class InvestigationStatusCalculatorTests {
             assertEquals("RECORD_UNCLEAR RELATED_RESULT_RECORDED", text(status(edgeId, Subject.PARTNER_ONE, pcom,
                     record("n", ULTRASOUND, ONE, Applicability.APPLICABLE, Performance.NOT_PERFORMED))));
         }
-        assertEquals(3, List.of("E019", "E040", "E043").stream()
+        assertEquals(2, List.of("E019", "E043").stream()
                 .map(edgeId -> status(edgeId, Subject.PARTNER_ONE, performed).link().targetId()).distinct().count());
     }
 
     @Test
     void aQuestionWithoutAnApprovedLinkGetsNoStatusHere() {
-        for (String edgeId : List.of("E021", "E032", "E033")) {
+        for (String edgeId : List.of("E002", "E040")) {
             assertThrows(IllegalArgumentException.class, () -> status(edgeId, Subject.PARTNER_ONE));
         }
     }

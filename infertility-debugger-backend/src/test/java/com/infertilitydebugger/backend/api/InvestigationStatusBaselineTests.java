@@ -50,7 +50,7 @@ class InvestigationStatusBaselineTests {
                 compared++;
             }
         }
-        assertEquals(39, compared);
+        assertEquals(79, compared);
     }
 
     /**

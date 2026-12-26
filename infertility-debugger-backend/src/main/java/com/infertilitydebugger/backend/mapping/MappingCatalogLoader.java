@@ -25,12 +25,13 @@ import tools.jackson.databind.ObjectMapper;
 /** Loads and validates the local, owner-approved mapping catalog. */
 public final class MappingCatalogLoader {
 
-    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "2.2.0");
-    private static final int EXPECTED_NODE_ENTRIES = 32;
+    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "3.0.0");
+    private static final int EXPECTED_V1_NODE_ENTRIES = 32;
+    private static final int EXPECTED_V2_NODE_ENTRIES = 34;
     private static final int EXPECTED_V1_MAPPED_NODE_ENTRIES = 22;
-    private static final int EXPECTED_V2_MAPPED_NODE_ENTRIES = 25;
+    private static final int EXPECTED_V2_MAPPED_NODE_ENTRIES = 28;
     private static final int EXPECTED_V1_CONDITION_FIELD_ENTRIES = 2;
-    private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 19;
+    private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 25;
 
     private final ObjectMapper mapper;
 
@@ -148,14 +149,15 @@ public final class MappingCatalogLoader {
         if (!SUPPORTED_VERSIONS.contains(catalog.catalogVersion())) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unsupported mapping catalog version '" + catalog.catalogVersion()
-                            + "'; supported catalog versions are 1.0.0 and 2.2.0");
+                            + "'; supported catalog versions are 1.0.0 and 3.0.0");
         }
         boolean versionOne = "1.0.0".equals(catalog.catalogVersion());
+        int expectedNodes = versionOne ? EXPECTED_V1_NODE_ENTRIES : EXPECTED_V2_NODE_ENTRIES;
         int expectedMapped = versionOne ? EXPECTED_V1_MAPPED_NODE_ENTRIES : EXPECTED_V2_MAPPED_NODE_ENTRIES;
-        int expectedUnmapped = EXPECTED_NODE_ENTRIES - expectedMapped;
+        int expectedUnmapped = expectedNodes - expectedMapped;
         int expectedConditions = versionOne
                 ? EXPECTED_V1_CONDITION_FIELD_ENTRIES : EXPECTED_V2_CONDITION_FIELD_ENTRIES;
-        if (catalog.graphNodeMappings().size() != EXPECTED_NODE_ENTRIES
+        if (catalog.graphNodeMappings().size() != expectedNodes
                 || catalog.conditionFieldMappings().size() != expectedConditions) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unexpected mapping catalog entry counts: expected " + expectedMapped + " mapped plus "

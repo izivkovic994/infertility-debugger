@@ -27,7 +27,7 @@ import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Structured conditions of graph 2.2.0, exercised through the complete generic pipeline. */
+/** Structured conditions of graph 3.0.0, exercised through the complete generic pipeline. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class StructuredConditionReasoningTests {
     private static final String FHA = "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA";
@@ -44,7 +44,7 @@ class StructuredConditionReasoningTests {
         AssessmentResult full = service.evaluate(caseWith(lh, fsh, e2, menstrual("m", "AMENORRHEA", ONE)));
         assertTrue(group1(full).contains(FHA));
         assertEquals(Set.of("lh", "m"), contributors(full, "E011"));
-        assertEquals(Set.of("fsh", "e2", "m"), contributors(full, "E012"));
+        assertEquals(Set.of("fsh", "e2", "m"), contributors(full, "E013"));
 
         assertFalse(group1(service.evaluate(caseWith(lh, fsh, e2))).contains(FHA));
         assertFalse(group1(service.evaluate(caseWith(lh, fsh, e2, menstrual("m", "REGULAR", ONE)))).contains(FHA));
@@ -55,7 +55,6 @@ class StructuredConditionReasoningTests {
     void oneKnownFailureDecidesAConjunctionWhateverTheOrder() {
         AssessmentResult raisedFsh = service.evaluate(caseWith(lab("fsh", "lab.fsh_result", "RAISED", ONE),
                 lab("e2", "lab.estradiol_result", "LOW", ONE)));
-        assertEquals(EvaluationOutcome.NOT_SATISFIED, outcome(raisedFsh, "E012"));
         assertEquals(EvaluationOutcome.NOT_SATISFIED, outcome(raisedFsh, "E013"));
 
         AssessmentResult unknownContext = service.evaluate(caseWith(lab("lh", "lab.lh_result", "LOW", ONE)));
@@ -77,17 +76,25 @@ class StructuredConditionReasoningTests {
     }
 
     @Test
-    void lowFshDoesNotCountAsTheNormalFshOfTheApprovedProfile() {
-        AssessmentResult result = service.evaluate(caseWith(lab("fsh", "lab.fsh_result", "LOW", ONE),
-                lab("e2", "lab.estradiol_result", "LOW", ONE), menstrual("m", "AMENORRHEA", ONE)));
-        assertEquals(EvaluationOutcome.NOT_SATISFIED, outcome(result, "E012"));
-        assertEquals(EvaluationOutcome.SATISFIED, outcome(result, "E013"));
+    void lowOrNormalFshBelongsToTheApprovedProfileAndRaisedFshDoesNot() {
+        for (String fsh : List.of("LOW", "NORMAL", "RAISED")) {
+            AssessmentResult result = service.evaluate(caseWith(lab("fsh", "lab.fsh_result", fsh, ONE),
+                    lab("e2", "lab.estradiol_result", "LOW", ONE), menstrual("m", "AMENORRHEA", ONE)));
+            assertEquals(fsh.equals("RAISED") ? EvaluationOutcome.NOT_SATISFIED : EvaluationOutcome.SATISFIED,
+                    outcome(result, "E013"), fsh);
+        }
     }
 
     @Test
-    void hirsutismAndAcneAreKeptButSupportNothingWithoutAnApprovedMapping() {
-        assertFalse(group1(service.evaluate(caseWith(
-                finding("h", "symptom.hirsutism", InformationState.POSITIVE, ONE)))).contains("PCOS"));
+    void recordedHirsutismCountsThroughItsApprovedMappingAndAcneAloneDoesNot() {
+        AssessmentResult hirsutism = service.evaluate(caseWith(
+                finding("h", "symptom.hirsutism", InformationState.POSITIVE, ONE)));
+        assertTrue(group1(hirsutism).contains("PCOS"));
+        assertEquals(Set.of("h"), contributors(hirsutism, "E014"));
+        for (InformationState state : List.of(InformationState.NEGATIVE, InformationState.UNKNOWN)) {
+            assertFalse(group1(service.evaluate(caseWith(finding("h", "symptom.hirsutism", state, ONE))))
+                    .contains("PCOS"));
+        }
         assertFalse(group1(service.evaluate(caseWith(
                 finding("a", "symptom.acne", InformationState.POSITIVE, ONE)))).contains("PCOS"));
     }
@@ -129,12 +136,15 @@ class StructuredConditionReasoningTests {
     }
 
     @Test
-    void uterineImagingFindingIsRepresentedWithoutACandidateOrSuggestion() {
+    void aUterineReportWithoutARecordedEffectOnTheCavitySupportsNothingAndSuggestsNothing() {
         AssessmentResult result = service.evaluate(caseWith(
                 finding("u", "imaging.uterine_structural_report", InformationState.POSITIVE, ONE)));
         assertTrue(group1(result).isEmpty());
-        assertTrue(result.differential().group2().isEmpty());
-        assertTrue(result.unresolvedTargets().isEmpty());
+        // E067 needs the doctor's classification. The report alone leaves it open.
+        assertEquals(EvaluationOutcome.INDETERMINATE, outcome(result, "E067"));
+        assertEquals(List.of("UTERINE_FACTOR_INFERTILITY"), result.differential().group2().stream()
+                .map(candidate -> candidate.candidateNodeId()).toList());
+        assertTrue(result.investigations().investigations().isEmpty());
     }
 
     @Test
@@ -145,13 +155,13 @@ class StructuredConditionReasoningTests {
         ObjectNode number = JsonMapper.builder().build().createObjectNode().put("measuredValue", 999);
         AssessmentResult numberOnly = service.evaluate(caseWith(record("p", "lab.prolactin_result", number, ONE)));
         assertFalse(group1(numberOnly).contains("HYPERPROLACTINEMIA"));
-        assertTrue(edges(numberOnly, "E026").isEmpty());
-        assertTrue(edges(prolactin("NORMAL"), "E026").isEmpty());
+        assertEquals(EvaluationOutcome.INDETERMINATE, outcome(numberOnly, "E068"));
+        assertEquals(EvaluationOutcome.NOT_SATISFIED, outcome(prolactin("NORMAL"), "E068"));
 
         AssessmentResult conflicting = service.evaluate(caseWith(lab("raised", "lab.prolactin_result", "RAISED", ONE),
                 lab("normal", "lab.prolactin_result", "NORMAL", ONE)));
         assertFalse(group1(conflicting).contains("HYPERPROLACTINEMIA"));
-        assertEquals(EvaluationOutcome.INDETERMINATE, outcome(conflicting, "E026"));
+        assertEquals(EvaluationOutcome.INDETERMINATE, outcome(conflicting, "E068"));
     }
 
     @Test

@@ -36,13 +36,15 @@ import tools.jackson.databind.node.ObjectNode;
 /** Explainability Section 3.8. Each changed artifact differs from the real one in one thing. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class CauseCoverageTests {
+    /** Until TASK-062 thyroid dysfunction, which can only be raised for consideration, is in the same list. */
     private static final List<String> FEMALE = List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA",
-            "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "ENDOMETRIOSIS", "TUBAL_FACTOR_INFERTILITY");
-    private static final List<String> NOT_EVALUATED = List.of("THYROID_DYSFUNCTION",
-            "DRUG_INDUCED_HYPERPROLACTINEMIA", "RENAL_FAILURE", "PROLACTINOMA", "CONGENITAL_ADRENAL_HYPERPLASIA",
-            "PREMATURE_OVARIAN_INSUFFICIENCY", "MALE_FACTOR_INFERTILITY");
-    private static final List<String> SUPPORTING = List.of("E011", "E012", "E013", "E015", "E016", "E017", "E026",
-            "E052", "E053", "E055", "E056", "E057");
+            "THYROID_DYSFUNCTION", "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "ENDOMETRIOSIS",
+            "TUBAL_FACTOR_INFERTILITY", "UTERINE_FACTOR_INFERTILITY");
+    private static final List<String> MALE = List.of("HYPERPROLACTINEMIA", "MALE_FACTOR_INFERTILITY");
+    private static final List<String> NOT_EVALUATED = List.of("DRUG_INDUCED_HYPERPROLACTINEMIA", "RENAL_FAILURE",
+            "PROLACTINOMA", "CONGENITAL_ADRENAL_HYPERPLASIA", "PREMATURE_OVARIAN_INSUFFICIENCY");
+    private static final List<String> SUPPORTING = List.of("E011", "E013", "E014", "E015", "E016", "E017", "E052",
+            "E053", "E055", "E056", "E057", "E060", "E064", "E065", "E066", "E067", "E068");
 
     @Autowired
     private CauseCoverage started;
@@ -62,7 +64,7 @@ class CauseCoverageTests {
     @Test
     void theLoadedArtifactsGiveTheApprovedCauses() {
         assertEquals(FEMALE, supportable(started, Subject.PARTNER_ONE));
-        assertEquals(List.of("HYPERPROLACTINEMIA"), supportable(started, Subject.PARTNER_TWO));
+        assertEquals(MALE, supportable(started, Subject.PARTNER_TWO));
         assertEquals(NOT_EVALUATED, notEvaluated(started));
         assertEquals(SUPPORTING, supporting(started));
         assertFalse(started.causes().stream().anyMatch(cause -> cause.id().equals("UNEXPLAINED_INFERTILITY")));
@@ -71,15 +73,22 @@ class CauseCoverageTests {
 
     @Test
     void aRelationshipWithoutConditionsNeverMakesACauseSupportable() throws IOException {
-        var changed = coverage(changedGraph(graph -> edge(graph, "E026").remove("conditions")), mapping, policy);
-        assertFalse(supportable(changed, Subject.PARTNER_ONE).contains("HYPERPROLACTINEMIA"));
-        assertTrue(supportable(changed, Subject.PARTNER_TWO).isEmpty());
-        // It takes its place in graph order.
-        assertEquals(List.of("THYROID_DYSFUNCTION", "HYPERPROLACTINEMIA", "DRUG_INDUCED_HYPERPROLACTINEMIA"),
-                notEvaluated(changed).subList(0, 3));
+        // Hyperprolactinemia has two relationships with conditions. Either one is enough.
+        var one = coverage(changedGraph(graph -> edge(graph, "E068").remove("conditions")), mapping, policy);
+        assertTrue(supportable(one, Subject.PARTNER_TWO).contains("HYPERPROLACTINEMIA"));
+        assertFalse(supporting(one).contains("E068"));
 
-        var empty = changedGraph(graph -> edge(graph, "E026").putArray("conditions"));
-        assertTrue(supportable(coverage(empty, mapping, policy), Subject.PARTNER_TWO).isEmpty());
+        var changed = coverage(changedGraph(graph -> List.of("E060", "E068").forEach(edgeId ->
+                edge(graph, edgeId).remove("conditions"))), mapping, policy);
+        assertFalse(supportable(changed, Subject.PARTNER_ONE).contains("HYPERPROLACTINEMIA"));
+        assertEquals(List.of("MALE_FACTOR_INFERTILITY"), supportable(changed, Subject.PARTNER_TWO));
+        // It takes its place in graph order.
+        assertEquals(List.of("HYPERPROLACTINEMIA", "DRUG_INDUCED_HYPERPROLACTINEMIA"),
+                notEvaluated(changed).subList(0, 2));
+
+        var empty = changedGraph(graph -> edge(graph, "E066").putArray("conditions"));
+        assertEquals(List.of("HYPERPROLACTINEMIA"),
+                supportable(coverage(empty, mapping, policy), Subject.PARTNER_TWO));
     }
 
     @Test
@@ -89,8 +98,8 @@ class CauseCoverageTests {
             assertFalse(supporting(coverage(unsupported, mapping, policy)).contains("E056"), operator);
         }
         // One of three conditions without a mapping is enough.
-        var unmapped = changedGraph(graph -> condition(graph, "E012", 1).put("field", "unmapped_field"));
-        assertFalse(supporting(coverage(unmapped, mapping, policy)).contains("E012"));
+        var unmapped = changedGraph(graph -> condition(graph, "E013", 1).put("field", "unmapped_field"));
+        assertFalse(supporting(coverage(unmapped, mapping, policy)).contains("E013"));
         var withoutOutcomes = changedGraph(graph -> edge(graph, "E055").remove("conditionOutcomePolicy"));
         assertTrue(notEvaluated(coverage(withoutOutcomes, mapping, policy)).contains("DIMINISHED_OVARIAN_RESERVE"));
     }
@@ -110,9 +119,9 @@ class CauseCoverageTests {
         var coverage = coverage(changed, new MappingCatalog(mapping.catalogVersion(), mapping.description(),
                 mapping.graphNodeMappings(), fields), policy);
 
-        assertEquals(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "HYPERPROLACTINEMIA",
-                "DIMINISHED_OVARIAN_RESERVE", "PREMATURE_OVARIAN_INSUFFICIENCY", "ENDOMETRIOSIS",
-                "TUBAL_FACTOR_INFERTILITY"), supportable(coverage, Subject.PARTNER_ONE));
+        assertEquals(List.of("PCOS", "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA", "THYROID_DYSFUNCTION",
+                "HYPERPROLACTINEMIA", "DIMINISHED_OVARIAN_RESERVE", "PREMATURE_OVARIAN_INSUFFICIENCY",
+                "ENDOMETRIOSIS", "TUBAL_FACTOR_INFERTILITY", "UTERINE_FACTOR_INFERTILITY"), supportable(coverage, Subject.PARTNER_ONE));
         assertFalse(notEvaluated(coverage).contains("PREMATURE_OVARIAN_INSUFFICIENCY"));
         assertTrue(supporting(coverage).contains("E035"));
     }
@@ -139,18 +148,20 @@ class CauseCoverageTests {
 
     @Test
     void thePolicyDecidesForWhichPartnerACauseIsSupportable() {
-        var femaleOnly = coverage(graph, mapping, changedPolicy("E026", edge -> new EdgePolicy(edge.edgeId(),
-                edge.sourceNodeId(), edge.targetNodeId(), edge.evaluationScope(), edge.disposition(),
-                Set.of(Subject.PARTNER_ONE), edge.eligibleAttributionCombinations(), edge.coupleTargetStatus())));
+        var femaleOnly = coverage(graph, mapping, changedPolicy(Set.of("E060", "E068"), edge -> new EdgePolicy(
+                edge.edgeId(), edge.sourceNodeId(), edge.targetNodeId(), edge.evaluationScope(), edge.disposition(),
+                Set.of(Subject.PARTNER_ONE), edge.eligibleAttributionCombinations(), edge.coupleTargetStatus(),
+                edge.contributionLimit())));
         assertEquals(FEMALE, supportable(femaleOnly, Subject.PARTNER_ONE));
-        assertTrue(supportable(femaleOnly, Subject.PARTNER_TWO).isEmpty());
+        assertEquals(List.of("MALE_FACTOR_INFERTILITY"), supportable(femaleOnly, Subject.PARTNER_TWO));
         assertEquals(NOT_EVALUATED, notEvaluated(femaleOnly));
 
-        var bothPartners = coverage(graph, mapping, changedPolicy("E056", edge -> new EdgePolicy(edge.edgeId(),
+        var bothPartners = coverage(graph, mapping, changedPolicy(Set.of("E056"), edge -> new EdgePolicy(edge.edgeId(),
                 edge.sourceNodeId(), edge.targetNodeId(), edge.evaluationScope(), edge.disposition(),
                 Set.of(Subject.PARTNER_ONE, Subject.PARTNER_TWO),
-                List.of("PARTNER_ONE_TO_PARTNER_ONE", "PARTNER_TWO_TO_PARTNER_TWO"), edge.coupleTargetStatus())));
-        assertEquals(List.of("HYPERPROLACTINEMIA", "TUBAL_FACTOR_INFERTILITY"),
+                List.of("PARTNER_ONE_TO_PARTNER_ONE", "PARTNER_TWO_TO_PARTNER_TWO"), edge.coupleTargetStatus(),
+                edge.contributionLimit())));
+        assertEquals(List.of("HYPERPROLACTINEMIA", "TUBAL_FACTOR_INFERTILITY", "MALE_FACTOR_INFERTILITY"),
                 supportable(bothPartners, Subject.PARTNER_TWO));
     }
 
@@ -171,9 +182,9 @@ class CauseCoverageTests {
         return new ConditionEvaluator(new MappingRegistry(mapping), vocabulary);
     }
 
-    private RelationshipEligibilityPolicy changedPolicy(String edgeId, UnaryOperator<EdgePolicy> change) {
+    private RelationshipEligibilityPolicy changedPolicy(Set<String> edgeIds, UnaryOperator<EdgePolicy> change) {
         return new RelationshipEligibilityPolicy(graph.edges().stream().map(edge -> policy.forEdge(edge.id()))
-                .map(edge -> edge.edgeId().equals(edgeId) ? change.apply(edge) : edge).toList());
+                .map(edge -> edgeIds.contains(edge.edgeId()) ? change.apply(edge) : edge).toList(), List.of());
     }
 
     private KnowledgeGraph changedGraph(Consumer<ObjectNode> change) throws IOException {
