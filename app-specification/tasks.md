@@ -37,6 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). Nothing is started. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2233,42 +2234,398 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-050 — Regenerating the seven vignette reports
 
-- **Readiness:** Not started.
+- **Readiness:** Not started. **Revised and approved on 2026-12-26.** The text approved on 2026-12-24 described graph 2.2.0, for example that no investigation is Outstanding. It is in the Git history.
 - **Objective:** Produce the seven reports under the new rules from the unchanged cases.
-- **Description:** Adapt `generate_reports.py` to the new response, regenerate the reports, and replace the expected results in their README with the actual ones.
-- **Dependencies:** TASK-046 (Complete) and TASK-057, by the approved sequence of 2026-12-25.
-- **Specification references:** Next-Step Prioritization Section 16.4; Explainability Sections 3.6 to 3.9.
+- **Description:** Adapt `generate_reports.py` to the new response, regenerate the reports, and replace the outdated results and limitations in their README with the actual ones.
+- **Dependencies:** TASK-064. It is placed after TASK-068 in the [current order](#order-and-dependencies).
+- **Specification references:** Frontend specification Section 44.4; Next-Step Prioritization Sections 3 and 16.6; Explainability Sections 3.6 to 3.10.
+- **Implementation-plan references:** Sections 19.6 and 19.7 step 7.
 - **Affected/expected files:** `vignette-assessments/`, except its `cases` folder.
 - **Acceptance criteria:**
   1. The seven case files are byte-identical.
-  2. The statuses match the approved table in the README. No investigation is Outstanding, and each report says why.
-  3. Every question has a cited reason.
-  4. The prepared menstrual classification is marked as needing a doctor's confirmation, and support that rests on it as conditional.
-  5. Candidate groups and evidence are unchanged.
-  6. A second run gives identical files.
-- **Tests:** Hashes of the cases, a repeated run, and a comparison with the status table and the baseline.
+  2. Causes, groups, evidence, statuses and suggestions match the accepted results of TASK-064 for the same requests.
+  3. Every suggestion and every withheld test has a cited reason, and each report without a suggestion says why.
+  4. A menstrual classification chosen when the case was prepared is marked as needing a doctor's confirmation, and support that rests on it as conditional.
+  5. PCOS reports name the criteria used and the 18-year convention.
+  6. The README states the known limitations, and does not call the results a clinical validation.
+  7. A second run gives identical files.
+- **Tests:** Checksums of the cases, a repeated run, and an automatic comparison with the results of TASK-064.
 - **Completion evidence:** A short comparison of the old and new reports.
 - **Out of scope:** Changing a case, adding an answer to obtain a suggestion, and code for a single vignette.
 - **Complexity:** Medium.
 
 ### TASK-051 — Verifying the complete change and closing the documentation
 
-- **Readiness:** Not started.
+- **Readiness:** Not started. **Revised and approved on 2026-12-26.** The earlier text is in the Git history.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
-- **Description:** Run all backend, frontend and desktop unit tests and a complete browser check. Replace "not implemented" notes with the actual state. Update the root README, `CLAUDE.md`, this file and outdated plan text. The notes are in five specifications, the implementation plan and the README of the vignette reports (Project Owner, 2026-12-25). Add two approved display decisions of TASK-047 to the frontend specification: the message for an investigation without a record, and the format of `{result}` in M14 and M17. Also add the approved texts and display decisions of TASK-048 and TASK-049.
-- **Dependencies:** TASK-048 and TASK-049 (Complete), TASK-050, and TASK-052 to TASK-057.
-- **Specification references:** Next-Step Prioritization Section 16; all criteria that amendment and the UX amendment added or changed.
+- **Description:** Run everything from a clean state. Replace "specified, not implemented" notes with the actual state in the specifications, implementation plan, README, `CLAUDE.md`, vignette README and this file. Also add the approved display decisions still missing in the frontend specification: from TASK-047 the message for an investigation without a record and the format of `{result}` in M14 and M17, and the texts of TASK-048 and TASK-049, as far as they still apply.
+- **Dependencies:** TASK-050 and TASK-058 to TASK-068.
+- **Specification references:** Amendment record Section 9; Next-Step Prioritization Section 16; all criteria that this amendment, the amendment of 2026-12-24 and the UX amendment added or changed.
+- **Implementation-plan references:** Sections 11, 12, 19.6 and 19.9.
 - **Affected/expected files:** Documentation. Code only for a correction the Project Owner approves.
 - **Acceptance criteria:**
-  1. Every new or changed criterion has evidence.
-  2. The baseline of TASK-041 holds with exactly the listed differences.
-  3. The graph, policies, input mappings and the seven case files are unchanged.
-  4. The README instructions work as written, and its API sample calls only Outstanding investigations suggestions.
-  5. No document describes the old behavior as current.
-- **Tests:** All suites, both builds, the README commands, and a browser check of every vignette with its follow-up answers.
-- **Completion evidence:** The final criterion table, test totals, file hashes and remaining limitations.
-- **Out of scope:** New behavior or requirements, an installer and a release.
+  1. Every new or changed criterion has evidence. The 20 criteria of the amendment record are listed one by one.
+  2. All backend, frontend and desktop tests pass from a clean checkout, and all production builds succeed.
+  3. The application runs locally with the documented commands. All seven vignettes and the three scenarios were checked in it.
+  4. The regression baseline holds, and every recorded difference from graph 2.2.0 has its requirement.
+  5. The graph, policy, mapping and vocabulary files and the seven case files are unchanged since commit `f8c4e4a`.
+  6. No document describes old behavior as current. The known limitations and the 59 edges are named in the README and the final report.
+  7. A search finds no edge, group, disease or vignette used in a rule of the code.
+  8. The working tree contains only intended files.
+- **Tests:** All suites, all builds, the README commands, and a browser check including keyboard use and 420 pixels.
+- **Completion evidence:** The final criterion table, test totals, checksums and remaining limitations.
+- **Out of scope:** New behavior or requirements, publishing an installer and a release.
 - **Complexity:** Medium.
+
+## Implementation of graph 3.0.0: TASK-058 to TASK-068, TASK-050 and TASK-051
+
+**The Project Owner approved these tasks and their order on 2026-12-26.** They are implemented one at a time, each only when the Project Owner asks for it. A finished task is committed locally with its completion record and reported; nothing is pushed.
+
+**Governing documents:** [implementation plan Section 19](implementation-plan.md#19-amendment-of-2026-12-26-graph-300), the [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md) and the specifications it names in Section 7. If this breakdown and a specification differ, the specification governs and the difference is reported.
+
+### Order and dependencies
+
+| Order | Task | Depends on | Complexity |
+|---|---|---|---|
+| 1 | TASK-058 Load graph 3.0.0 and its data files | — | High |
+| 2 | TASK-059 Classifications, conditions and range comparison | TASK-058 | Medium |
+| 3 | TASK-060 Counted groups, PCOS age rule and "to consider" | TASK-059 | High |
+| 4 | TASK-061 Relevance and statuses of investigations | TASK-060 | High |
+| 5 | TASK-062 Explanations and further information | TASK-061 | Medium |
+| 6 | TASK-063 API: required age and new response | TASK-062 | High |
+| 7 | TASK-064 Backend validation: seven vignettes and three scenarios | TASK-063 | Medium |
+| 8 | TASK-065 Frontend input: required age and new classifications | TASK-063 | High |
+| 9 | TASK-066 Frontend results: new contract and investigations | TASK-064, TASK-065 | High |
+| 10 | TASK-067 Frontend results: causes, criteria and ranges | TASK-066 | High |
+| 11 | TASK-068 Automated validation of the complete application | TASK-067 | Medium |
+| 12 | [TASK-050](#task-050--regenerating-the-seven-vignette-reports) Vignette reports | TASK-064; placed after TASK-068 | Medium |
+| 13 | [TASK-051](#task-051--verifying-the-complete-change-and-closing-the-documentation) Final verification and documentation | All above | Medium |
+
+**Why this order**
+
+- The backend cannot start with the approved graph, so loading comes first.
+- Each reasoning step uses the one before: a group counts evaluated conditions, and an investigation is relevant because of an evaluated cause.
+- The response changes once, in TASK-063, after its content exists.
+- TASK-064 compares the hand-worked vignette results with the real backend **before** frontend work on the results begins. An error in a rule or an expectation is then found early.
+
+### Rules for every task
+
+- **Not changed:** the graph, its schema and sources, the policy, mapping, vocabulary and catalog files, medical rules, the seven case files, and the vignette records in the frontend. If a task seems to need such a change, work stops and the Project Owner is asked.
+- **Generic code:** no class, method or branch names an edge, a group, a disease or a vignette. Tests with synthetic data show this.
+- **Tests belong to the task.** At the end of each task, the complete suite of every changed part passes, without disabled or weakened tests. An expectation that changes is listed with the approved requirement behind it.
+- **Regression baseline (TASK-041):** its stored results describe graph 2.2.0. Whenever a task changes results on purpose, it records them again and gives a list of the differences per case, each with its requirement. A difference without a requirement is an error and is not recorded. The comparison itself stays as strict as it is. The earlier baseline stays in the Git history.
+- **Transition:** from TASK-058 to TASK-062 the backend starts, but mixes old and new rules. From TASK-063 to TASK-066 the frontend cannot read the backend response. No intermediate state is released or merged (D5 of 2026-12-24).
+- **Completion evidence:** changed files, test totals, and a table that links each acceptance criterion to its test. The status and the completion record are updated before the local commit.
+- **Not included in any task:** new medical relationships, unit conversion, reports or export (TASK-026 to TASK-028), a start command for all systems (TASK-040), and a release.
+
+### TASK-058 — Loading graph 3.0.0 and its data files
+
+- **Readiness:** Not started. First task; no dependency.
+- **Objective:** The backend starts with the approved graph and data files, and still refuses invalid ones.
+- **Description:** Read, validate and cross-check the approved artifacts. Every new property is loaded and available to later tasks, but not yet used in the evaluation.
+- **Specification references:** Graph Loading and Validation; Graph Evaluation Semantics Section 7.2; Next-Step Prioritization Section 16.6; eligibility policy.
+- **Implementation-plan references:** Sections 5.2, 5.3, 7, 19.1 to 19.3 and 19.7 step 1.
+- **Affected/expected files:** Backend packages `graph`, `mapping`, `reasoning` (policy loader), `investigation` (catalog loader), `application` (passage selection) and their tests.
+- **Acceptance criteria:**
+  1. The application starts with graph 3.0.0, policy 1.2.0, mapping catalog 3.0.0, vocabulary 1.3.0, investigation catalog 2.0.0, passage selection 1.1.0 and the unchanged propagation policy 1.1.0.
+  2. The snapshot holds: 54 nodes, 59 edges, LG001 and LG006 with their members and count, 88 evidence records, and 22 edges with conditions.
+  3. `AT_LEAST` groups and groups as members load. A missing member, a cycle of groups, and a count that cannot be reached prevent startup.
+  4. Startup also fails for an earlier version of any file, a policy copy that differs from the graph (description, condition or evidence), an age rule for an unknown group or with a member the group does not have, and an unknown marker, relevance rule or inconclusive value.
+  5. The new properties are readable with their exact content: `contributionLimit`, `groupAgeRules`, `inconclusiveValues`, `relevanceRule`, `missingFeatureOfGroup`, `withheldWhen` and `answers`.
+  6. Until TASK-060, a group with `AT_LEAST` stays `UNSUPPORTED`; nothing is guessed.
+  7. Error responses and logs still show no paths or internal details.
+- **Tests:** Snapshot; startup with the real files; one test for each startup failure of criteria 3 and 4; traversal with the one remaining cycle; existing loader tests.
+- **Completion evidence:** Versions and counts of the running application, and the baseline difference list.
+- **Out of scope:** Using the new properties in the evaluation.
+- **Complexity:** High.
+
+### TASK-059 — Classifications, conditions and range comparison
+
+- **Readiness:** Not started.
+- **Objective:** Evaluate the new classifications and compare a number with its entered range.
+- **Description:** Extend the condition evaluation to the new classifications, inconclusive values and the conditions of `assesses` relationships. Add the comparison as a separate result beside the record.
+- **Dependencies:** TASK-058.
+- **Specification references:** Amendment record Sections 2, 5.1, 5.3 and 8.3 (RRC-001 to RRC-012); Graph Evaluation Semantics Sections 6.2 and 6.7 (GES-043, GES-052, GES-053); CIN-015, CIN-017, CIN-020.
+- **Implementation-plan references:** Sections 5.5, 19.3 and 19.7 step 2.
+- **Affected/expected files:** Backend `reasoning` (`ConditionEvaluator`, `RelationshipEvaluator`), a new comparison component, and tests.
+- **Acceptance criteria:**
+  1. All 18 rows of amendment Section 8.3 give the expected comparison. Decimals stay exact; units are never converted.
+  2. The doctor's classification is always used and never changed. A comparison is used only when no classification is recorded, and the result says so.
+  3. A comparison with one limit follows the table of amendment Section 2.2. A value within its range never counts against a cause.
+  4. Tubes blocked on one or both sides, semen outside the WHO reference, TSH low or raised, and a uterine finding that affects the cavity satisfy their relationship. The opposite value does not.
+  5. "Unclear" and a missing classification are Indeterminate. An unknown word stays Unsupported. Two contradictory results are Indeterminate, and both are kept.
+  6. Report text such as "normal" or "tubes open" is never interpreted.
+  7. A search finds no reference range, default or unit conversion in code or configuration.
+- **Tests:** The matrix of Section 8.3, with test data named as synthetic; each classification with each value; Unknown, negative, missing, not applicable and contradictory records; "Irregular" does not establish ovulatory dysfunction.
+- **Completion evidence:** The matrix with the actual results.
+- **Out of scope:** Showing the comparison in the API or frontend; ranking.
+- **Complexity:** Medium.
+
+### TASK-060 — Counted groups, the PCOS age rule and "to consider"
+
+- **Readiness:** Not started.
+- **Objective:** Decide correctly between a supported cause, a cause to consider, and no support.
+- **Description:** Evaluate `AT_LEAST` groups with groups as members, apply `groupAgeRules`, and use `CONSIDERATION_ONLY` in the ranking. Keep the details needed for the explanation.
+- **Dependencies:** TASK-059.
+- **Specification references:** Graph Evaluation Semantics Section 7.2 (GES-024 to GES-027, GES-051, GES-054); amendment Section 4 (CCR-001 to CCR-008); Differential Ranking Sections 4, 7 and 11 (DR-017, DR-018, DR-039 to DR-042).
+- **Implementation-plan references:** Sections 5.6, 5.8, 19.3 and 19.7 step 3.
+- **Affected/expected files:** Backend `reasoning` (`LogicalGroupEvaluator`, `CandidateAggregator`), `application` (`AssessmentService`), and tests.
+- **Acceptance criteria:**
+  1. From 18 years, PCOS is supported with two or three of its three features. With one and others open, it is to consider. With none, no support is shown.
+  2. Under 18 years, androgen excess and ovulatory dysfunction are both required. Polycystic ovaries, by ultrasound or AMH, do not count and are returned as not counted.
+  3. The limit is exact: 17 and 17.9 are under 18; 18 is not. It is read from the policy and appears nowhere in the code.
+  4. Without a usable age PCOS is at most to consider, with any number of features. The age of partner two is never used.
+  5. An unknown, unrecorded, contradictory or unreached feature is open, never absent.
+  6. One relationship of a counted group never makes the cause supported by itself, and LG001 counts as one feature.
+  7. Raised or low TSH puts thyroid dysfunction to consider, never supported. The marker works the same for a synthetic relationship.
+  8. Results that do not fit a supported cause are kept beside it and change nothing (DR-041).
+  9. A synthetic group with other members, count, age and target is evaluated by the same code.
+- **Tests:** All combinations of present, open, absent and cannot-count members, for LG006 and a synthetic group; the ages of plan Section 19.6 with each pair of features; order and ties inside a group.
+- **Completion evidence:** The combination table for LG006, and the baseline difference list.
+- **Out of scope:** Texts, API and suggestions.
+- **Complexity:** High.
+
+### TASK-061 — Relevance and statuses of investigations
+
+- **Readiness:** Not started.
+- **Objective:** Suggest the right investigations with their reasons, and explain the others.
+- **Description:** Replace the earlier status rules. Relevance follows the rule of each catalog entry. The status follows the first matching row of amendment Section 3.2. Coverage uses Outstanding investigations only.
+- **Dependencies:** TASK-060.
+- **Specification references:** Next-Step Prioritization Sections 2 to 4, 8 and 9 (NSP-005, NSP-030 to NSP-039); amendment Section 3 (NSR-001 to NSR-010); Clinical Input Model Section 13.2.
+- **Implementation-plan references:** Sections 5.9, 19.3 and 19.7 step 4.
+- **Affected/expected files:** Backend `investigation` (`InvestigationStatusCalculator`, `InvestigationDiscoveryService`), `application`, and tests.
+- **Acceptance criteria:**
+  1. The status equals an independently written table for all combinations of records.
+  2. No record, Unknown and Not performed each give a suggestion, with different reasons. "Applicability question" no longer exists.
+  3. Performed, Not applicable, a contradiction or a complete related result ends the suggestion for the question concerned. Without that record the suggestion is back.
+  4. With only FSH recorded, the FSH and LH measurement stays suggested and names LH.
+  5. `OPEN_CAUSE`, `LISTED_CAUSE`, `CONDITION`, `NONE` and the partner evaluation rule each work. `LISTED_CAUSE` goes one step only and makes no candidate.
+  6. A test for a missing PCOS feature is relevant only while that feature is open and counts at the recorded age. Under 18 the ultrasound is not suggested for PCOS, but still for endometriosis.
+  7. With low FSH or estradiol, the androgen assessment and the ultrasound for polycystic ovaries are `WITHHELD`, with the records and source that caused it. Another open question of the same investigation keeps its own status.
+  8. Withheld is never returned as Performed, Not applicable or a suggestion, and is not part of the coverage.
+  9. Contradictory investigation records are still reported independently of a status.
+- **Tests:** The table of criterion 1; every rule and `withheldWhen` with real and synthetic entries; both partners; unchanged tests for the smallest coverage combinations and their ties.
+- **Completion evidence:** The status table and the baseline difference list.
+- **Out of scope:** API and texts.
+- **Complexity:** High.
+
+### TASK-062 — Explanations and further information
+
+- **Readiness:** Not started.
+- **Objective:** Provide everything the doctor needs to understand a result.
+- **Description:** Add the information of amendment Sections 5.2 and 6 to the assessment explanation, and adapt the cards and the coverage notice to counted groups and to causes to consider. These parts only describe results.
+- **Dependencies:** TASK-061.
+- **Specification references:** Amendment Sections 5.2 and 6 (MCR-001 to MCR-006); Explainability Sections 3.2, 3.6 to 3.10 and 9 (ECS-036); API-075.
+- **Implementation-plan references:** Sections 5.10, 5.11 and 19.3.
+- **Affected/expected files:** Backend `application` (`ExplanationBuilder`, `CandidateCardBuilder`, `CauseCoverage`, `AssessmentExplanation`), and tests.
+- **Acceptance criteria:**
+  1. A recorded entry without a classification that could change a result is named with the causes and findings concerned. This is read from the graph and mappings, and never says which choice leads to which cause.
+  2. The entry disappears after any choice, including Unclear, and while a range comparison decides the condition.
+  3. PCOS returns its criterion: age group, required number, and the present, open, absent and not counted features.
+  4. Parts of the basic work-up without a record are listed, without calling a test due.
+  5. The notes G1 to G4 appear exactly under their conditions.
+  6. Thyroid dysfunction is described as a cause this version can only consider.
+  7. Every cited passage belongs to the graph evidence of its relationship.
+  8. Removing all of these parts would change no cause, group, status or suggestion.
+- **Tests:** Each part shown and not shown; each vignette row of missing classifications in Section 44.4 of the frontend specification; evidence and passages for new and changed relationships.
+- **Completion evidence:** One example of each part.
+- **Out of scope:** The response format.
+- **Complexity:** Medium.
+
+### TASK-063 — API: required age and the new response
+
+- **Readiness:** Not started.
+- **Objective:** Implement the approved request and response once, completely.
+- **Description:** Validate the required age and `reportedValue`, and return all new parts and statuses. Update the regression cases for the new contract.
+- **Dependencies:** TASK-062.
+- **Specification references:** REST API contract Sections 5 to 8 and 16 (API-013, API-070 to API-077, criteria 14, 16, 24, 38, 44 and 47 to 49).
+- **Implementation-plan references:** Sections 9, 13, 19.4 and 19.7 step 5.
+- **Affected/expected files:** Backend `api` and its tests, including the stored baseline cases.
+- **Acceptance criteria:**
+  1. A missing or unusable age of partner one returns `400` with `AGE_REQUIRED`: Unknown, text, 0, negative, months, or an age only for partner two, the couple or without a person. Two ages of partner one return `AGE_NOT_UNIQUE`.
+  2. An age of partner two is optional and changes no result. No default age exists.
+  3. `reportedValue` works as in API-074; contradictory numbers are rejected. Decimals stay exact.
+  4. Every part of contract Section 16 is returned as defined, and `rangeComparison` never appears inside the input.
+  5. Withdrawn statuses and reasons no longer exist in the response.
+  6. All errors of a request are reported together, without submitted values, paths or exception texts.
+  7. The rules for local access, privacy and isolation of requests still hold.
+  8. The 13 stored cases without an age receive one. Those with vignette data stay unchanged, and are accepted as they are.
+- **Tests:** Each criterion; the contract examples; requests that change or remove a record give the same result as a first request with the same content.
+- **Completion evidence:** One full request and response, and the baseline difference list.
+- **Out of scope:** The frontend, which cannot read the response until TASK-066.
+- **Complexity:** High.
+
+### TASK-064 — Backend validation: seven vignettes and three scenarios
+
+- **Readiness:** Not started.
+- **Objective:** Check for the first time whether the application gives the hand-worked results.
+- **Description:** Add automated tests that send each case over HTTP to the started backend and compare the answer with the approved expectations. They are written from the specification, not from the output.
+- **Dependencies:** TASK-063.
+- **Specification references:** Frontend specification Section 44.4; [Stage 1 proposal](graph-inventory-stage-1-proposal.md) Section 5.4; amendment Sections 5.3, 5.4 and 9.
+- **Implementation-plan references:** Sections 11 and 19.6.
+- **Affected/expected files:** Backend tests and test resources only.
+- **The seven vignettes,** each as loaded and after the doctor's classification of Section 44.4. The records as loaded are the stored `interface-vignette-*` requests:
+
+  | # | Supported or to consider, as loaded | Suggested, as loaded | After the classification |
+  |---|---|---|---|
+  | 1 | PCOS supported, 2 of 3 | 17-hydroxyprogesterone | 3 of 3; also thyroid function, prolactin, FSH and LH |
+  | 2 | None; FHA cannot be evaluated yet | None | FHA supported; PCOS to consider, 1 of 3; none suggested, with reasons |
+  | 3 | Hyperprolactinemia supported | Thyroid function | Also FSH and LH, ovulation assessment |
+  | 4 | Diminished ovarian reserve supported | Semen analysis | Note G1 |
+  | 5 | Tubal factor supported by risk history | Tubal patency assessment | Unchanged |
+  | 6 | None; the uterine finding needs a classification | None | Uterine factor as a possible cause; none suggested |
+  | 7 | Endometriosis supported by symptoms | Pelvic ultrasound, semen analysis | Unchanged |
+
+- **The three scenarios.** Each step sends the whole case, and is compared with the same case sent for the first time:
+
+  | Scenario | After the result | After the correction |
+  |---|---|---|
+  | Tubes, vignette 5 | Both sides blocked: occlusion is added as evidence for the tubal factor; the tubal suggestion ends | Open: the occlusion is gone, the risk history stays, and "Open" is shown as not fitting |
+  | Semen, vignette 4 | Outside the WHO reference: male factor of the Male partner is supported, without a named condition; the suggestion ends | Within: male factor is gone |
+  | TSH, vignette 3 | Raised: thyroid dysfunction is to consider, not supported; the thyroid suggestion ends | Normal: thyroid dysfunction is gone; the result stays recorded |
+
+  In each scenario, removing the entered result ends its effect and brings the suggestion back. If the investigation already had a record in the vignette, as in vignette 4, two ways are tested: restoring that record gives the original result, and deleting it gives the same suggestion with the reason "No record of this investigation."
+- **Acceptance criteria:**
+  1. All 14 vignette states and all steps of the three scenarios are automated and compared with causes, groups, evidence, statuses, reasons and missing classifications.
+  2. A result that differs from the expectation is reported to the Project Owner with its cause. Neither the expectation nor the code is changed silently, and the task is not complete while a difference is unexplained.
+  3. The seven case files and the vignette records are unchanged, confirmed by checksum. Added classifications are part of the test and named as the doctor's answer.
+  4. The prepared cases in `vignette-assessments/cases/` are also run, and give the state that fits their own classification.
+  5. The five gaps under [Known limitations](#known-limitations-that-stay) are fixed by tests: no finding, cause or suggestion appears for them.
+- **Tests:** As described; also a couple with findings in both partners, and a contradictory pair of results.
+- **Completion evidence:** A table of expected and actual results for every state. Section 44.4 may be called "tested" only after acceptance.
+- **Out of scope:** New rules, the frontend and the written reports.
+- **Complexity:** Medium.
+
+### TASK-065 — Frontend input: required age and new classifications
+
+- **Readiness:** Not started.
+- **Objective:** Let the doctor enter everything the new rules need, in simple forms.
+- **Description:** Extend the present forms; do not rebuild them. The accepted forms of TASK-056 and TASK-057, their safeguards and their order stay.
+- **Dependencies:** TASK-063.
+- **Specification references:** Frontend specification Sections 16, 20.1, 20.2, 21, 24, 24.1 and 25 (FWF-005, FWF-007, FWF-046, FWF-092; FCI-002, FCI-023, FCI-052, FCI-056, FCI-081, FCI-130; W15); [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md).
+- **Implementation-plan references:** Sections 8, 19.4 and 19.5.
+- **Affected/expected files:** Frontend `case`, `model`, `api/request.ts`, test scenarios and tests.
+- **Acceptance criteria:**
+  1. The Female partner's age is marked as required in words. Without a usable age, W15 names it and leads to the field, and nothing is sent.
+  2. This partner has one age record that can be edited, but not added twice or removed. The Male partner's age stays optional.
+  3. The 34 inputs are offered, including 17-hydroxyprogesterone and the FSH and LH measurement.
+  4. The choices for TSH, tubes, semen, uterus and "Irregular" are offered. Nothing is preselected, and Unclear differs from Not classified.
+  5. A classification of tubes or semen is offered only with an entered result, inside the same record.
+  6. A classified number is sent as text and as `reportedValue`, without rounding.
+  7. A result can be entered, corrected, replaced and removed. Each confirmed change sends the whole case once.
+  8. `AGE_REQUIRED` and `AGE_NOT_UNIQUE` lead to the age field with a useful message, and entered data are kept.
+  9. The new controls work with the keyboard, have labels that a screen reader announces, and cause no horizontal scrolling at 420 pixels.
+- **Tests:** Component and interaction tests for each criterion; the sent request for every new choice, checked against the real backend; the present tests for forms and safeguards.
+- **Completion evidence:** A table of entries and sent requests.
+- **Out of scope:** Showing results, which still use stored responses of the earlier contract until TASK-066.
+- **Complexity:** High.
+
+### TASK-066 — Frontend results: the new contract and investigations
+
+- **Readiness:** Not started.
+- **Objective:** Read the new response and show clearly what to check next.
+- **Description:** Adopt the contract, store new responses from the real backend, and adapt the investigation part of the results.
+- **Dependencies:** TASK-064 and TASK-065.
+- **Specification references:** Frontend specification Sections 34, 35, 38.2 and 44 (FAR-112 to FAR-117, FWF-076; M1, M2, M13, M14, M16, M17, M31, M32, M35); amendment Section 3 and NSR-002 to NSR-009.
+- **Implementation-plan references:** Sections 8 and 19.5.
+- **Affected/expected files:** Frontend `api/contract.ts`, `results`, `shared`, stored responses and tests.
+- **Acceptance criteria:**
+  1. The frontend reads the complete new response. Stored responses come only from the real backend and are never edited.
+  2. A suggestion shows investigation, partner, question, reason and source, without priority or urgency, and leads to the investigation questions with nothing preselected.
+  3. No record, Unknown, Not performed and a partial result show their different reasons.
+  4. A withheld test is visible, apart from the suggestions, with M32 and its source. It is not called performed, not applicable or unnecessary.
+  5. Relevant investigations that are not suggested stay visible with their reason.
+  6. The work-up overview (M35) and the guideline notes stand apart from the suggestions.
+  7. After a change, only the result of the current case is shown. A late or failed answer never appears as current.
+  8. The texts of the withdrawn statuses are gone.
+  9. The links, focus, partner headings and safeguards of TASK-048, TASK-052 and TASK-055 still work.
+- **Tests:** Component tests with stored responses for every status and reason; suggestion, answer, correction and removal; the inventory test, extended by the new parts; browser check with the real backend.
+- **Completion evidence:** Status and reason with the text shown.
+- **Out of scope:** Causes, criteria and range comparisons, whose new parts are tolerated but not yet shown.
+- **Complexity:** High.
+
+### TASK-067 — Frontend results: causes, criteria and ranges
+
+- **Readiness:** Not started.
+- **Objective:** Show why a cause is supported or only to consider, and what is missing.
+- **Description:** Extend the cards, the open questions and the record display. The frontend shows what the backend returned, and decides nothing itself.
+- **Dependencies:** TASK-066.
+- **Specification references:** Frontend specification Sections 30 to 33, 36 to 38 and 44 (FAR-063, FAR-112 to FAR-115; M33, M34, M36 to M38; RS-46 to RS-51); amendment Sections 2.3, 5.2, 5.4 and 6.1; Explainability Sections 3.6 to 3.10.
+- **Implementation-plan references:** Sections 8 and 19.5.
+- **Affected/expected files:** Frontend `results`, `shared`, stored responses and tests.
+- **Acceptance criteria:**
+  1. Supported causes and causes to consider are clearly apart. Thyroid dysfunction is never called supported or diagnosed.
+  2. PCOS names its present, open and not counted features and the criteria used (M37 or M38). The limit of 18 years is named as a convention of the application.
+  3. A missing classification is shown near the top with M33 and leads to the record. It disappears after any choice, including Unclear.
+  4. The range comparison stands beside the value and apart from the doctor's classification. If both differ, both are shown, and the doctor's is named as the one used.
+  5. A comparison is never called Normal, Low or Raised.
+  6. A result that does not fit is shown on the card (M34). Demonstrated occlusion and risk history are shown apart.
+  7. Evidence, passages and "Reference details" are complete for every new relationship.
+  8. No text claims a diagnosis or a function listed under Known limitations.
+  9. New parts are readable at 420 pixels, keep the heading order, and do not depend on color alone.
+- **Tests:** RS-46 to RS-51; ages 17 and 18 with stored real responses; each comparison text; the inventory test; the tests of TASK-049, TASK-054 and TASK-055; browser check with the real backend.
+- **Completion evidence:** Pictures of a supported cause, a cause to consider and a differing classification.
+- **Out of scope:** A new visual design.
+- **Complexity:** High.
+
+### TASK-068 — Automated validation of the complete application
+
+- **Readiness:** Not started.
+- **Objective:** Prove the vignettes and scenarios in the real application, from the form to the shown result.
+- **Description:** Extend the existing test that drives the built application (`npm run test:packaged`). It uses the real frontend and backend and needs no new package.
+- **Dependencies:** TASK-067.
+- **Specification references:** Frontend specification Sections 11, 40 and 44; the tables of TASK-064.
+- **Implementation-plan references:** Sections 11, 12.1 and 19.6.
+- **Affected/expected files:** `infertility-debugger-desktop/test/`; build scripts only if a check requires it.
+- **Acceptance criteria:**
+  1. Each of the seven vignettes is loaded in the interface and assessed, as loaded and after its classification. Causes, groups and suggestions match TASK-064.
+  2. The three scenarios are entered through the forms: enter, correct, remove. After each step the evidence and suggestions match TASK-064.
+  3. A new case without an age is not sent, and becomes assessable after the age is entered.
+  4. No console error and no wrong or old result appears.
+  5. The production builds succeed, and the package contains the approved data files, confirmed by checksum.
+  6. The existing checks for local access, start, stop and backend failure still pass.
+- **Tests:** The extended test, the desktop unit tests, and a deliberate wrong expectation that is detected.
+- **Completion evidence:** The complete output of the run.
+- **Out of scope:** Publishing or replacing an installer or release.
+- **Complexity:** Medium.
+
+### Coverage of implementation-plan Section 19
+
+| Section | Covered by |
+|---|---|
+| 19.1 Versions; 19.2 Graph structure | TASK-058 |
+| 19.3 `graph`, cross-checks, policy | TASK-058 |
+| 19.3 Conditions and range comparison | TASK-059 |
+| 19.3 Groups, PCOS and age, TSH, ranking | TASK-060 |
+| 19.3 Investigations, Withheld | TASK-061 |
+| 19.3 `application` | TASK-062 |
+| 19.3 `api`; 19.4 Input and API | TASK-063, TASK-065 |
+| 19.5 Frontend | TASK-065 to TASK-067 |
+| 19.6 Tests | Every task; vignettes and scenarios in TASK-064 and TASK-068 |
+| 19.7 Order | Steps 1 to 4: TASK-058 to TASK-061; step 5: TASK-062 to TASK-064; step 6: TASK-065 to TASK-067; step 7: TASK-068, TASK-050, TASK-051 |
+| 19.8 Risks | Strict versions and policy comparison: TASK-058. Expectations checked early: TASK-064. Wording: TASK-067. The review by a doctor stays open |
+| 19.9 Limitations | Fixed by tests in TASK-064; named in TASK-050 and TASK-051 |
+
+### Known limitations that stay
+
+No task adds a relationship to close these gaps. The documentation names them, and the application does not claim them:
+
+1. Hirsutism alone does not lead to 17-hydroxyprogesterone testing.
+2. A raised 17-hydroxyprogesterone result gives no finding.
+3. Raised FSH with absent periods does not lead to premature ovarian insufficiency.
+4. Endometriosis seen on ultrasound gives no finding.
+5. Free T4 is not in the graph. TSH can only raise thyroid dysfunction for consideration.
+
+Also: 59 edges against the assignment's maximum of 50, the project convention of 18 years, no unit conversion, unresolved couple-level relationships (E045 to E049), and no review by a doctor. Plan Section 19.9 has the complete list.
+
+### Earlier open tasks
+
+| Task | Decision proposed |
+|---|---|
+| TASK-050, TASK-051 | Kept with their IDs, because completed tasks refer to them. Their content is revised for graph 3.0.0 and moved to the end |
+| TASK-029 | Not started and unchanged. Its vignette checks are done by TASK-064, TASK-068 and TASK-050. Its outputs still depend on TASK-026 to TASK-028 and TASK-032 to TASK-034 |
+| TASK-026 to TASK-028, TASK-030, TASK-032 to TASK-034 | Unchanged: Deferred or Dependent. They concern reports, export, quality specifications and hand-in, not Section 19 |
+| TASK-040 | Unchanged: Proposed. The start command for all systems is still an open assignment requirement and needs its own approval |
 
 ## Unresolved dependencies and decisions
 
