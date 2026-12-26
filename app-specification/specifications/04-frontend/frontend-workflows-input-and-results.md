@@ -8,6 +8,8 @@
 
 > **Amended on 2026-12-26** by the Project Owner: classifications, range comparison, suggestions, counted criteria and further texts. Implemented with TASK-058 to TASK-068. Section 44 lists every changed item and governs where an older sentence differs.
 
+> **Amended on 2026-12-26** by the Project Owner: guided doctor input, TASK-069. The [amendment](../01-domain/guided-input-amendment.md) changes the controls, units, cards and vignette records; Section 45 lists the changed items. It governs where the text below differs.
+
 ## 1. Purpose and ownership
 
 This specification defines what a doctor can do in the Version 1 frontend and how the application behaves in response. It describes observable behavior. It does not define components, layout, visual design, clinical rules or mappings.
@@ -1691,3 +1693,18 @@ The records are stored without these classifications, so M33 names them as loade
 | 4 | Menstrual pattern |
 | 6 | Menstrual pattern; uterine finding; tubal patency; partner's semen analysis |
 | 7 | Menstrual pattern; tubal patency |
+
+## 45. Amendment of 2026-12-26: guided input
+
+**Approved by the Project Owner.** The [guided-input amendment](../01-domain/guided-input-amendment.md) holds the rules, texts and criteria. They govern where the sections named here differ.
+
+| Kind | Items |
+|---|---|
+| Changed requirements | FCI-002, FCI-030, FCI-031, FCI-034 to FCI-037, FCI-040, FCI-042, FCI-045, FCI-057, FCI-058, FCI-095, FCI-129 |
+| New requirements | GDI-001 to GDI-042 |
+| Changed sections | 16, 18 to 21, 24, 25.2 to 25.4, 26, 38.2; the entries quoted in 44.4 |
+| Changed criteria | CI-1, CI-6, CI-8, CI-10, CI-11, CI-13, CI-14, CI-24, CI-25, CI-28 to CI-31 |
+| Texts | I1 to I3 added; W1, W5 and W7 replaced where I1 to I3 apply |
+| Unchanged | The results of Section 44.4, the explanations of Sections 29 to 38, and all statuses |
+
+There are 36 inputs instead of 34: 34 for the Female partner, 18 for the Male partner and 1 for the Couple.

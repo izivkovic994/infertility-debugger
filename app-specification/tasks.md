@@ -36,8 +36,9 @@ This document translates the approved [implementation plan](implementation-plan.
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-051 are **Complete**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
-| 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
+| 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Approved** on 2026-12-26. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3560,6 +3561,47 @@ Also: 59 edges against the assignment's maximum of 50, the project convention of
 | TASK-029 | Not started and unchanged. Its vignette checks are done by TASK-064, TASK-068 and TASK-050. Its outputs still depend on TASK-026 to TASK-028 and TASK-032 to TASK-034 |
 | TASK-026 to TASK-028, TASK-030, TASK-032 to TASK-034 | Unchanged: Deferred or Dependent. They concern reports, export, quality specifications and hand-in, not Section 19 |
 | TASK-040 | Unchanged: Proposed. The start command for all systems is still an open assignment requirement and needs its own approval |
+
+## Guided doctor input: TASK-069
+
+**One task with three internal phases.** The phases are not separate tasks, are not completed or approved separately, and get no identifiers of their own.
+
+### TASK-069 — Guided doctor input
+
+- **Readiness:** In progress. **Approved** by the Project Owner on 2026-12-26 with the decisions R1 to R6 of the amendment, Section 13.
+- **Objective:** The doctor answers with choices and numbers. Text is a note and never counts as an answer. The clinical evaluation stays the same.
+- **Dependencies:** TASK-051 (Complete).
+- **Specification references:** [Guided-input amendment](specifications/01-domain/guided-input-amendment.md), complete; REST API contract Section 17; frontend specification Sections 44.4 and 45; Clinical Input Model.
+- **Implementation-plan references:** Section 20.
+- **Phase 1 — Data model and backend:**
+  - separate inputs for BMI, weight and weight change
+  - `originalWording`, `note`, `comparator`, cycle lengths and the progesterone choices in the data model and API
+  - validation of all structured inputs from one versioned rules file
+  - numbers, limits, units and reference ranges
+  - converted prepared cases with unchanged original wording
+  - all seven reports generated again
+- **Phase 2 — Frontend forms:**
+  - the control of each input, with number fields, unit lists and validation
+  - optional notes; original wording visible and not editable
+  - No record, Not classified, Unknown, Unclear, Other and Not applicable kept apart
+  - no change of a number by the mouse wheel
+- **Phase 3 — Results presentation:**
+  - the structured answer in the card title, with original wording and note below
+  - missing classifications clearly named
+  - true information-only labels
+  - explanations and evaluation unchanged
+- **Affected/expected files:** backend `resources/clinical-inputs/`, `resources/mappings/`, `casemodel`, `mapping`, `api`, `graph.CrossArtifactValidator`, `reasoning.RangeComparison` and tests; frontend `model/`, `case/`, `api/`, `shared/`, `results/` and `testing/`; desktop acceptance tests; prepared cases, report script and reports; the specifications named in the amendment, Section 12; README and `CLAUDE.md`.
+- **Not changed:** the assignment, the knowledge graph and its `vignettes.md`, the eligibility policy, the investigation catalog, passage selection, propagation policy, guideline notes, and the version number.
+- **Acceptance criteria:** the 17 criteria of the amendment, Section 11, and:
+  18. Supported causes, causes to consider and related causes are the same as before for all vignettes, prepared cases and scenarios. Every changed investigation status is listed with its reason; only the two reasons of the amendment, Section 10, are allowed.
+  19. The specifications, contract, plan, README and `CLAUDE.md` describe the implemented state, and no document describes the former text entry as current.
+  20. All suites and production builds pass in one final run.
+- **Tests:** Plan Section 20.4. Focused tests during the work, one broad run at the end, one focused revision pass, and a review of the complete diff.
+- **Completion evidence:** One completion record with the criterion table, the comparison before and after, the proof of the unchanged wording, test totals, status differences and remaining limitations.
+- **Out of scope:** New evidence for a cause, unit conversion, reference ranges, interpreting notes, a result field for 17-hydroxyprogesterone, an installer or release, TASK-040.
+- **Complexity:** High.
+
+**Execution:** all three phases are completed before the task is reported as finished, without a stop for approval between them. The work stops only if an approved rule conflicts or a clinical decision is needed. One local commit at the end; no push and no AI co-author attribution.
 
 ## Unresolved dependencies and decisions
 

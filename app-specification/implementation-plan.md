@@ -4,6 +4,8 @@
 
 > **State on 2026-12-26:** Section 19 is implemented with TASK-058 to TASK-068. Where Sections 1 to 17 and Section 19 differ, Section 19 governs. Parts of the design that belong to open tasks, such as reports and export in the application, do not exist. `tasks.md` holds the state of every task. Section 18 is the historical record of the first milestone.
 
+> **Amended on 2026-12-26:** [Section 20](#20-amendment-of-2026-12-26-guided-doctor-input), guided doctor input (TASK-069).
+
 ## 1. Purpose and scope
 
 This Stage 3 document translates the approved Constitution and Stage 2 specifications into a technical design. It defines the application architecture, module boundaries, data flow, interfaces and implementation order. It does not implement source code, alter the knowledge graph or approve any unresolved clinical mapping.
@@ -953,3 +955,55 @@ Steps 1 to 4 build on each other. Between step 1 and step 5 the application is n
 - No doctor has reviewed the results.
 
 The gaps for 17-hydroxyprogesterone, premature ovarian insufficiency and endometriosis on ultrasound need their own proposal and are not part of this amendment.
+
+## 20. Amendment of 2026-12-26: guided doctor input
+
+**Approved by the Project Owner.** Governing document: the [guided-input amendment](specifications/01-domain/guided-input-amendment.md). It is one task, TASK-069, with three internal phases. The phases order the work; none of them is released or completed alone, because the request format changes in all parts together.
+
+### 20.1 Phase 1: data model and backend
+
+| Part | Change |
+|---|---|
+| `resources/clinical-inputs/` | New `clinical-input-value-rules-v1.json` with schema: for each input the value form, limits, whole numbers, units and their source, and whether a unit is required. Vocabulary 1.4.0 |
+| `resources/mappings/` | Catalog 4.0.0: `context.bmi`, `context.weight` and `context.weight_change` instead of `context.body_weight`. BMI and weight change to `BODY_WEIGHT_CONTEXT`, weight without a mapping |
+| `mapping`, `graph.CrossArtifactValidator` | Load and check the new versions. Every catalog input has exactly one value rule, and every choice exists in the vocabulary. Startup fails otherwise |
+| `casemodel.ClinicalInput` | `originalWording` and `note`. No evaluation reads them |
+| `api` | New properties; one generic check driven by the value rules, with API-078 to API-081. No rule for a single input in Java |
+| `reasoning.RangeComparison` | A result with a `comparator` is `NOT_COMPARED`. Nothing else in the reasoning changes |
+| Prepared cases, `generate_reports.py`, seven reports | Converted by a script that proves GDI-040 to GDI-042; the reports are generated from the running backend |
+
+### 20.2 Phase 2: frontend forms
+
+- One shared number field with its own up and down controls and exact text. A native number field is not used: it drops or rewrites entries such as `5,20` depending on the browser language, and reacts to the mouse wheel.
+- One shared unit list with "Choose unit" and "Other".
+- `input-form.ts` describes the control of each input; the editor has no branch for a single input beyond that description. A test compares it with the value rules and the vocabulary.
+- The same checks as the backend, at the field and before sending.
+- `vignettes.ts` with structured answers and original wording.
+
+### 20.3 Phase 3: results presentation
+
+- Card title from one function for form, card and results, so that the words cannot differ.
+- Original wording and note below the title; missing classifications; I1 to I3.
+- Texts that quote an entry (M14, M17, M33, evidence) use the structured answer and original wording. The response is not interpreted further.
+
+### 20.4 Verification
+
+| Check | When |
+|---|---|
+| Focused tests of the changed classes | During the work |
+| Limits, units, choices, comparators and codes: a table for each input, in the backend and the form | Phases 1 and 2 |
+| Same request with and without note and original wording | Phase 1 |
+| Vignettes, prepared cases and three scenarios against the present expected results, which are not edited except for the names of changed inputs | Phase 1, and at the end through the packaged application |
+| Stored regression requests: converted by the same script and compared with the answers from before | Phase 1 |
+| Complete backend, frontend, desktop and packaged suites and production builds | **Once**, at the end. Justified because the request format changes in all parts. Repeated only after a failure |
+
+A test whose subject is a rejected text or unknown choice moves to the new rule; the engine keeps its test for `UNSUPPORTED`. No test is weakened.
+
+### 20.5 Risks
+
+| Risk | Measure |
+|---|---|
+| A converted request loses information | Automatic comparison of every original wording |
+| A suggestion changes unnoticed | Complete comparison of the assessments before and after; each difference is explained |
+| A label says "information only" for a record that changes something | Comparison with and without the record, for each input and partner |
+| Limits are read as medical rules | GDI-008; the texts say that they check the entry |

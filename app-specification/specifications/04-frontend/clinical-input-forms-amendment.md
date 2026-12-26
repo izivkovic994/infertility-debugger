@@ -4,6 +4,8 @@
 
 > **Changed on 2026-12-26:** the [frontend specification, Section 44](frontend-workflows-input-and-results.md#44-amendment-of-2026-12-26-classifications-ranges-suggestions-and-criteria) adds classifications, including "Irregular", the range comparison and two inputs. It withdraws the status Applicability question and M12. The tables below keep the wording of 2026-12-25; where they differ, Section 44 governs.
 
+> **Changed on 2026-12-26 (TASK-069):** the [guided-input amendment](../01-domain/guided-input-amendment.md) replaces the field table of Section 7.3 and decides the separate weight inputs that Section 8 leaves open.
+
 This is the complete amendment. The [frontend specification](frontend-workflows-input-and-results.md#43-amendment-of-2026-12-25-user-experience) contains its requirements, texts and rules. Sections 7.2, 7.3, 12.5 and 14 to 17 of this document stay in force as details of that specification. The "Now" columns and Section 13 describe the state before the amendment. If the two documents differ, the difference shall be reported.
 
 This document began as the amendment for the input forms (UX-001 to UX-006), which the Project Owner approved as a proposal on 2026-12-24. Sections 3 to 9 still contain it. Sections 10 to 19 add UX-007 to UX-009, the reconciliation with approved requirements, and the plan. The file keeps its name so that existing links stay valid.

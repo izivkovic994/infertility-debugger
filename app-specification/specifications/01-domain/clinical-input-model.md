@@ -6,6 +6,8 @@
 
 **Amended on 2026-12-26** by the Project Owner: recorded classifications, range comparison, related results and the mapping of hirsutism (Sections 3.2, 6.1, 6.2, 6.5, 13.1 and 13.2). Implemented with TASK-058 to TASK-068; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
 
+> **Amended on 2026-12-26** by the Project Owner: guided doctor input, TASK-069. The [amendment](guided-input-amendment.md) changes Sections 3.2, 6.1, 6.2, 6.5, 6.6 and 8, and CIN-017 and CIN-019. It governs where the text below differs.
+
 ## 1. Purpose and scope
 
 This specification defines the conceptual representation of clinical information a doctor supplies for an infertility case. A consistent input model is necessary so that a reported observation, a laboratory result, an investigation, an unknown value and a reasoning-engine interpretation are not confused with one another.

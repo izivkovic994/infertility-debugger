@@ -11,6 +11,8 @@
 >
 > If they differ, the current contract governs. Sections 15 and 16.3 list every difference.
 
+> **Amended on 2026-12-26** by the Project Owner: guided doctor input, TASK-069. The [amendment](../01-domain/guided-input-amendment.md) changes the request (Sections 5.2, 5.6, 5.6.2 and 6) and adds API-078 to API-081; Section 17 summarizes it. It governs where the text below differs.
+
 ## 1. Purpose and authority
 
 This specification defines the Version 1 HTTP contract between the Angular frontend and the Spring Boot backend: one stateless operation that evaluates a complete couple case and returns the complete assessment. It also holds the API-facing security and privacy requirements (Section 10), following the Project Owner's TASK-031 scope decision of 2026-12-23.
@@ -1732,3 +1734,22 @@ Each entry of `inputs` (Section 7.2) for a laboratory result gains `rangeCompari
 | Request | — | Optional `reportedValue`, and classifications for four more inputs. **The age of partner one is required** (API-077), so an earlier request without it is rejected. |
 
 The response change is breaking. As in Section 15, backend, frontend, stored responses and reports change together.
+
+## 17. Amendment of 2026-12-26: guided input
+
+**Approved by the Project Owner.** The [guided-input amendment](../01-domain/guided-input-amendment.md) holds the rules, limits, units and error codes (Sections 4 to 7). They govern where Sections 5, 6, 11, 12 and 14 differ.
+
+| Part | Before | After |
+|---|---|---|
+| Input properties | — | Optional `originalWording` and `note`, returned unchanged and never evaluated |
+| `value` of a catalog input | Any JSON | Only the structured form of the input; otherwise `VALUE_FORM_NOT_ALLOWED` |
+| Laboratory `value` | Number, text, or object with `reportedDetails`, `reportedValue`, `classification` | Number, or object with these properties and an optional `comparator`. No text |
+| Menstrual pattern `value` | `reportedDetails`, `classification` | `classification`, `shortestCycleDays`, `longestCycleDays` |
+| Unknown choice | Accepted; relationship `UNSUPPORTED` | Rejected with `CHOICE_NOT_RECOGNIZED` |
+| Numbers and units | Type only | Also `VALUE_OUT_OF_LIMITS` and `UNIT_NOT_ALLOWED` |
+| Recorded result without value | Accepted | Needs `originalWording`, or `PERFORMED` for an investigation; otherwise `RESULT_NOT_SUPPLIED` |
+| `context.body_weight` | One input | `context.bmi`, `context.weight`, `context.weight_change` |
+| Progesterone | No classification | Three choices, information only |
+| Response | — | No new part. `input` returns the new properties |
+
+The request change is breaking. All clients and stored files change together.
