@@ -676,9 +676,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "both tubes blocked",
             "classification": "BOTH_SIDES_BLOCKED"
-          }
+          },
+          "originalWording": "both tubes blocked"
         }
       }
     ],
@@ -715,9 +715,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "both tubes open",
             "classification": "OPEN"
-          }
+          },
+          "originalWording": "both tubes open"
         }
       }
     ],
@@ -756,9 +756,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "left tube blocked",
             "classification": "ONE_SIDE_BLOCKED"
-          }
+          },
+          "originalWording": "left tube blocked"
         }
       }
     ],
@@ -795,9 +795,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "not clearly seen",
             "classification": "UNCLEAR"
-          }
+          },
+          "originalWording": "not clearly seen"
         }
       }
     ],
@@ -834,9 +834,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "both tubes open",
             "classification": "OPEN"
-          }
+          },
+          "originalWording": "both tubes open"
         }
       },
       {
@@ -882,9 +882,9 @@
           "subject": "PARTNER_TWO",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "low concentration",
             "classification": "OUTSIDE_WHO_REFERENCE"
-          }
+          },
+          "originalWording": "low concentration"
         }
       }
     ],
@@ -927,9 +927,9 @@
           "subject": "PARTNER_TWO",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "within the limits",
             "classification": "WITHIN_WHO_REFERENCE"
-          }
+          },
+          "originalWording": "within the limits"
         }
       }
     ],
@@ -1003,9 +1003,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "raised",
             "classification": "RAISED"
-          }
+          },
+          "originalWording": "raised"
         }
       }
     ],
@@ -1095,9 +1095,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "normal",
             "classification": "NORMAL"
-          }
+          },
+          "originalWording": "normal"
         }
       }
     ],
@@ -1136,9 +1136,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "raised",
             "classification": "RAISED"
-          }
+          },
+          "originalWording": "raised"
         }
       },
       {
@@ -1182,9 +1182,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "raised",
             "classification": "RAISED"
-          }
+          },
+          "originalWording": "raised"
         }
       },
       {
@@ -1193,9 +1193,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "normal",
             "classification": "NORMAL"
-          }
+          },
+          "originalWording": "normal"
         }
       }
     ],
@@ -1240,9 +1240,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "normal",
             "classification": "NORMAL"
-          }
+          },
+          "originalWording": "normal"
         }
       }
     ],
@@ -1530,7 +1530,7 @@
           "concept": "imaging.uterine_structural_report",
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
-          "value": "normal uterus"
+          "originalWording": "normal uterus"
         }
       }
     ],
@@ -1683,9 +1683,9 @@
           "subject": "PARTNER_TWO",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "low concentration",
             "classification": "OUTSIDE_WHO_REFERENCE"
-          }
+          },
+          "originalWording": "low concentration"
         }
       },
       {
@@ -1694,9 +1694,9 @@
           "subject": "PARTNER_TWO",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "raised",
             "classification": "RAISED"
-          }
+          },
+          "originalWording": "raised"
         }
       }
     ],
@@ -1881,11 +1881,10 @@
           "concept": "investigation.prolactin_measurement",
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
-          "value": "report on file",
+          "originalWording": "report on file",
           "investigationLifecycle": {
             "applicability": "APPLICABLE",
-            "performance": "PERFORMED",
-            "resultAvailability": "AVAILABLE"
+            "performance": "PERFORMED"
           }
         }
       }
@@ -2032,9 +2031,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "normal",
             "classification": "NORMAL"
-          }
+          },
+          "originalWording": "normal"
         }
       }
     ],
@@ -2080,9 +2079,9 @@
           "subject": "PARTNER_ONE",
           "state": "POSITIVE",
           "value": {
-            "reportedDetails": "normal",
             "classification": "NORMAL"
-          }
+          },
+          "originalWording": "normal"
         }
       },
       {

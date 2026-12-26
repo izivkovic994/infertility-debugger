@@ -1,3 +1,5 @@
+import type { Limits } from './value-rules';
+
 const DECIMAL = /^[+-]?\d+(?:[.,]\d+)?(?:[eE][+-]?\d+)?$/;
 const AMBIGUOUS_COMMA = /^[+-]?[1-9]\d{0,2},\d{3}$/;
 
@@ -26,4 +28,52 @@ function canonical(text: string): string {
   if (!significant) return '0';
   const scale = Number(exponent) - fraction.length + digits.length - significant.length;
   return `${negative ? '-' : ''}${significant}e${scale}`;
+}
+
+const PLAIN = /^\d+(?:[.,]\d+)?$/;
+
+/** What a number field accepts while the doctor writes: digits and one separator (GDI-010). */
+export function mayBecomeNumber(text: string, wholeNumber: boolean): boolean {
+  return (wholeNumber ? /^\d*$/ : /^\d*[.,]?\d*$/).test(text);
+}
+
+export function isPlainNumber(text: string): boolean {
+  return PLAIN.test(text);
+}
+
+export function isWithin(text: string, { minimum, above, maximum, wholeNumber }: Limits): boolean {
+  const value = Number(text.replace(',', '.'));
+  return (
+    (!wholeNumber || /^\d+$/.test(text)) &&
+    (minimum === undefined || value >= minimum) &&
+    (above === undefined || value > above) &&
+    (maximum === undefined || value <= maximum)
+  );
+}
+
+/**
+ * The number one step up or down, as text and without rounding. A step is 1, or one unit of the
+ * last entered decimal place (GDI-011). It stops at the limits, and an unclear number stays.
+ */
+export function stepped(
+  text: string,
+  direction: 1 | -1,
+  { minimum, above = -1, maximum }: Limits,
+  byLastPlace = false,
+): string {
+  if (!text) return String(minimum ?? above + 1);
+  if (!isPlainNumber(text) || isAmbiguousNumber(text)) return text;
+  const separator = text.includes(',') ? ',' : '.';
+  const [whole, fraction = ''] = text.split(separator);
+  const scale = 10n ** BigInt(fraction.length);
+  const current = BigInt(whole + fraction);
+  let next = current + BigInt(direction) * (byLastPlace ? 1n : scale);
+  if (minimum !== undefined && next < BigInt(minimum) * scale) next = BigInt(minimum) * scale;
+  if (maximum !== undefined && next > BigInt(maximum) * scale) next = BigInt(maximum) * scale;
+  const moved = direction > 0 ? next > current : next < current;
+  if (!moved || (minimum === undefined && next <= BigInt(above) * scale)) return text;
+  const digits = String(next).padStart(fraction.length + 1, '0');
+  return fraction
+    ? digits.slice(0, -fraction.length) + separator + digits.slice(-fraction.length)
+    : digits;
 }

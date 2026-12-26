@@ -44,6 +44,8 @@ class AssessmentResponseTests {
     @Autowired
     private AssessmentService service;
     @Autowired
+    private StructuredValueValidator structuredValues;
+    @Autowired
     private ExplanationBuilder builder;
     @Autowired
     private KnowledgeGraph graph;
@@ -224,7 +226,7 @@ class AssessmentResponseTests {
 
     private JsonNode assess(String body) {
         AssessmentRequest request = new AssessmentRequestReader().read(bytes(body));
-        new AssessmentRequestValidator(service).validate(request);
+        new AssessmentRequestValidator(service, structuredValues).validate(request);
         return map(service.assess(ClinicalCaseMapper.toCase(request)), request.evaluationContext());
     }
 

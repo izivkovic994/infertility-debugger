@@ -22,7 +22,7 @@ NAMES = dict(re.findall(r"key: '([^']+)',\s+group: '[^']+',\s+name:\s+'([^']+)'"
 NOTES = dict(re.findall(r"^  (G\d): '(.{40,})',$",
                         (FRONTEND / "results" / "wording.ts").read_text(encoding="utf-8"), re.M))
 WHO = {"PARTNER_ONE": "Female partner", "PARTNER_TWO": "Male partner", "COUPLE": "Couple", "UNRESOLVED": "Unresolved"}
-STATES = {"POSITIVE": "Present", "NEGATIVE": "Absent or negative", "UNKNOWN": "Unknown",
+STATES = {"UNKNOWN": "Unknown",
           "MISSING_NOT_RECORDED": "Nothing recorded", "NOT_ASSESSED": "Not assessed", "NOT_APPLICABLE": "Not applicable"}
 REASONS = {"NO_RECORD": "No record of this investigation.",
            "PERFORMANCE_UNKNOWN": "Recorded as unknown whether this was performed.",
@@ -36,6 +36,10 @@ NOT_COMPARED = {"NO_RANGE": "no reference range is entered", "NO_UNIT": "no unit
                 "UNITS_DIFFER": "the result and the range have different units",
                 "NOT_A_SINGLE_NUMBER": "the result is not a single number",
                 "LIMITS_REVERSED": "the lower limit is above the upper limit"}
+# The answers to a question of yes or no. No other input has them.
+ANSWERS = {"imaging.pcom_report": ("Present", "Absent"), "test.pregnancy_result": ("Positive", "Negative")}
+FINDINGS = ("symptom.", "history.chlamydia_treatment", "history.ectopic_pregnancy")
+COMPARATORS = {"LESS_THAN": "less than ", "MORE_THAN": "more than "}
 FEATURE_GROUPS = {"LG001": "Androgen excess (excess hair growth or raised testosterone, counted as one feature)"}
 CHOICES = {"WITHIN_WHO_REFERENCE": "Within the WHO reference", "OUTSIDE_WHO_REFERENCE": "Outside the WHO reference",
            "AFFECTS_CAVITY": "Affects the cavity", "DOES_NOT_AFFECT_CAVITY": "Does not affect the cavity"}
@@ -68,12 +72,32 @@ def choice(value):
     return CHOICES.get(value) or value.replace("_", " ").capitalize()
 
 
-def details(record):
+def answer(record, mark=""):
+    """The structured answer: yes or no, a number with its unit, the cycle lengths and the classification."""
+    if record["concept"] in ANSWERS or record["concept"].startswith(FINDINGS):
+        if record["state"] in ("POSITIVE", "NEGATIVE"):
+            return ANSWERS.get(record["concept"], ("Yes", "No"))[record["state"] == "NEGATIVE"]
+    if record["state"] != "POSITIVE":
+        return STATES[record["state"]]
     value = record.get("value")
-    if isinstance(value, dict):
-        value = value.get("reportedDetails")
-    text = STATES[record["state"]] if value is None else str(value)
-    return text + (f" {record['unit']}" if record.get("unit") else "")
+    fields = value if isinstance(value, dict) else {}
+    number = record.get("valueAsRecorded") or (fields.get("reportedDetails") if fields else value)
+    shortest, longest = fields.get("shortestCycleDays"), fields.get("longestCycleDays")
+    parts = []
+    if number is not None:
+        parts.append(COMPARATORS.get(fields.get("comparator"), "") + str(number)
+                     + (f" {record['unit']}" if record.get("unit") else ""))
+    if shortest and longest:
+        parts.append(f"cycles of {shortest} days" if shortest == longest else f"cycles of {shortest} to {longest} days")
+    elif shortest or longest:
+        parts.append(f"{'shortest' if shortest else 'longest'} cycle {shortest or longest} days")
+    if classification(record):
+        parts.append(choice(classification(record)) + mark)
+    return ", ".join(parts) or "Recorded, not classified"
+
+
+def wording(record):
+    return f"“{record['originalWording']}”" if record.get("originalWording") else ""
 
 
 def note(record):
@@ -83,10 +107,7 @@ def note(record):
 
 
 def say(record):
-    text = f"{name(record)}: “{details(record)}”"
-    if classification(record):
-        text += f", recorded as {choice(classification(record))}"
-    return text
+    return f"{name(record)}: {answer(record)}" + (f" (original wording {wording(record)})" if wording(record) else "")
 
 
 def conditional(records):
@@ -202,11 +223,11 @@ class Report:
             if note(r):
                 notes.append(f"\\* {name(r)}: {note(r)[0].lower() + note(r)[1:]}")
                 mark = " \\*"
-            rows.append([WHO[r["attribution"]["subject"]], name(r), details(r) + (f". Context: {context}" if context else ""),
-                         (choice(classification(r)) + mark) if classification(r) else "—", self.use(r)])
+            rows.append([WHO[r["attribution"]["subject"]], name(r),
+                         answer(r, mark) + (f". Context: {context}" if context else ""), wording(r) or "—", self.use(r)])
         rows.sort(key=lambda row: list(WHO.values()).index(row[0]))
         lines = ["## 1. Recorded information", "", *table(
-            ["Person", "Information", "As recorded", "Classification", "Use in this assessment"], rows), ""]
+            ["Person", "Information", "Answer", "Original wording", "Use in this assessment"], rows), ""]
         lines += [f"{n}\n" for n in notes]
         compared = [i for i in self.answer["inputs"] if i["rangeComparison"]]
         groups = {}
@@ -247,7 +268,8 @@ class Report:
         lines += ["The application does not classify an entry by itself. Only the doctor can do this.", ""]
         for item in missing:
             record = self.records[item["inputId"]]
-            lines += [f"- **{name(record)}** ({WHO[item['subject']]}): “{details(record)}”",
+            said = wording(record) and f" (original wording {wording(record)})"
+            lines += [f"- **{name(record)}** ({WHO[item['subject']]}): {answer(record)}{said}",
                       *[f"  - {self.cause_state(c)}" for c in item["causes"]],
                       *([f"  - Finding concerned: {series(f['name'] for f in item['findings'])}."]
                         if item["findings"] else []),
@@ -273,7 +295,7 @@ class Report:
         c = candidate["criterion"]
         if not c:
             return []
-        age = series(details(r) for r in self.of(c["ageInputIds"])) if c["ageInputIds"] else None
+        age = series(answer(r) for r in self.of(c["ageInputIds"])) if c["ageInputIds"] else None
         limit = (f"The limit of {c['adultMinimumAge']} years is a convention of this application, "
                  "not of the cited source.")
         if c["ageGroup"] == "ADULT":

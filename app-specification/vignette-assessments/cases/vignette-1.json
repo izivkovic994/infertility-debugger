@@ -26,13 +26,15 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "Periods every 35 to 60 days",
-          "classification": "OLIGOMENORRHEA"
+          "classification": "OLIGOMENORRHEA",
+          "shortestCycleDays": 35,
+          "longestCycleDays": 60
         },
         "classificationProvenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Chosen when the case was prepared; a doctor must confirm it."
-        }
+        },
+        "originalWording": "Periods every 35 to 60 days"
       },
       {
         "id": "v1-3",
@@ -55,11 +57,11 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "excess hair growth"
+        "originalWording": "excess hair growth"
       },
       {
         "id": "v1-5",
-        "concept": "context.body_weight",
+        "concept": "context.bmi",
         "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
@@ -67,7 +69,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "BMI 31"
+        "value": 31,
+        "valueAsRecorded": "31",
+        "unit": "kg/m²",
+        "originalWording": "BMI 31"
       },
       {
         "id": "v1-7",
@@ -80,7 +85,7 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Transvaginal ultrasound"
         },
-        "value": "polycystic ovarian morphology in both ovaries"
+        "originalWording": "polycystic ovarian morphology in both ovaries"
       },
       {
         "id": "v1-8",
@@ -94,9 +99,9 @@
           "methodOrContext": "Total testosterone"
         },
         "value": {
-          "classification": "RAISED",
-          "reportedDetails": "raised"
-        }
+          "classification": "RAISED"
+        },
+        "originalWording": "raised"
       },
       {
         "id": "v1-9",
@@ -209,7 +214,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       }
     ]
   },
@@ -225,7 +230,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "14 months"
+        "value": 14,
+        "valueAsRecorded": "14",
+        "unit": "months",
+        "originalWording": "14 months"
       }
     ]
   },

@@ -20,53 +20,58 @@
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "Regular 28-day cycles; heavy periods for 2 years"
+          "shortestCycleDays": 28,
+          "longestCycleDays": 28
         },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Regular 28-day cycles; heavy periods for 2 years"
       },
       {
         "id": "r5",
         "concept": "lab.progesterone_result",
         "state": "POSITIVE",
-        "value": "confirms ovulation",
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
-        }
+        },
+        "originalWording": "confirms ovulation"
       },
       {
         "id": "r6",
         "concept": "investigation.tubal_patency_assessment",
         "state": "POSITIVE",
-        "value": "tubes open",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Hysterosalpingography"
-        }
+        },
+        "originalWording": "tubes open"
       },
       {
         "id": "r7",
         "concept": "imaging.uterine_structural_report",
         "state": "POSITIVE",
-        "value": "a 3 cm fibroid bulging into the uterine cavity",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Transvaginal ultrasound"
-        }
+        },
+        "originalWording": "a 3 cm fibroid bulging into the uterine cavity"
       }
     ]
   },
@@ -76,13 +81,13 @@
         "id": "r4",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
-        "value": "normal",
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "normal"
       }
     ]
   },
@@ -92,13 +97,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "15 months",
+        "value": 15,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "15",
+        "unit": "months",
+        "originalWording": "15 months"
       }
     ]
   },

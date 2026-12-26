@@ -11,6 +11,7 @@ import {
   output,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 
 import type {
@@ -25,6 +26,7 @@ import {
   APPLICABILITY,
   AVAILABILITY,
   classificationOptions,
+  COMPARATORS,
   emptyContent,
   optionLabel,
   ORIGINS,
@@ -37,19 +39,26 @@ import type { InputDefinition } from '../model/input-catalog';
 import { OTHER_INFORMATION_KEY, TRYING_DURATION_KEY } from '../model/input-catalog';
 import {
   AGE_KEY,
-  BODY_WEIGHT_KEY,
-  DURATION_UNITS,
   hasContent,
   inputForm,
   stateFromAnswers,
   stateFromContent,
 } from '../model/input-form';
 import type { FieldMessages } from '../model/record-validation';
-import { confirmationProblems } from '../model/record-validation';
+import { confirmationProblems, UNIT_MISSING } from '../model/record-validation';
 import { isRequired, W15 } from '../model/required-age';
-import { W1, W2, W8 } from '../shared/unused-information';
+import {
+  CYCLE_LIMITS,
+  fixedUnit,
+  limitsWith,
+  NUMBER_RULES,
+  RANGE_LIMITS,
+} from '../model/value-rules';
+import { informationOnly, W2 } from '../shared/unused-information';
 import { bringIntoView } from '../shared/bring-into-view';
 import { Prompts } from '../shared/prompts';
+import { NumberField } from './number-field';
+import { UnitField } from './unit-field';
 
 /** The answers to “Is there a report?”. An entered result already says that there is one. */
 const REPORT_ANSWERS: readonly Option<ResultAvailability>[] = [
@@ -64,7 +73,7 @@ const REPORT_ANSWERS: readonly Option<ResultAvailability>[] = [
  */
 @Component({
   selector: 'app-record-editor',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, NumberField, UnitField],
   templateUrl: './record-editor.html',
 })
 export class RecordEditor implements OnDestroy {
@@ -88,12 +97,16 @@ export class RecordEditor implements OnDestroy {
 
   private readonly prompts = inject(Prompts);
   private readonly applies = viewChild<ElementRef<HTMLSelectElement>>('applies');
-  private readonly number = viewChild<ElementRef<HTMLInputElement>>('number');
+  private readonly number = viewChild<NumberField>('number');
+  private readonly units = viewChildren(UnitField);
   private readonly unclassified = viewChild<ElementRef<HTMLInputElement>>('unclassified');
   private readonly form = viewChild.required<ElementRef<HTMLFormElement>>('form');
   protected readonly origins = ORIGINS;
   protected readonly applicability = APPLICABILITY;
   protected readonly performance = PERFORMANCE;
+  protected readonly comparators = COMPARATORS;
+  protected readonly cycleLimits = CYCLE_LIMITS;
+  protected readonly rangeLimits = RANGE_LIMITS;
   protected readonly ageRequired = W15;
 
   /** The origin of a new record starts as “Not established” (FCI-060). */
@@ -112,6 +125,21 @@ export class RecordEditor implements OnDestroy {
   });
 
   protected readonly layout = computed(() => inputForm(this.definition()));
+  /** What a number of this field may be, or nothing if the field takes no number. */
+  protected readonly rule = computed(() => NUMBER_RULES[this.definition().key]);
+  protected readonly limits = computed(() => limitsWith(this.rule(), this.draft().unit));
+  protected readonly laboratory = computed(() => this.definition().entry === 'laboratory');
+  /** Years and kg/m² are stated in the label, so there is nothing to choose. */
+  protected readonly asksUnit = computed(
+    () => this.rule()?.units.length > 0 && !fixedUnit(this.rule()),
+  );
+  protected readonly unitLabel = computed(() =>
+    this.definition().key === TRYING_DURATION_KEY
+      ? 'Months or years'
+      : this.rule().unitRequired
+        ? 'Unit'
+        : 'Unit (optional)',
+  );
   protected readonly required = computed(() => isRequired(this.definition().key, this.subject()));
   /** W15 stands at the field until the age is recorded. */
   protected readonly asksAge = computed(() => this.required() && !this.record());
@@ -133,10 +161,9 @@ export class RecordEditor implements OnDestroy {
       (hasContent(this.draft()) || this.draft().state === 'POSITIVE' || state === 'POSITIVE');
     if (recorded) offered.unshift('POSITIVE');
     // A state that a new record is not offered stays visible in an existing one (F1).
-    if (state && ![...offered, ...layout.more].includes(state)) offered.push(state);
+    if (state && !offered.includes(state)) offered.push(state);
     return this.labeled(offered);
   });
-  protected readonly moreStates = computed(() => this.labeled(this.layout().more));
   /** An age has nothing to choose, and the state of an investigation follows from its answers. */
   protected readonly showsStates = computed(
     () => !this.investigation() && this.states().some(([state]) => state !== 'POSITIVE'),
@@ -148,9 +175,11 @@ export class RecordEditor implements OnDestroy {
   });
   /** Asked for a performed investigation without a result. A given answer always stays visible. */
   protected readonly asksReport = computed(() => {
-    const { performance, entry, availability } = this.draft();
-    return (performance === 'PERFORMED' && !entry) || !!availability;
+    const { performance, availability } = this.draft();
+    return (performance === 'PERFORMED' && !this.hasResult()) || !!availability;
   });
+  /** A chosen result, or a result in the words of the source. */
+  protected readonly hasResult = computed(() => hasContent(this.draft()));
   /** “Report available” is not offered, but an existing record that contains it keeps it. */
   protected readonly reportAnswers = computed(() =>
     this.initial().availability === 'AVAILABLE'
@@ -159,33 +188,20 @@ export class RecordEditor implements OnDestroy {
   );
   /** The doctor's own answers contradict the result. Both stay, and nothing is changed (FCI-039). */
   protected readonly contradictions = computed(() => {
-    const { entry, applicability, performance, availability } = this.draft();
-    if (!this.investigation() || !entry) return [];
+    const { applicability, performance, availability } = this.draft();
+    if (!this.investigation() || !this.hasResult()) return [];
     return [
       ...(applicability === 'KNOWN_NOT_APPLICABLE'
-        ? ['A result is entered, but the answer says that the investigation does not apply.']
+        ? ['A result is recorded, but the answer says that the investigation does not apply.']
         : []),
       ...(performance === 'NOT_PERFORMED'
-        ? ['A result is entered, but the answer says that the investigation was not performed.']
+        ? ['A result is recorded, but the answer says that the investigation was not performed.']
         : []),
       ...(availability && availability !== 'AVAILABLE'
-        ? ['A result is entered, but the answer about the report says something else.']
+        ? ['A result is recorded, but the answer about the report says something else.']
         : []),
     ];
   });
-  /** Content that the field no longer offers stays visible in an existing record (FCI-118). */
-  protected readonly showsUnit = computed(() => {
-    const { unit } = this.layout();
-    return unit === 'optional' || (unit === 'none' && !!this.initial().unit);
-  });
-  protected readonly showsRange = computed(
-    () => this.layout().range || !!rangeSummary(this.initial()),
-  );
-  protected readonly durationUnits = computed(() => {
-    const { unit } = this.initial();
-    return !unit || DURATION_UNITS.includes(unit) ? DURATION_UNITS : [...DURATION_UNITS, unit];
-  });
-  protected readonly bodyWeight = computed(() => this.definition().key === BODY_WEIGHT_KEY);
   protected readonly originName = computed(() => optionLabel(ORIGINS, this.draft().origin, ''));
   /** “Source and details” starts open if something stands there. */
   protected readonly detailsOpen = computed(() => {
@@ -195,26 +211,23 @@ export class RecordEditor implements OnDestroy {
   });
   protected readonly classes = computed(() => classificationOptions(this.definition()));
   /**
-   * An investigation is classified only with an entered result (Section 20.2). A given
-   * classification stays visible, so that it is never kept unseen.
+   * The result of an investigation is not asked if it was not performed or does not apply. A result
+   * that is recorded stays visible, so that it is never kept unseen.
    */
   protected readonly asksClassification = computed(() => {
-    const { entry, classification } = this.draft();
-    return this.classes().length > 0 && (!this.investigation() || entry !== '' || !!classification);
+    const { applicability, performance } = this.draft();
+    const excluded = applicability === 'KNOWN_NOT_APPLICABLE' || performance === 'NOT_PERFORMED';
+    return this.classes().length > 0 && (!this.investigation() || !excluded || this.hasResult());
   });
-  protected readonly menstrual = computed(() => this.definition().entry === 'menstrual');
+  protected readonly cycle = computed(() => this.definition().entry === 'cycle');
   protected readonly investigation = computed(() => this.layout().control === 'investigation');
   protected readonly other = computed(() => this.definition().key === OTHER_INFORMATION_KEY);
-  /**
-   * What this version does not do with the information (W1, W2, W8). The age of the Female partner
-   * has no such text, because it decides which PCOS criteria apply.
-   */
-  protected readonly unused = computed(() => {
-    if (this.required()) return '';
-    if (this.other()) return W8;
-    if (this.definition().key === TRYING_DURATION_KEY) return W2;
-    return this.definition().mapped ? '' : W1;
-  });
+  /** What this version does not do with the information. */
+  protected readonly unused = computed(() =>
+    this.definition().key === TRYING_DURATION_KEY
+      ? W2
+      : informationOnly(this.definition(), this.subject()),
+  );
   protected readonly provider = computed(() =>
     this.definition().scope === 'SPECIMEN_PROVIDER'
       ? subjectLabel(this.subject()).toLowerCase()
@@ -228,9 +241,14 @@ export class RecordEditor implements OnDestroy {
       `${this.definition().name} is already recorded for the ${this.partner().toLowerCase()}. This adds another record and does not replace the existing one.`,
   );
   protected readonly name = computed(() => `${this.definition().name}, ${this.partner()}`);
-  private readonly problems = computed(() =>
-    confirmationProblems(this.definition(), this.draft(), this.record()),
-  );
+  private readonly problems = computed<FieldMessages>(() => ({
+    ...confirmationProblems(this.definition(), this.draft(), this.record()),
+    ...Object.fromEntries(
+      this.units()
+        .filter((field) => field.unfinished())
+        .map((field) => [field.control(), UNIT_MISSING]),
+    ),
+  }));
   protected readonly messages = computed<FieldMessages>(() => ({
     ...this.rejected(),
     ...(this.attempted() ? this.problems() : {}),
@@ -238,13 +256,6 @@ export class RecordEditor implements OnDestroy {
   protected readonly blocked = computed(
     () => this.attempted() && Object.keys(this.problems()).length > 0,
   );
-  protected readonly noResult = computed(
-    () =>
-      this.definition().wording === 'result' &&
-      this.draft().state === 'POSITIVE' &&
-      !this.draft().entry,
-  );
-
   constructor() {
     effect(() => {
       const initial = this.initial();
@@ -261,7 +272,7 @@ export class RecordEditor implements OnDestroy {
     const field =
       (this.linked() === 'classification' ? this.unclassified() : undefined) ??
       this.applies() ??
-      this.number();
+      this.number()?.field();
     const question = this.linked() ? field?.nativeElement : undefined;
     if (question) bringIntoView(question, 'center');
     else bringIntoView(this.form().nativeElement);
@@ -275,9 +286,10 @@ export class RecordEditor implements OnDestroy {
   protected choose(field: keyof RecordContent, value: string): void {
     this.draft.update((draft) => ({ ...draft, [field]: value || null }));
     if (field === 'state') this.answered.set(true);
-    if (['applicability', 'performance', 'availability'].includes(field)) this.updateState();
-    // The classification of an existing record leaves its state as it is (Section 19.5).
-    if (field === 'classification' && !this.record()) this.updateState();
+    // A classification is an answer like a number, so choosing or removing it counts (GDI-001).
+    if (['applicability', 'performance', 'availability', 'classification'].includes(field)) {
+      this.updateState();
+    }
   }
 
   private labeled(states: readonly InformationState[]) {
@@ -294,29 +306,23 @@ export class RecordEditor implements OnDestroy {
     this.draft.update((draft) => ({ ...draft, state: stateFromContent(draft, this.initial()) }));
   }
 
-  protected writeEntry(event: Event): void {
-    this.write('entry', event);
-    const { control } = this.layout();
-    // Blanks alone are no result.
-    if (control === 'investigation' && !this.draft().entry.trim()) {
-      this.draft.update((draft) => ({ ...draft, entry: '' }));
-    }
-    if (control === 'age' || control === 'duration') {
-      this.draft.update((draft) => ({ ...draft, entry: draft.entry.trim() }));
-    }
-    if (control === 'age') {
-      const { entry, unit } = this.initial();
-      this.draft.update((draft) => ({
-        ...draft,
-        unit: draft.entry === entry ? unit : draft.entry && 'years',
-      }));
+  /** A part of the structured answer. The only unit of a number stands there as soon as it does. */
+  protected answer(field: 'entry' | 'shortestCycle' | 'longestCycle', value: string): void {
+    this.set(field, value);
+    const unit = this.rule() && fixedUnit(this.rule());
+    if (unit && field === 'entry') {
+      const { entry, unit: initial } = this.initial();
+      this.set('unit', value === entry ? initial : value && unit);
     }
     this.updateState();
   }
 
-  protected write(field: keyof RecordContent, event: Event): void {
-    const { value } = event.target as HTMLInputElement | HTMLTextAreaElement;
+  protected set(field: keyof RecordContent, value: string): void {
     this.draft.update((draft) => ({ ...draft, [field]: value }));
+  }
+
+  protected written(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLTextAreaElement).value;
   }
 
   protected selected(event: Event): string {

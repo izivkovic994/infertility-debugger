@@ -19,22 +19,19 @@
         "id": "r3",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "value": {
-          "reportedDetails": "Regular cycles, shortened from 29 to 24 days over two years"
-        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Regular cycles, shortened from 29 to 24 days over two years"
       },
       {
         "id": "r5",
         "concept": "lab.amh_result",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "low for her age",
           "classification": "LOW"
         },
         "attribution": {
@@ -42,14 +39,14 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "low for her age"
       },
       {
         "id": "r6",
         "concept": "lab.fsh_result",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "raised",
           "classification": "RAISED"
         },
         "attribution": {
@@ -58,7 +55,8 @@
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Cycle day 3"
-        }
+        },
+        "originalWording": "raised"
       },
       {
         "id": "r7",
@@ -100,13 +98,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "7 months",
+        "value": 7,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "7",
+        "unit": "months",
+        "originalWording": "7 months"
       }
     ]
   },

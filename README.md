@@ -120,6 +120,8 @@ Press `Ctrl+C` in each terminal. If Windows asks `Terminate batch job (Y/N)?`, a
 | Frontend | `http://localhost:4200` | Keeps the case in memory and shows the results |
 | Backend | `http://127.0.0.1:8080` | Validates the case and evaluates it against the graph |
 
+The doctor answers with choices and numbers. A note, and the original wording of a loaded vignette, are shown but never evaluated.
+
 The frontend sends the complete case to `POST http://127.0.0.1:8080/api/assessments/evaluate`. After the first assessment, every confirmed change sends the whole case again. The backend stores nothing. It listens only on this computer and accepts browser calls only from `http://localhost:4200`.
 
 ### The knowledge graph
@@ -265,7 +267,7 @@ These commands do not need a running application.
 
 | Path | Content |
 |---|---|
-| `infertility-debugger-backend/` | Spring Boot application. Code in `src/main/java`, input mappings and vocabularies in `src/main/resources`, tests in `src/test` |
+| `infertility-debugger-backend/` | Spring Boot application. Code in `src/main/java`, input mappings, vocabularies and value rules in `src/main/resources`, tests in `src/test` |
 | `infertility-debugger-frontend/` | Angular application. Code and `*.spec.ts` tests in `src/app`, stored test responses in `src/testing`. See its [README](infertility-debugger-frontend/README.md) |
 | `infertility-debugger-desktop/` | Windows packaging with Electron. Not needed to run from source. See its [README](infertility-debugger-desktop/README.md) |
 | `fertility-knowledge-graph/` | The graph, its schema, the source registry, the source documents and the [decisions](fertility-knowledge-graph/specs/decisions.md) behind it |

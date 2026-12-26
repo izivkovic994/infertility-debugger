@@ -289,6 +289,9 @@ export function journeys({ page, check: report, port, resources, only = () => tr
           entry: [String(valueAsRecorded ?? (object ? value.reportedDetails : value) ?? ''), unit]
             .filter(Boolean)
             .join(' '),
+          cycles: object ? [value.shortestCycleDays, value.longestCycleDays].filter(Boolean) : [],
+          words: input.originalWording ?? null,
+          note: input.note ?? null,
           classification: (object && value.classification) || null,
           performance: input.investigationLifecycle?.performance ?? null,
           applicability: input.investigationLifecycle?.applicability ?? null,
@@ -300,17 +303,28 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     );
   const order = (items) =>
     sorted(items.map((item) => JSON.stringify(item))).map((text) => JSON.parse(text));
-  /** The facts of the assignment as they must arrive, and nothing that it does not state. */
-  const stated = (facts) =>
+  /** Years and kg/m² are the only unit of their field, so the form adds them. */
+  const UNITS = { 'person.age': 'years', 'context.bmi': 'kg/m²' };
+  /**
+   * The facts of the assignment as they must arrive, and nothing that it does not state. A loaded
+   * case has its words. In the form, the doctor chose where the words state no classification.
+   */
+  const stated = (facts, loaded) =>
     facts.map((fact) => ({
       person: PEOPLE[fact.person],
       concept: fact.key,
       state:
         fact.state === 'Negative' ? 'NEGATIVE' : fact.performance ? 'NOT_ASSESSED' : 'POSITIVE',
-      entry: [fact.entry ?? '', fact.key === 'person.age' ? 'years' : fact.unit]
-        .filter(Boolean)
-        .join(' '),
-      classification: fact.classification?.toUpperCase() ?? null,
+      entry: [fact.entry ?? '', UNITS[fact.key] ?? fact.unit].filter(Boolean).join(' '),
+      cycles: [fact.shortestCycle, fact.longestCycle].filter(Boolean).map(Number),
+      words: (loaded && fact.words) || null,
+      note: null,
+      classification:
+        (fact.classification ?? (loaded ? undefined : fact.chosen))
+          ?.toUpperCase()
+          .replaceAll(' ', '_')
+          .replace('WITHIN_THE_WHO', 'WITHIN_WHO')
+          .replace('AFFECTS_THE_CAVITY', 'AFFECTS_CAVITY') ?? null,
       performance: fact.performance ? 'NOT_PERFORMED' : null,
       applicability: null,
       context: fact.context ?? null,
@@ -321,7 +335,8 @@ export function journeys({ page, check: report, port, resources, only = () => tr
   /** A new case with these facts, entered one by one in the forms. */
   async function enter(facts) {
     await page.start('Start an empty case');
-    for (const fact of facts) await page.add(fact);
+    for (const { chosen, ...fact } of facts)
+      await page.add(chosen ? { ...fact, classification: chosen } : fact);
   }
   /** Follows the link of an entry that needs a classification, and answers there. */
   async function classify(where, record, label) {
@@ -350,19 +365,21 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     const name = `Vignette ${index + 1}`;
     journey(`${name}, entered in the forms`, async (where) => {
       await enter(facts);
+      // The form takes no text as an answer, so nothing is left to classify (GDI-001).
+      check(
+        `${where}: no words of a source`,
+        !(await page.run(`!!document.querySelector('.wording')`)),
+      );
       const before = page.exchanges.length;
       await page.assess();
       same(where, 'one assessment for one request', before + 1, page.exchanges.length);
       same(
         where,
         'the request holds exactly the stated facts',
-        order(stated(facts)),
+        order(stated(facts, false)),
         order(content(page.last().sent)),
       );
-      await state(where, loaded);
-      const [record, label] = answer;
-      await classify(`${where}, ${label}`, record, label);
-      await state(`${where}, ${label}`, after);
+      await state(where, { ...after, classify: [], notYet: [] });
     });
     journey(`${name}, loaded`, async (where) => {
       await page.start(name);
@@ -377,7 +394,7 @@ export function journeys({ page, check: report, port, resources, only = () => tr
       same(
         where,
         'the loaded records are the stated facts',
-        plain(stated(facts)),
+        plain(stated(facts, true)),
         plain(content(page.last().sent)),
       );
       await state(where, loaded);
@@ -403,7 +420,7 @@ export function journeys({ page, check: report, port, resources, only = () => tr
   };
 
   journey('Scenario, blocked fallopian tubes', async (where) => {
-    const { facts, loaded } = VIGNETTES[4];
+    const { loaded } = VIGNETTES[4];
     const record = 'Tubal patency assessment';
     const performed = known(record, 'Performed');
     const recorded = {
@@ -416,7 +433,7 @@ export function journeys({ page, check: report, port, resources, only = () => tr
       ...recorded,
       supported: [[tubal, [...relationships, 'E065'], [...records, record]]],
     };
-    await enter(facts);
+    await page.start('Vignette 5');
     await page.assess();
     await state(`${where}, before`, loaded);
     const first = withoutIds(page.last());
@@ -424,19 +441,18 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     await page.add({
       person: FEMALE,
       input: record,
-      entry: 'both tubes blocked',
       classification: 'Both sides blocked',
     });
     await state(`${where}, both sides blocked`, blocked);
-    await page.edit(record, { entry: 'left tube blocked', classification: 'One side blocked' });
+    await page.edit(record, { classification: 'One side blocked' });
     await state(`${where}, one side blocked`, blocked);
-    await page.edit(record, { entry: 'both tubes open', classification: 'Open' });
+    await page.edit(record, { classification: 'Open' });
     const shown = await state(`${where}, corrected to open`, recorded);
     says(
       where,
       'open tubes stand beside the risk history',
       shown[FEMALE].causes[SUPPORTED]?.[0]?.notFitting.join(' ') ?? '',
-      ['both tubes open', 'Open', 'does not support this cause'],
+      ['(Open)', 'does not support this cause'],
     );
     await page.remove(record);
     await state(`${where}, removed`, loaded);
@@ -447,12 +463,11 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     const { facts, loaded } = VIGNETTES[3];
     const record = 'Semen analysis';
     const reserve = loaded.investigations;
-    await enter(facts);
+    await page.start('Vignette 4');
     await page.assess();
     await state(`${where}, before`, loaded);
     await page.edit(record, {
       performance: 'Performed',
-      entry: 'low concentration',
       classification: 'Outside the WHO reference',
     });
     const shown = await state(`${where}, outside the WHO reference`, {
@@ -465,7 +480,6 @@ export function journeys({ page, check: report, port, resources, only = () => tr
       'No specific male condition is identified',
     ]);
     await page.edit(record, {
-      entry: 'within the limits',
       classification: 'Within the WHO reference',
     });
     await state(`${where}, corrected to within`, { ...loaded, maleInvestigations: [] });
@@ -480,20 +494,20 @@ export function journeys({ page, check: report, port, resources, only = () => tr
   });
 
   journey('Scenario, raised TSH', async (where) => {
-    const { facts, loaded } = VIGNETTES[2];
+    const { loaded } = VIGNETTES[2];
     const record = 'TSH result';
     const answered = {
       ...loaded,
       investigations: [known('Thyroid function assessment', 'Result recorded', 'TSH')],
     };
     const raised = { ...answered, consider: [[N.thyroid, ['E064'], [record]]] };
-    await enter(facts);
+    await page.start('Vignette 3');
     await page.assess();
     await state(`${where}, before`, loaded);
     const first = withoutIds(page.last());
-    await page.add({ person: FEMALE, input: record, entry: 'raised', classification: 'Raised' });
+    await page.add({ person: FEMALE, input: record, classification: 'Raised' });
     await state(`${where}, raised`, raised);
-    await page.edit(record, { entry: 'normal', classification: 'Normal' });
+    await page.edit(record, { classification: 'Normal' });
     await state(`${where}, corrected to normal`, answered);
     await page.remove(record);
     await state(`${where}, removed`, loaded);
@@ -511,13 +525,14 @@ export function journeys({ page, check: report, port, resources, only = () => tr
   });
 
   journey('Galactorrhea and prolactin', async (where) => {
-    const { facts, loaded } = VIGNETTES[2];
+    const { loaded } = VIGNETTES[2];
     const record = 'Prolactin result';
     const symptom = 'Milky nipple discharge (galactorrhea)';
     const symptomOnly = { ...loaded, supported: [[N.prolactin, ['E060'], [symptom]]] };
     const open = { ...symptomOnly, investigations: [prolactinTest, thyroidTest] };
-    await enter(facts.filter((fact) => fact.input !== record));
+    await page.start('Vignette 3');
     await page.assess();
+    await page.remove(record);
     const shown = await state(`${where}, no prolactin result`, open);
     says(
       where,
@@ -529,15 +544,14 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     await page.add({
       person: FEMALE,
       input: record,
-      entry: 'mildly raised',
       classification: 'Raised',
     });
     await state(`${where}, raised result`, loaded);
-    await page.edit(record, { entry: 'normal', classification: 'Normal' });
+    await page.edit(record, { classification: 'Normal' });
     await state(`${where}, normal result`, symptomOnly);
     await page.remove(record);
     await state(`${where}, result removed`, open);
-    await page.edit(symptom, { state: 'Absent' });
+    await page.edit(symptom, { state: 'No' });
     await state(`${where}, galactorrhea absent`, { ...loaded, supported: [], investigations: [] });
   });
 
@@ -584,7 +598,7 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     const age = (entry) => female('Age', { entry });
     const facts = [
       age('18'),
-      female('Testosterone result', { entry: 'raised', classification: 'Raised' }),
+      female('Testosterone result', { classification: 'Raised' }),
       female('Polycystic ovarian morphology', { state: 'Present' }),
     ];
     const pcos = async (at) => {
@@ -602,6 +616,9 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     await page.assess();
     let shown = await pcos('18 years');
     same(where, 'two features at 18 years', SUPPORTED, shown.group);
+    await page.edit('Age, Female partner', { entry: '17.9' });
+    shown = await pcos('17.9 years');
+    same(where, 'the same features at 17.9 years', CONSIDER, shown.group);
     await page.edit('Age, Female partner', { entry: '17' });
     shown = await pcos('17 years');
     same(where, 'the same features at 17 years', CONSIDER, shown.group);
@@ -620,15 +637,15 @@ export function journeys({ page, check: report, port, resources, only = () => tr
       shown.tests,
     );
     await page.add(
-      female('Menstrual pattern', { entry: 'every 50 days', classification: 'Oligomenorrhea' }),
+      female('Menstrual pattern', { shortestCycle: '50', classification: 'Oligomenorrhea' }),
     );
     shown = await pcos('17 years, infrequent periods');
     same(where, 'androgen excess and infrequent periods at 17 years', SUPPORTED, shown.group);
   });
 
   journey('New classification and investigation inputs', async (where) => {
-    const { facts, after } = VIGNETTES[0];
-    await enter(facts);
+    const { after } = VIGNETTES[0];
+    await page.start('Vignette 1');
     await page.assess();
     await classify(where, 'Menstrual pattern', 'Oligomenorrhea');
     // The link of a suggestion leads to its questions; the answer ends the suggestion.
@@ -656,7 +673,7 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     await page.edit(test, {
       applicability: 'Applicable',
       performance: 'Performed',
-      entry: 'within the range',
+      note: 'within the range',
     });
     await state(`${where}, 17-hydroxyprogesterone performed`, {
       ...after,
@@ -679,7 +696,6 @@ export function journeys({ page, check: report, port, resources, only = () => tr
     await page.add({
       person: FEMALE,
       input: 'FSH result',
-      entry: 'normal',
       classification: 'Normal',
     });
     await state(`${where}, FSH without LH`, {
@@ -693,8 +709,8 @@ export function journeys({ page, check: report, port, resources, only = () => tr
   });
 
   journey('Unclear classifications', async (where) => {
-    const { facts, loaded } = VIGNETTES[5];
-    await enter(facts);
+    const { loaded } = VIGNETTES[5];
+    await page.start('Vignette 6');
     await page.assess();
     let left = loaded;
     for (const [record, label] of [
@@ -715,6 +731,57 @@ export function journeys({ page, check: report, port, resources, only = () => tr
       classification: 'Does not affect the cavity',
     });
     await state(`${where}, does not affect the cavity`, left);
+  });
+
+  journey('Guided numbers, notes and a recorded progesterone result', async (where) => {
+    const { loaded } = VIGNETTES[2];
+    const record = 'Progesterone result';
+    const ovulation = 'Ovulation assessment';
+    await page.start('Vignette 3');
+    await page.assess();
+    await classify(where, 'Menstrual pattern', 'Irregular');
+    let shown = await page.results();
+    check(
+      `${where}: ovulation assessment is suggested without a result`,
+      names(shown[FEMALE].investigations.Outstanding).includes(ovulation),
+    );
+    await page.show('Case information');
+    await page.openForm(FEMALE, record);
+    same(where, 'letters are not taken over', '', await page.attempt('entry', { text: 'low' }));
+    await page.type('entry', '2.10');
+    same(where, 'the wheel changes nothing', '2.10', await page.attempt('entry', { wheel: -240 }));
+    await page.key('ArrowUp', 38);
+    same(
+      where,
+      'an arrow key does',
+      '2.11',
+      await page.run(`acceptance.find.field('entry').value`),
+    );
+    await page.key('ArrowDown', 40);
+    await page.select('unit', 'ng/mL');
+    await page.confirm();
+    const recorded = async (at) => {
+      shown = await page.results();
+      await agreesWithBackend(`${where}, ${at}`, shown);
+      const found = Object.entries(shown[FEMALE].investigations).flatMap(([status, cards]) =>
+        cards.filter((card) => card.name === ovulation).map(() => status),
+      );
+      same(`${where}, ${at}`, 'the test is not suggested again', ['Result recorded'], found);
+      same(
+        `${where}, ${at}`,
+        'the supported causes are the same',
+        sorted(loaded.supported.map(([name]) => name)),
+        names(shown[FEMALE].causes[SUPPORTED]),
+      );
+    };
+    await recorded('a number without an interpretation');
+    for (const label of ['Does not establish ovulation', 'Unclear', 'Confirms ovulation']) {
+      await page.edit(record, { classification: label });
+      await recorded(label);
+    }
+    const before = withoutIds(page.last()).candidates;
+    await page.edit('Milky nipple discharge (galactorrhea)', { note: 'no discharge, normal' });
+    same(where, 'a note changes no cause', before, withoutIds(page.last()).candidates);
   });
 
   journey('Investigations that are not suggested, opened one by one', async (where) => {

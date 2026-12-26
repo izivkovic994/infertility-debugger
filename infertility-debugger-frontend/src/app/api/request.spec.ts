@@ -13,11 +13,14 @@ describe('assessment request', () => {
       value: 5.2,
       valueAsRecorded: '5,20',
     });
-    expect(one('lab.tsh_result', { state: 'POSITIVE', entry: '<0.5' })).toEqual({
+    // Less than a number is a number with its comparator, and never text (guided input, Section 6).
+    expect(
+      one('lab.tsh_result', { state: 'POSITIVE', entry: '0.50', comparator: 'LESS_THAN' }),
+    ).toEqual({
       id: 'a',
       concept: 'lab.tsh_result',
       state: 'POSITIVE',
-      value: '<0.5',
+      value: { reportedDetails: '0.50', reportedValue: 0.5, comparator: 'LESS_THAN' },
       attribution: { subject: 'PARTNER_ONE' },
       provenance: { origin: 'PATIENT_REPORTED' },
     });
@@ -47,9 +50,6 @@ describe('assessment request', () => {
       value: 5.2,
       valueAsRecorded: '5.20',
     });
-    expect(one('lab.lh_result', { state: 'POSITIVE', entry: 'low-normal' }).value).toBe(
-      'low-normal',
-    );
   });
 
   it('sends a classified number as text and as reportedValue, never rounded (contract API-074)', () => {
@@ -59,30 +59,34 @@ describe('assessment request', () => {
       value: { reportedDetails: '6,10', reportedValue: 6.1, classification: 'RAISED' },
     });
     expect(value('lab.tsh_result', '6,10', 'RAISED')).not.toHaveProperty('valueAsRecorded');
-    // Without one certain and exact number there is only the text.
-    for (const entry of ['<0.5', 'raised', '1,234', '0.12345678901234567890']) {
-      expect(value('lab.tsh_result', entry, 'RAISED').value).toEqual({
-        reportedDetails: entry,
-        classification: 'RAISED',
-      });
-    }
-    // A number that describes something else is no measured value.
-    expect(value('history.menstrual_pattern', '35', 'IRREGULAR').value).toEqual({
-      reportedDetails: '35',
-      classification: 'IRREGULAR',
+    // More digits than JavaScript can hold are only sent as text, so that nothing is rounded.
+    expect(value('lab.tsh_result', '0.12345678901234567890', 'RAISED').value).toEqual({
+      reportedDetails: '0.12345678901234567890',
+      classification: 'RAISED',
     });
-    expect(value('investigation.semen_analysis', '12', 'UNCLEAR').value).toEqual({
-      reportedDetails: '12',
+    expect(value('investigation.semen_analysis', '', 'UNCLEAR').value).toEqual({
       classification: 'UNCLEAR',
     });
   });
 
-  it('sends menstrual details without deriving a classification (CI-14)', () => {
+  it('sends cycle lengths without deriving a classification (CI-14)', () => {
     expect(
-      one('history.menstrual_pattern', { state: 'POSITIVE', entry: '35 to 60 days' }).value,
-    ).toEqual({
-      reportedDetails: '35 to 60 days',
-    });
+      one('history.menstrual_pattern', {
+        state: 'POSITIVE',
+        shortestCycle: '35',
+        longestCycle: '60',
+      }).value,
+    ).toEqual({ shortestCycleDays: 35, longestCycleDays: 60 });
+  });
+
+  it('sends the original wording and the note apart from the value (GDI-004)', () => {
+    const texts = { originalWording: 'normal', note: 'call the laboratory' };
+    const semen = one('investigation.semen_analysis', { state: 'POSITIVE', ...texts });
+    expect(semen).toMatchObject(texts);
+    expect(semen).not.toHaveProperty('value');
+    const blank = one('symptom.acne', { state: 'POSITIVE', note: '  ' });
+    expect(blank).not.toHaveProperty('note');
+    expect(blank).not.toHaveProperty('originalWording');
   });
 
   it('omits unanswered questions and empty fields (CI-18, CI-24)', () => {

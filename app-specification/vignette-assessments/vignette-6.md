@@ -16,15 +16,15 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 34 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular 28-day cycles; heavy periods for 2 years | Regular \* | Evaluated; does not settle the question |
-| Female partner | Progesterone result | confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
-| Female partner | Tubal patency assessment | tubes open. Context: Hysterosalpingography | — | Not evaluated yet; a classification is missing (section 2) |
-| Female partner | Uterine structural findings | a 3 cm fibroid bulging into the uterine cavity. Context: Transvaginal ultrasound | — | Not evaluated yet; a classification is missing (section 2) |
-| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 15 months | — | Recorded; not used to evaluate causes |
+| Female partner | Menstrual pattern | cycles of 28 days, Regular \* | “Regular 28-day cycles; heavy periods for 2 years” | Evaluated; does not settle the question |
+| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | “confirms ovulation” | Recorded; not used to evaluate causes |
+| Female partner | Tubal patency assessment | Recorded, not classified. Context: Hysterosalpingography | “tubes open” | Not evaluated yet; a classification is missing (section 2) |
+| Female partner | Uterine structural findings | Recorded, not classified. Context: Transvaginal ultrasound | “a 3 cm fibroid bulging into the uterine cavity” | Not evaluated yet; a classification is missing (section 2) |
+| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 15 months | “15 months” | Recorded; not used to evaluate causes |
 
 \* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
 
@@ -38,13 +38,13 @@ The vignette gives these results in words, without a value or a range. Where a c
 
 The application does not classify an entry by itself. Only the doctor can do this.
 
-- **Tubal patency assessment** (Female partner): “tubes open”
+- **Tubal patency assessment** (Female partner): Recorded, not classified (original wording “tubes open”)
   - Tubal factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Open, One side blocked, Both sides blocked, Unclear.
-- **Uterine structural findings** (Female partner): “a 3 cm fibroid bulging into the uterine cavity”
+- **Uterine structural findings** (Female partner): Recorded, not classified (original wording “a 3 cm fibroid bulging into the uterine cavity”)
   - Uterine factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Affects the cavity, Does not affect the cavity, Unclear.
-- **Semen analysis** (Male partner): “normal”
+- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
   - Male-factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
@@ -63,7 +63,7 @@ None.
 **Relevant information is recorded, but it does not settle the question**
 
 - **Uterine factor infertility**: relevant information is recorded, but it is neither supported nor excluded.
-  - Uterine structural findings: “a 3 cm fibroid bulging into the uterine cavity”
+  - Uterine structural findings: Recorded, not classified (original wording “a 3 cm fibroid bulging into the uterine cavity”)
   - Meaning of a classified entry: Raises a uterine factor as a possible cause only when the doctor has recorded that the finding affects the uterine cavity. It does not establish that the finding causes the infertility. A fibroid or its location in report text alone has no effect.
 
 **Checked, but the recorded result does not support the cause**

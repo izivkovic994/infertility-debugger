@@ -145,6 +145,8 @@ It is not offered for a new record, because creating no record says the same. Th
 
 ### 4.4 Correcting an existing record
 
+> **Changed on 2026-12-26 (TASK-069):** a classification is an answer, so choosing or removing one sets the state again. "14 months" can no longer be recorded as a number; it stands as the original wording.
+
 - Opening a record changes nothing. Its state and origin are shown, also when the form does not offer them for new records.
 - The state stays as it is while the doctor changes only the origin, source, context, unit, range or classification.
 - The form sets the state again only when the doctor changes the value, the choice, or an answer about applicability or performance. The new state is visible before confirmation.
@@ -338,6 +340,8 @@ On 2026-12-24, every request in this section was sent to the unchanged backend. 
 **Time trying to conceive** must stay. That it is recorded is one condition of the semen analysis rule (Next-Step Prioritization Section 3.0). "Unknown" does not meet it.
 
 ## 8. Body weight, BMI and weight history
+
+> **Changed on 2026-12-26 (TASK-069):** decided. The three separate inputs exist, and `context.body_weight` is withdrawn. The text below is kept as the reason.
 
 These are three different facts: a measurement, a value calculated from weight and height, and a change over time. The present input holds all three. A bare number such as "31" does not say which is meant.
 

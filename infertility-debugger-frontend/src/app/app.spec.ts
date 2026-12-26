@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { RESPONSES } from '../testing/responses';
 import { requiredAge } from '../testing/scenarios';
 import { App } from './app';
+import { I1, I2, I3 } from './shared/unused-information';
 import { CaseState } from './case/case-state';
 import { emptyContent } from './model/case';
 import { FollowedLink } from './shared/investigation-link';
@@ -117,7 +118,10 @@ describe('App', () => {
     expect(page()).toContain('Enter the information or choose an answer.');
     expect(page()).not.toContain('Choose where this information comes from.');
     expect(state.current()!.records).toHaveLength(0);
+    // Text is no result. The field does not take it over.
     await type('entry', 'low');
+    expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
+    await type('entry', '1.2');
     expect(
       root.querySelector<HTMLInputElement>('input[name="classification"]:checked')!.value,
     ).toBe('');
@@ -126,11 +130,11 @@ describe('App', () => {
     await click('Confirm');
     expect(state.current()!.records[0]).toMatchObject({
       subject: 'female',
-      entry: 'low',
+      entry: '1.2',
       classification: 'LOW',
       origin: 'LABORATORY_REPORTED',
     });
-    expect(section('Female partner').textContent).toContain('Recorded');
+    expect(section('Female partner').textContent).toContain('FSH result: 1.2, Low');
     expect(section('Female partner').textContent).not.toMatch(/positive/i);
   });
 
@@ -144,8 +148,8 @@ describe('App', () => {
     };
     const female = await offered('Female partner');
     const male = await offered('Male partner');
-    expect(female).toHaveLength(33);
-    expect(male).toHaveLength(17);
+    expect(female).toHaveLength(35);
+    expect(male).toHaveLength(19);
     expect(await offered('Couple')).toEqual(['Time trying to conceive', 'Other information']);
     expect(female).toEqual(
       expect.arrayContaining(['Menstrual pattern', 'Pelvic ultrasound', 'AMH result', 'Age']),
@@ -164,10 +168,18 @@ describe('App', () => {
     expect(page()).toContain('Nothing in this section matches this search.');
   });
 
-  it('says in the form what this version does not use, in plain words (W1, W2, W8 to W10)', async () => {
+  it('says in the form what this version does not use, in plain words (I1 to I3, W2, W8)', async () => {
     await click('Start an empty case');
     for (const [section, input, text] of [
-      ['Female partner', 'Acne', 'Recorded. This version does not use it to evaluate'],
+      ['Female partner', 'Acne', I1],
+      ['Female partner', 'Weight change', I2],
+      ['Female partner', 'BMI', I2],
+      ['Male partner', 'BMI', I1],
+      ['Male partner', 'Weight change', I1],
+      ['Female partner', 'Weight', I1],
+      ['Female partner', 'Diet, exercise', I1],
+      ['Male partner', 'Age', I1],
+      ['Female partner', 'Progesterone', I3],
       [
         'Couple',
         'Time trying to conceive',
@@ -202,7 +214,9 @@ describe('App', () => {
       // No question asks for the person again.
       expect(
         [...root.querySelectorAll('form select')].map((item) => item.getAttribute('name')),
-      ).toEqual(label === 'Couple' ? ['unit', 'origin'] : ['origin']);
+      ).toEqual(
+        label === 'Couple' ? ['unit', 'origin'] : ['comparator', 'unit', 'rangeUnit', 'origin'],
+      );
       await click('Cancel', root.querySelector('form')!);
       state.add(requiredAge());
       await fixture.whenStable();
@@ -247,15 +261,16 @@ describe('App', () => {
     )!;
     await click('Edit', record);
     await pick('state', 'NOT_ASSESSED');
-    expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('normal');
+    expect(page()).toContain('Original wording: “normal”');
     await click('Confirm');
     expect(page()).toContain('This state says that there is no result or information');
     await pick('state', 'POSITIVE');
-    await type('entry', 'normal, repeated');
+    await type('entry', '2.4');
     await click('Confirm');
     const amh = state.current()!.records.find((item) => item.concept === 'lab.amh_result')!;
     expect(amh).toMatchObject({
-      entry: 'normal, repeated',
+      entry: '2.4',
+      originalWording: 'normal',
       classification: 'NORMAL',
       origin: 'UNRESOLVED',
     });
@@ -397,7 +412,7 @@ describe('App', () => {
         expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
           'Add: Pelvic ultrasound',
         );
-        for (const name of ['applicability', 'performance', 'entry']) {
+        for (const name of ['applicability', 'performance', 'note']) {
           expect(value(name)).toBe('');
         }
         expect(value('origin')).toBe('UNRESOLVED');
@@ -749,8 +764,8 @@ describe('App', () => {
       await click('Vignette 1');
       await open('Female partner', 'Menstrual pattern');
       expectFocus(section('Female partner').querySelector('form'));
-      expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
-      await fill('30');
+      expect(root.querySelector<HTMLInputElement>('[name="shortestCycle"]')!.value).toBe('');
+      await type('shortestCycle', '30');
       await click('Confirm');
       expect(
         cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Menstrual pattern,')),

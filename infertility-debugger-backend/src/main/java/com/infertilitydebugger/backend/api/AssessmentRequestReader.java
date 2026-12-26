@@ -105,7 +105,7 @@ final class AssessmentRequestReader {
 
     private static ClinicalInputDto input(Fields fields) {
         fields.allow("id", "concept", "state", "value", "valueAsRecorded", "attribution", "provenance", "unit",
-                "referenceRange", "classificationProvenance", "investigationLifecycle");
+                "referenceRange", "classificationProvenance", "investigationLifecycle", "originalWording", "note");
         String valueAsRecorded = fields.text("valueAsRecorded");
         if (valueAsRecorded != null && DecimalText.parse(valueAsRecorded) == null) {
             fields.error(EntryCode.INVALID_VALUE, "valueAsRecorded");
@@ -121,7 +121,9 @@ final class AssessmentRequestReader {
                 fields.text("unit"),
                 fields.object("referenceRange", false, AssessmentRequestReader::referenceRange),
                 fields.object("classificationProvenance", false, AssessmentRequestReader::provenance),
-                fields.object("investigationLifecycle", false, AssessmentRequestReader::lifecycle));
+                fields.object("investigationLifecycle", false, AssessmentRequestReader::lifecycle),
+                fields.textIfSupplied("originalWording"),
+                fields.textIfSupplied("note"));
     }
 
     private static ClinicalInputDto.Attribution attribution(Fields fields) {
@@ -192,6 +194,15 @@ final class AssessmentRequestReader {
             String text = text(name, true);
             if (text != null && text.isBlank()) {
                 error(EntryCode.REQUIRED, name);
+            }
+            return text;
+        }
+
+        /** An optional text that says something if it is supplied. */
+        String textIfSupplied(String name) {
+            String text = text(name);
+            if (text != null && text.isBlank()) {
+                error(EntryCode.INVALID_VALUE, name);
             }
             return text;
         }

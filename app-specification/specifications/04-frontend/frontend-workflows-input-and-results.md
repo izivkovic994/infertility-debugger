@@ -333,6 +333,8 @@ The control, choices, unit, range and origin level of each input and of Other in
 
 ## 16. Input presentation table
 
+> **Changed on 2026-12-26 (TASK-069):** input 11 is replaced by BMI, Weight and Weight change, so there are 36 inputs. The [guided-input amendment](../01-domain/guided-input-amendment.md), Section 4, holds the control of each input.
+
 The table supplies wording and grouping only. The authoritative inputs, scopes and mappings remain in the clinical input mapping catalog, version 3.0.0. Columns **Scope** and **Graph mapping** repeat that catalog for reference. On 2026-12-23, after this section was approved, the catalog mapped inputs 2, 3 and 24 under the Project Owner authorization for TASK-036; only the version and those three entries were updated here.
 
 - **Value:** `N` number or text; `C` optional recorded classification (Sections 20.1 and 20.2); `T` text; `M` menstrual details and classification (Section 21).
@@ -398,6 +400,8 @@ Acne and hirsutism are symptom entries in the catalog. When a clinician observed
 
 ## 18. Sections of the inputs
 
+> **Changed on 2026-12-26 (TASK-069):** BMI, Weight and Weight change are offered for both partners, in the place of input 11. The Female partner has 34 inputs, the Male partner 18 and the Couple 1.
+
 The mapping catalog states whether an input concerns a person, the specimen provider or the couple. It does not state which partner a person-level input suits. The Project Owner directed on 2026-12-23 that inputs are separated by partner, so this table adds a presentation group. It changes neither the catalog nor any mapping.
 
 | Offered under | Inputs (numbers of Section 16) | Count |
@@ -444,6 +448,8 @@ The catalog has no male-specific input other than semen analysis, and no input f
 | Very low window or strong enlargement | The heading scrolls normally, so that it does not take the space the form needs. |
 
 ## 19. Information states
+
+> **Changed on 2026-12-26 (TASK-069):** a finding is answered with Yes, No or Unknown, and polycystic ovarian morphology with Present, Absent or Unclear. Text no longer counts as a result (GDI-001).
 
 Every record has exactly one state. For a finding and the pregnancy test, the doctor chooses it. For the other inputs, the form sets it from what the doctor entered or answered (Sections 19.5 and 24.1). A record loaded from a vignette has the state of Section 26.
 
@@ -521,6 +527,8 @@ Read literally, Section 4.4 leaves no state for a semen analysis reported as "no
 
 ### 19.5 States set by the form (added 2026-12-25)
 
+> **Changed on 2026-12-26 (TASK-069):** a chosen classification and the cycle lengths are answers like a number. Choosing or removing one sets the state again, also in an existing record. A note never does (GDI-002).
+
 This applies to inputs where the doctor enters a value, a description or a classification. For investigations, Section 24.1 applies.
 
 | The doctor | State sent | Shown as |
@@ -548,6 +556,8 @@ If a value is present and the doctor chooses Not tested, Not assessed or Not app
 - Content that does not fit the control, such as "14 months" in a number field, opens as text exactly as entered.
 
 ## 20. Values, units and reference ranges
+
+> **Changed on 2026-12-26 (TASK-069):** numbers have limits, letters cannot be typed, and units are chosen from a list; see the [guided-input amendment](../01-domain/guided-input-amendment.md), Sections 5 and 6. "Less than" and "More than" replace entries such as "<0.5".
 
 | ID | Requirement | Source |
 |---|---|---|
@@ -602,6 +612,8 @@ Applies to the LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results,
 FCI-055, FCI-057 and FCI-059 apply. For the two investigations the choice is offered only with an entered result, inside the same record. Unclear is an answer and differs from Not classified.
 
 ## 21. Menstrual pattern
+
+> **Changed on 2026-12-26 (TASK-069):** the form asks for the shortest and longest cycle in days and the classification. A description is a note.
 
 A menstrual pattern record holds free-text details and an optional classification. In the submitted value, the details are `reportedDetails` and the classification is `classification`.
 
@@ -674,6 +686,8 @@ A menstrual pattern record holds free-text details and an optional classificatio
 `OUT_OF_CONTRACT` is a status the backend assigns. The frontend does not send it.
 
 ## 24. Investigations
+
+> **Changed on 2026-12-26 (TASK-069):** text is no result. Tubal patency and semen analysis have choices; the other investigations record whether they were performed, with a note.
 
 Each of the ten investigation inputs can hold these separate answers. The state is not asked; the form sets it under Section 24.1.
 
@@ -755,6 +769,8 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 
 ### 25.2 Missing, unmapped and unsupported information
 
+> **Changed on 2026-12-26 (TASK-069):** the texts I1 to I3 of the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 8, replace W1 and W7 and, for progesterone, W5.
+
 | Situation | Handling |
 |---|---|
 | No record | Nothing is submitted. It is not shown as negative, normal, unknown or outstanding. |
@@ -769,6 +785,8 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 | FCI-098 | Missing, unmapped and unsupported information shall be handled as stated in the table above, without adding a clinical meaning. | A9; CIN-006, CIN-009; ECS-024 to ECS-026; API-007, API-025 |
 
 ### 25.3 Approved texts of the form and of unused information (added 2026-12-25)
+
+> **Changed on 2026-12-26 (TASK-069):** see the note at Section 25.2.
 
 | # | Situation | Text |
 |---|---|---|
@@ -792,6 +810,8 @@ W3 and W4 depend only on the returned `upstreamInputIds`.
 
 ### 25.4 Record cards (added 2026-12-25)
 
+> **Changed on 2026-12-26 (TASK-069):** the structured answer is the title of the card. Original wording and note stand below it (GDI-030 to GDI-034).
+
 | ID | Requirement | Source |
 |---|---|---|
 | FCI-124 | A record card shall have two actions, as icons in its upper-right corner: a pencil for editing and, apart from it, a trash icon for removing. The card shall have no text buttons. | UX-007 |
@@ -804,6 +824,8 @@ W3 and W4 depend only on the returned `upstreamInputIds`.
 While a record is open in the form, the form replaces its card and icons. The choice between several records of one investigation keeps its text buttons, because it is a selection and not a card.
 
 ## 26. Representation of the vignettes
+
+> **Changed on 2026-12-26 (TASK-069):** the texts in the column of the entry are now the original wording of the record, unchanged. The structured answers beside them are listed in the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 9. `context.body_weight` in the tables below is now `context.bmi` (vignettes 1 and 2) or `context.weight_change` (vignette 3).
 
 The wording follows `infertility-debugger-task.html`. "Woman" is the woman the vignette describes and "Partner" is her partner; they are shown as Female partner and Male partner (Section 5). The seven vignettes contain 62 records.
 
@@ -1318,6 +1340,8 @@ M3 is withdrawn. The status and its text now say what is not established.
 Because V1 offers no structured timestamps (FCI-064), `TIMING_NOT_RECORDED` can appear although the doctor entered a date as context text. Its wording shall refer to a structured time and shall not say that no date was given.
 
 ### 38.2 Approved messages
+
+> **Changed on 2026-12-26 (TASK-069):** I1 to I3 replace W1, W5 and W7 where the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 8, names them. A record is quoted by its answer, followed by its original wording.
 
 | ID | Text |
 |---|---|

@@ -38,8 +38,13 @@ record ApiError(Code code, String message, List<Entry> errors) {
         VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE("valueAsRecorded requires a numeric value."),
         VALUE_AS_RECORDED_MISMATCH("valueAsRecorded and value are different quantities."),
         REPORTED_VALUE_MISMATCH("reportedValue and reportedDetails are different quantities."),
-        AGE_REQUIRED("Partner one needs one age: a number of years above 0, recorded as known."),
-        AGE_NOT_UNIQUE("Partner one has more than one age record.");
+        AGE_REQUIRED("Partner one needs one age: a number of years from 10 to 100, recorded as known."),
+        AGE_NOT_UNIQUE("Partner one has more than one age record."),
+        VALUE_FORM_NOT_ALLOWED("The value does not have the structured form of this input."),
+        VALUE_OUT_OF_LIMITS("The number is outside the accepted limits of this input."),
+        UNIT_NOT_ALLOWED("The unit is missing or is not accepted for this input."),
+        CHOICE_NOT_RECOGNIZED("The choice is not part of the vocabulary of this input."),
+        RESULT_NOT_SUPPLIED("The record reports a result, but contains neither a value nor an original wording.");
 
         final String message;
 

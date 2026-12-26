@@ -14,4 +14,11 @@ public class VocabularyRegistryConfiguration {
                 new ClassPathResource("clinical-inputs/clinical-input-value-vocabularies-v1.json"),
                 new ClassPathResource("clinical-inputs/clinical-input-value-vocabularies-v1.schema.json"));
     }
+
+    @Bean
+    ClinicalInputValueRules clinicalInputValueRules(ObjectMapper mapper) {
+        return new ClinicalInputValueRulesLoader(mapper).load(
+                new ClassPathResource("clinical-inputs/clinical-input-value-rules-v1.json"),
+                new ClassPathResource("clinical-inputs/clinical-input-value-rules-v1.schema.json"));
+    }
 }

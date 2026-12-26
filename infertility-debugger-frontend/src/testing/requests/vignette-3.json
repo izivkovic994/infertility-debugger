@@ -19,27 +19,25 @@
         "id": "r3",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "value": {
-          "reportedDetails": "Irregular periods for a year"
-        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Irregular periods for a year"
       },
       {
         "id": "r4",
         "concept": "symptom.galactorrhea",
         "state": "POSITIVE",
-        "value": "milky nipple discharge",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "milky nipple discharge"
       },
       {
         "id": "r5",
@@ -55,15 +53,18 @@
       },
       {
         "id": "r6",
-        "concept": "context.body_weight",
+        "concept": "context.weight_change",
         "state": "POSITIVE",
-        "value": "gaining weight",
+        "value": {
+          "classification": "GAIN"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "gaining weight"
       },
       {
         "id": "r7",
@@ -82,7 +83,6 @@
         "concept": "lab.prolactin_result",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "mildly raised",
           "classification": "RAISED"
         },
         "attribution": {
@@ -90,7 +90,8 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "mildly raised"
       },
       {
         "id": "r10",
@@ -112,13 +113,13 @@
         "id": "r8",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
-        "value": "normal",
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "normal"
       }
     ]
   },
@@ -128,13 +129,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "18 months",
+        "value": 18,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "18",
+        "unit": "months",
+        "originalWording": "18 months"
       }
     ]
   },

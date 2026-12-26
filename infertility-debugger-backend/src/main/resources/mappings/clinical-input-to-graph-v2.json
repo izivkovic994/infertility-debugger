@@ -1,6 +1,6 @@
 {
-  "catalogVersion": "3.0.0",
-  "description": "Version 3.0.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
+  "catalogVersion": "4.0.0",
+  "description": "Version 4.0.0 of the owner-approved associations from explicit clinical input keys and edge-scoped condition fields to authoritative knowledge-graph identifiers. This catalog does not define clinical interpretation, recognized vocabularies, condition operators, qualifying values, or evaluation outcomes.",
   "authority": {
     "approval": "Project-owner approval of the V1 direct-mapping decisions and the controlled E001 specification and artifact change package.",
     "governingSpecifications": [
@@ -222,12 +222,28 @@
       "restrictions": ["Investigation identity only. No approved relationship interprets its result; do not infer congenital adrenal hyperplasia."]
     },
     {
-      "inputKey": "context.body_weight",
-      "meaning": "Reported body-weight, BMI, or weight-history context.",
+      "inputKey": "context.bmi",
+      "meaning": "Reported body mass index.",
       "status": "MAPPED",
       "graphNodeTargets": ["BODY_WEIGHT_CONTEXT"],
       "subjectScope": "PERSON",
-      "restrictions": ["Preserve the supplied measurement/history and context; do not infer an abnormality or weight loss."]
+      "restrictions": ["Context only. Do not infer an abnormality or weight loss, and do not calculate it from other inputs."]
+    },
+    {
+      "inputKey": "context.weight",
+      "meaning": "Reported body weight in kilograms or pounds.",
+      "status": "UNMAPPED",
+      "graphNodeTargets": [],
+      "subjectScope": "PERSON",
+      "restrictions": ["A single body weight is neither a BMI nor a weight history, which the graph node describes. Preserve it as recorded information."]
+    },
+    {
+      "inputKey": "context.weight_change",
+      "meaning": "Reported weight history: loss, gain or stable weight.",
+      "status": "MAPPED",
+      "graphNodeTargets": ["BODY_WEIGHT_CONTEXT"],
+      "subjectScope": "PERSON",
+      "restrictions": ["Context only. E005 has no approved condition, so no weight change supports a cause. Do not derive it from recorded weights."]
     },
     {
       "inputKey": "context.reported_diet_exercise_training",

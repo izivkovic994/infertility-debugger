@@ -33,6 +33,8 @@ function toInput(record: CaseRecord): InputDto {
     },
   };
   if (record.unit) input.unit = record.unit;
+  if (record.originalWording) input.originalWording = record.originalWording;
+  if (record.note.trim()) input.note = record.note;
   const range = referenceRange(record);
   if (Object.keys(range).length) input.referenceRange = range;
   if (record.classification && record.classificationOrigin) {
@@ -49,27 +51,47 @@ function toInput(record: CaseRecord): InputDto {
   return input;
 }
 
+/** The structured answer only. An input that is answered by its state has no value (API-078). */
 function value(record: CaseRecord): Pick<InputDto, 'value' | 'valueAsRecorded'> {
-  const definition = inputDefinition(record.concept);
-  const number = definition.entry === 'number' ? exactNumber(record.entry) : null;
-  if (definition.entry === 'menstrual' || record.classification) {
-    const content = {
-      ...(record.entry && { reportedDetails: record.entry }),
-      ...(number !== null && { reportedValue: number }),
-      ...(record.classification && { classification: record.classification }),
-    };
-    return Object.keys(content).length ? { value: content } : {};
+  const { entry, classification, comparator, shortestCycle, longestCycle } = record;
+  const number = exactNumber(entry);
+  switch (inputDefinition(record.concept).entry) {
+    case 'text':
+      return entry ? { value: entry } : {};
+    case 'number':
+      return entry ? { value: number ?? entry, valueAsRecorded: entry } : {};
+    case 'laboratory':
+      if (entry && number !== null && !classification && !comparator) {
+        return { value: number, valueAsRecorded: entry };
+      }
+      return structured({
+        // A number with more digits than JavaScript can hold is only sent as text.
+        ...(entry && { reportedDetails: entry }),
+        ...(entry && number !== null && { reportedValue: number }),
+        ...(entry && comparator && { comparator }),
+        ...(classification && { classification }),
+      });
+    case 'cycle':
+      return structured({
+        ...(classification && { classification }),
+        ...(shortestCycle && { shortestCycleDays: Number(shortestCycle) }),
+        ...(longestCycle && { longestCycleDays: Number(longestCycle) }),
+      });
+    case 'choice':
+      return structured({ ...(classification && { classification }) });
+    case 'state':
+      return {};
   }
-  if (!record.entry) return {};
-  return number === null
-    ? { value: record.entry }
-    : { value: number, valueAsRecorded: record.entry };
+}
+
+function structured(content: object): Pick<InputDto, 'value'> {
+  return Object.keys(content).length ? { value: content } : {};
 }
 
 /** Limits are numbers in the contract; an entry a number cannot carry is kept in the range text. */
 function referenceRange(record: CaseRecord): NonNullable<InputDto['referenceRange']> {
   const range: NonNullable<InputDto['referenceRange']> = {};
-  const texts = record.rangeText ? [record.rangeText] : [];
+  const texts: string[] = [];
   for (const [key, name, entry] of [
     ['low', 'Lower limit', record.rangeLow],
     ['high', 'Upper limit', record.rangeHigh],

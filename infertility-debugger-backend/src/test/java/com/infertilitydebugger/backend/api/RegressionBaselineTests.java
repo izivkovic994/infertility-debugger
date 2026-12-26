@@ -62,13 +62,13 @@ class RegressionBaselineTests {
             "31e7357fa06ad5cabe64358511cb9b85cd4ce99861d57e2ea6e8171d8940e950",
             "fertility-knowledge-graph/data/sources.json",
             "943eb159ffafeaae01dc1b7f24ecf9c550c5d376cdcb851b95e5c5e4b71e3fe7",
-            vignetteFile(1), "075c8cf46c287158ac331cadab90bad91f81a02a90c2dbe6b1fa244519efaec7",
-            vignetteFile(2), "d732fa83dbd69fef7e7f8b83d69ea14c08fb22e495453f9d549fe8f8debedf3b",
-            vignetteFile(3), "7fb55a9d0812cc2020dd0bed7de9e501ec89b10f032b865b41c34e8b4f278da9",
-            vignetteFile(4), "392f5910626e76b54bd7e7a27c1a1b5feec11f246f6fc2e487fc929759e357bd",
-            vignetteFile(5), "35c8f39b1585b44afb002513bd3c048f39e0d1819d4015220506e201d76b1ea3",
-            vignetteFile(6), "1c3ae64ccc91f30a7d0977a356e9fbf638ecdc3cc02bf827d9060064566c3443",
-            vignetteFile(7), "62ec69aa2a370806454ceabd7472cc011045dca534dd6441cb313901cc57eb23");
+            vignetteFile(1), "ae9ac2f647b31281fe12c18ecce21c8c24ce087512218e1c46ec1233dd4bcba7",
+            vignetteFile(2), "623378f39a5e278a67de3da88cc6f0075c2951327cfdfddfc1ffad0bd6e16e51",
+            vignetteFile(3), "ba063e7d11dbd17ec2219f4365b4c401a9d3f43b89441e1cb04fd3df52d5367f",
+            vignetteFile(4), "271acee8128472a562eecfdba3be66930c22bc44db5e564adf0db92c52f90bb1",
+            vignetteFile(5), "ae67e0ae57f38a8aa72b828c9847a326ee3c799b0ea22b0389d5f7b961c9aded",
+            vignetteFile(6), "26adb86e89bf5064beeddbd40baf0d9506ce5c146fc0b542da651dd0800fea7d",
+            vignetteFile(7), "d650c54f6d48f67309beb4324fd034131136cc5c7a5f350d868c24e303574b07");
 
     @LocalServerPort
     private int port;

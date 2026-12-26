@@ -155,9 +155,7 @@ public final class FurtherInformationBuilder {
         JsonPointer path = JsonPointer.compile(field.valuePath());
         ObjectNode parent = path.head().matches() ? value : value.withObject(path.head());
         parent.put(path.last().getMatchingProperty(), choice);
-        return new ClinicalInput(input.id(), input.concept(), input.state(), value, input.attribution(),
-                input.provenance(), input.unit(), input.referenceRange(), input.classificationProvenance(),
-                input.investigationLifecycle(), input.valueAsRecorded());
+        return input.withValue(value);
     }
 
     private static ClinicalCase withRecords(ClinicalCase original, UnaryOperator<ClinicalInput> change) {

@@ -26,9 +26,11 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "Regular 28-day cycles; heavy periods for 2 years",
-          "classification": "REGULAR"
-        }
+          "classification": "REGULAR",
+          "shortestCycleDays": 28,
+          "longestCycleDays": 28
+        },
+        "originalWording": "Regular 28-day cycles; heavy periods for 2 years"
       },
       {
         "id": "v6-4",
@@ -41,7 +43,10 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
         },
-        "value": "confirms ovulation"
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
+        "originalWording": "confirms ovulation"
       },
       {
         "id": "v6-5",
@@ -54,7 +59,7 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Hysterosalpingography"
         },
-        "value": "tubes open"
+        "originalWording": "tubes open"
       },
       {
         "id": "v6-6",
@@ -67,7 +72,7 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Transvaginal ultrasound"
         },
-        "value": "a 3 cm fibroid bulging into the uterine cavity"
+        "originalWording": "a 3 cm fibroid bulging into the uterine cavity"
       },
       {
         "id": "v6-thyroid_function_assessment",
@@ -151,7 +156,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       }
     ]
   },
@@ -167,7 +172,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "15 months"
+        "value": 15,
+        "valueAsRecorded": "15",
+        "unit": "months",
+        "originalWording": "15 months"
       }
     ]
   },

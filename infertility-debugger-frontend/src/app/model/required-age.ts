@@ -1,6 +1,7 @@
 import type { CaseRecord, RecordContent, SubjectKey } from './case';
 import { AGE_KEY } from './input-form';
-import { exactNumber } from './numbers';
+import { exactNumber, isWithin } from './numbers';
+import { NUMBER_RULES } from './value-rules';
 
 /** W15. */
 export const W15 = 'Enter the age of the Female partner to start the assessment.';
@@ -10,9 +11,14 @@ export function isRequired(concept: string, subject: SubjectKey): boolean {
   return concept === AGE_KEY && subject === 'female';
 }
 
-/** What the API accepts as an age: a number of years above 0. Its plausibility is not judged. */
+/** What the API accepts as an age: a number of years within the limits of the input. */
 function isUsableAge({ state, entry, unit }: RecordContent): boolean {
-  return state === 'POSITIVE' && (exactNumber(entry) ?? 0) > 0 && ['', 'years'].includes(unit);
+  return (
+    state === 'POSITIVE' &&
+    exactNumber(entry) !== null &&
+    isWithin(entry, NUMBER_RULES[AGE_KEY]) &&
+    ['', 'years'].includes(unit)
+  );
 }
 
 export function hasRequiredAge(records: readonly CaseRecord[]): boolean {

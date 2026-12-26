@@ -30,12 +30,14 @@ class ApiIsolationTests {
     private AssessmentService service;
     @Autowired
     private KnowledgeGraph graph;
+    @Autowired
+    private StructuredValueValidator structuredValues;
     @TempDir
     Path directory;
 
     @Test
     void evaluationUsesNoSocketAndWritesNoFile() throws Exception {
-        AssessmentController controller = new AssessmentController(service, graph);
+        AssessmentController controller = new AssessmentController(service, graph, structuredValues);
         byte[] body = bytes(caseOf(dysmenorrhea("a", "POSITIVE", ONE), menstrual("m", "OLIGOMENORRHEA", ONE),
                 notPerformed("u", "investigation.pelvic_ultrasound", ONE), lab("t", "5.20")));
 

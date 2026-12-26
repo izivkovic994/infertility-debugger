@@ -26,9 +26,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "Regular cycles",
           "classification": "REGULAR"
-        }
+        },
+        "originalWording": "Regular cycles"
       },
       {
         "id": "v7-3",
@@ -40,7 +40,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "severe"
+        "originalWording": "severe"
       },
       {
         "id": "v7-4",
@@ -52,7 +52,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "deep pain during intercourse"
+        "originalWording": "deep pain during intercourse"
       },
       {
         "id": "v7-6",
@@ -65,7 +65,10 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
         },
-        "value": "confirms ovulation"
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
+        "originalWording": "confirms ovulation"
       },
       {
         "id": "v7-7",
@@ -78,9 +81,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "normal",
           "classification": "NORMAL"
-        }
+        },
+        "originalWording": "normal"
       },
       {
         "id": "v7-8",
@@ -93,7 +96,7 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Contrast ultrasound (HyCoSy)"
         },
-        "value": "tubes open"
+        "originalWording": "tubes open"
       },
       {
         "id": "v7-thyroid_function_assessment",
@@ -197,7 +200,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "16 months"
+        "value": 16,
+        "valueAsRecorded": "16",
+        "unit": "months",
+        "originalWording": "16 months"
       }
     ]
   },

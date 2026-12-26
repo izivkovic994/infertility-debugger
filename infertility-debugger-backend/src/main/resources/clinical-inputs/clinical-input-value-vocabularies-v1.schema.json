@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["registryVersion", "authority", "fieldDefinitions"],
   "properties": {
-    "registryVersion": { "const": "1.3.0" },
+    "registryVersion": { "const": "1.4.0" },
     "authority": { "const": "Clinical Input Model" },
     "fieldDefinitions": {
       "type": "array",

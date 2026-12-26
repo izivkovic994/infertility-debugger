@@ -29,18 +29,19 @@ import {
   AVAILABILITY,
   classificationLabel,
   classificationOptions,
+  isNotClassified,
   optionLabel,
   ORIGINS,
   PERFORMANCE,
   rangeSummary,
-  stateLabel,
   subjectKey,
   subjectLabel,
 } from '../model/case';
 import { inputDefinition, TRYING_DURATION_KEY } from '../model/input-catalog';
+import { recordInSentence, recordTitle, reportedText, wordingText } from '../model/record-text';
 import { isRequired } from '../model/required-age';
 import type { InvestigationLink, RecordLink } from '../shared/investigation-link';
-import { W1, W3, W4, W5, W6, W7, W8 } from '../shared/unused-information';
+import { I1, informationOnly, W3, W4, W5, W6, W8 } from '../shared/unused-information';
 import {
   CONFLICT_KINDS,
   CRITERION,
@@ -197,7 +198,7 @@ export interface RecordUsage {
   readonly record: CaseRecord;
   /** Whether this version used the record. */
   readonly used: boolean;
-  /** W1 or W3 to W8. Empty for a used record, which has its conditions instead. */
+  /** I1 to I3 or W3 to W8. Empty for a used record, which has its conditions instead. */
   readonly description: string;
   /** M25 to M27 for what was not met, not settled or not assessable. */
   readonly conditions: readonly string[];
@@ -416,7 +417,7 @@ export class ResultView extends ResultSource {
         ...(findings.length ? [M33.findings(inSentence(findings), findings.length)] : []),
         ...(causes.length ? [] : [M33.findingsOnly]),
       ].join(' '),
-      classify: M33.classify(definition.name, record.entry),
+      classify: M33.classify(definition.name, reportedText(record)),
       choices: M33.choices(
         classificationOptions(definition)
           .filter(([value]) => recognizedValues.includes(value))
@@ -438,8 +439,8 @@ export class ResultView extends ResultSource {
 
   /** The name of a record for a link, so that several of them can be told apart. */
   recordLinkName(record: CaseRecord): string {
-    const entry = record.entry && `, “${record.entry}”`;
-    return `${M33.link}: ${this.aboutRecord(record)}${entry}`;
+    const reported = reportedText(record);
+    return `${M33.link}: ${this.aboutRecord(record)}${reported && `, ${reported}`}`;
   }
 
   /** One entry for each returned question, and for a target that only an outcome leaves open. */
@@ -571,7 +572,7 @@ export class ResultView extends ResultSource {
       : '';
   }
 
-  /** The returned limitations of a record. W1 and W8 state the two that are left out here. */
+  /** The returned limitations of a record. I1 and W8 state the two that are left out here. */
   recordLimitations(record: CaseRecord): string[] {
     return [
       ...new Set(
@@ -663,30 +664,26 @@ export class ResultView extends ResultSource {
    * question and an origin that is not established are left out (FAR-108).
    */
   brief(record: CaseRecord, section: SubjectKey): string {
-    const definition = inputDefinition(record.concept);
     const range = rangeSummary(record);
     const answers = [
       ['applies', optionLabel(APPLICABILITY, record.applicability, '')],
       ['performed', optionLabel(PERFORMANCE, record.performance, '')],
       ['report', optionLabel(AVAILABILITY, record.availability, '')],
     ];
-    const classified =
-      classificationOptions(definition).length > 0 &&
-      (record.classification || isNotClassified(record));
+    const compared = this.comparison(record);
     const parts = [
-      record.state && stateLabel(definition, record.state),
-      record.entry && `as entered: “${record.entry}”${record.unit && ` ${record.unit}`}`,
-      !record.entry && record.unit && `unit: ${record.unit}`,
+      recordTitle(record).replace(':', `${this.otherSubject(record, section)}:`),
+      wordingText(record),
+      record.note && `note: ${record.note}`,
       range && `reference range as entered: ${range}`,
-      this.comparison(record) && `comparison with this range: ${this.comparison(record)}`,
-      classified && `classification as recorded: ${classificationLabel(record)}`,
+      compared && `comparison with this range: ${compared}`,
       ...answers.map(([question, answer]) => answer && `${question}: ${answer}`),
       originText('origin', record.origin, record.sourceDescription),
       record.classification &&
         originText('origin of the classification', record.classificationOrigin),
       record.context && `method, timing or context: ${record.context}`,
     ];
-    return `${definition.name}${this.otherSubject(record, section)}: ${parts.filter(Boolean).join('; ')}`;
+    return parts.filter(Boolean).join('; ');
   }
 
   /** The reasoning for one subject, or for every subject of a couple-level candidate. */
@@ -752,7 +749,7 @@ export class ResultView extends ResultSource {
         const name = this.featureName(id);
         if (!withRecords) return name;
         const records = this.featureRecords(id, group.subject);
-        const states = records.map((record) => stateText(record, this.usedComparison(record)));
+        const states = records.map((record) => this.inSentence(record));
         return `${name}: ${states.join('; ') || CRITERION.unsettled}`;
       }),
     });
@@ -773,6 +770,10 @@ export class ResultView extends ResultSource {
       ].filter(({ items }) => items.length > 0),
       hasOpen: open.length > 0,
     };
+  }
+
+  private inSentence(record: CaseRecord): string {
+    return recordInSentence(record, this.usedComparison(record));
   }
 
   private criterionRule(criterion: Criterion, { subject }: LogicalGroup): string {
@@ -837,17 +838,7 @@ export class ResultView extends ResultSource {
     ]);
     return records
       .filter((record) => record.subject === subject)
-      .map((record) => {
-        const compared = this.usedComparison(record);
-        const facts = [
-          record.entry && `“${record.entry}”${record.unit && ` ${record.unit}`}`,
-          compared,
-          record.classification && `classified as ${classificationLabel(record)}`,
-          record.state === 'NEGATIVE' && stateLabel(inputDefinition(record.concept), record.state),
-        ].filter(Boolean);
-        const { name } = inputDefinition(record.concept);
-        return M34(facts.length ? `${name} (${facts.join(', ')})` : name);
-      });
+      .map((record) => M34(this.inSentence(record)));
   }
 
   /** One basis for the relationships that rest on the same records, in graph order. */
@@ -1046,7 +1037,9 @@ export class ResultView extends ResultSource {
           (item) => item.node.id === targetNodeId && item.subject === subject,
         );
         const records = this.recordsOf(question?.upstreamInputIds ?? []);
-        return records.length ? [RELEVANCE.CONDITION(records.map(classifiedText).join('; '))] : [];
+        return records.length
+          ? [RELEVANCE.CONDITION(records.map((record) => this.inSentence(record)).join('; '))]
+          : [];
       }
       // M10 says it at the question.
       case 'PARTNER_EVALUATION':
@@ -1133,14 +1126,13 @@ export class ResultView extends ResultSource {
           : mapping.status === 'UNMAPPED'
             ? this.unusedText(record)
             : inapplicable
-              ? W7
+              ? I1
               : evaluated.length
                 ? ''
                 : joint.length
                   ? JOINT_USE(this.causesOf(joint))
-                  : reached.length
-                    ? W5
-                    : W6;
+                  : informationOnly(inputDefinition(record.concept), record.subject) ||
+                    (reached.length ? W5 : W6);
       const used = inapplicable ? [] : evaluated;
       return {
         record,
@@ -1168,12 +1160,14 @@ export class ResultView extends ResultSource {
   }
 
   /**
-   * W1. Time trying to conceive can lead to a question, which then names the record (W3, W4). The
-   * age of the Female partner is used without a graph mapping, so W1 would be wrong for it.
+   * Time trying to conceive can lead to a question, which then names the record (W3, W4). The age of
+   * the Female partner is used without a graph mapping, so no text of `informationOnly` fits it.
    */
   private unusedText({ id, concept, subject }: CaseRecord): string {
     if (isRequired(concept, subject)) return AGE_USE;
-    if (concept !== TRYING_DURATION_KEY) return W1;
+    if (concept !== TRYING_DURATION_KEY) {
+      return informationOnly(inputDefinition(concept), subject);
+    }
     return this.response.coverage.unresolvedTargets.some(({ upstreamInputIds }) =>
       upstreamInputIds.includes(id),
     )
@@ -1182,7 +1176,8 @@ export class ResultView extends ResultSource {
   }
 
   private statusTexts(investigation: Investigation, target: InvestigationTarget): string[] {
-    const results = (records: readonly CaseRecord[]) => records.map(resultText).join('; ');
+    const results = (records: readonly CaseRecord[]) =>
+      records.map((record) => this.inSentence(record)).join('; ');
     switch (target.status) {
       case 'OUTSTANDING':
         return [
@@ -1208,11 +1203,13 @@ export class ResultView extends ResultSource {
     target: InvestigationTarget,
     reason: InvestigationReason,
   ): string {
+    const results = (records: readonly CaseRecord[]) =>
+      records.map((record) => this.inSentence(record)).join('; ');
     switch (reason) {
       case 'RECORDS_CONTRADICT':
         return M13;
       case 'RELATED_RESULT_RECORDED':
-        return M14(this.answering(investigation, target).map(resultText).join('; '));
+        return M14(results(this.answering(investigation, target)));
       case 'PARTIAL_RELATED_RESULT':
         return PARTIAL_RESULT(
           this.answering(investigation, target)
@@ -1347,15 +1344,6 @@ function limitationsIn(value: unknown): Limitation[] {
   );
 }
 
-/** Something was recorded for a field that offers a classification, but none was chosen (M28). */
-function isNotClassified(record: CaseRecord): boolean {
-  return (
-    record.state === 'POSITIVE' &&
-    !record.classification &&
-    classificationOptions(inputDefinition(record.concept)).length > 0
-  );
-}
-
 /** A description that was entered is shown, also if the origin is not established. */
 export function originText(
   label: string,
@@ -1416,31 +1404,7 @@ function recordsResult(investigation: Investigation): boolean {
  * and never establishes one.
  */
 function resultIsEvidence(record: CaseRecord): boolean {
-  return record.performance === null && (record.state === 'POSITIVE' || record.entry !== '');
-}
-
-/** The name of the input, with the entry if there is one. */
-function resultText(record: CaseRecord): string {
-  const { name } = inputDefinition(record.concept);
-  return record.entry ? `${name}, “${record.entry}”${record.unit && ` ${record.unit}`}` : name;
-}
-
-/** The same with the classification a person recorded. */
-function classifiedText(record: CaseRecord): string {
-  return record.classification
-    ? `${resultText(record)}, recorded as ${classificationLabel(record)}`
-    : resultText(record);
-}
-
-/** The same for a feature that is not present, where an unknown or negative answer matters. */
-function stateText(record: CaseRecord, compared: string): string {
-  const definition = inputDefinition(record.concept);
-  if (record.state && (record.state !== 'POSITIVE' || !(record.entry || record.classification))) {
-    return `${definition.name}, ${stateLabel(definition, record.state)}`;
-  }
-  return isNotClassified(record)
-    ? `${resultText(record)}, ${compared || 'not classified'}`
-    : classifiedText(record);
+  return record.performance === null && record.state === 'POSITIVE';
 }
 
 function lowerFirst(text: string): string {

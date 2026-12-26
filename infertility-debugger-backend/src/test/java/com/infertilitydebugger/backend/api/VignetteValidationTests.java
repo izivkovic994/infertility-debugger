@@ -35,13 +35,13 @@ class VignetteValidationTests {
             Path.of("src", "test", "resources", "vignette-validation", "expected-results.json"));
     /** SHA-256 of the seven stored requests as the application loads them. The classifications are not part of them. */
     private static final List<String> AS_LOADED = List.of(
-            "b09460c7234028e5b9ce1034aab499b44ff55c3f51bed01914f5dd23ce1f8ce2",
-            "5a459fc12c21a25f31b6a60e4f41378716c3c45c9995e26b5420211ea01ff503",
-            "50cffd836a96280bf84d0949831d9e062502a44efa2dbc996f84442d2e8dc7e0",
-            "0065fefc96a924fe6c5a8fe930393cd52ef52457c1b47c21954bc545d35f876e",
-            "224625b1682d86af7621ce0842e264f14c22f56b20cd7958c8e100cea363fb18",
-            "3e4b68e2eba32c64339816c3c67ff011b164895bca43c90ea25d8c33ccd830df",
-            "3e6643d3a906e808884c002787205b0ffe5b0055d4c02f2fb9dddc5c036f22cd");
+            "01ac254a9561c32be6d58c0de60afb1701bdfef563707ba37a72cf5697407030",
+            "46bef5e90879aaf07a309ca93617739594fc5032f93febaa7727ab9293450cd2",
+            "9595c8dca88162bcba176cbfeaf2f3a9af29954d75d84f6ff3b8cd3888c19f80",
+            "8191503c11ff5d58d195fd14d5e1fb7e6c2972982b5427c07885faa3697bb509",
+            "78a5daafa2e5adac2fe44660bed898d1dcdd33e802c614fa560c294e22991728",
+            "7709e09913627b8ed899028ea69d6908b12dbf872a652a633520ca25e979bec3",
+            "6f15cd609da59f84896e82b5492bdd133b3f138385c026b781402a89410ec39a");
     private static final String FSH_RAISED = classified("fsh", "lab.fsh_result", "RAISED");
 
     @LocalServerPort
@@ -156,7 +156,7 @@ class VignetteValidationTests {
         assertFalse(texts(hirsutism, "investigations").contains("HYDROXYPROGESTERONE_MEASUREMENT"));
         // 2. A raised 17-hydroxyprogesterone gives no finding and no cause.
         JsonNode raised = assess(caseOf(input("o", "investigation.hydroxyprogesterone_measurement", "POSITIVE", ONE,
-                "\"value\":\"raised\"")));
+                "\"originalWording\":\"raised\"")));
         assertEquals("[]", summary(raised).get("supported").toString());
         assertEquals("[]", summary(raised).get("toConsider").toString());
         // 3. Raised FSH with absent periods does not lead to premature ovarian insufficiency.
@@ -165,7 +165,7 @@ class VignetteValidationTests {
         assertEquals("[\"PCOS of PARTNER_ONE: E016\"]", insufficiency.get("toConsider").toString());
         // 4. Endometriosis seen on ultrasound gives no finding.
         JsonNode seen = assess(caseOf(input("u", "investigation.pelvic_ultrasound", "POSITIVE", ONE,
-                "\"value\":\"endometrioma\"")));
+                "\"originalWording\":\"endometrioma\"")));
         assertEquals("[]", summary(seen).get("supported").toString());
         assertEquals("[]", summary(seen).get("toConsider").toString());
         assertTrue(summary(assess(caseOf(pain))).get("supported").toString().contains("ENDOMETRIOSIS"));
@@ -221,8 +221,7 @@ class VignetteValidationTests {
                         records.remove(index);
                     } else {
                         JsonNode value = record.get("value");
-                        ObjectNode object = value.isObject() ? (ObjectNode) value
-                                : record.putObject("value").put("reportedDetails", value.asString());
+                        ObjectNode object = value != null ? (ObjectNode) value : record.putObject("value");
                         object.put("classification", change.get("as").asString());
                     }
                 }

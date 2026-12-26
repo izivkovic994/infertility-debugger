@@ -135,10 +135,11 @@ class AssessmentApiTests {
                     + ",\"high\":0.40,\"unit\":null,\"text\":null}"), number);
             assertTrue(body.contains("\"unit\":\" µIU/mL \""));
         }
-        String nested = api.post(caseOf(lab("a", "{\"free\":[1.50,null,{}],\"x\":\"\"}"))).body();
+        String nested = api.post(caseOf(input("a", "not.in.catalog", "POSITIVE", ONE,
+                "\"value\":{\"free\":[1.50,null,{}],\"x\":\"\"}"))).body();
         assertTrue(nested.contains("\"value\":{\"free\":[1.50,null,{}],\"x\":\"\"}"));
         String deep = "[".repeat(494) + "]".repeat(494);
-        assertEquals(200, api.post(caseOf(input("a", "lab.tsh_result", "POSITIVE", UNRESOLVED,
+        assertEquals(200, api.post(caseOf(input("a", "not.in.catalog", "POSITIVE", UNRESOLVED,
                 "\"value\":" + deep))).statusCode());
     }
 
@@ -199,13 +200,13 @@ class AssessmentApiTests {
 
     @Test
     void lifecycleMatrixIsEnforcedOverHttp() {
-        for (String concept : List.of("investigation.pelvic_ultrasound", "imaging.uterine_structural_report",
+        for (String concept : List.of("investigation.semen_analysis", "imaging.uterine_structural_report",
                 "not.in.catalog")) {
             int accepted = 0;
             int rejected = 0;
             for (var combination : InvestigationLifecycleMatrixTests.combinations(concept)) {
-                HttpResponse<String> response = api.post(caseOf(
-                        ApiJson.MAPPER.writeValueAsString(ClinicalCaseMapper.toDto(combination.input()))));
+                HttpResponse<String> response = api.post(
+                        caseOf(ApiFixtures.withChoice(combination.input()).toString()));
                 assertEquals(combination.approved() ? 200 : 400, response.statusCode(), combination::toString);
                 if (combination.approved()) {
                     accepted++;
@@ -241,12 +242,12 @@ class AssessmentApiTests {
                 "\"performance\":\"UNKNOWN\",\"resultAvailability\":\"UNKNOWN\"")));
         assertEquals("L9", error.at("/errors/0/rule").asString());
 
-        JsonNode l10 = api.rejected(caseOf(input("p1-ultrasound", ultrasound, "UNKNOWN", ONE,
-                "\"value\":{\"text\":\"Report text\"}", lifecycle("APPLICABLE", "PERFORMED", "REPORT_UNAVAILABLE"))));
+        JsonNode l10 = api.rejected(caseOf(input("p1-tubal", "investigation.tubal_patency_assessment", "UNKNOWN", ONE,
+                "\"value\":{\"classification\":\"UNCLEAR\"}", lifecycle("APPLICABLE", "PERFORMED", "REPORT_UNAVAILABLE"))));
         assertEquals(ApiJson.MAPPER.readTree("""
                 {"code":"VALIDATION_FAILED","message":"The request contains invalid or contradictory data.",
                  "errors":[{"code":"CONTRADICTORY_INVESTIGATION_LIFECYCLE",
-                   "path":"/partnerOne/inputs/0/investigationLifecycle","inputId":"p1-ultrasound","rule":"L10",
+                   "path":"/partnerOne/inputs/0/investigationLifecycle","inputId":"p1-tubal","rule":"L10",
                    "message":"A value conflicts with the result availability."}]}"""), l10);
     }
 

@@ -8,7 +8,7 @@ import type { InputDto } from '../api/contract';
 import { toRequest } from '../api/request';
 import { App } from '../app';
 import type { CaseRecord, InformationState, RecordContent, SubjectKey } from '../model/case';
-import { emptyContent, permitsSubject, SUBJECTS } from '../model/case';
+import { classificationOptions, emptyContent, permitsSubject, SUBJECTS } from '../model/case';
 import { INPUTS, isInvestigation } from '../model/input-catalog';
 import { CaseState } from './case-state';
 
@@ -16,7 +16,9 @@ const SECTIONS = { female: 'Female partner', male: 'Male partner', couple: 'Coup
 const TUBAL = 'investigation.tubal_patency_assessment';
 const INVESTIGATIONS = INPUTS.filter(isInvestigation);
 
-type Answers = Partial<Record<'applicability' | 'performance' | 'availability' | 'entry', string>>;
+type Answers = Partial<
+  Record<'applicability' | 'performance' | 'availability' | 'classification', string>
+>;
 /** UX amendment, Section 7.2: what the doctor answers, and the state and answers that are sent. */
 const SITUATIONS: readonly (readonly [string, Answers, Partial<InputDto>])[] = [
   [
@@ -50,17 +52,17 @@ const SITUATIONS: readonly (readonly [string, Answers, Partial<InputDto>])[] = [
   ),
   [
     '3. performed, with a result',
-    { performance: 'PERFORMED', entry: 'tubes open' },
+    { performance: 'PERFORMED', classification: 'OPEN' },
     {
       state: 'POSITIVE',
-      value: 'tubes open',
+      value: { classification: 'OPEN' },
       investigationLifecycle: { performance: 'PERFORMED' },
     },
   ],
   [
     '3. a result, performance unanswered',
-    { entry: 'tubes open' },
-    { state: 'POSITIVE', value: 'tubes open' },
+    { classification: 'OPEN' },
+    { state: 'POSITIVE', value: { classification: 'OPEN' } },
   ],
   [
     '4. performance unknown',
@@ -69,8 +71,12 @@ const SITUATIONS: readonly (readonly [string, Answers, Partial<InputDto>])[] = [
   ],
   [
     '4. performance unknown, with a result',
-    { performance: 'UNKNOWN', entry: 'tubes open' },
-    { state: 'POSITIVE', value: 'tubes open', investigationLifecycle: { performance: 'UNKNOWN' } },
+    { performance: 'UNKNOWN', classification: 'OPEN' },
+    {
+      state: 'POSITIVE',
+      value: { classification: 'OPEN' },
+      investigationLifecycle: { performance: 'UNKNOWN' },
+    },
   ],
   [
     'does not apply',
@@ -146,8 +152,13 @@ describe('the form for investigations (TASK-057)', () => {
   const addTubal = () => add('Tubal patency assessment', 'female');
   async function answer(answers: Partial<Record<keyof RecordContent, string>>): Promise<void> {
     for (const [name, value] of Object.entries(answers)) {
+      if (name === 'classification') {
+        form().querySelector<HTMLInputElement>(`[name="${name}"][value="${value}"]`)!.click();
+        await fixture.whenStable();
+        continue;
+      }
       field(name)!.value = value;
-      const typed = name === 'entry' || name === 'context';
+      const typed = name === 'note' || name === 'context';
       field(name)!.dispatchEvent(new Event(typed ? 'input' : 'change'));
       await fixture.whenStable();
     }
@@ -188,9 +199,18 @@ describe('the form for investigations (TASK-057)', () => {
         // “Does it apply?” is never hidden (Section 14, item 2).
         expect(field('applicability')!.closest('details')).toBeNull();
         expect([field('applicability')!.value, field('performance')!.value]).toEqual(['', '']);
-        expect(field('entry')!.value).toBe('');
-        expect(text(field('entry')!.closest('label')!)).toBe('What was the result?');
-        for (const name of ['availability', 'state', 'classification', 'unit', 'rangeLow']) {
+        // Only two investigations have a result to choose. No text can be entered as one.
+        const choices = classificationOptions(definition).map(([value]) => value);
+        expect(choices.length > 0).toBe(
+          [TUBAL, 'investigation.semen_analysis'].includes(definition.key),
+        );
+        expect(
+          [...form().querySelectorAll<HTMLInputElement>('[name="classification"]')].map(
+            ({ value, checked }) => [value, checked],
+          ),
+        ).toEqual(choices.length ? [['', true], ...choices.map((value) => [value, false])] : []);
+        expect(field('note')!.value).toBe('');
+        for (const name of ['availability', 'state', 'entry', 'unit', 'rangeLow']) {
           expect(field(name), name).toBeNull();
         }
         expect(field('origin')!.value).toBe('UNRESOLVED');
@@ -236,10 +256,10 @@ describe('the form for investigations (TASK-057)', () => {
       'Unknown',
     ]);
     expect(field('availability')!.value).toBe('');
-    await answer({ entry: 'tubes open' });
+    await answer({ classification: 'OPEN' });
     expect(field('availability')).toBeNull();
-    // Blanks are no result.
-    await answer({ entry: '  ' });
+    // A note is no result (GDI-002).
+    await answer({ classification: '', note: 'tubes open' });
     expect(field('availability')).not.toBeNull();
     // A given answer stays visible, so that it is never sent unseen.
     await answer({ availability: 'NO_RESULT_RECORD', performance: 'UNKNOWN' });
@@ -249,8 +269,9 @@ describe('the form for investigations (TASK-057)', () => {
   it('shows the state it sets before confirmation, and sets no other answer', async () => {
     await addTubal();
     for (const [answers, label] of [
-      [{ entry: 'tubes open' }, 'Recorded'],
-      [{ entry: '' }, null],
+      [{ classification: 'OPEN' }, 'Recorded'],
+      [{ classification: '' }, null],
+      [{ note: 'tubes open' }, null],
       [{ applicability: 'APPLICABLE' }, 'No result recorded'],
       [{ performance: 'NOT_PERFORMED' }, 'Not assessed'],
       [{ applicability: 'KNOWN_NOT_APPLICABLE' }, 'Not applicable'],
@@ -276,19 +297,19 @@ describe('the form for investigations (TASK-057)', () => {
     'keeps contradictory answers and asks which is right: %o (criterion 11, CI-27)',
     async (answers, reason, expected) => {
       await addTubal();
-      await answer({ entry: 'tubes open', ...answers });
+      await answer({ classification: 'OPEN', ...answers });
       const question = form().querySelector('[role="status"]')!;
       expect(text(question)).toContain(reason);
       expect(text(question)).toContain('Which is right?');
-      expect(field('entry')!.value).toBe('tubes open');
+      expect(form().querySelector<HTMLInputElement>('[value="OPEN"]')!.checked).toBe(true);
       // It can be confirmed, and the backend reports it.
       await confirm();
-      expect(records()[0]).toMatchObject({ state: expected, entry: 'tubes open', ...answers });
+      expect(records()[0]).toMatchObject({ state: expected, classification: 'OPEN', ...answers });
       await press('Edit');
       await answer({ applicability: '', performance: 'PERFORMED' });
       expect(form().querySelector('[role="status"]')).toBeNull();
       await confirm();
-      expect(records()[0]).toMatchObject({ state: 'POSITIVE', entry: 'tubes open' });
+      expect(records()[0]).toMatchObject({ state: 'POSITIVE', classification: 'OPEN' });
     },
   );
 
@@ -326,21 +347,54 @@ describe('the form for investigations (TASK-057)', () => {
       state: 'POSITIVE',
       performance: 'PERFORMED',
       availability: 'AVAILABLE',
-      entry: 'tubes open',
+      classification: 'UNCLEAR',
     });
     expect(field('availability')!.value).toBe('AVAILABLE');
     expect(options('availability')).toContain('Report available');
     expect(form().querySelector('[role="status"]')).toBeNull();
-    await answer({ entry: 'both tubes open' });
+    await answer({ classification: 'OPEN' });
     await confirm();
-    expect(records()).toEqual([{ ...available, entry: 'both tubes open' }]);
+    expect(records()).toEqual([{ ...available, classification: 'OPEN' }]);
   });
 
   it('creates nothing from a record that was emptied', async () => {
-    const before = await edit({ ...emptyContent(), state: 'POSITIVE', entry: 'tubes open' });
-    await answer({ entry: '' });
+    const before = await edit({ ...emptyContent(), state: 'POSITIVE', classification: 'OPEN' });
+    await answer({ classification: '' });
     await confirm();
     expect(text(form())).toContain('Enter the information or choose an answer.');
     expect(records()).toEqual([before]);
+  });
+
+  it('offers no result for an investigation that was not performed (Section 4)', async () => {
+    await addTubal();
+    const asked = () => form().querySelector('[name="classification"]') !== null;
+    for (const [answers, expected] of [
+      [{}, true],
+      [{ performance: 'NOT_PERFORMED' }, false],
+      [{ performance: 'UNKNOWN' }, true],
+      [{ applicability: 'KNOWN_NOT_APPLICABLE' }, false],
+      [{ applicability: 'APPLICABLE' }, true],
+    ] as const) {
+      await answer(answers);
+      expect(asked()).toBe(expected);
+    }
+  });
+
+  it('keeps a result in the words of the source, whatever is chosen (GDI-005)', async () => {
+    const words = 'tubes open';
+    await edit({ state: 'POSITIVE', originalWording: words });
+    expect(text(form())).toContain(`Original wording: “${words}”`);
+    await answer({ classification: 'ONE_SIDE_BLOCKED' });
+    await confirm();
+    expect(sent()).toMatchObject({
+      value: { classification: 'ONE_SIDE_BLOCKED' },
+      originalWording: words,
+    });
+    await press('Edit');
+    await answer({ classification: '' });
+    await confirm();
+    // It is still a recorded result, and not classified again.
+    expect(sent()).toMatchObject({ state: 'POSITIVE', originalWording: words });
+    expect(sent()).not.toHaveProperty('value');
   });
 });

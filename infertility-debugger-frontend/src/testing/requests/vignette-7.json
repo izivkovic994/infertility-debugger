@@ -19,59 +19,59 @@
         "id": "r3",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "value": {
-          "reportedDetails": "Regular cycles"
-        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Regular cycles"
       },
       {
         "id": "r4",
         "concept": "symptom.dysmenorrhea",
         "state": "POSITIVE",
-        "value": "severe",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "severe"
       },
       {
         "id": "r5",
         "concept": "symptom.deep_dyspareunia",
         "state": "POSITIVE",
-        "value": "deep pain during intercourse",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "deep pain during intercourse"
       },
       {
         "id": "r7",
         "concept": "lab.progesterone_result",
         "state": "POSITIVE",
-        "value": "confirms ovulation",
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
-        }
+        },
+        "originalWording": "confirms ovulation"
       },
       {
         "id": "r8",
         "concept": "lab.amh_result",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "normal",
           "classification": "NORMAL"
         },
         "attribution": {
@@ -79,20 +79,21 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "normal"
       },
       {
         "id": "r9",
         "concept": "investigation.tubal_patency_assessment",
         "state": "POSITIVE",
-        "value": "tubes open",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Contrast ultrasound (HyCoSy)"
-        }
+        },
+        "originalWording": "tubes open"
       }
     ]
   },
@@ -121,13 +122,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "16 months",
+        "value": 16,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "16",
+        "unit": "months",
+        "originalWording": "16 months"
       }
     ]
   },

@@ -22,6 +22,9 @@ export interface InputDto {
   valueAsRecorded?: string | null;
   attribution: { subject: InternalSubject };
   provenance: ProvenanceDto;
+  /** Returned unchanged and never evaluated (guided input amendment, Section 7). */
+  originalWording?: string | null;
+  note?: string | null;
   unit?: string | null;
   referenceRange?: { low?: number; high?: number; unit?: string; text?: string } | null;
   classificationProvenance?: ProvenanceDto | null;

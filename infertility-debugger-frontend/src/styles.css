@@ -204,16 +204,42 @@ button.icon svg {
 .spacer {
   flex: 1;
 }
-.row > .field {
+.row > :is(.field, app-number-field, app-unit-field) {
   flex: 1 1 12rem;
 }
 .field {
   display: block;
   margin-bottom: 0.75rem;
 }
-.field > span {
+.field > span:first-child {
   display: block;
   font-weight: 600;
+}
+.number {
+  display: flex;
+  gap: 0.25rem;
+}
+.number input {
+  flex: 1;
+  min-width: 4rem;
+}
+.number button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  padding: 0;
+}
+.number svg {
+  width: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* The words of a source and a note stay below the structured answer in weight (GDI-031). */
+.wording {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 .choice {
   display: inline-flex;

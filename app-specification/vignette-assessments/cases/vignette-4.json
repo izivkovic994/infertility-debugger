@@ -26,9 +26,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "Regular cycles, shortened from 29 to 24 days over two years",
           "classification": "REGULAR"
-        }
+        },
+        "originalWording": "Regular cycles, shortened from 29 to 24 days over two years"
       },
       {
         "id": "v4-4",
@@ -41,9 +41,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "low for her age",
           "classification": "LOW"
-        }
+        },
+        "originalWording": "low for her age"
       },
       {
         "id": "v4-5",
@@ -57,9 +57,9 @@
           "methodOrContext": "Cycle day 3"
         },
         "value": {
-          "classification": "RAISED",
-          "reportedDetails": "raised"
-        }
+          "classification": "RAISED"
+        },
+        "originalWording": "raised"
       },
       {
         "id": "v4-6",
@@ -210,7 +210,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "7 months"
+        "value": 7,
+        "valueAsRecorded": "7",
+        "unit": "months",
+        "originalWording": "7 months"
       }
     ]
   },

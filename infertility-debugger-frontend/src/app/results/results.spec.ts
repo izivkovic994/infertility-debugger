@@ -74,7 +74,7 @@ import {
   UNMET,
   limitationText,
 } from './wording';
-import { W1, W3, W4, W5, W6, W7, W8 } from '../shared/unused-information';
+import { I1, I2, I3, W3, W4, W5, W6, W8 } from '../shared/unused-information';
 
 interface Options {
   followed?: (link: ResultLink) => void;
@@ -297,7 +297,7 @@ describe('results', () => {
         `${FEMALE} ${NO_SUPPORT(FEMALE)} ${heading}`,
         M35('Ovulation assessment, Tubal patency assessment, Pelvic ultrasound'),
         'Other recorded information',
-        `Age: Recorded; as entered: “30”; origin: Reported by the patient ${AGE_USE}`,
+        `Age: 30; origin: Reported by the patient ${AGE_USE}`,
       ].join(' '),
     );
     expect(text(page.section(MALE_PARTNER))).toBe(
@@ -410,7 +410,7 @@ describe('results', () => {
       const usage = [...page.section(MALE_PARTNER).querySelectorAll('.usage')].find((item) =>
         text(item).includes(input),
       )!;
-      expect(concise(usage)).toContain(W7);
+      expect(concise(usage)).toContain(I1);
       expect(usage.querySelector('ul')).toBeNull();
     }
   });
@@ -524,7 +524,9 @@ describe('results', () => {
   it('explains a contextual candidate without interpreting the result (RS-8)', () => {
     const card = render('vignette-1').candidate(MALE);
     expect(concise(card)).toContain(M6);
-    expect(concise(card)).toContain('Semen analysis: Recorded; as entered: “normal”');
+    expect(concise(card)).toContain(
+      'Semen analysis: not classified yet; original wording “normal”',
+    );
   });
 
   it('lists support by its records, without counting it (RS-9, RS-10)', () => {
@@ -568,15 +570,15 @@ describe('results', () => {
     expect(part).toContain(
       'Ovulatory dysfunction – concluded by the application for Female partner.',
     );
-    expect(part).toContain('classification as recorded: Oligomenorrhea');
+    expect(part).toContain('Menstrual pattern: Oligomenorrhea, cycles of 35 to 60 days;');
   });
 
   it('shows conflicting records together with the returned reason (RS-15)', () => {
     const part = render('pain-conflicting').visible(FEMALE, 'Questions still open');
     expect(part.split(M30)).toHaveLength(2);
     expect(part).toContain(LIMITATIONS['DIFFERING_RECORDS_INDETERMINATE']);
-    expect(part).toContain('Present');
-    expect(part).toContain('Absent');
+    expect(part).toContain('Painful periods (dysmenorrhea): Yes');
+    expect(part).toContain('Painful periods (dysmenorrhea): No');
   });
 
   it('shows an unclassified menstrual pattern as undetermined, without inventing a reason (RS-16)', () => {
@@ -585,12 +587,12 @@ describe('results', () => {
       text(item).includes('E001'),
     )!;
     expect(text(relationship)).toContain(OUTCOMES.INDETERMINATE);
-    expect(text(relationship)).toContain('classification as recorded: Not classified');
+    expect(text(relationship)).toContain('Menstrual pattern: not classified yet');
     const question = [...part.querySelectorAll('.question')].find((item) =>
       text(item).startsWith('Ovulatory dysfunction'),
     )!;
     expect(concise(question)).toMatch(
-      /could not be determined[^]*Menstrual pattern: Recorded;[^]*classification as recorded: Not classified/,
+      /could not be determined[^]*Menstrual pattern: not classified yet/,
     );
     expect(concise(question).split(M28)).toHaveLength(2);
     expect(concise(question)).not.toContain(M30);
@@ -684,7 +686,7 @@ describe('results', () => {
       'Relevant because thyroid dysfunction may contribute to hyperprolactinemia. In this assessment, the basis for hyperprolactinemia is galactorrhea and prolactin.',
     );
     expect(card('irregular-fsh-only', 'Ovulation assessment')).toContain(
-      'Relevant because the recorded information meets the condition for this investigation: Menstrual pattern, recorded as Irregular.',
+      'Relevant because the recorded information meets the condition for this investigation: Menstrual pattern (Irregular).',
     );
     expect(card('both-partners', 'Androgen assessment')).toContain(
       'Relevant because this assessment connects ovulatory dysfunction with the possible cause PCOS.',
@@ -1018,7 +1020,7 @@ describe('results', () => {
   it('names a related result without calling the investigation performed (RS-40)', () => {
     const [card] = groups(render('vignette-4'), FEMALE)['Result recorded'];
     const shown = concise(card);
-    expect(shown).toContain(M14('AMH result, “low for her age”'));
+    expect(shown).toContain(M14('AMH result (Low, original wording “low for her age”)'));
     expect(shown).toContain('Related results, recorded separately from this investigation:');
     expect(shown).toContain(REASONS.NO_RECORD);
     expect(shown).not.toMatch(/recorded as performed|outstanding|not performed/i);
@@ -1026,7 +1028,9 @@ describe('results', () => {
     const gonadotropins = groups(render('vignette-2-amenorrhea'), FEMALE)['Result recorded'].find(
       (item) => cardName(item) === 'FSH and LH measurement',
     )!;
-    expect(concise(gonadotropins)).toContain(M14('LH result, “low”; FSH result, “low”'));
+    expect(concise(gonadotropins)).toContain(
+      M14('LH result (Low, original wording “low”); FSH result (Low, original wording “low”)'),
+    );
   });
 
   it('leads from the open question and from its investigation, named for screen readers (FWF-076)', () => {
@@ -1146,7 +1150,7 @@ describe('results', () => {
     // The same contradiction, but the record with the result also answers "Performed".
     const answered = render('vignette-6-tubal-contradictory', {
       edit: (item) =>
-        item.concept === 'investigation.tubal_patency_assessment' && item.entry
+        item.concept === 'investigation.tubal_patency_assessment' && item.originalWording
           ? { ...item, performance: 'PERFORMED' }
           : item,
     });
@@ -1197,7 +1201,9 @@ describe('results', () => {
   it('shows a result with unanswered performance as Performed (RS-41)', () => {
     const [card] = groups(render('vignette-5-tubal-result'), FEMALE)['Performed'];
     expect(concise(card)).toContain(`Tubal factor infertility ${M16} ${M16_RESULT}`);
-    expect(concise(card)).toContain('As entered tubes open');
+    expect(concise(card)).toContain(
+      'Tubal patency assessment: not classified yet Original wording: “tubes open”',
+    );
     expect(concise(card)).toContain('Applies Unanswered Performed Unanswered');
     expect(concise(card)).not.toContain('Report Unanswered');
     // The message already states this limitation.
@@ -1222,7 +1228,7 @@ describe('results', () => {
       `Endometriosis ${M17} What is recorded about it:`,
     );
     expect(concise(card('vignette-4-reserve-not-applicable'))).toContain(
-      `${M17} A related result is also recorded: AMH result, “low for her age”.`,
+      `${M17} A related result is also recorded: AMH result (Low, original wording “low for her age”).`,
     );
   });
 
@@ -1361,7 +1367,8 @@ describe('results', () => {
         const listed = [...page.section(label).querySelectorAll('.usage')];
         const stated = listed.map(
           (item) =>
-            [W1, AGE_USE, W4, W5, W6, W7, W8].filter((line) => concise(item).includes(line)).length,
+            [I1, I2, I3, AGE_USE, W4, W5, W6, W8].filter((line) => concise(item).includes(line))
+              .length,
         );
         expect(Math.max(0, ...stated)).toBeLessThan(2);
         // W3 explains a record that is behind a question.
@@ -1377,7 +1384,7 @@ describe('results', () => {
     expect(usage('vignette-1', 'Testosterone result')).toBeUndefined();
     expect(concise(render('vignette-1').root)).not.toContain(M9);
     expect(concise(render('vignette-1-testosterone-unclassified').root)).toContain(M9);
-    expect(usage('vignette-1', 'Acne')).toContain(W1);
+    expect(usage('vignette-1', 'Acne')).toContain(I1);
     expect(usage('vignette-1', 'Other information')).toContain(W8);
     // Graph 3.0.0 connects the uterine finding with a cause, so it is shown there and not here.
     expect(usage('vignette-6', 'Uterine structural findings')).toBeUndefined();
@@ -1390,13 +1397,13 @@ describe('results', () => {
     const { root } = render('states-without-finding');
     const part = new Rendered(root).parts('Missing or uncertain information').map(text).join(' ');
     for (const label of ['Unknown', 'Nothing recorded', 'Not assessed', 'Not applicable'])
-      expect(part).toContain(`State ${label}`);
+      expect(part).toContain(`: ${label} `);
     expect(text(root).split(M8)).toHaveLength(2);
   });
 
   it('shows a value with its range and marks nothing (RS-25)', () => {
     const part = concise(render('prolactin-with-range').candidate('Hyperprolactinemia'));
-    expect(part).toContain('“5.20” ng/mL');
+    expect(part).toContain('Prolactin result: 5.20 ng/mL, Raised');
     expect(part).toContain('lower limit 1.0; upper limit 4.0; unit ng/mL');
     const own = part.replaceAll(/“[^”]*”/g, '');
     // The returned position is the only statement about the range (RS-46).
@@ -1471,7 +1478,9 @@ describe('results', () => {
             const age =
               input.concept === 'person.age' && input.attribution.subject === 'PARTNER_ONE';
             const texts =
-              input.concept === 'couple.trying_duration' ? [W3, W4] : [age ? AGE_USE : W1];
+              input.concept === 'couple.trying_duration'
+                ? [W3, W4]
+                : [age ? AGE_USE : input.concept === 'lab.progesterone_result' ? I3 : I1];
             expect(
               texts.some((item) => all.includes(item)),
               `${name} ${input.concept}`,
@@ -1570,19 +1579,17 @@ describe('results', () => {
         'Polycystic ovarian morphology (PCOM)',
         M18B,
         'Based on',
-        'Excess hair growth (hirsutism): “excess hair growth”',
-        'Present',
+        'Excess hair growth (hirsutism): Yes Original wording: “excess hair growth”',
         '“Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion.”',
-        'Testosterone result: “raised” (Total testosterone) Recorded as Raised.',
-        'Recorded',
+        'Testosterone result: Raised (Total testosterone) Original wording: “raised”',
         NOT_COMPARED['NOT_A_SINGLE_NUMBER'],
         '“Adult pathway; assess with source-recommended methods and assay-specific reference ranges.”',
-        'Menstrual pattern: “Periods every 35 to 60 days” Recorded as Oligomenorrhea.',
+        'Menstrual pattern: Oligomenorrhea, cycles of 35 to 60 days',
+        'Original wording: “Periods every 35 to 60 days”',
         `${NOTE} The support based on this record depends on this classification.`,
-        'Recorded',
         '“One possible PCOS feature; it is not sufficient by itself.”',
-        'Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries” (Transvaginal ultrasound)',
-        'Present',
+        'Polycystic ovarian morphology: Present (Transvaginal ultrasound)',
+        'Original wording: “polycystic ovarian morphology in both ovaries”',
         '“PCOM is one criterion only; PCOM alone must not establish PCOS.”',
         'What the source says',
         '“Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion.”',
@@ -1602,15 +1609,14 @@ describe('results', () => {
         M18A,
         M18B,
         'Based on',
-        'LH result: “low” Recorded as Low. Recorded',
+        'LH result: Low Original wording: “low”',
         NOT_COMPARED['NOT_A_SINGLE_NUMBER'],
-        'Menstrual pattern: “No period for 8 months” Recorded as Amenorrhea.',
+        'Menstrual pattern: Amenorrhea Original wording: “No period for 8 months”',
         `${NOTE} The support based on this record depends on this classification.`,
-        'Recorded',
         '“Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone.”',
-        'Estradiol result: “low” Recorded as Low. Recorded',
+        'Estradiol result: Low Original wording: “low”',
         NOT_COMPARED['NOT_A_SINGLE_NUMBER'],
-        'FSH result: “low” Recorded as Low. Recorded',
+        'FSH result: Low Original wording: “low”',
         NOT_COMPARED['NOT_A_SINGLE_NUMBER'],
         'The same Menstrual pattern record as above.',
         '“Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA.”',
@@ -1718,7 +1724,9 @@ describe('results', () => {
       text(item).startsWith('Menstrual pattern'),
     )!;
     expect(text(pattern.querySelector('.entered')!)).toBe('“Periods every 35 to 60 days”');
-    expect(text(pattern.querySelector('.classification')!)).toBe('Recorded as Oligomenorrhea.');
+    expect(text(pattern.querySelector('strong')!)).toBe(
+      'Menstrual pattern: Oligomenorrhea, cycles of 35 to 60 days',
+    );
     expect(pattern.querySelector('.classification-note')).toBeNull();
     expect(text(card)).not.toContain(CONDITIONAL_SUPPORT);
     expect(text(card)).not.toContain('origin of the classification');
@@ -1728,7 +1736,7 @@ describe('results', () => {
     const supporting = [...loaded.querySelectorAll('app-supporting-record')].map(text);
     expect(supporting.some((item) => item.startsWith('Menstrual pattern'))).toBe(false);
     expect(concise(loaded)).toContain(
-      'Ovulatory dysfunction: Menstrual pattern, “Periods every 35 to 60 days”, not classified',
+      'Ovulatory dysfunction: Menstrual pattern (not classified yet, cycles of 35 to 60 days, original wording “Periods every 35 to 60 days”)',
     );
     expect(text(loaded)).not.toContain('POI');
   });
@@ -1748,7 +1756,9 @@ describe('results', () => {
     const [lh, pattern] = [...page.candidate(FHA).querySelectorAll('app-supporting-record')].map(
       text,
     );
-    expect(lh).toContain(`Recorded as Low. Read from a letter. ${CONDITIONAL_SUPPORT}`);
+    expect(lh).toContain(
+      `LH result: Low Original wording: “low” Read from a letter. ${CONDITIONAL_SUPPORT}`,
+    );
     expect(lh).toContain('origin of the classification: Laboratory report (letter)');
     expect(pattern).toContain('origin of the classification: Observed by a clinician');
     expect(pattern).not.toContain(CONDITIONAL_SUPPORT);
@@ -1793,7 +1803,9 @@ describe('results', () => {
       edit: (item) =>
         item.concept === 'lab.fsh_result' ? { ...item, classification: null } : item,
     });
-    expect(concise(page.candidate(FHA))).toContain('FSH result: “low” Not classified.');
+    expect(concise(page.candidate(FHA))).toContain(
+      'FSH result: not classified yet Original wording: “low”',
+    );
   });
 
   it('names POI only with the complete text, and nowhere as a candidate or question (RS-38, FAR-093)', () => {
@@ -1975,14 +1987,17 @@ describe('results', () => {
         (item) => item.textContent!.replace(/\s+/g, ' ').trim(),
       );
     expect(lines(render('vignette-1'), PCOS)).toEqual([
-      'Excess hair growth (hirsutism): “excess hair growth”',
-      'Testosterone result: “raised” (Total testosterone)',
-      'Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries” (Transvaginal ultrasound)',
+      'Excess hair growth (hirsutism): Yes',
+      'Testosterone result: Raised (Total testosterone)',
+      'Polycystic ovarian morphology: Present (Transvaginal ultrasound)',
     ]);
     expect(lines(render('prolactin-with-range'), 'Hyperprolactinemia')).toEqual([
-      'Prolactin result: “5.20” ng/mL',
+      'Prolactin result: 5.20 ng/mL, Raised',
     ]);
-    expect(lines(render('both-partners'), FHA)).toEqual(['LH result', 'Menstrual pattern']);
+    expect(lines(render('both-partners'), FHA)).toEqual([
+      'LH result: Low',
+      'Menstrual pattern: Amenorrhea',
+    ]);
   });
 
   it('shows no technical term on a supported card or in the notice, outside "Reference details"', () => {
@@ -2121,7 +2136,7 @@ describe('results', () => {
           edit: (item) => (item.concept === 'lab.prolactin_result' ? { ...item, ...change } : item),
         }).candidate('Hyperprolactinemia'),
       );
-    expect(card({})).not.toMatch(/origin/i);
+    expect(card({})).not.toMatch(/origin(?!al wording)/i);
     expect(card({ origin: 'LABORATORY_REPORTED' })).toContain('origin: Laboratory report');
     expect(card({ sourceDescription: 'letter of 3 May' })).toContain('origin: letter of 3 May');
     expect(card({ state: 'NOT_ASSESSED' })).toMatch(/Prolactin result:.*Not tested/);
@@ -2178,10 +2193,10 @@ describe('results', () => {
   it('keeps a finding visible that supports nothing, with its text (criterion 34)', () => {
     const normal = render('results-normal').visible(FEMALE, 'Other recorded information');
     expect(normal).toMatch(
-      /Testosterone result: Recorded;[^:]*[^]*?classification as recorded: Normal[^]*does not meet the condition for supporting/,
+      /Testosterone result: 1.1, Normal;[^]*does not meet the condition for supporting/,
     );
     const negative = render('all-negative').visible(FEMALE, 'Other recorded information');
-    expect(negative).toMatch(/Acne: Absent[^]*Pregnancy test result: Negative/);
+    expect(negative).toMatch(/Acne: No[^]*Pregnancy test result: Negative/);
   });
 
   it('gives an unsettled condition without a returned question its own entry (FAR-105)', () => {
@@ -2246,10 +2261,10 @@ describe('results', () => {
       }
     }
     expect(render('vignette-7').visible(MALE_PARTNER, 'Questions still open')).toContain(
-      'Time trying to conceive (Couple): Recorded',
+      'Time trying to conceive (Couple): 16 months',
     );
     expect(render('vignette-1').visible(COUPLE, 'Possible causes')).toContain(
-      'Semen analysis (Male partner): Recorded',
+      'Semen analysis (Male partner): not classified yet',
     );
   });
 
@@ -2289,13 +2304,13 @@ describe('results', () => {
           : item,
     });
     const [line] = [...page.section(FEMALE).querySelectorAll('.record-line')];
-    expect(text(line)).toMatch(/^Age: Recorded; as entered: “29” years; /);
+    expect(text(line)).toMatch(/^Age: 29 years; /);
     expect(text(line)).toMatch(/lower limit 20; upper limit 30/);
     expect(text(line)).toContain('origin: Reported by the patient (letter of 3 May)');
     expect(text(line)).toContain('method, timing or context: at the first visit');
   });
 
-  it('says what the age of the Female partner is used for, and not W1 (Sections 25.2 and 36)', () => {
+  it('says what the age of the Female partner is used for, and not I1 (Sections 25.2 and 36)', () => {
     const ages = (page: Rendered, label: string) =>
       [...page.section(label).querySelectorAll('.usage')]
         .filter((item) => text(item).startsWith('Age:'))
@@ -2306,13 +2321,13 @@ describe('results', () => {
       expect(shown.length).toBeGreaterThan(0);
       for (const item of shown) {
         expect(item).toContain(AGE_USE);
-        expect(item).not.toContain(W1);
+        expect(item).not.toContain(I1);
         // An age has no unit or reference range that could be missing (FAR-111).
         expect(item).not.toMatch(/No unit|No reference range|was not evaluated/);
       }
     }
     // No rule uses the age of the Male partner.
-    expect(ages(render('answers-finding'), MALE_PARTNER)).toEqual([expect.stringContaining(W1)]);
+    expect(ages(render('answers-finding'), MALE_PARTNER)).toEqual([expect.stringContaining(I1)]);
   });
 
   it('keeps the notes of a laboratory number, and M9 only where nothing was evaluated', () => {
@@ -2353,7 +2368,7 @@ describe('results', () => {
 
   it('gives each situation its own text (FAR-099)', () => {
     const texts = [
-      ...[M1, M2, M28, M29, M30, M4, M5, M6, M23, M24, W1, W3, W4, W5, W6, W7, W8],
+      ...[M1, M2, M28, M29, M30, M4, M5, M6, M23, M24, I1, I2, I3, W3, W4, W5, W6, W8],
       ...['NOT_SATISFIED', 'INDETERMINATE', 'NOT_EVALUABLE'].map((outcome) =>
         UNMET[outcome as keyof typeof UNMET]('Finding', 'cause'),
       ),
@@ -2411,7 +2426,7 @@ describe('results', () => {
       expect(names.indexOf(THYROID)).toBeGreaterThan(names.indexOf('Hyperprolactinemia'));
       const card = concise(page.candidate(THYROID));
       expect(card).toContain(TO_CONSIDER.only);
-      expect(card).toContain('TSH result: “raised” Recorded as Raised.');
+      expect(card).toContain('TSH result: Raised Original wording: “raised”');
       expect(card).toContain('It does not confirm thyroid disease');
       expect(card).toContain('Functional Hypothalamic Amenorrhea: An Endocrine Society');
       for (const name of Object.keys(SCENARIOS)) {
@@ -2431,7 +2446,7 @@ describe('results', () => {
       expect(criterionOf(young)).toEqual({
         [CRITERION.present]: [HAIR],
         [CRITERION.open]: [`${OVULATORY}: ${CRITERION.unsettled}`],
-        [CRITERION.notCounted]: [`${OVARIES}: Polycystic ovarian morphology, Present`],
+        [CRITERION.notCounted]: [`${OVARIES}: Polycystic ovarian morphology (Present)`],
       });
       expect(concise(young.candidate(PCOS))).toContain(M37('17', true));
       expect(concise(young.candidate(PCOS))).toContain('One of two features; two are required.');
@@ -2467,11 +2482,11 @@ describe('results', () => {
     it('keeps absent, unknown and missing features apart', () => {
       expect(criterionOf(render('pcos-not-met'))).toEqual({
         [CRITERION.present]: [
-          `${OVULATORY}: Menstrual pattern, “as reported”, recorded as Amenorrhea`,
+          `${OVULATORY}: Menstrual pattern (Amenorrhea, original wording “as reported”)`,
         ],
         [CRITERION.absent]: [
-          `${HAIR}: Excess hair growth (hirsutism), Absent; Testosterone result, “as reported”, recorded as Normal`,
-          `${OVARIES}: Polycystic ovarian morphology, Absent`,
+          `${HAIR}: Excess hair growth (hirsutism), No; Testosterone result (Normal, original wording “as reported”)`,
+          `${OVARIES}: Polycystic ovarian morphology (Absent)`,
         ],
       });
       const notMet = concise(render('pcos-not-met').candidate(PCOS));
@@ -2480,7 +2495,7 @@ describe('results', () => {
       const unknown = render('pcos-unknown-features');
       expect(criterionOf(unknown)[CRITERION.open]).toEqual([
         `${HAIR}: Excess hair growth (hirsutism), Unknown`,
-        `${OVARIES}: Polycystic ovarian morphology, Unknown`,
+        `${OVARIES}: Polycystic ovarian morphology (Unclear)`,
       ]);
       expect(criterionOf(unknown)[CRITERION.absent]).toBeUndefined();
       expect(concise(unknown.candidate(PCOS))).toContain(CRITERION.openNote);
@@ -2581,7 +2596,7 @@ describe('results', () => {
       expect(basis(open)).not.toContain('Tubal patency assessment');
       expect(open.candidate(TUBAL).querySelectorAll('.basis').length).toBeGreaterThan(0);
       expect([...open.candidate(TUBAL).querySelectorAll('.not-fitting')].map(text)).toEqual([
-        'Tubal patency assessment (“as reported”, classified as Open) is recorded. It does not support this cause.',
+        'Tubal patency assessment (Open, original wording “as reported”) is recorded. It does not support this cause.',
       ]);
       expect(concise(open.candidate(TUBAL))).toContain(M34_NOTE);
     });
@@ -2659,7 +2674,7 @@ describe('results', () => {
 
     it('names the comparison that settled a feature, not only the missing classification', () => {
       expect(criterionOf(render('pcos-testosterone-within-range'))[CRITERION.absent]).toEqual([
-        `${HAIR}: Excess hair growth (hirsutism), Absent; Testosterone result, “1.0” nmol/L, within reference range`,
+        `${HAIR}: Excess hair growth (hirsutism), No; Testosterone result (1.0 nmol/L, within reference range)`,
       ]);
     });
   });

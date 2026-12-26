@@ -20,14 +20,16 @@
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "Periods every 35 to 60 days"
+          "shortestCycleDays": 35,
+          "longestCycleDays": 60
         },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Periods every 35 to 60 days"
       },
       {
         "id": "r4",
@@ -44,45 +46,47 @@
         "id": "r5",
         "concept": "symptom.hirsutism",
         "state": "POSITIVE",
-        "value": "excess hair growth",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "excess hair growth"
       },
       {
         "id": "r6",
-        "concept": "context.body_weight",
+        "concept": "context.bmi",
         "state": "POSITIVE",
-        "value": "BMI 31",
+        "value": 31,
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "31",
+        "unit": "kg/m²",
+        "originalWording": "BMI 31"
       },
       {
         "id": "r8",
         "concept": "imaging.pcom_report",
         "state": "POSITIVE",
-        "value": "polycystic ovarian morphology in both ovaries",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Transvaginal ultrasound"
-        }
+        },
+        "originalWording": "polycystic ovarian morphology in both ovaries"
       },
       {
         "id": "r9",
         "concept": "lab.testosterone_result",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "raised",
           "classification": "RAISED"
         },
         "attribution": {
@@ -91,7 +95,8 @@
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Total testosterone"
-        }
+        },
+        "originalWording": "raised"
       },
       {
         "id": "r10",
@@ -113,13 +118,13 @@
         "id": "r7",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
-        "value": "normal",
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "normal"
       }
     ]
   },
@@ -129,13 +134,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "14 months",
+        "value": 14,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "14",
+        "unit": "months",
+        "originalWording": "14 months"
       }
     ]
   },

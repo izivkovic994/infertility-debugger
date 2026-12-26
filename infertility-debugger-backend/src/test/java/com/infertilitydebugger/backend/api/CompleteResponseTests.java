@@ -26,7 +26,8 @@ class CompleteResponseTests {
     private static final Path SPECIFICATION = Path.of("..", "app-specification");
     private static final String TESTOSTERONE = classified("testosterone", "lab.testosterone_result", "RAISED", ONE);
     private static final String PCOM = input("pcom", "imaging.pcom_report", "POSITIVE", ONE);
-    private static final String UTERINE_REPORT = input("report", "imaging.uterine_structural_report", "POSITIVE", ONE);
+    private static final String UTERINE_REPORT = input("report", "imaging.uterine_structural_report", "POSITIVE", ONE,
+            "\"originalWording\":\"a fibroid\"");
 
     @LocalServerPort
     private int port;
@@ -43,7 +44,7 @@ class CompleteResponseTests {
             "3 | mIU/L | - | NOT_COMPARED | NO_RANGE",
             "3 | - | {\"low\":0.4,\"high\":4.0} | NOT_COMPARED | NO_UNIT",
             "3 | mIU/L | {\"low\":0.4,\"high\":4.0,\"unit\":\"mU/L\"} | NOT_COMPARED | UNITS_DIFFER",
-            "\"<0.5\" | mIU/L | {\"low\":0.4,\"high\":4.0,\"unit\":\"mIU/L\"} | NOT_COMPARED | NOT_A_SINGLE_NUMBER",
+            "{\"reportedValue\":0.5,\"comparator\":\"LESS_THAN\"} | mIU/L | {\"low\":0.4,\"high\":4.0,\"unit\":\"mIU/L\"} | NOT_COMPARED | NOT_A_SINGLE_NUMBER",
             "3 | mIU/L | {\"low\":4.0,\"high\":0.4,\"unit\":\"mIU/L\"} | NOT_COMPARED | LIMITS_REVERSED"})
     void everyPositionIsReturnedBesideTheUnchangedRecord(String value, String unit, String range, String position,
             String reason) {
@@ -152,7 +153,7 @@ class CompleteResponseTests {
     @Test
     void aMissingClassificationNamesWhatItKeepsOpen() {
         JsonNode response = assess(lab("t", "{\"reportedDetails\":\"2,10\"}"),
-                input("m", "history.menstrual_pattern", "POSITIVE", ONE, "\"value\":{\"reportedDetails\":\"varies\"}"));
+                input("m", "history.menstrual_pattern", "POSITIVE", ONE, "\"originalWording\":\"varies\""));
         JsonNode thyroid = entry(response.get("missingClassifications"), "inputId", "t");
         assertEquals("PARTNER_ONE", thyroid.get("subject").asString());
         assertEquals(List.of("THYROID_DYSFUNCTION"), texts(thyroid.get("causes"), "id"));

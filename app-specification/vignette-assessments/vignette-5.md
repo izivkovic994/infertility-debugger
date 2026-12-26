@@ -16,15 +16,15 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 31 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular 28-day cycles | Regular \* | Evaluated; does not settle the question |
-| Female partner | Chlamydia treatment | at 22 | — | Evaluated; meets a condition |
-| Female partner | Ectopic pregnancy | at 27 | — | Evaluated; meets a condition |
-| Female partner | Progesterone result | confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
-| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 2 years | — | Recorded; not used to evaluate causes |
+| Female partner | Menstrual pattern | cycles of 28 days, Regular \* | “Regular 28-day cycles” | Evaluated; does not settle the question |
+| Female partner | Chlamydia treatment | Yes | “at 22” | Evaluated; meets a condition |
+| Female partner | Ectopic pregnancy | Yes | “at 27” | Evaluated; meets a condition |
+| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | “confirms ovulation” | Recorded; not used to evaluate causes |
+| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 2 years | “2 years” | Recorded; not used to evaluate causes |
 
 \* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
 
@@ -38,7 +38,7 @@ The vignette gives these results in words, without a value or a range. Where a c
 
 The application does not classify an entry by itself. Only the doctor can do this.
 
-- **Semen analysis** (Male partner): “normal”
+- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
   - Male-factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
@@ -53,10 +53,10 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **History of chlamydia infection** (Female partner, E056)
-  - Chlamydia treatment: “at 22”
+  - Chlamydia treatment: Yes (original wording “at 22”)
   - Meaning: Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility.
 - **History of ectopic pregnancy** (Female partner, E057)
-  - Ectopic pregnancy: “at 27”
+  - Ectopic pregnancy: Yes (original wording “at 27”)
   - Meaning: Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. The location and treatment of the ectopic pregnancy are not inferred.
 
 **What the source says**

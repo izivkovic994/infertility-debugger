@@ -140,12 +140,12 @@ No reliability score is accepted or returned.
 A laboratory result uses the same input record: `value`, `valueAsRecorded`, `unit`, `referenceRange` and `provenance`.
 
 - **API-017** A numeric value without a unit or reference range is valid. It shall be evaluated normally and reported in `validationIssues` (Section 7.3). The backend shall not guess a unit or range, or infer normality.
-- A categorical result, such as text reported by the laboratory, is supplied as a string or object and is not converted to a number. The same applies to a bounded result such as `<0.5`.
-- No clinical plausibility limits apply.
+- A categorical result is supplied as an object with a `classification`. A bounded result such as `<0.5` is an object with `reportedDetails` "0.5", `reportedValue` 0.5 and the `comparator` `LESS_THAN`. Text is no value (Section 17).
+- The limits of the guided-input amendment, Section 5, apply (`VALUE_OUT_OF_LIMITS`). No other plausibility is judged.
 
-`history.menstrual_pattern` uses an object value with an optional string `classification`. A classification outside the approved vocabulary is valid input: it is preserved and its relationship is reported as `UNSUPPORTED`, not as a request error.
+`history.menstrual_pattern` uses an object value with an optional string `classification` and the optional numbers `shortestCycleDays` and `longestCycleDays`. A classification outside the approved vocabulary is rejected with `CHOICE_NOT_RECOGNIZED`.
 
-The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results may use the same form: an object with `reportedDetails` (the result as entered), an optional number `reportedValue` (the same result, for the range comparison) and an optional `classification` of `LOW`, `NORMAL` or `RAISED`. The tubal patency assessment, the semen analysis and the uterine structural report may use the same form with their own values (Clinical Input Model Section 6.5). The backend never derives a classification.
+The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results may use the same form: an object with `reportedDetails` (the number as entered), an optional number `reportedValue` (the same result, for the range comparison) and an optional `classification` of `LOW`, `NORMAL` or `RAISED`. The tubal patency assessment, the semen analysis and the uterine structural report may use the same form with their own values (Clinical Input Model Section 6.5). The backend never derives a classification.
 
 #### 5.6.1 Original decimal text
 
@@ -799,7 +799,9 @@ This is engine output for the request above, arranged in the response shape. It 
         "unit": null,
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -831,7 +833,9 @@ This is engine output for the request above, arranged in the response shape. It 
         "unit": "mIU/L",
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -868,7 +872,9 @@ This is engine output for the request above, arranged in the response shape. It 
         "unit": null,
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "UNMAPPED",
@@ -1469,7 +1475,7 @@ Partner one is 30 years old. Dysmenorrhea is present, testosterone is recorded a
 
 #### 11.6.2 Related result and a record without an open question
 
-It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the result "tubes open". The report about the ovaries is listed as a related result, but it does not answer the question of endometriosis, so the ultrasound stays `OUTSTANDING`. The androgen assessment, which the report also makes relevant, is omitted here. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
+It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the original wording "tubes open". The report about the ovaries is listed as a related result, but it does not answer the question of endometriosis, so the ultrasound stays `OUTSTANDING`. The androgen assessment, which the report also makes relevant, is omitted here. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
 
 ```json
 {
@@ -1606,7 +1612,7 @@ The implementation satisfies this contract when tests demonstrate that:
 47. With two open questions for one investigation, the entry has two targets with their own `status` and `reasons`, and each record and related result appears once. **API-070**
 48. Each entry with `discoverable: true` and a relevance rule that applies has at least one target in `investigations` for the same partner. Each entry with `discoverable: false` has none. A question that is not open appears in neither. An invalid mapping catalog prevents startup, and a forced failure returns `500` without an assessment. **API-071**
 49. A case without an age of partner one, with an age only for partner two, the couple or `unresolvedInputs`, or with an age that is Unknown, text, 0, negative or in months returns `400` with `AGE_REQUIRED` and no assessment. Two ages of partner one return `AGE_NOT_UNIQUE`. All seven vignettes are accepted unchanged, although none has an age of partner two. **API-077**
-50. `reportedValue` 5.20 with `reportedDetails` "5.2" or "5,20" is accepted, and both are returned unchanged. With "5.21" the request returns `400` with `REPORTED_VALUE_MISMATCH`. A text that is no unambiguous number, such as "<0.5" or "1,234", is accepted and not compared. **API-074**
+50. `reportedValue` 5.20 with `reportedDetails` "5.2" or "5,20" is accepted, and both are returned unchanged. With "5.21" the request returns `400` with `REPORTED_VALUE_MISMATCH`. A text that is no unambiguous number, such as "<0.5" or "1,234", returns `400` (Section 17). **API-074**
 51. `rangeComparison` appears beside `input` for every laboratory result and only there. A recorded classification stays the basis of the evaluation when it differs from the position. **API-073**
 52. Every part of Section 16.2 is returned for a case in which it applies, and is `null` or `[]` otherwise. Without these parts, the assessment is the same. **API-011, API-075, API-076**
 
@@ -1706,7 +1712,7 @@ Each entry of `inputs` (Section 7.2) for a laboratory result gains `rangeCompari
 | `usedInEvaluation` | `true` if a condition used the comparison because no classification was recorded |
 
 - **API-073** `rangeComparison` shall never be written into `input`, and shall never be returned as a classification.
-- **API-074** If `reportedValue` is supplied, `reportedDetails` shall keep the original text. If both are numbers and differ, the request shall be rejected. A text is a number under the rules of Section 5.6.1; any other text is kept and not compared.
+- **API-074** If `reportedValue` is supplied, `reportedDetails` shall keep the original text. If both are numbers and differ, the request shall be rejected. Since Section 17, `reportedDetails` is always a number under the rules of Section 5.6.1.
 
 ### 16.2 Other parts
 
@@ -1751,5 +1757,11 @@ The response change is breaking. As in Section 15, backend, frontend, stored res
 | `context.body_weight` | One input | `context.bmi`, `context.weight`, `context.weight_change` |
 | Progesterone | No classification | Three choices, information only |
 | Response | — | No new part. `input` returns the new properties |
+
+**As implemented (TASK-069):**
+
+- The other eight investigations have no result form, so they accept no `value`. A performed test is recorded with `performance`. The availability `AVAILABLE` needs a `value` (L4), so it cannot be sent for them.
+- An unusable age of partner one is still reported as `AGE_REQUIRED` (API-077).
+- `reportedDetails` may stand without `reportedValue`, for a number with more digits than a client can send exactly. It is then not compared.
 
 The request change is breaking. All clients and stored files change together.

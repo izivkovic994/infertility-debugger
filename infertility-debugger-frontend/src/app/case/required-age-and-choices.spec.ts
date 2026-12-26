@@ -7,7 +7,7 @@ import { requiredAge } from '../../testing/scenarios';
 import type { AssessmentRequest, InputDto } from '../api/contract';
 import { App } from '../app';
 import type { SubjectKey } from '../model/case';
-import { classificationOptions } from '../model/case';
+import { classificationOptions, emptyContent } from '../model/case';
 import { INPUTS, inputDefinition, isInvestigation } from '../model/input-catalog';
 import { CaseState } from './case-state';
 
@@ -153,9 +153,9 @@ describe('required age and recorded classifications (TASK-065)', () => {
 
     it.each([
       ['', 'Enter the age as a number, in years.'],
-      ['about thirty', 'Enter the age as a number, in years.'],
-      ['0', 'Enter an age greater than 0, in years.'],
-      ['-5', 'Enter an age greater than 0, in years.'],
+      ['0', 'Enter a number from 10 to 100 years.'],
+      ['9.9', 'Enter a number from 10 to 100 years.'],
+      ['100.1', 'Enter a number from 10 to 100 years.'],
       ['1,234', 'This could be read as two different numbers.'],
     ])('is not confirmed as "%s", and the entry stays', async (entry, message) => {
       await press('Enter the age');
@@ -173,7 +173,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
       await add('person.age', 'male');
       expect(labelOf(field('entry')!)).toBe('Age of the Male partner in years (optional)');
       expect(field('entry')!.getAttribute('aria-required')).toBeNull();
-      expect(text(form())).toContain('This version does not use it');
+      expect(text(form())).toContain('For information only. This version does not use it');
       expect(field('entry')!.getAttribute('aria-describedby')).toBeNull();
       await type('entry', '41');
       await confirm();
@@ -229,10 +229,10 @@ describe('required age and recorded classifications (TASK-065)', () => {
 
     it('asks about an unfinished edit before it leads to the age', async () => {
       await add('symptom.acne');
-      await type('entry', 'unfinished');
+      await type('note', 'unfinished');
       await press('Assess this case');
       await press('Cancel', root.querySelector('.dialog')!);
-      expect(field('entry')!.value).toBe('unfinished');
+      expect(field('note')!.value).toBe('unfinished');
       await press('Assess this case');
       await press('Discard changes');
       expect(labelOf(field('entry')!)).toBe('Age in years (required)');
@@ -293,10 +293,9 @@ describe('required age and recorded classifications (TASK-065)', () => {
     });
 
     it.each(CHOICES)('sends %s as %s for “%s”, only when chosen', async (key, value, label) => {
-      const { entry: kind } = inputDefinition(key);
-      const entry = kind === 'number' ? '6.10' : 'as reported';
+      const laboratory = inputDefinition(key).entry === 'laboratory';
       await add(key);
-      await type('entry', entry);
+      if (laboratory) await type('entry', '6.10');
       // Nothing is preselected, whatever is entered.
       expect(classification()).toBe('');
       await classify(value);
@@ -304,15 +303,16 @@ describe('required age and recorded classifications (TASK-065)', () => {
       expect(text(chosen)).toBe(label);
       await confirm();
       const card = cards(subjectOf(key)).at(-1)!;
-      expect(text(card)).toContain(`Classification as recorded ${label}`);
+      expect(text(card)).toContain(
+        `${inputDefinition(key).name}: ${laboratory ? '6.10, ' : ''}${label}`,
+      );
       await press('Assess this case');
       const input = inputs(await sent()).find(({ concept }) => concept === key)!;
       expect(input.state).toBe('POSITIVE');
       expect(input).not.toHaveProperty('valueAsRecorded');
       expect(input).not.toHaveProperty('investigationLifecycle');
       expect(input.value).toEqual({
-        reportedDetails: entry,
-        ...(kind === 'number' && { reportedValue: 6.1 }),
+        ...(laboratory && { reportedDetails: '6.10', reportedValue: 6.1 }),
         classification: value,
       });
     });
@@ -323,47 +323,46 @@ describe('required age and recorded classifications (TASK-065)', () => {
       ['imaging.uterine_structural_report', 'large fibroid, normal cavity'],
       ['lab.tsh_result', 'raised'],
       ['history.menstrual_pattern', 'irregular'],
-    ])('keeps %s Not classified, and different from Unclear', async (key, entry) => {
-      await add(key);
-      await type('entry', entry);
-      await confirm();
+    ])('keeps %s not classified, and different from Unclear', async (key, words) => {
+      // Only a loaded record has the words of a source (GDI-005).
+      state.add({
+        ...emptyContent(),
+        concept: key,
+        subject: subjectOf(key),
+        state: 'POSITIVE',
+        origin: 'UNRESOLVED',
+        originalWording: words,
+      });
+      await fixture.whenStable();
       expect(text(cards(subjectOf(key)).at(-1)!)).toContain(
-        'Classification as recorded Not classified',
+        `${inputDefinition(key).name}: not classified yet`,
       );
       await press('Assess this case');
-      const { value } = inputs(await sent()).find(({ concept }) => concept === key)!;
-      expect(JSON.stringify(value)).not.toContain('classification');
-      expect(JSON.stringify(value)).toContain(entry);
+      const input = inputs(await sent()).find(({ concept }) => concept === key)!;
+      expect(input).not.toHaveProperty('value');
+      expect(input.originalWording).toBe(words);
     });
 
     it.each([TUBAL, SEMEN])(
-      'offers the classification of %s only with a result, in the same record',
+      'takes no text as the result of %s, only a choice (criterion 8)',
       async (key) => {
         await add(key);
-        expect(classification()).toBeNull();
-        await type('performance', 'PERFORMED');
-        expect(classification()).toBeNull();
-        await type('entry', 'as reported');
+        expect(field('entry')).toBeNull();
         expect(classification()).toBe('');
-        expect(text(form())).toContain('How was this result described?');
-        await type('entry', ' ');
-        expect(classification()).toBeNull();
-        await type('entry', 'as reported');
-        await classify('UNCLEAR');
-        // Without the result, the choice stays visible and is not dropped or sent alone.
-        await type('entry', '');
-        expect(classification()).toBe('UNCLEAR');
+        await type('note', 'asdf');
         await confirm();
-        expect(text(form())).toContain('A classification needs the result it describes.');
+        expect(text(form())).toContain('Enter the information or choose an answer.');
         expect(records()).toHaveLength(1);
-        await type('entry', 'as reported');
+        await type('performance', 'PERFORMED');
+        expect(text(form())).toContain('How was this result described?');
+        await classify('UNCLEAR');
         await confirm();
-        expect(records()).toHaveLength(2);
         expect(records()[1]).toMatchObject({
           concept: key,
           performance: 'PERFORMED',
           classification: 'UNCLEAR',
           state: 'POSITIVE',
+          note: 'asdf',
         });
       },
     );
@@ -391,29 +390,25 @@ describe('required age and recorded classifications (TASK-065)', () => {
         return request.partnerOne.inputs.find(({ concept }) => concept === TUBAL);
       };
       await add(TUBAL);
-      await type('entry', 'both blocked');
       await classify('BOTH_SIDES_BLOCKED');
       http.expectNone(() => true);
       await confirm();
-      expect(tubal(await sent())!.value).toEqual({
-        reportedDetails: 'both blocked',
-        classification: 'BOTH_SIDES_BLOCKED',
-      });
+      expect(tubal(await sent())!.value).toEqual({ classification: 'BOTH_SIDES_BLOCKED' });
 
       await press('Edit Tubal');
       expect(classification()).toBe('BOTH_SIDES_BLOCKED');
       await classify('OPEN');
       await confirm();
-      expect(tubal(await sent())!.value).toEqual({
-        reportedDetails: 'both blocked',
-        classification: 'OPEN',
-      });
+      expect(tubal(await sent())!.value).toEqual({ classification: 'OPEN' });
 
       await press('Edit Tubal');
-      await type('entry', 'repeated: open');
       await classify('');
+      await type('performance', 'PERFORMED');
       await confirm();
-      expect(tubal(await sent())!.value).toBe('repeated: open');
+      expect(tubal(await sent())).toMatchObject({
+        state: 'MISSING_NOT_RECORDED',
+        investigationLifecycle: { performance: 'PERFORMED' },
+      });
 
       await press('Remove Tubal');
       await press('Remove', root.querySelector('.dialog')!);
@@ -452,7 +447,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
   it('gives every new control a label and a native keyboard control (criterion 9)', async () => {
     for (const key of CLASSIFIED.map((input) => input.key)) {
       await add(key);
-      await type('entry', '5');
+      await type(field('note') ? 'note' : 'entry', '5');
       const radios = [...form().querySelectorAll<HTMLInputElement>('[name="classification"]')];
       expect(radios).toHaveLength(classificationOptions(inputDefinition(key)).length + 1);
       for (const radio of radios) {

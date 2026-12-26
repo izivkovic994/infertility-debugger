@@ -16,16 +16,16 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 33 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular cycles | Regular \* | Evaluated; does not settle the question |
-| Female partner | Painful periods (dysmenorrhea) | severe | — | Evaluated; meets a condition |
-| Female partner | Deep pain during intercourse (deep dyspareunia) | deep pain during intercourse | — | Evaluated; meets a condition |
-| Female partner | Progesterone result | confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
-| Female partner | AMH result | normal | Normal | Evaluated; does not meet the condition |
-| Female partner | Tubal patency assessment | tubes open. Context: Contrast ultrasound (HyCoSy) | — | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 16 months | — | One reason for the question about the partner's semen analysis |
+| Female partner | Menstrual pattern | Regular \* | “Regular cycles” | Evaluated; does not settle the question |
+| Female partner | Painful periods (dysmenorrhea) | Yes | “severe” | Evaluated; meets a condition |
+| Female partner | Deep pain during intercourse (deep dyspareunia) | Yes | “deep pain during intercourse” | Evaluated; meets a condition |
+| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | “confirms ovulation” | Recorded; not used to evaluate causes |
+| Female partner | AMH result | Normal | “normal” | Evaluated; does not meet the condition |
+| Female partner | Tubal patency assessment | Recorded, not classified. Context: Contrast ultrasound (HyCoSy) | “tubes open” | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 16 months | “16 months” | One reason for the question about the partner's semen analysis |
 
 \* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
 
@@ -39,7 +39,7 @@ The vignette gives these results in words, without a value or a range. Where a c
 
 The application does not classify an entry by itself. Only the doctor can do this.
 
-- **Tubal patency assessment** (Female partner): “tubes open”
+- **Tubal patency assessment** (Female partner): Recorded, not classified (original wording “tubes open”)
   - Tubal factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Open, One side blocked, Both sides blocked, Unclear.
 
@@ -54,10 +54,10 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Dysmenorrhea** (Female partner, E052)
-  - Painful periods (dysmenorrhea): “severe”
+  - Painful periods (dysmenorrhea): Yes (original wording “severe”)
   - Meaning: Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition.
 - **Deep dyspareunia** (Female partner, E053)
-  - Deep pain during intercourse (deep dyspareunia): “deep pain during intercourse”
+  - Deep pain during intercourse (deep dyspareunia): Yes (original wording “deep pain during intercourse”)
   - Meaning: Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition.
 
 **What the source says**
@@ -81,7 +81,7 @@ None beyond the entries in section 2.
 
 **Checked, but the recorded result does not support the cause**
 
-- **Diminished ovarian reserve** (Female partner, E055): AMH result: “normal”, recorded as Normal. The recorded information does not meet the condition. This does not exclude the cause.
+- **Diminished ovarian reserve** (Female partner, E055): AMH result: Normal (original wording “normal”). The recorded information does not meet the condition. This does not exclude the cause.
 
 **Unexplained infertility** stays an unresolved question for the couple in every case. This version has no approved rule that could establish it.
 

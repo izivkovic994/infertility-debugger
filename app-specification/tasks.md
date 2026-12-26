@@ -38,7 +38,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
-| 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Approved** on 2026-12-26. |
+| 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3568,7 +3568,7 @@ Also: 59 edges against the assignment's maximum of 50, the project convention of
 
 ### TASK-069 — Guided doctor input
 
-- **Readiness:** In progress. **Approved** by the Project Owner on 2026-12-26 with the decisions R1 to R6 of the amendment, Section 13.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-069-completion-record). **Approved** by the Project Owner on 2026-12-26 with the decisions R1 to R6 of the amendment, Section 13.
 - **Objective:** The doctor answers with choices and numbers. Text is a note and never counts as an answer. The clinical evaluation stays the same.
 - **Dependencies:** TASK-051 (Complete).
 - **Specification references:** [Guided-input amendment](specifications/01-domain/guided-input-amendment.md), complete; REST API contract Section 17; frontend specification Sections 44.4 and 45; Clinical Input Model.
@@ -3602,6 +3602,72 @@ Also: 59 edges against the assignment's maximum of 50, the project convention of
 - **Complexity:** High.
 
 **Execution:** all three phases are completed before the task is reported as finished, without a stop for approval between them. The work stops only if an approved rule conflicts or a clinical decision is needed. One local commit at the end; no push and no AI co-author attribution.
+
+### TASK-069 completion record
+
+**Result.** The doctor answers with choices and numbers. Text is a note, or the original wording of a loaded case, and is never evaluated. No cause, relationship, criterion, status or suggestion of an existing case changed.
+
+**What changed**
+
+| Part | Change |
+|---|---|
+| Data model and API | `originalWording`, `note`, `comparator`, cycle lengths; five error codes; mapping catalog 4.0.0 with 36 inputs; vocabulary 1.4.0; new value rules 1.0.0 with the form, limits and units of each input |
+| Weight | `context.body_weight` is replaced. BMI and weight change keep the node of the former input. Weight has no relationship. None of them supports a cause (R5) |
+| Forms | Number fields with their own up and down controls, unit lists, cycle lengths, progesterone and weight-change choices, notes, read-only original wording |
+| Cards and results | The answer is the title; original wording and note stand below it; "not classified yet"; information-only texts I1 to I3 |
+| Reports | All seven generated again, with the answer and the original wording in separate columns |
+
+**Comparison before and after**
+
+| Compared | Difference |
+|---|---|
+| 72 stored responses: vignettes, prepared cases, scenarios and special cases | Two texts only. The mapping note of BMI is worded for the new input. Durations and BMI are now numbers, so the API adds its usual remark about a missing range |
+| Seven reports | Presentation of the entries only |
+| Seven vignettes in the packaged application | The results of frontend Section 44.4, as loaded and after classification |
+| Prepared and loaded vignettes, 14 cases | Every text is kept, character for character. Only the answers of the amendment, Section 9, were added |
+
+**Changed investigation statuses:** none in an existing case. For new input, only the two reasons of the amendment, Section 10, apply:
+
+1. A word such as "normal" can no longer be entered as a result, so it no longer hides a suggestion.
+2. An investigation without result choices is Performed because the doctor says so.
+
+**Criteria**
+
+| # | Checked by |
+|---|---|
+| 1, 6 | `record-forms.spec.ts` (every field against a written table), `input-catalog.spec.ts` (forms, limits, units and choices against the backend files) |
+| 2 | `record-forms.spec.ts` for each number field; letters, wheel and arrow keys also in the packaged application |
+| 3, 4, 5, 7 | `StructuredValueTests`, `record-validation.spec.ts`, `numbers.spec.ts`, `request.spec.ts`. PCOS at 17.9 and 18 years also in the packaged application |
+| 8 | `StructuredValueTests`: text is rejected for every structured input. Notes and wording that contradict the answers change nothing in 14 cases |
+| 9 | `record-forms.spec.ts`: ten situations with ten different titles |
+| 10, 12 | `StructuredValueTests`; packaged application: progesterone as a number only, then with each of its three choices. The ovulation assessment is not suggested again, and the causes stay the same |
+| 11 | `StructuredValueTests.noWeightInputSupportsACause` |
+| 13 | `StructuredValueTests` and `record-cards.spec.ts` against the stored records from before; no change in the assignment and the graph folder |
+| 14, 18 | `VignetteValidationTests`, `VignetteAssessmentTests`, packaged application, comparison above |
+| 15 | `StructuredValueTests`: assessments with and without each information-only input; `inventory.spec.ts`: nothing returned disappears |
+| 16 | Comparison above |
+| 17 | Measured at 420 pixels for a laboratory result, menstrual pattern, weight and tubal patency: nothing is cut off, and every control has a name |
+| 19 | Notes at each changed section; README files, `CLAUDE.md`, contract and Clinical Input Model |
+| 20 | Results below |
+
+A corrected and a removed answer re-evaluate the whole case: after a removal, the answer equals the first one (`StructuredValueTests`; scenarios in the packaged application).
+
+**Results:** backend 985 tests, frontend 772, desktop 11, none failed. Production build succeeded. Packaged application: 2,541 checks, none failed. TASK-068 had 2,723: a vignette entered in the forms is now fully answered at once, so it has one state to check instead of two.
+
+**Corrected during the work**
+
+- Removing the classification of an existing record left it as Recorded without any answer. A classification now counts as an answer there too.
+- A helper of the packaged test looked for the question about replacing a case before it was drawn. It now waits.
+
+**Changed test paths.** The form takes no unclassified words any more. The scenarios for tubes, semen, TSH, prolactin and unclear results therefore start from the loaded vignette. Their expected results are unchanged.
+
+**Remaining limitations**
+
+- Vignette results without a classification, such as "normal" for the semen analysis, still wait for the doctor.
+- The other eight investigations have no result choices. The API accepts no value for them, so their report cannot be marked as available.
+- Units are not converted, and a number with "less than" or "more than" is not compared with a range.
+- The existing installer was not replaced and does not contain this change.
+- No doctor has reviewed the forms or the results.
 
 ## Unresolved dependencies and decisions
 

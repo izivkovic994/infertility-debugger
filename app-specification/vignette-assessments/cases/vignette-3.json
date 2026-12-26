@@ -25,9 +25,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": {
-          "reportedDetails": "Irregular periods for a year"
-        }
+        "originalWording": "Irregular periods for a year"
       },
       {
         "id": "v3-3",
@@ -39,7 +37,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "milky nipple discharge"
+        "originalWording": "milky nipple discharge"
       },
       {
         "id": "v3-4",
@@ -55,7 +53,7 @@
       },
       {
         "id": "v3-5",
-        "concept": "context.body_weight",
+        "concept": "context.weight_change",
         "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
@@ -63,7 +61,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "gaining weight"
+        "value": {
+          "classification": "GAIN"
+        },
+        "originalWording": "gaining weight"
       },
       {
         "id": "v3-6",
@@ -88,9 +89,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "classification": "RAISED",
-          "reportedDetails": "mildly raised"
-        }
+          "classification": "RAISED"
+        },
+        "originalWording": "mildly raised"
       },
       {
         "id": "v3-9",
@@ -220,7 +221,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       }
     ]
   },
@@ -236,7 +237,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "18 months"
+        "value": 18,
+        "valueAsRecorded": "18",
+        "unit": "months",
+        "originalWording": "18 months"
       }
     ]
   },

@@ -8,6 +8,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.infertilitydebugger.backend.casemodel.ClinicalInput;
+
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -52,6 +54,17 @@ final class ApiFixtures {
     static String menstrual(String id, String classification, String subject) {
         return input(id, "history.menstrual_pattern", "POSITIVE", subject,
                 "\"value\":{\"classification\":\"" + classification + "\"}");
+    }
+
+    /**
+     * The record with a value that the API accepts for an input with choices, so that only its other parts decide
+     * whether it is accepted. A record without a value names what was reported.
+     */
+    static ObjectNode withChoice(ClinicalInput input) {
+        ObjectNode record = ApiJson.MAPPER.valueToTree(ClinicalCaseMapper.toDto(input));
+        if (record.hasNonNull("value")) record.putObject("value").put("classification", "UNCLEAR");
+        else record.put("originalWording", "as reported");
+        return record;
     }
 
     static String notPerformed(String id, String concept, String subject) {

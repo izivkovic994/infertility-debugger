@@ -25,11 +25,11 @@ import tools.jackson.databind.ObjectMapper;
 /** Loads and validates the local, owner-approved mapping catalog. */
 public final class MappingCatalogLoader {
 
-    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "3.0.0");
+    private static final Set<String> SUPPORTED_VERSIONS = Set.of("1.0.0", "4.0.0");
     private static final int EXPECTED_V1_NODE_ENTRIES = 32;
-    private static final int EXPECTED_V2_NODE_ENTRIES = 34;
+    private static final int EXPECTED_V2_NODE_ENTRIES = 36;
     private static final int EXPECTED_V1_MAPPED_NODE_ENTRIES = 22;
-    private static final int EXPECTED_V2_MAPPED_NODE_ENTRIES = 28;
+    private static final int EXPECTED_V2_MAPPED_NODE_ENTRIES = 29;
     private static final int EXPECTED_V1_CONDITION_FIELD_ENTRIES = 2;
     private static final int EXPECTED_V2_CONDITION_FIELD_ENTRIES = 25;
 
@@ -149,7 +149,7 @@ public final class MappingCatalogLoader {
         if (!SUPPORTED_VERSIONS.contains(catalog.catalogVersion())) {
             throw new MappingCatalogException(MappingCatalogException.Category.STRUCTURE,
                     "Unsupported mapping catalog version '" + catalog.catalogVersion()
-                            + "'; supported catalog versions are 1.0.0 and 3.0.0");
+                            + "'; supported catalog versions are 1.0.0 and 4.0.0");
         }
         boolean versionOne = "1.0.0".equals(catalog.catalogVersion());
         int expectedNodes = versionOne ? EXPECTED_V1_NODE_ENTRIES : EXPECTED_V2_NODE_ENTRIES;

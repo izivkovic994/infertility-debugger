@@ -1,5 +1,5 @@
 import type { InputDefinition } from './input-catalog';
-import { inputDefinition, isInvestigation, isTest } from './input-catalog';
+import { inputDefinition, isInvestigation, isTest, PROGESTERONE_KEY } from './input-catalog';
 
 export type InformationState =
   'POSITIVE' | 'NEGATIVE' | 'UNKNOWN' | 'MISSING_NOT_RECORDED' | 'NOT_ASSESSED' | 'NOT_APPLICABLE';
@@ -15,6 +15,7 @@ export type Applicability = 'APPLICABLE' | 'KNOWN_NOT_APPLICABLE' | 'UNKNOWN';
 export type Performance = 'PERFORMED' | 'NOT_PERFORMED' | 'UNKNOWN';
 export type ResultAvailability =
   'AVAILABLE' | 'REPORT_UNAVAILABLE' | 'NO_RESULT_RECORD' | 'UNKNOWN';
+export type Comparator = 'LESS_THAN' | 'MORE_THAN';
 
 /** The three fixed subjects of a case (FWF-030). */
 export type PersonKey = 'female' | 'male';
@@ -25,15 +26,22 @@ export type InternalSubject = InternalPartner | 'COUPLE' | 'UNRESOLVED';
 /** Everything a doctor can enter in one record. Empty text and `null` mean "not answered". */
 export interface RecordContent {
   readonly state: InformationState | null;
-  /** The value or details exactly as entered. */
+  /** The number or the text of the answer, exactly as entered. */
   readonly entry: string;
+  /** `null` for exactly the entered number. */
+  readonly comparator: Comparator | null;
   readonly unit: string;
   readonly rangeLow: string;
   readonly rangeHigh: string;
   readonly rangeUnit: string;
-  readonly rangeText: string;
+  readonly shortestCycle: string;
+  readonly longestCycle: string;
   readonly classification: string | null;
   readonly classificationOrigin: Origin | null;
+  /** The words of the source of a loaded record. They are shown and never evaluated (GDI-005). */
+  readonly originalWording: string;
+  /** What the doctor wants to remember. It never sets an answer (GDI-002). */
+  readonly note: string;
   readonly origin: Origin | null;
   readonly sourceDescription: string;
   readonly context: string;
@@ -57,13 +65,17 @@ export function emptyContent(): RecordContent {
   return {
     state: null,
     entry: '',
+    comparator: null,
     unit: '',
     rangeLow: '',
     rangeHigh: '',
     rangeUnit: '',
-    rangeText: '',
+    shortestCycle: '',
+    longestCycle: '',
     classification: null,
     classificationOrigin: null,
+    originalWording: '',
+    note: '',
     origin: null,
     sourceDescription: '',
     context: '',
@@ -126,7 +138,8 @@ const SHARED_STATES = {
 } as const;
 
 const STATE_LABELS = {
-  finding: { POSITIVE: 'Present', NEGATIVE: 'Absent', ...SHARED_STATES },
+  finding: { POSITIVE: 'Yes', NEGATIVE: 'No', ...SHARED_STATES },
+  morphology: { ...SHARED_STATES, POSITIVE: 'Present', NEGATIVE: 'Absent', UNKNOWN: 'Unclear' },
   result: { POSITIVE: 'Recorded', NEGATIVE: '', ...SHARED_STATES },
   information: { POSITIVE: 'Recorded', NEGATIVE: '', ...SHARED_STATES },
   pregnancy: { POSITIVE: 'Positive', NEGATIVE: 'Negative', ...SHARED_STATES },
@@ -161,7 +174,7 @@ export const LAB_CLASSES: readonly Option[] = [
   ['NORMAL', 'Normal'],
   ['RAISED', 'Raised'],
 ];
-/** The described results of tubes, semen and uterus (Section 20.2). Unclear is an answer. */
+/** The choices of the other inputs (Section 20.2; guided input amendment). Unclear is an answer. */
 const DESCRIBED_CLASSES: Readonly<Record<string, readonly Option[]>> = {
   'investigation.tubal_patency_assessment': [
     ['OPEN', 'Open'],
@@ -179,7 +192,21 @@ const DESCRIBED_CLASSES: Readonly<Record<string, readonly Option[]>> = {
     ['DOES_NOT_AFFECT_CAVITY', 'Does not affect the cavity'],
     ['UNCLEAR', 'Unclear'],
   ],
+  [PROGESTERONE_KEY]: [
+    ['CONFIRMS_OVULATION', 'Confirms ovulation'],
+    ['DOES_NOT_ESTABLISH_OVULATION', 'Does not establish ovulation'],
+    ['UNCLEAR', 'Unclear'],
+  ],
+  'context.weight_change': [
+    ['LOSS', 'Loss'],
+    ['GAIN', 'Gain'],
+    ['STABLE', 'Stable'],
+  ],
 };
+export const COMPARATORS: readonly Option<Comparator>[] = [
+  ['LESS_THAN', 'Less than'],
+  ['MORE_THAN', 'More than'],
+];
 export const APPLICABILITY: readonly Option<Applicability>[] = [
   ['APPLICABLE', 'Applicable'],
   ['KNOWN_NOT_APPLICABLE', 'Not applicable'],
@@ -206,7 +233,7 @@ export function optionLabel(
 }
 
 export function classificationOptions(input: InputDefinition): readonly Option[] {
-  if (input.entry === 'menstrual') return MENSTRUAL_CLASSES;
+  if (input.entry === 'cycle') return MENSTRUAL_CLASSES;
   return input.classifiable ? LAB_CLASSES : (DESCRIBED_CLASSES[input.key] ?? []);
 }
 
@@ -220,7 +247,19 @@ export function rangeSummary(record: RecordContent): string {
     record.rangeLow && `lower limit ${record.rangeLow}`,
     record.rangeHigh && `upper limit ${record.rangeHigh}`,
     record.rangeUnit && `unit ${record.rangeUnit}`,
-    record.rangeText,
   ];
   return parts.filter(Boolean).join('; ');
+}
+
+/**
+ * A result is reported, but the choice that the application needs is missing. No evaluation needs
+ * the choice of progesterone, so it is not missed there.
+ */
+export function isNotClassified(record: CaseRecord): boolean {
+  return (
+    record.state === 'POSITIVE' &&
+    !record.classification &&
+    record.concept !== PROGESTERONE_KEY &&
+    classificationOptions(inputDefinition(record.concept)).length > 0
+  );
 }

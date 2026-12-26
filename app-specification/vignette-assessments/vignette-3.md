@@ -16,18 +16,18 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 32 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Irregular periods for a year | — | Not evaluated yet; a classification is missing (section 2) |
-| Female partner | Milky nipple discharge (galactorrhea) | milky nipple discharge | — | Evaluated; meets a condition |
+| Female partner | Menstrual pattern | Recorded, not classified | “Irregular periods for a year” | Not evaluated yet; a classification is missing (section 2) |
+| Female partner | Milky nipple discharge (galactorrhea) | Yes | “milky nipple discharge” | Evaluated; meets a condition |
 | Female partner | Other information | tired | — | Recorded; not used to evaluate causes |
-| Female partner | Body weight, BMI or weight history | gaining weight | — | Recorded, but this version cannot evaluate it |
+| Female partner | Weight change | Gain | “gaining weight” | Recorded, but this version cannot evaluate it |
 | Female partner | Other information | often feels cold | — | Recorded; not used to evaluate causes |
-| Female partner | Prolactin result | mildly raised | Raised | Evaluated; meets a condition |
+| Female partner | Prolactin result | Raised | “mildly raised” | Evaluated; meets a condition |
 | Female partner | Other information | No other blood tests yet | — | Recorded; not used to evaluate causes |
-| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 18 months | — | Recorded; not used to evaluate causes |
+| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 18 months | “18 months” | Recorded; not used to evaluate causes |
 
 **Comparison with reference ranges**
 
@@ -39,11 +39,11 @@ The vignette gives these results in words, without a value or a range. Where a c
 
 The application does not classify an entry by itself. Only the doctor can do this.
 
-- **Menstrual pattern** (Female partner): “Irregular periods for a year”
+- **Menstrual pattern** (Female partner): Recorded, not classified (original wording “Irregular periods for a year”)
   - Polycystic ovary syndrome (PCOS) cannot be evaluated yet.
   - Finding concerned: Ovulatory dysfunction.
   - Next step: classify this entry. Choices: Oligomenorrhea, Amenorrhea, Regular, Irregular, Other or ambiguous.
-- **Semen analysis** (Male partner): “normal”
+- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
   - Male-factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
@@ -58,10 +58,10 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Galactorrhea** (Female partner, E060)
-  - Milky nipple discharge (galactorrhea): “milky nipple discharge”
+  - Milky nipple discharge (galactorrhea): Yes (original wording “milky nipple discharge”)
   - Meaning: Raises consideration of hyperprolactinemia only; galactorrhea neither proves hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without symptoms.
 - **Prolactin** (Female partner, E068)
-  - Prolactin result: “mildly raised”, recorded as Raised
+  - Prolactin result: Raised (original wording “mildly raised”)
   - Meaning: Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause.
 
 **What the source says**

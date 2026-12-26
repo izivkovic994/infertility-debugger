@@ -20,51 +20,56 @@
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
         "value": {
-          "reportedDetails": "Regular 28-day cycles"
+          "shortestCycleDays": 28,
+          "longestCycleDays": 28
         },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "Regular 28-day cycles"
       },
       {
         "id": "r4",
         "concept": "history.chlamydia_treatment",
         "state": "POSITIVE",
-        "value": "at 22",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "at 22"
       },
       {
         "id": "r5",
         "concept": "history.ectopic_pregnancy",
         "state": "POSITIVE",
-        "value": "at 27",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "at 27"
       },
       {
         "id": "r7",
         "concept": "lab.progesterone_result",
         "state": "POSITIVE",
-        "value": "confirms ovulation",
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
-        }
+        },
+        "originalWording": "confirms ovulation"
       }
     ]
   },
@@ -74,13 +79,13 @@
         "id": "r6",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
-        "value": "normal",
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "originalWording": "normal"
       }
     ]
   },
@@ -90,13 +95,16 @@
         "id": "r2",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
-        "value": "2 years",
+        "value": 2,
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        }
+        },
+        "valueAsRecorded": "2",
+        "unit": "years",
+        "originalWording": "2 years"
       }
     ]
   },

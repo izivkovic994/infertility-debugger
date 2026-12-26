@@ -413,6 +413,7 @@ class FurtherInformationTests {
             JsonNode prepared = ApiJson.MAPPER.readTree(Files.readString(CASES.resolve("vignette-" + number + ".json")));
             prepared.at("/partnerOne/inputs").valueStream()
                     .filter(record -> record.get("concept").asString().equals(MENSTRUAL))
+                    .filter(record -> record.has("value"))
                     .forEach(record -> ((ObjectNode) record.get("value")).remove("classification"));
             return prepared.toString();
         } catch (IOException exception) {

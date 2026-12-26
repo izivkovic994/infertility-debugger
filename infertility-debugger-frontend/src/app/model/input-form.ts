@@ -11,25 +11,21 @@ import {
  * How the state of a record comes about: the doctor chooses it, or the form sets it when something
  * is entered (Section 19.5) or answered about an investigation (Section 24.1).
  */
-export type Control = 'choice' | 'age' | 'duration' | 'entry' | 'investigation';
+export type Control = 'choice' | 'entry' | 'investigation';
 
-/** What the form of a field asks (UX amendment, Section 7.3). */
+/** What the form of a field asks (guided input amendment, Section 4). */
 export interface InputForm {
   readonly control: Control;
+  /** The label of the number or the text, if the field has one. */
   readonly entryLabel: string;
   /** The answers offered for a new record. */
   readonly answers: readonly InformationState[];
-  /** Answers that are rarely needed, under “More”. */
-  readonly more: readonly InformationState[];
-  readonly unit: 'none' | 'optional' | 'years' | 'duration';
-  readonly range: boolean;
+  readonly note: boolean;
   /** Otherwise the origin is asked under “Source and details” (Section 22). */
   readonly originInForm: boolean;
 }
 
 export const AGE_KEY = 'person.age';
-export const BODY_WEIGHT_KEY = 'context.body_weight';
-export const DURATION_UNITS: readonly string[] = ['months', 'years'];
 
 const ORIGIN_IN_FORM: readonly string[] = [
   'symptom.acne',
@@ -39,75 +35,64 @@ const ORIGIN_IN_FORM: readonly string[] = [
   'assessment.antral_follicle_count',
   'imaging.pcom_report',
   'imaging.uterine_structural_report',
-  BODY_WEIGHT_KEY,
+  'context.bmi',
+  'context.weight',
+  'context.weight_change',
 ];
 const ENTRY_LABELS: Readonly<Record<string, string>> = {
   [AGE_KEY]: 'Age in years',
   [TRYING_DURATION_KEY]: 'Number',
-  [BODY_WEIGHT_KEY]: 'Information as reported',
   [OTHER_INFORMATION_KEY]: 'Information, in your own words',
   'context.reported_diet_exercise_training': 'Description',
-  'history.menstrual_pattern': 'Details as reported',
-  'imaging.pcom_report': 'Report text (optional)',
-  'imaging.uterine_structural_report': 'Report text',
+  'context.bmi': 'BMI in kg/m²',
+  'context.weight': 'Weight',
+  'assessment.antral_follicle_count': 'Number of follicles',
 };
+/** The only inputs that can fail to apply to a person, apart from an investigation. */
+const MAY_NOT_APPLY: readonly string[] = ['symptom.dysmenorrhea', 'symptom.deep_dyspareunia'];
+const WITHOUT_UNKNOWN: readonly string[] = [
+  AGE_KEY,
+  OTHER_INFORMATION_KEY,
+  'context.reported_diet_exercise_training',
+  'imaging.uterine_structural_report',
+];
 
 export function inputForm(input: InputDefinition): InputForm {
-  const { key } = input;
-  const laboratory = key.startsWith('lab.');
+  const { key, entry } = input;
   const control: Control = isInvestigation(input)
     ? 'investigation'
-    : input.allowsNegative
+    : entry === 'state'
       ? 'choice'
-      : key === AGE_KEY
-        ? 'age'
-        : key === TRYING_DURATION_KEY
-          ? 'duration'
-          : 'entry';
+      : 'entry';
   return {
     control,
-    entryLabel:
-      ENTRY_LABELS[key] ??
-      (control === 'investigation'
-        ? 'What was the result?'
-        : control === 'choice'
-          ? 'Details, in your own words (optional)'
-          : 'Result as reported'),
-    ...answers(input, control),
-    unit:
-      control === 'age'
-        ? 'years'
-        : control === 'duration'
-          ? 'duration'
-          : laboratory || key === BODY_WEIGHT_KEY
-            ? 'optional'
-            : 'none',
-    range: laboratory,
-    originInForm: laboratory || ORIGIN_IN_FORM.includes(key),
+    entryLabel: ENTRY_LABELS[key] ?? 'Number',
+    answers: answers(input, control),
+    note:
+      ['state', 'choice', 'cycle'].includes(entry) || key === 'assessment.antral_follicle_count',
+    originInForm: entry === 'laboratory' || ORIGIN_IN_FORM.includes(key),
   };
 }
 
-function answers(input: InputDefinition, control: Control): Pick<InputForm, 'answers' | 'more'> {
-  if (control === 'age' || control === 'investigation') return { answers: [], more: [] };
-  if (control === 'duration' || input.key === BODY_WEIGHT_KEY) {
-    return { answers: ['UNKNOWN'], more: [] };
-  }
-  if (input.key === OTHER_INFORMATION_KEY) {
-    return { answers: ['UNKNOWN', 'NOT_ASSESSED'], more: [] };
-  }
-  const more: InformationState[] = ['NOT_APPLICABLE'];
+function answers(input: InputDefinition, control: Control): readonly InformationState[] {
+  if (control === 'investigation' || WITHOUT_UNKNOWN.includes(input.key)) return [];
   if (control === 'choice') {
-    return { answers: ['POSITIVE', 'NEGATIVE', 'UNKNOWN', 'NOT_ASSESSED'], more };
+    const further: InformationState[] = MAY_NOT_APPLY.includes(input.key) ? ['NOT_APPLICABLE'] : [];
+    return ['POSITIVE', 'NEGATIVE', 'UNKNOWN', ...further];
   }
-  return {
-    answers: isTest(input) ? ['NOT_ASSESSED', 'UNKNOWN'] : ['UNKNOWN', 'NOT_ASSESSED'],
-    more,
-  };
+  return isTest(input) ? ['NOT_ASSESSED', 'UNKNOWN'] : ['UNKNOWN'];
 }
 
-/** Something was entered or classified. What it says is never read. */
-export function hasContent({ entry, classification }: RecordContent): boolean {
-  return entry.trim() !== '' || classification !== null;
+/** What makes the state of a record without a choice of its own. A note does not (GDI-002). */
+const CONTENT = ['entry', 'classification', 'shortestCycle', 'longestCycle'] as const;
+
+/** Something was entered or classified, or the source says something. What it says is never read. */
+export function hasContent(content: RecordContent): boolean {
+  return CONTENT.some((field) => content[field]) || content.originalWording !== '';
+}
+
+export function sameContent(content: RecordContent, other: RecordContent): boolean {
+  return CONTENT.every((field) => content[field] === other[field]);
 }
 
 /**
@@ -118,9 +103,7 @@ export function stateFromContent(
   content: RecordContent,
   initial: RecordContent,
 ): InformationState | null {
-  const unchanged =
-    content.entry === initial.entry && content.classification === initial.classification;
-  if (unchanged) return initial.state;
+  if (sameContent(content, initial)) return initial.state;
   if (hasContent(content)) return 'POSITIVE';
   return hasContent(initial) ? null : initial.state;
 }
@@ -128,21 +111,21 @@ export function stateFromContent(
 /**
  * The state of an investigation record. It describes only the result, and never answers whether the
  * investigation applies or was performed (Section 24.1). An existing record keeps its state until
- * one of the three answers it depends on is changed.
+ * one of the answers it depends on is changed.
  */
 export function stateFromAnswers(
   content: RecordContent,
   previous: RecordContent | null,
 ): InformationState | null {
-  const { applicability, performance, availability, entry } = content;
+  const { applicability, performance, availability } = content;
   const unchanged =
     previous !== null &&
     applicability === previous.applicability &&
     performance === previous.performance &&
-    entry === previous.entry;
+    sameContent(content, previous);
   if (unchanged) return previous.state;
   if (applicability === 'KNOWN_NOT_APPLICABLE') return 'NOT_APPLICABLE';
   if (performance === 'NOT_PERFORMED') return 'NOT_ASSESSED';
-  if (entry.trim()) return 'POSITIVE';
+  if (hasContent(content)) return 'POSITIVE';
   return applicability || performance || availability ? 'MISSING_NOT_RECORDED' : null;
 }

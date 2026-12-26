@@ -5,7 +5,7 @@ import type {
   Outcome,
   RangeComparison,
 } from '../api/contract';
-import { W1, W8 } from '../shared/unused-information';
+import { I1, W8 } from '../shared/unused-information';
 
 /** Approved messages of the frontend specification, Section 38.2. M3, M11, M12 and M15 are withdrawn. */
 export const M1 =
@@ -141,7 +141,7 @@ export const GUIDELINE_TOPICS: Readonly<Record<string, string>> = {
 export const UNKNOWN_NOTE =
   'An additional guideline note was returned. Its identifier is in “Reference details”.';
 
-/** The age of the Female partner has no W1, because it is used (Section 25.2; first words of M36). */
+/** The age of the Female partner has no I1, because it is used (Section 25.2; first words of M36). */
 export const AGE_USE = 'Recorded. The age decides which PCOS criteria apply.';
 
 /** Approved with TASK-049. */
@@ -203,8 +203,8 @@ export const M33 = {
     `${name}: already supported by other recorded information. One or more related findings still need classification.`,
   considered: (name: string) =>
     `${name}: already to consider because of other recorded information. One or more related findings still need classification.`,
-  classify: (record: string, entry: string) =>
-    `Classify ${record}${entry && `: “${entry}”`}. This assessment can be completed.`,
+  classify: (record: string, reported: string) =>
+    `Classify ${record}${reported && `: ${reported}`}. This assessment can be completed.`,
   findings: (names: string, count: number) =>
     `${count === 1 ? 'Finding' : 'Findings'} concerned: ${names}.`,
   /** Without a cause. The response does not say which of the two it is, so both are named. */
@@ -358,7 +358,7 @@ export const LIMITATIONS: Readonly<Record<string, string>> = {
   EVIDENCE_SOURCES_NOT_OPENED: 'The application did not open or check the cited sources.',
   NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION:
     'No approved classification of how certain the evidence is exists in this version.',
-  INPUT_UNMAPPED: W1,
+  INPUT_UNMAPPED: I1,
   INPUT_OUT_OF_CONTRACT: W8,
   SUBJECT_UNRESOLVED: 'It is not established whom this record concerns, so it was not used.',
   INFORMATION_NOT_ESTABLISHED: 'This record establishes no finding.',

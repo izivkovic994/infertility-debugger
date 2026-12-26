@@ -1,13 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 
 import type { CaseRecord, SubjectKey } from '../model/case';
-import {
-  classificationLabel,
-  classificationOptions,
-  rangeSummary,
-  stateLabel,
-} from '../model/case';
-import { inputDefinition } from '../model/input-catalog';
+import { rangeSummary } from '../model/case';
+import { recordTitle } from '../model/record-text';
 import type { ResultView } from './result-view';
 import { originText } from './result-view';
 import { CONDITIONAL_CONSIDERATION, CONDITIONAL_SUPPORT } from './wording';
@@ -21,21 +16,23 @@ import { CONDITIONAL_CONSIDERATION, CONDITIONAL_SUPPORT } from './wording';
   template: `
     @let item = record();
     <p>
-      <strong>{{ definition().name }}{{ item.entry ? ':' : '' }}</strong
-      >&ngsp;
-      @if (item.entry) {
-        <span class="entered">“{{ item.entry }}”</span>
-        {{ item.unit }}
-      }
+      <strong>{{ title() }}</strong>&ngsp;
       @if (item.context) {
         <span class="entered">({{ item.context }})</span>
       }
     </p>
-    @if (classification()) {
-      <p class="classification">{{ classification() }}</p>
+    @if (item.originalWording) {
+      <p class="wording">
+        Original wording: <span class="entered">“{{ item.originalWording }}”</span>
+      </p>
     }
-    @if (note()) {
-      <p class="classification-note">{{ note() }}</p>
+    @if (item.note) {
+      <p class="wording">
+        Note: <span class="entered">{{ item.note }}</span>
+      </p>
+    }
+    @if (classificationNote()) {
+      <p class="classification-note">{{ classificationNote() }}</p>
       <p class="conditional">{{ conditional() }}</p>
     }
     <p class="hint">{{ facts() }}</p>
@@ -56,22 +53,16 @@ export class SupportingRecord {
   protected readonly conditional = computed(() =>
     this.considered() ? CONDITIONAL_CONSIDERATION : CONDITIONAL_SUPPORT,
   );
-  protected readonly definition = computed(() => inputDefinition(this.record().concept));
-  protected readonly classification = computed(() => {
-    if (!classificationOptions(this.definition()).length) return '';
-    const label = classificationLabel(this.record());
-    return this.record().classification ? `Recorded as ${label}.` : `${label}.`;
-  });
+  protected readonly title = computed(() => recordTitle(this.record()));
   /** Only what the backend returned for this classification. */
   private readonly provenance = computed(() => this.view().classificationProvenance(this.record()));
-  protected readonly note = computed(() => this.provenance()?.methodOrContext ?? '');
+  protected readonly classificationNote = computed(() => this.provenance()?.methodOrContext ?? '');
   protected readonly facts = computed(() => {
-    const { state, subject, origin, sourceDescription } = this.record();
+    const { subject, origin, sourceDescription } = this.record();
     const separate = this.provenance();
     const range = rangeSummary(this.record());
     const compared = this.view().comparison(this.record());
     return [
-      state && stateLabel(this.definition(), state),
       range && `reference range as entered: ${range}`,
       compared && `comparison with this range: ${compared}`,
       subject !== this.section() && this.view().recordSubject({ subject }),

@@ -25,7 +25,9 @@
         "unit": "years",
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "UNMAPPED",
@@ -55,7 +57,9 @@
         "unit": null,
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -87,7 +91,9 @@
         "unit": "mIU/L",
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -129,7 +135,9 @@
           "performance": "NOT_PERFORMED",
           "resultAvailability": "NO_RESULT_RECORD",
           "performedAt": null
-        }
+        },
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -164,7 +172,9 @@
           "performance": "NOT_PERFORMED",
           "resultAvailability": "NO_RESULT_RECORD",
           "performedAt": null
-        }
+        },
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -196,7 +206,9 @@
         "unit": null,
         "referenceRange": null,
         "classificationProvenance": null,
-        "investigationLifecycle": null
+        "investigationLifecycle": null,
+        "originalWording": null,
+        "note": null
       },
       "mapping": {
         "status": "UNMAPPED",

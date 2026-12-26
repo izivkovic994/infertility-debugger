@@ -155,9 +155,9 @@ The Clinical Input Model owns recognized input vocabularies through machine-read
 
 ### 6.5 Recorded classification of a result
 
-The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results accept an object value with the originally reported details, an optional number `reportedValue` for the range comparison, and an optional string `classification`: `LOW`, `NORMAL` or `RAISED`. The registry owns this vocabulary (version `1.3.0`).
+The LH, FSH, estradiol, AMH, prolactin, testosterone and TSH results accept an object value with `reportedDetails` (the number as entered), an optional number `reportedValue` for the range comparison, an optional `comparator`, and an optional string `classification`: `LOW`, `NORMAL` or `RAISED`. The registry owns this vocabulary (version `1.4.0`).
 
-The classification records how the laboratory or the doctor described the result. The application shall not derive it from a number, a unit, a reference range or free text. Without a classification, a condition may use the range comparison, which is returned as such and never stored as a classification. If neither exists, the result stays usable as a record, but a relationship that needs the classification remains `INDETERMINATE`. Any other string is preserved and reported as `UNSUPPORTED`. A classification is not a diagnosis.
+The classification records how the laboratory or the doctor described the result. The application shall not derive it from a number, a unit, a reference range or free text. Without a classification, a condition may use the range comparison, which is returned as such and never stored as a classification. If neither exists, the result stays usable as a record, but a relationship that needs the classification remains `INDETERMINATE`. The API rejects any other string (guided-input amendment, Section 7). A classification is not a diagnosis.
 
 A prolactin result maps to `PROLACTIN`. Hyperprolactinemia is considered only through the condition on E068.
 

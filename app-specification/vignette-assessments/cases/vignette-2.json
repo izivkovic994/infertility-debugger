@@ -26,13 +26,13 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "No period for 8 months",
           "classification": "AMENORRHEA"
         },
         "classificationProvenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Chosen when the case was prepared; a doctor must confirm it."
-        }
+        },
+        "originalWording": "No period for 8 months"
       },
       {
         "id": "v2-3",
@@ -48,7 +48,7 @@
       },
       {
         "id": "v2-4",
-        "concept": "context.body_weight",
+        "concept": "context.bmi",
         "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
@@ -56,7 +56,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "BMI 18"
+        "value": 18,
+        "valueAsRecorded": "18",
+        "unit": "kg/m²",
+        "originalWording": "BMI 18"
       },
       {
         "id": "v2-6",
@@ -68,7 +71,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "negative"
+        "originalWording": "negative"
       },
       {
         "id": "v2-7",
@@ -81,9 +84,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "classification": "LOW",
-          "reportedDetails": "low"
-        }
+          "classification": "LOW"
+        },
+        "originalWording": "low"
       },
       {
         "id": "v2-8",
@@ -96,9 +99,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "classification": "LOW",
-          "reportedDetails": "low"
-        }
+          "classification": "LOW"
+        },
+        "originalWording": "low"
       },
       {
         "id": "v2-9",
@@ -111,9 +114,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "classification": "LOW",
-          "reportedDetails": "low"
-        }
+          "classification": "LOW"
+        },
+        "originalWording": "low"
       },
       {
         "id": "v2-10",
@@ -126,9 +129,9 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "classification": "NORMAL",
-          "reportedDetails": "normal"
-        }
+          "classification": "NORMAL"
+        },
+        "originalWording": "normal"
       },
       {
         "id": "v2-11",
@@ -140,7 +143,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       },
       {
         "id": "v2-androgen_assessment",
@@ -241,7 +244,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       }
     ]
   },
@@ -257,7 +260,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "12 months"
+        "value": 12,
+        "valueAsRecorded": "12",
+        "unit": "months",
+        "originalWording": "12 months"
       }
     ]
   },

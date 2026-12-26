@@ -21,7 +21,9 @@ record ClinicalInputDto(
         String unit,
         ReferenceRange referenceRange,
         Provenance classificationProvenance,
-        Lifecycle investigationLifecycle) {
+        Lifecycle investigationLifecycle,
+        String originalWording,
+        String note) {
 
     record Attribution(SubjectAttribution.Subject subject, ReportedPartnerLabel reportedPartnerLabel) {
     }

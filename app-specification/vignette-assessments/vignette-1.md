@@ -16,18 +16,18 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 29 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Periods every 35 to 60 days | Oligomenorrhea \* | Evaluated; meets a condition |
-| Female partner | Acne | Present | — | Recorded; not used to evaluate causes |
-| Female partner | Excess hair growth (hirsutism) | excess hair growth | — | Evaluated; meets a condition |
-| Female partner | Body weight, BMI or weight history | BMI 31 | — | Recorded, but this version cannot evaluate it |
-| Female partner | Polycystic ovarian morphology | polycystic ovarian morphology in both ovaries. Context: Transvaginal ultrasound | — | Evaluated; meets a condition |
-| Female partner | Testosterone result | raised. Context: Total testosterone | Raised | Evaluated; meets a condition |
+| Female partner | Menstrual pattern | cycles of 35 to 60 days, Oligomenorrhea \* | “Periods every 35 to 60 days” | Evaluated; meets a condition |
+| Female partner | Acne | Yes | — | Recorded; not used to evaluate causes |
+| Female partner | Excess hair growth (hirsutism) | Yes | “excess hair growth” | Evaluated; meets a condition |
+| Female partner | BMI | 31 kg/m² | “BMI 31” | Recorded, but this version cannot evaluate it |
+| Female partner | Polycystic ovarian morphology | Present. Context: Transvaginal ultrasound | “polycystic ovarian morphology in both ovaries” | Evaluated; meets a condition |
+| Female partner | Testosterone result | Raised. Context: Total testosterone | “raised” | Evaluated; meets a condition |
 | Female partner | Other information | No other blood tests yet | — | Recorded; not used to evaluate causes |
-| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 14 months | — | Recorded; not used to evaluate causes |
+| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 14 months | “14 months” | Recorded; not used to evaluate causes |
 
 \* Menstrual pattern: chosen when the case was prepared; a doctor must confirm it.
 
@@ -41,7 +41,7 @@ The vignette gives these results in words, without a value or a range. Where a c
 
 The application does not classify an entry by itself. Only the doctor can do this.
 
-- **Semen analysis** (Male partner): “normal”
+- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
   - Male-factor infertility cannot be evaluated yet.
   - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
@@ -62,17 +62,17 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Clinical hyperandrogenism** (Female partner, E014)
-  - Excess hair growth (hirsutism): “excess hair growth”
+  - Excess hair growth (hirsutism): Yes (original wording “excess hair growth”)
   - Meaning: Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion.
 - **Biochemical hyperandrogenism** (Female partner, E015)
-  - Testosterone result: “raised”, recorded as Raised
+  - Testosterone result: Raised (original wording “raised”)
   - Meaning: Adult pathway; assess with source-recommended methods and assay-specific reference ranges.
 - **Ovulatory dysfunction** (Female partner, E016)
-  - Menstrual pattern: “Periods every 35 to 60 days”, recorded as Oligomenorrhea
+  - Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea (original wording “Periods every 35 to 60 days”)
   - Meaning: One possible PCOS feature; it is not sufficient by itself.
   - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
 - **Polycystic ovarian morphology (PCOM)** (Female partner, E017)
-  - Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries”
+  - Polycystic ovarian morphology: Present (original wording “polycystic ovarian morphology in both ovaries”)
   - Meaning: PCOM is one criterion only; PCOM alone must not establish PCOS.
 
 **What the source says**
@@ -127,14 +127,14 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
     - Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought. (SRC-003, PDF p. 4, printed p. 1030; Hormonal testing)
   - The findings behind it: E001 (section 8).
 - **17-hydroxyprogesterone measurement** (Female partner), for the question: Congenital adrenal hyperplasia
-  - Relevant because the recorded information meets the condition for this investigation: Testosterone result: “raised”, recorded as Raised.
+  - Relevant because the recorded information meets the condition for this investigation: Testosterone result: Raised (original wording “raised”).
   - Record: No record of this investigation.
   - Source (E069):
     - In oligomenorrhea or anovulation with clinical signs of androgen excess, additional screening for 21-hydroxylase deficient nonclassic adrenal hyperplasia should be performed. (SRC-003, PDF p. 4, printed p. 1030; Hormonal testing)
     - Exclusion of other causes in the PCOS algorithm, including after biochemical hyperandrogenism, means TSH, prolactin, 17-OH progesterone and FSH. (SRC-007, PDF p. 21, printed p. 1675; Figure 1, Algorithm 1)
     - Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected. (SRC-010, PDF p. 2, printed p. 1414; recommendation 2.4)
 - **FSH and LH measurement** (Female partner), for the question: Ovulatory dysfunction
-  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: “Periods every 35 to 60 days”, recorded as Oligomenorrhea.
+  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea (original wording “Periods every 35 to 60 days”).
   - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
   - Record: No record of this investigation.
   - Source (E070):

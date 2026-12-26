@@ -85,7 +85,7 @@ function pageHelpers() {
     records: [
       ...new Set(
         all(card, '.basis app-supporting-record strong').map((e) =>
-          clean(e.textContent).replace(/:$/, ''),
+          clean(e.textContent).replace(/: .*$/, ''),
         ),
       ),
     ],
@@ -236,6 +236,23 @@ export async function openPage({ send, listen, run }) {
       else await key('Delete', 46);
       await wait(`acceptance.find.field(${quote(field)}).value === ${quote(text)}`);
     },
+    /** Types letters or turns the wheel over a field, and returns what the field then holds. */
+    async attempt(field, { text, wheel }) {
+      await clickOn(`field(${quote(field)})`);
+      if (text) await send('Input.insertText', { text });
+      if (wheel) {
+        const { x, y } = await run(`acceptance.point(acceptance.find.field(${quote(field)}))`);
+        await send('Input.dispatchMouseEvent', {
+          type: 'mouseWheel',
+          x,
+          y,
+          deltaX: 0,
+          deltaY: wheel,
+        });
+        await pause(200);
+      }
+      return run(`acceptance.find.field(${quote(field)}).value`);
+    },
     /** The open list of a native selection is not part of the page, so the option is set directly. */
     select: (field, label) =>
       wait(`(() => {
@@ -253,13 +270,13 @@ export async function openPage({ send, listen, run }) {
       if (more.applicability) await page.select('applicability', more.applicability);
       if (more.performance) await page.select('performance', more.performance);
       if (entry !== undefined) await page.type('entry', entry);
-      if (unit) {
-        const list = await run(`acceptance.find.field('unit').tagName === 'SELECT'`);
-        await (list ? page.select('unit', unit) : page.type('unit', unit));
-      }
+      if (unit) await page.select('unit', unit);
+      if (more.shortestCycle) await page.type('shortestCycle', more.shortestCycle);
+      if (more.longestCycle) await page.type('longestCycle', more.longestCycle);
       if (rangeLow) await page.type('rangeLow', rangeLow);
       if (rangeHigh) await page.type('rangeHigh', rangeHigh);
       if (classification) await page.choose('classification', classification);
+      if (more.note) await page.type('note', more.note);
       if (more.context) {
         if (!(await run(`document.querySelector('form.editor details.source').open`)))
           await page.toggle('Source and details');
@@ -326,11 +343,12 @@ export async function openPage({ send, listen, run }) {
     async start(label) {
       if (!(await run(`!!document.querySelector('app-start-case')`)))
         await page.press('Start or load another case');
-      const replaces = await run(
-        `[...document.querySelectorAll('button')].some((b) => acceptance.clean(b.textContent) === 'Back to the current case')`,
-      );
       await page.press(label);
-      if (replaces && (await run(`!!document.querySelector('.dialog')`)))
+      // The question appears after the page has drawn it, or not at all.
+      await wait(
+        `!!document.querySelector('.dialog') || !document.querySelector('app-start-case')`,
+      );
+      if (await run(`!!document.querySelector('.dialog')`))
         await page.press('Replace the case');
       await wait(`!document.querySelector('app-start-case')`);
     },

@@ -1,5 +1,6 @@
 import mappingCatalog from '../../../../infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v2.json';
 import targetCatalog from '../../../../app-specification/investigation-target-mappings-v1.json';
+import valueRules from '../../../../infertility-debugger-backend/src/main/resources/clinical-inputs/clinical-input-value-rules-v1.json';
 import vocabularies from '../../../../infertility-debugger-backend/src/main/resources/clinical-inputs/clinical-input-value-vocabularies-v1.json';
 import { classificationOptions, permitsSubject, stateLabel } from './case';
 import {
@@ -11,9 +12,11 @@ import {
   searchInputs,
 } from './input-catalog';
 import { inputDefinition } from './input-catalog';
+import type { NumberRule } from './value-rules';
+import { CYCLE_LIMITS, NUMBER_RULES, RANGE_LIMITS } from './value-rules';
 import { VIGNETTES } from './vignettes';
 
-const COUNT = 34;
+const COUNT = 36;
 
 describe('input catalog', () => {
   it('matches the backend mapping catalog exactly (CI-2)', () => {
@@ -29,6 +32,38 @@ describe('input catalog', () => {
     expect(INPUTS).toHaveLength(COUNT);
   });
 
+  it('has the forms, limits and units of the backend value rules (API-079, criterion 6)', () => {
+    const forms: Readonly<Record<string, string>> = {
+      state: 'STATE_ONLY',
+      number: 'NUMBER',
+      laboratory: 'LABORATORY',
+      choice: 'CLASSIFICATION',
+      cycle: 'CYCLE',
+      text: 'TEXT',
+    };
+    interface Rule extends Omit<NumberRule, 'units'> {
+      inputKey: string;
+      form: string;
+      units?: { unit: string; maximum?: number }[];
+    }
+    const rules = valueRules.inputs as unknown as Rule[];
+    expect(INPUTS.map(({ key, entry }) => [key, forms[entry]]).sort()).toEqual(
+      rules.map(({ inputKey, form }) => [inputKey, form]).sort(),
+    );
+    for (const { inputKey, form, units = [], ...rule } of rules) {
+      if (form === 'CYCLE') expect(rule).toEqual(CYCLE_LIMITS);
+      if (form !== 'NUMBER' && form !== 'LABORATORY') {
+        expect(NUMBER_RULES[inputKey]).toBeUndefined();
+        continue;
+      }
+      if (form === 'LABORATORY') expect(rule).toMatchObject(RANGE_LIMITS);
+      expect(NUMBER_RULES[inputKey], inputKey).toEqual({
+        ...rule,
+        units: units.map(({ unit, maximum }) => ({ unit, ...(maximum && { maximum }) })),
+      });
+    }
+  });
+
   it('names and describes every input without a technical term (FAR-097)', () => {
     for (const { name, description } of [...INPUTS, OTHER_INFORMATION]) {
       expect(`${name} ${description}`).not.toMatch(/graph\b|mapp|approved|node|edge\b/i);
@@ -40,12 +75,9 @@ describe('input catalog', () => {
       (['POSITIVE', 'NEGATIVE', 'NOT_ASSESSED', 'MISSING_NOT_RECORDED'] as const).map((state) =>
         stateLabel(inputDefinition(key), state),
       );
-    expect(labels('symptom.acne')).toEqual([
-      'Present',
-      'Absent',
-      'Not assessed',
-      'Nothing recorded',
-    ]);
+    expect(labels('symptom.acne')).toEqual(['Yes', 'No', 'Not assessed', 'Nothing recorded']);
+    expect(labels('imaging.pcom_report').slice(0, 2)).toEqual(['Present', 'Absent']);
+    expect(stateLabel(inputDefinition('imaging.pcom_report'), 'UNKNOWN')).toBe('Unclear');
     expect(labels('person.age')).toEqual(['Recorded', '', 'Not assessed', 'Nothing recorded']);
     expect(labels('lab.lh_result')).toEqual(['Recorded', '', 'Not tested', 'Nothing recorded']);
     expect(labels('test.pregnancy_result')).toEqual([
@@ -136,6 +168,12 @@ describe('input catalog', () => {
       'Both sides blocked',
       'Unclear',
     ]);
+    expect(labels('lab.progesterone_result')).toEqual([
+      'Confirms ovulation',
+      'Does not establish ovulation',
+      'Unclear',
+    ]);
+    expect(labels('context.weight_change')).toEqual(['Loss', 'Gain', 'Stable']);
     expect(labels('investigation.semen_analysis')).toEqual([
       'Within the WHO reference',
       'Outside the WHO reference',
@@ -177,7 +215,9 @@ describe('input catalog', () => {
       'symptom.galactorrhea',
       'symptom.acne',
       'person.age',
-      'context.body_weight',
+      'context.bmi',
+      'context.weight',
+      'context.weight_change',
       'context.reported_diet_exercise_training',
       'lab.lh_result',
       'lab.fsh_result',

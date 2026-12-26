@@ -31,9 +31,11 @@ const SUBJECTS: Readonly<Record<string, string>> = {
   COUPLE: 'couple',
 };
 const REPORTED: Readonly<Record<string, readonly [positive: string, negative: string]>> = {
-  finding: ['Present', 'Absent'],
-  result: ['Recorded', ''],
-  information: ['Recorded', ''],
+  // “Yes” and “No” replace Present and Absent (guided input amendment, Section 4).
+  finding: ['Yes', 'No'],
+  morphology: ['Present', 'Absent'],
+  result: ['', ''],
+  information: ['', ''],
   pregnancy: ['Positive', 'Negative'],
 };
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -55,6 +57,8 @@ const CLASSIFICATIONS: Readonly<Record<string, string>> = {
   OPEN: 'Open',
   UNCLEAR: 'Unclear',
   OUTSIDE_WHO_REFERENCE: 'Outside the WHO reference',
+  CONFIRMS_OVULATION: 'Confirms ovulation',
+  GAIN: 'Gain',
 };
 const LIFECYCLE = {
   applicability: {
@@ -275,31 +279,81 @@ function recordItems(page: Element, response: AssessmentResponse): Item[] {
   return items;
 }
 
+/**
+ * The structured answer, which now stands in the title, and the original wording and the note below
+ * it (guided input amendment, GDI-030 to GDI-032).
+ */
 function facts(input: InputDto): string[] {
-  const { value, valueAsRecorded, unit, state, concept } = input;
+  const { value, valueAsRecorded, unit, state, concept, originalWording, note } = input;
   const content = (typeof value === 'object' && value !== null ? value : {}) as {
     reportedDetails?: string;
     classification?: string;
+    comparator?: string;
+    shortestCycleDays?: number;
+    longestCycleDays?: number;
   };
   const entry =
     valueAsRecorded ??
     content.reportedDetails ??
     (value === undefined || value === null || typeof value === 'object' ? '' : String(value));
-  const [positive, negative] = REPORTED[inputDefinition(input.concept).wording];
+  const { wording } = inputDefinition(concept);
+  const [positive, negative] = REPORTED[wording];
+  const unclassified =
+    state === 'POSITIVE' && !content.classification && CLASSIFIED.some((item) => item === concept);
   return [
-    state === 'POSITIVE' ? positive : state === 'NEGATIVE' ? negative : answer(concept, state),
-    ...(entry ? [entry] : []),
-    ...(entry && unit ? [unit] : []),
-    ...(content.classification ? [CLASSIFICATIONS[content.classification]] : []),
-  ];
+    ...(concept.startsWith('investigation.')
+      ? [investigationAnswer(input, !!content.classification || unclassified)]
+      : [
+          state === 'POSITIVE'
+            ? positive
+            : state === 'NEGATIVE'
+              ? negative
+              : wording === 'morphology' && state === 'UNKNOWN'
+                ? 'Unclear'
+                : answer(concept, state),
+        ]),
+    content.comparator
+      ? { LESS_THAN: 'less than', MORE_THAN: 'more than' }[content.comparator]!
+      : '',
+    entry,
+    entry && unit ? unit : '',
+    content.classification ? CLASSIFICATIONS[content.classification] : '',
+    unclassified ? 'not classified yet' : '',
+    String(content.shortestCycleDays ?? ''),
+    String(content.longestCycleDays ?? ''),
+    originalWording ? `“${originalWording}”` : '',
+    note ?? '',
+  ].filter(Boolean);
+}
+
+/** The inputs whose missing choice is named. Progesterone is not among them (Section 8). */
+const CLASSIFIED = [
+  'history.menstrual_pattern',
+  'context.weight_change',
+  'imaging.uterine_structural_report',
+  'investigation.semen_analysis',
+  'investigation.tubal_patency_assessment',
+  ...['lh', 'fsh', 'estradiol', 'amh', 'prolactin', 'tsh', 'testosterone'].map(
+    (name) => `lab.${name}_result`,
+  ),
+];
+
+/** The title of an investigation says what is recorded about it, in place of the state. */
+function investigationAnswer(input: InputDto, withResult: boolean): string {
+  const { applicability, performance } = input.investigationLifecycle ?? {};
+  if (withResult) return '';
+  if (applicability === 'KNOWN_NOT_APPLICABLE') return 'not applicable';
+  if (performance === 'NOT_PERFORMED') return 'not performed';
+  if (performance === 'PERFORMED') {
+    return CLASSIFIED.includes(input.concept) ? 'performed, no result recorded' : 'performed';
+  }
+  if (performance === 'UNKNOWN') return 'unknown whether it was performed';
+  return input.state === 'UNKNOWN' ? 'Unknown' : 'no answer whether it was performed';
 }
 
 /** Section 19: a test is “Not tested”, and an investigation has “No result recorded”. */
 function answer(concept: string, state: string): string {
   if (state === 'NOT_ASSESSED' && /^(lab\.|test\.pregnancy)/.test(concept)) return 'Not tested';
-  if (state === 'MISSING_NOT_RECORDED' && concept.startsWith('investigation.')) {
-    return 'No result recorded';
-  }
   return ANSWERS[state];
 }
 

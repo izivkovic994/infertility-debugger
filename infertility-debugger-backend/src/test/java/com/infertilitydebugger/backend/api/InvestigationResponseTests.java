@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
+import com.infertilitydebugger.backend.application.AssessmentService;
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
 import com.infertilitydebugger.backend.casemodel.InformationState;
 import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
@@ -43,7 +44,8 @@ class InvestigationResponseTests {
     private static final String TUBAL = "investigation.tubal_patency_assessment";
     private static final String SEMEN = "investigation.semen_analysis";
     private static final String FINDING = dysmenorrhea("pain", "POSITIVE", ONE);
-    private static final String TRYING = input("trying", "couple.trying_duration", "POSITIVE", COUPLE);
+    private static final String TRYING = input("trying", "couple.trying_duration", "POSITIVE", COUPLE,
+            "\"value\":14", "\"unit\":\"months\"");
     /** At this age the ovarian report is no feature of PCOS, so it opens no further question. */
     private static final String YOUNG = ApiFixtures.age(15, ONE);
     private static final String PCOM = input("pcom", "imaging.pcom_report", "POSITIVE", ONE);
@@ -52,6 +54,8 @@ class InvestigationResponseTests {
     private int port;
     @Autowired
     private KnowledgeGraph graph;
+    @Autowired
+    private AssessmentService service;
 
     /** Criteria 18 and 39. The expected values are the hand-written tables, not output of the code. */
     @Test
@@ -62,8 +66,14 @@ class InvestigationResponseTests {
         for (ClinicalInput record : records) {
             ObjectNode submitted = submitted("u", ULTRASOUND, ONE, record);
             for (boolean related : new boolean[] {false, true}) {
-                JsonNode response = assess(related ? new String[] {FINDING, submitted.toString(), PCOM, YOUNG}
-                        : new String[] {FINDING, submitted.toString()});
+                String[] inputs = related ? new String[] {FINDING, submitted.toString(), PCOM, YOUNG}
+                        : new String[] {FINDING, submitted.toString()};
+                // An ultrasound has no value in this version. The rules for one still hold in the engine.
+                if (record.value() != null) {
+                    assertEquals(List.of("VALUE_FORM_NOT_ALLOWED /partnerOne/inputs/1/value"),
+                            api().errors(caseOf(inputs)));
+                }
+                JsonNode response = record.value() == null ? assess(inputs) : assessInEngine(inputs);
                 JsonNode entry = only(response.get("investigations"));
                 // The report about the ovaries is shown, but does not answer the question of endometriosis.
                 assertEquals(InvestigationStatusCalculatorTests.approved(record), status(entry),
@@ -131,7 +141,7 @@ class InvestigationResponseTests {
     void theSemenQuestionIsOpenExactlyWhenTheRecordIsNeitherPerformedNorNotApplicable() {
         int open = 0;
         for (ClinicalInput record : validRecords()) {
-            JsonNode response = assess(TRYING, submitted("s", SEMEN, TWO, record).toString());
+            JsonNode response = assess(TRYING, semen(record).toString());
             String approved = InvestigationStatusCalculatorTests.approved(record);
             if (List.of("PERFORMED", "NOT_APPLICABLE").contains(approved)) {
                 assertEquals("[]", response.get("investigations").toString());
@@ -176,7 +186,7 @@ class InvestigationResponseTests {
     /** Criterion 41. */
     @Test
     void contradictionsWithoutAnOpenQuestionAreReturnedAndCreateNothing() {
-        JsonNode response = assess(input("a", TUBAL, "POSITIVE", ONE), notPerformed("b", TUBAL, ONE),
+        JsonNode response = assess(input("a", TUBAL, "POSITIVE", ONE, "\"originalWording\":\"tubes open\""), notPerformed("b", TUBAL, ONE),
                 input("c", TUBAL, "NOT_APPLICABLE", ONE,
                         "\"investigationLifecycle\":{\"applicability\":\"KNOWN_NOT_APPLICABLE\"}"));
 
@@ -332,7 +342,8 @@ class InvestigationResponseTests {
                 input("p1-age", "person.age", "POSITIVE", ONE, "\"value\":30"),
                 input("p1-ultrasound", ULTRASOUND, "POSITIVE", ONE, "\"investigationLifecycle\":{\"applicability\":"
                         + "\"APPLICABLE\",\"performance\":\"PERFORMED\",\"performedAt\":\"2026-12-01T00:00:00Z\"}"),
-                input("p1-uterine-report", "imaging.uterine_structural_report", "POSITIVE", ONE));
+                input("p1-uterine-report", "imaging.uterine_structural_report", "POSITIVE", ONE,
+                        "\"originalWording\":\"a fibroid\""));
 
         JsonNode documented = example("#### 11.6.1");
         JsonNode ultrasound = investigation(response, "PELVIC_ULTRASOUND");
@@ -355,7 +366,7 @@ class InvestigationResponseTests {
         ObjectNode request = (ObjectNode) example("### 11.1");
         var records = (tools.jackson.databind.node.ArrayNode) request.at("/partnerOne/inputs");
         records.add(ApiJson.MAPPER.readTree(input("p1-pcom", "imaging.pcom_report", "POSITIVE", ONE)));
-        records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"value\":\"tubes open\"")));
+        records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"originalWording\":\"tubes open\"")));
         JsonNode response = api().assess(request.toString());
 
         // The report about the ovaries does not answer the question of endometriosis (Clinical Input Model 13.2).
@@ -411,6 +422,23 @@ class InvestigationResponseTests {
     private static JsonNode only(JsonNode array) {
         assertEquals(1, array.size(), array::toString);
         return array.get(0);
+    }
+
+    /** The same path without the check of the structured form. */
+    private JsonNode assessInEngine(String... inputs) {
+        AssessmentRequest request = new AssessmentRequestReader().read(bytes(caseOf(inputs)));
+        JsonNode response = ApiJson.MAPPER.readTree(ApiJson.MAPPER.writeValueAsBytes(
+                new AssessmentResponseMapper(graph).toResponse(
+                        service.assess(ClinicalCaseMapper.toCase(request)), request.evaluationContext())));
+        assertConsistent(response);
+        return response;
+    }
+
+    private static ObjectNode semen(ClinicalInput record) {
+        ObjectNode submitted = ApiFixtures.withChoice(record);
+        submitted.put("id", "s").put("concept", SEMEN);
+        ((ObjectNode) submitted.get("attribution")).put("subject", TWO);
+        return submitted;
     }
 
     private ApiClient api() {

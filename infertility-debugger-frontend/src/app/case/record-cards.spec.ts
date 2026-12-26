@@ -4,6 +4,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { record, requiredAge, scenarioCase } from '../../testing/scenarios';
+import recordsBefore from '../../../../infertility-debugger-backend/src/test/resources/vignette-validation/records-before-guided-input.json';
 import { VIGNETTE_REQUESTS } from '../../testing/requests';
 import { toRequest } from '../api/request';
 import { App } from '../app';
@@ -66,11 +67,11 @@ describe('record cards', () => {
     choice.click();
     await fixture.whenStable();
   }
-  async function fill(entry: string): Promise<void> {
+  async function fill(entry: string, name = 'entry'): Promise<void> {
     const origin = form().querySelector<HTMLSelectElement>('[name="origin"]')!;
     origin.value = 'OTHER';
     origin.dispatchEvent(new Event('change'));
-    const field = form().querySelector<HTMLInputElement>('[name="entry"]')!;
+    const field = form().querySelector<HTMLInputElement>(`[name="${name}"]`)!;
     field.value = entry;
     field.dispatchEvent(new Event('input'));
     await fixture.whenStable();
@@ -144,9 +145,9 @@ describe('record cards', () => {
 
   it('tells two and three records of one field apart (criterion 23)', async () => {
     await caseWith(
-      pattern({ entry: 'every 35 days', classification: 'OLIGOMENORRHEA' }),
+      pattern({ shortestCycle: '35', classification: 'OLIGOMENORRHEA' }),
       female('lab.tsh_result', { state: 'POSITIVE', entry: '30' }),
-      pattern({ entry: 'every 60 days' }),
+      pattern({ originalWording: 'every 60 days' }),
     );
     expect(cards().map(names)).toEqual([
       [
@@ -168,9 +169,9 @@ describe('record cards', () => {
       await press('Cancel', dialog()!);
     }
     expect(questions).toEqual([
-      'Remove this record: Menstrual pattern (Female partner), record 1 of 3: “every 35 days”, Oligomenorrhea?',
-      'Remove this record: TSH result (Female partner): “30”?',
-      'Remove this record: Menstrual pattern (Female partner), record 2 of 3: “every 60 days”?',
+      'Remove this record: Menstrual pattern (Female partner), record 1 of 3: Oligomenorrhea, shortest cycle 35 days?',
+      'Remove this record: TSH result (Female partner): 30, not classified yet?',
+      'Remove this record: Menstrual pattern (Female partner), record 2 of 3: not classified yet, original wording “every 60 days”?',
       'Remove this record: Menstrual pattern (Female partner), record 3 of 3: Unknown?',
     ]);
   });
@@ -182,7 +183,7 @@ describe('record cards', () => {
     );
     expect(cards('Male partner').map((card) => card.ariaLabel)).toEqual(['Age, Male partner']);
     await press('Remove', cards('Male partner')[0]);
-    expect(text(dialog()!)).toContain('Remove this record: Age (Male partner): “35” years?');
+    expect(text(dialog()!)).toContain('Remove this record: Age (Male partner): 35 years?');
     await press('Cancel', dialog()!);
     await addAgain('Prolactin result', 'Male partner');
     expect(form().textContent).not.toContain('already recorded');
@@ -264,29 +265,26 @@ describe('record cards', () => {
   });
 
   it('edits only the chosen one of two records (FWF-055)', async () => {
-    await caseWith(pattern({ entry: 'first' }), pattern({ entry: 'second' }));
+    await caseWith(pattern({ note: 'first' }), pattern({ note: 'second' }));
     const [first] = state.current()!.records;
     await press('Edit', cards()[1]);
     expect(cards()[1].contains(form())).toBe(true);
     expect(cards()[1].querySelector('app-icon-button')).toBeNull();
-    await fill('second, changed');
+    await fill('second, changed', 'note');
     await press('Confirm', form());
-    expect(state.current()!.records.map(({ entry }) => entry)).toEqual([
-      'first',
-      'second, changed',
-    ]);
+    expect(state.current()!.records.map(({ note }) => note)).toEqual(['first', 'second, changed']);
     expect(state.current()!.records[0]).toBe(first);
   });
 
   it('asks before removing, and returns to the icon when cancelled (criterion 25)', async () => {
     await caseWith(
-      pattern({ entry: 'same' }),
-      pattern({ entry: 'same' }),
+      pattern({ classification: 'REGULAR' }),
+      pattern({ classification: 'REGULAR' }),
       female('symptom.acne', { state: 'NEGATIVE' }),
     );
     const before = state.current()!;
     await press('Remove', cards()[1]);
-    expect(text(dialog()!)).toContain('record 2 of 2: “same”');
+    expect(text(dialog()!)).toContain('record 2 of 2: Regular?');
     expect(state.current()).toBe(before);
     await press('Cancel', dialog()!);
     expect(state.current()).toBe(before);
@@ -307,13 +305,13 @@ describe('record cards', () => {
   it('protects an unfinished edit from both icons and from a further record (FWF-006)', async () => {
     await press('Vignette 1');
     await press('Edit', cards()[0]);
-    await fill('unfinished');
+    await fill('35');
     const before = state.current();
     for (const name of ['Edit', 'Remove']) {
       await press(name, cards()[1]);
       expect(text(dialog()!)).toContain('Discard them?');
       await press('Cancel', dialog()!);
-      expect(form().querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('unfinished');
+      expect(form().querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('35');
     }
     await press('Add information', section('Female partner'));
     await press('Cancel', dialog()!);
@@ -322,24 +320,26 @@ describe('record cards', () => {
   });
 
   describe('what a card shows (criterion 26)', () => {
-    /** The labels and contents of the only card. */
+    /** The title, the labels and the contents of the only card. */
     async function shown(item: CaseRecord): Promise<Record<string, string>> {
       await caseWith(item);
       const [card] = cards();
       expect(text(card)).not.toMatch(/Unanswered|Not established|mapping/);
-      return Object.fromEntries(
-        [...card.querySelectorAll('dl > div')].map((fact) => [
+      return Object.fromEntries([
+        ['title', text(card.querySelector('.record-title')!)],
+        ...[...card.querySelectorAll('.wording')].map((line) => text(line).split(/: (.*)/)),
+        ...[...card.querySelectorAll('dl > div')].map((fact) => [
           text(fact.querySelector('dt')!),
           text(fact.querySelector('dd')!),
         ]),
-      );
+      ]);
     }
 
     it('shows nothing that was not recorded', async () => {
       expect(
         await shown(female('symptom.acne', { state: 'NEGATIVE', origin: 'UNRESOLVED' })),
       ).toEqual({
-        State: 'Absent',
+        title: 'Acne: No',
       });
       expect(
         await shown(
@@ -348,7 +348,7 @@ describe('record cards', () => {
             origin: 'UNRESOLVED',
           }),
         ),
-      ).toEqual({ State: 'Not assessed' });
+      ).toEqual({ title: 'Pelvic ultrasound: no answer whether it was performed' });
     });
 
     it('shows everything that was recorded', async () => {
@@ -362,6 +362,8 @@ describe('record cards', () => {
             rangeHigh: '1.9',
             rangeUnit: 'nmol/L',
             classification: 'RAISED',
+            originalWording: 'raised',
+            note: 'repeated',
             classificationOrigin: 'CLINICIAN_OBSERVED',
             origin: 'LABORATORY_REPORTED',
             sourceDescription: 'letter of 3 May',
@@ -369,10 +371,11 @@ describe('record cards', () => {
           }),
         ),
       ).toEqual({
-        State: 'Recorded',
-        'As entered': '2.9 nmol/L',
+        title: 'Testosterone result: 2.9 nmol/L, Raised',
+        'Original wording': '“raised”',
+        Note: 'repeated',
         'Reference range as entered': 'lower limit 0.3; upper limit 1.9; unit nmol/L',
-        'Classification as recorded': 'Raised (origin: Observed by a clinician)',
+        'Origin of the classification': 'Observed by a clinician',
         Origin: 'Laboratory report (letter of 3 May)',
         'Method, timing or context': 'Total testosterone',
       });
@@ -390,7 +393,7 @@ describe('record cards', () => {
           }),
         ),
       ).toEqual({
-        State: 'Unknown',
+        title: 'Pelvic ultrasound: performed',
         Applies: 'Unknown',
         Performed: 'Performed',
         Report: 'Unknown',
@@ -404,7 +407,7 @@ describe('record cards', () => {
             origin: 'UNRESOLVED',
           }),
         ),
-      ).toEqual({ State: 'Not assessed', Performed: 'Not performed' });
+      ).toEqual({ title: 'Pelvic ultrasound: not performed', Performed: 'Not performed' });
     });
 
     it('shows a source description also without an established origin', async () => {
@@ -417,7 +420,7 @@ describe('record cards', () => {
             sourceDescription: 'letter of 3 May',
           }),
         ),
-      ).toEqual({ State: 'Recorded', 'As entered': '30', Source: 'letter of 3 May' });
+      ).toEqual({ title: 'Age: 30', Source: 'letter of 3 May' });
     });
 
     it.each([
@@ -432,21 +435,48 @@ describe('record cards', () => {
       'imaging.uterine_structural_report',
       'investigation.tubal_patency_assessment',
       'investigation.semen_analysis',
-    ])('keeps "Not classified" for a recorded %s only', async (concept) => {
-      const label = 'Classification as recorded';
-      expect((await shown(female(concept, { state: 'POSITIVE', entry: '5' })))[label]).toBe(
-        'Not classified',
-      );
+    ])('says "not classified yet" for a recorded %s only (GDI-032)', async (concept) => {
+      const missing = 'not classified yet';
+      const words = { originalWording: 'as reported' };
+      const { title } = await shown(female(concept, { state: 'POSITIVE', ...words }));
+      expect(title).toContain(missing);
       for (const state of ['UNKNOWN', 'NOT_ASSESSED'] as const) {
-        expect(await shown(female(concept, { state }))).not.toHaveProperty([label]);
+        expect((await shown(female(concept, { state })))['title']).not.toContain(missing);
       }
-      expect(
-        await shown(female('lab.progesterone_result', { state: 'POSITIVE' })),
-      ).not.toHaveProperty([label]);
+      const progesterone = female('lab.progesterone_result', { state: 'POSITIVE', entry: '5' });
+      expect((await shown(progesterone))['title']).not.toContain(missing);
     });
   });
 
   describe('the requests of the seven vignettes (criterion 4 of TASK-053)', () => {
+    // GDI-040 and GDI-042, against the records as they were before the texts became wording.
+    it.each([1, 2, 3, 4, 5, 6, 7])('keep every word of the assignment: %i', (vignette) => {
+      const before = recordsBefore.find((item) => item.case === `interface-vignette-${vignette}`)!;
+      const { partnerOne, partnerTwo, couple } = VIGNETTE_REQUESTS[vignette - 1];
+      const now = [partnerOne, partnerTwo, couple].flatMap(({ inputs }) => inputs);
+      const described = ['other.information', 'context.reported_diet_exercise_training'];
+      expect(
+        now.map(({ id, state, attribution, provenance, concept, value, originalWording }) => ({
+          id,
+          state,
+          subject: attribution.subject,
+          provenance,
+          text: described.includes(concept) ? value : originalWording,
+        })),
+      ).toEqual(
+        before.records.map((record) => {
+          const { id, state, subject, provenance } = record;
+          return {
+            id,
+            state,
+            subject,
+            provenance,
+            text: 'text' in record ? record.text : undefined,
+          };
+        }),
+      );
+    });
+
     it.each([1, 2, 3, 4, 5, 6, 7])('are unchanged: %i', async (vignette) => {
       const stored = VIGNETTE_REQUESTS[vignette - 1];
       expect(toRequest(scenarioCase(`vignette-${vignette}`))).toEqual(stored);

@@ -278,20 +278,20 @@ class MappingRegistryTests {
     void v2LoadsTheApprovedCounts() throws IOException {
         MappingCatalog catalog = loader.load(resourceText(V2_CATALOG_RESOURCE), resourceText(V2_SCHEMA_RESOURCE), graph);
 
-        assertEquals("3.0.0", catalog.catalogVersion());
-        assertEquals(34, catalog.graphNodeMappings().size());
-        assertEquals(28, catalog.graphNodeMappings().stream()
+        assertEquals("4.0.0", catalog.catalogVersion());
+        assertEquals(36, catalog.graphNodeMappings().size());
+        assertEquals(29, catalog.graphNodeMappings().stream()
                 .filter(mapping -> mapping.status() == MappingStatus.MAPPED).count());
     }
 
     @Test
     void anEarlierV2VersionIsRejectedByTheSchemaAndByTheLoader() throws IOException {
-        String earlier = resourceText(V2_CATALOG_RESOURCE).replace("\"catalogVersion\": \"3.0.0\"",
+        String earlier = resourceText(V2_CATALOG_RESOURCE).replace("\"catalogVersion\": \"4.0.0\"",
                 "\"catalogVersion\": \"2.2.0\"");
         String v2Schema = resourceText(V2_SCHEMA_RESOURCE);
         assertThrows(MappingCatalogException.class, () -> loader.load(earlier, v2Schema, graph));
         MappingCatalogException failure = assertThrows(MappingCatalogException.class,
-                () -> loader.load(earlier, v2Schema.replace("\"3.0.0\"", "\"2.2.0\""), graph));
+                () -> loader.load(earlier, v2Schema.replace("\"4.0.0\"", "\"2.2.0\""), graph));
         assertEquals(MappingCatalogException.Category.STRUCTURE, failure.category());
     }
 
@@ -305,7 +305,7 @@ class MappingRegistryTests {
                 () -> loader.load(mapper.writeValueAsString(changed), v2Schema, graph));
 
         assertEquals(MappingCatalogException.Category.STRUCTURE, failure.category());
-        assertTrue(failure.getMessage().contains("and 25 condition-field entries; got 34"), failure.getMessage());
+        assertTrue(failure.getMessage().contains("and 25 condition-field entries; got 36"), failure.getMessage());
         assertTrue(failure.getMessage().contains("and 24 condition-field entries"), failure.getMessage());
     }
 

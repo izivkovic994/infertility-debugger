@@ -4,61 +4,49 @@ import type { CaseRecord, Origin } from '../model/case';
 import {
   APPLICABILITY,
   AVAILABILITY,
-  classificationLabel,
-  classificationOptions,
   optionLabel,
   ORIGINS,
   PERFORMANCE,
   rangeSummary,
-  stateLabel,
 } from '../model/case';
 import { inputDefinition, isInvestigation } from '../model/input-catalog';
+import { recordTitle } from '../model/record-text';
 
-/** One record as entered. Nothing is interpreted, compared or marked (FCI-093, FAR-063). */
+/**
+ * One record as entered, with its structured answer in the title (GDI-030). Nothing is interpreted,
+ * compared or marked (FCI-093, FAR-063).
+ */
 @Component({
   selector: 'app-record-summary',
   template: `
     @let item = record();
     <p class="record-title">
-      <strong>{{ definition().name }}</strong>
+      <strong>{{ title() }}</strong>
       @if (subject()) {
         <span class="subject">{{ subject() }}</span>
       }
     </p>
+    @if (item.originalWording) {
+      <p class="wording">
+        Original wording: <span class="entered">“{{ item.originalWording }}”</span>
+      </p>
+    }
+    @if (item.note) {
+      <p class="wording">
+        Note: <span class="entered">{{ item.note }}</span>
+      </p>
+    }
     <dl class="facts">
-      <div>
-        <dt>State</dt>
-        <dd>{{ state() }}</dd>
-      </div>
-      @if (item.entry) {
-        <div>
-          <dt>As entered</dt>
-          <dd>
-            <span class="entered">{{ item.entry }}</span>
-            {{ item.unit }}
-          </dd>
-        </div>
-      } @else if (item.unit) {
-        <div>
-          <dt>Unit</dt>
-          <dd>{{ item.unit }}</dd>
-        </div>
-      }
       @if (range()) {
         <div>
           <dt>Reference range as entered</dt>
           <dd>{{ range() }}</dd>
         </div>
       }
-      @if (showsClassification()) {
+      @if (classificationOrigin()) {
         <div>
-          <dt>Classification as recorded</dt>
-          <dd>
-            {{ classification() }}
-            @if (classificationOrigin()) {
-              <span>(origin: {{ classificationOrigin() }})</span>
-            }
-          </dd>
+          <dt>Origin of the classification</dt>
+          <dd>{{ classificationOrigin() }}</dd>
         </div>
       }
       @if (investigation()) {
@@ -117,31 +105,14 @@ export class RecordSummary {
   /** Still says that applicability or performance is unanswered, on an investigation card. */
   readonly unanswered = input(false);
 
-  protected readonly definition = computed(() => inputDefinition(this.record().concept));
-  protected readonly state = computed(() => {
-    const state = this.record().state;
-    return state ? stateLabel(this.definition(), state) : '';
-  });
+  protected readonly title = computed(() => recordTitle(this.record()));
   protected readonly range = computed(() => rangeSummary(this.record()));
-  protected readonly classifiable = computed(
-    () => classificationOptions(this.definition()).length > 0,
-  );
-  /**
-   * “Not classified” decides whether a recorded result can be evaluated, so it stays (FCI-129). An
-   * investigation without a result has nothing to classify.
-   */
-  protected readonly showsClassification = computed(
-    () =>
-      this.classifiable() &&
-      ((!this.recordedOnly() && !this.investigation()) ||
-        !!this.record().classification ||
-        this.record().state === 'POSITIVE'),
-  );
-  protected readonly classification = computed(() => classificationLabel(this.record()));
   protected readonly classificationOrigin = computed(() =>
     this.record().classification ? this.originLabel(this.record().classificationOrigin) : '',
   );
-  protected readonly investigation = computed(() => isInvestigation(this.definition()));
+  protected readonly investigation = computed(() =>
+    isInvestigation(inputDefinition(this.record().concept)),
+  );
   protected readonly applicability = computed(() =>
     optionLabel(APPLICABILITY, this.record().applicability, 'Unanswered'),
   );

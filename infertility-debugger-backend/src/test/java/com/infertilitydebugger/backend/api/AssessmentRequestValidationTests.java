@@ -25,6 +25,8 @@ class AssessmentRequestValidationTests {
 
     @Autowired
     private AssessmentService service;
+    @Autowired
+    private StructuredValueValidator structuredValues;
 
     @Test
     void completeCaseIsReadWithoutLoss() {
@@ -107,7 +109,7 @@ class AssessmentRequestValidationTests {
         assertNull(input.value());
         assertNull(input.investigationLifecycle().resultAvailability());
 
-        ClinicalInputDto nested = accept(caseOf(lab("b", "{\"reported\":null,\"other\":[null]}")))
+        ClinicalInputDto nested = accept(caseOf(outsideTheCatalog("b", "{\"reported\":null,\"other\":[null]}")))
                 .partnerOne().inputs().getFirst();
         assertEquals("{\"reported\":null,\"other\":[null]}", nested.value().toString());
 
@@ -162,12 +164,12 @@ class AssessmentRequestValidationTests {
 
     @Test
     void everyLifecycleCombinationGetsTheApprovedVerdict() {
-        for (String concept : List.of("investigation.pelvic_ultrasound", "imaging.uterine_structural_report",
+        for (String concept : List.of("investigation.semen_analysis", "imaging.uterine_structural_report",
                 "not.in.catalog")) {
             for (var combination : InvestigationLifecycleMatrixTests.combinations(concept)) {
                 var expected = service.lifecycleViolations(combination.input()).stream()
                         .map(violation -> violation.rule()).toList();
-                String body = caseOf(ApiJson.MAPPER.writeValueAsString(ClinicalCaseMapper.toDto(combination.input())));
+                String body = caseOf(ApiFixtures.withChoice(combination.input()).toString());
                 if (combination.approved()) {
                     accept(body);
                 } else {
@@ -232,7 +234,7 @@ class AssessmentRequestValidationTests {
     /** API-077 and Clinical Input Model 6.6. */
     @Test
     void partnerOneNeedsExactlyOneUsableAge() {
-        for (String usable : List.of("29", "17.5", "0.1", "1.80e1")) {
+        for (String usable : List.of("10", "29", "17.9", "100", "1.80e1")) {
             accept(onlyAge("POSITIVE", "\"value\":" + usable));
             accept(onlyAge("POSITIVE", "\"value\":" + usable, "\"unit\":\"years\""));
         }
@@ -244,13 +246,17 @@ class AssessmentRequestValidationTests {
             if (state == InformationState.POSITIVE) continue;
             assertEquals(unusable, reject(onlyAge(state.name(), "\"value\":29")), state.name());
         }
-        for (String value : List.of("null", "0", "0.0", "-29", "\"about thirty\"", "\"28-32\"", "\"1997-03-01\"",
+        for (String value : List.of("0", "0.0", "-29", "9.9", "100.1")) {
+            assertEquals(List.of("VALUE_OUT_OF_LIMITS /partnerOne/inputs/0/value age"),
+                    reject(onlyAge("POSITIVE", "\"value\":" + value)), value);
+        }
+        for (String value : List.of("null", "\"about thirty\"", "\"28-32\"", "\"1997-03-01\"",
                 "{\"low\":28,\"high\":32}", "[29]", "true", "{}")) {
             assertEquals(unusable, reject(onlyAge("POSITIVE", "\"value\":" + value)), value);
         }
         assertEquals(unusable, reject(onlyAge("POSITIVE")));
         for (String unit : List.of("months", "days", "Years old")) {
-            assertEquals(unusable, reject(onlyAge("POSITIVE", "\"value\":348", "\"unit\":\"" + unit + "\"")), unit);
+            assertEquals(unusable, reject(onlyAge("POSITIVE", "\"value\":48", "\"unit\":\"" + unit + "\"")), unit);
         }
     }
 
@@ -297,7 +303,7 @@ class AssessmentRequestValidationTests {
             assertEquals("{\"reportedValue\":" + pair[0] + ",\"reportedDetails\":" + pair[1] + "}",
                     input.value().toString());
         }
-        accept(caseOf(lab("a", "{\"reportedValue\":5.2}")));
+        accept(caseOf(outsideTheCatalog("a", "{\"reportedValue\":5.2}")));
         for (String[] pair : new String[][] {{"5.2", "\"5.21\""}, {"5.2", "\"52\""},
                 {"5.2", "6"}, {"1234", "\"1.234\""}}) {
             assertEquals(List.of("REPORTED_VALUE_MISMATCH /partnerOne/inputs/0/value/reportedValue a"),
@@ -306,8 +312,13 @@ class AssessmentRequestValidationTests {
     }
 
     private static String reported(String id, String subject, String value, String details) {
-        return input(id, "lab.tsh_result", "POSITIVE", subject, "\"value\":{\"reportedValue\":" + value
+        return input(id, "lab.free_t4_result", "POSITIVE", subject, "\"value\":{\"reportedValue\":" + value
                 + ",\"reportedDetails\":" + details + "}");
+    }
+
+    /** These rules hold for every input. The structured forms of the catalog are in StructuredValueTests. */
+    private static String outsideTheCatalog(String id, String value, String... extra) {
+        return lab(id, value, extra).replace("lab.tsh_result", "lab.free_t4_result");
     }
 
     private static String onlyAge(String state, String... extra) {
@@ -320,7 +331,7 @@ class AssessmentRequestValidationTests {
     }
 
     private static String recorded(String value, String text) {
-        return inPartnerOne(lab("a", value, "\"valueAsRecorded\":\"" + text + "\""));
+        return inPartnerOne(outsideTheCatalog("a", value, "\"valueAsRecorded\":\"" + text + "\""));
     }
 
     private AssessmentRequest accept(String body) {
@@ -329,7 +340,7 @@ class AssessmentRequestValidationTests {
 
     private AssessmentRequest validate(String body) {
         AssessmentRequest request = READER.read(bytes(body));
-        new AssessmentRequestValidator(service).validate(request);
+        new AssessmentRequestValidator(service, structuredValues).validate(request);
         return request;
     }
 

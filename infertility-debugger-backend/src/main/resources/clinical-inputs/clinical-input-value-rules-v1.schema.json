@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infertility-debugger.local/schemas/clinical-input-value-rules-v1.schema.json",
+  "title": "Clinical Input Value Rules V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "rulesVersion",
+    "authority",
+    "description",
+    "inputs"
+  ],
+  "properties": {
+    "rulesVersion": {
+      "const": "1.0.0"
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputKey",
+        "form"
+      ],
+      "properties": {
+        "inputKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "form": {
+          "description": "NUMBER: one number. LABORATORY: a number, a classification, or both. CYCLE: a classification, cycle lengths in days, or both. CLASSIFICATION: one choice. TEXT: free text. STATE_ONLY: no value.",
+          "enum": [
+            "NUMBER",
+            "LABORATORY",
+            "CYCLE",
+            "CLASSIFICATION",
+            "TEXT",
+            "STATE_ONLY"
+          ]
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "above": {
+          "description": "The number is greater than this one.",
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "wholeNumber": {
+          "type": "boolean"
+        },
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/unit"
+          }
+        },
+        "unitRequired": {
+          "type": "boolean"
+        },
+        "otherUnit": {
+          "description": "Another unit may be entered as text.",
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "form": {
+            "enum": [
+              "NUMBER",
+              "LABORATORY",
+              "CYCLE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "required": [
+              "minimum"
+            ]
+          },
+          {
+            "required": [
+              "above"
+            ]
+          }
+        ]
+      },
+      "else": {
+        "properties": {
+          "inputKey": true,
+          "form": true
+        },
+        "additionalProperties": false
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceReference",
+              "locator"
+            ],
+            "properties": {
+              "sourceReference": {
+                "type": "string",
+                "pattern": "^SRC-\\d{3}$"
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "addedByProjectOwner": {
+          "description": "Offered for entry on the decision of the Project Owner. No approved source uses it.",
+          "const": true
+        }
+      }
+    }
+  }
+}

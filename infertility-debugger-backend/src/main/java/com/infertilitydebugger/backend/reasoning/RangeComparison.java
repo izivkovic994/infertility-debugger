@@ -90,10 +90,14 @@ public record RangeComparison(String inputId, Position position, Reason reason,
                 && !position.possibleClassifications().contains(recorded.asString());
     }
 
-    /** The result as a plain number, or the number given beside a classified result. Text is never read. */
+    /**
+     * The result as a plain number, or the number given beside a classified result. Text is never read. "Less
+     * than" and "more than" a number is not a single number.
+     */
     private static BigDecimal number(JsonNode value) {
         if (value == null) return null;
-        return decimal(value.isObject() ? value.get("reportedValue") : value);
+        if (value.isObject()) return value.hasNonNull("comparator") ? null : decimal(value.get("reportedValue"));
+        return decimal(value);
     }
 
     static BigDecimal decimal(JsonNode value) {

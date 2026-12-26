@@ -64,7 +64,7 @@ class VignetteAssessmentTests {
         ObjectNode periods = (ObjectNode) request.at("/partnerOne/inputs").valueStream()
                 .filter(input -> input.get("concept").asString().equals("history.menstrual_pattern"))
                 .findFirst().orElseThrow();
-        ((ObjectNode) periods.get("value")).put("classification", "IRREGULAR");
+        periods.putObject("value").put("classification", "IRREGULAR");
         periods.set("classificationProvenance", periods.get("provenance").deepCopy());
         assertEquals(List.of("GONADOTROPIN_MEASUREMENT OUTSTANDING", "OVULATION_ASSESSMENT OUTSTANDING",
                 "THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(new ApiClient(port).assess(request.toString())));
@@ -145,6 +145,8 @@ class VignetteAssessmentTests {
                         assertEquals(record.get(field), returned.get(field));
                     }
                     assertEquals(record.at("/attribution/subject"), returned.at("/attribution/subject"));
+                    assertEquals(record.path("originalWording").asString(null),
+                            returned.get("originalWording").asString(null));
                     if (record.has("value")) {
                         assertEquals(record.get("value").toString(), returned.get("value").toString());
                     }

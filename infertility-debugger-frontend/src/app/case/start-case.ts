@@ -39,7 +39,7 @@ export class StartCase {
     number: index + 1,
     facts: facts
       .slice(0, 3)
-      .map((fact) => fact.entry)
+      .map(({ originalWording, entry }) => originalWording ?? entry)
       .join(' · '),
   }));
 

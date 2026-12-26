@@ -52,7 +52,7 @@ public final class VocabularyRegistryLoader {
             if (!errors.isEmpty()) {
                 throw new IllegalArgumentException("vocabulary registry schema errors: " + errors);
             }
-            if (!"1.3.0".equals(registryDocument.path("registryVersion").asString())
+            if (!"1.4.0".equals(registryDocument.path("registryVersion").asString())
                     || !"Clinical Input Model".equals(registryDocument.path("authority").asString())) {
                 throw new IllegalArgumentException("unsupported or incorrectly owned vocabulary registry");
             }

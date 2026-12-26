@@ -16,14 +16,14 @@
 
 ## 1. Recorded information
 
-| Person | Information | As recorded | Classification | Use in this assessment |
+| Person | Information | Answer | Original wording | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 38 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular cycles, shortened from 29 to 24 days over two years | Regular \* | Evaluated; does not settle the question |
-| Female partner | AMH result | low for her age | Low | Evaluated; meets a condition |
-| Female partner | FSH result | raised. Context: Cycle day 3 | Raised | Recorded, but this version cannot evaluate it |
+| Female partner | Menstrual pattern | Regular \* | “Regular cycles, shortened from 29 to 24 days over two years” | Evaluated; does not settle the question |
+| Female partner | AMH result | Low | “low for her age” | Evaluated; meets a condition |
+| Female partner | FSH result | Raised. Context: Cycle day 3 | “raised” | Recorded, but this version cannot evaluate it |
 | Female partner | Antral follicle count | 4 | — | Recorded; not used to evaluate causes |
-| Couple | Time trying to conceive | 7 months | — | One reason for the question about the partner's semen analysis |
+| Couple | Time trying to conceive | 7 months | “7 months” | One reason for the question about the partner's semen analysis |
 
 \* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
 
@@ -46,7 +46,7 @@ None.
 **Based on**
 
 - **Anti-Müllerian hormone (AMH)** (Female partner, E055)
-  - AMH result: “low for her age”, recorded as Low
+  - AMH result: Low (original wording “low for her age”)
   - Meaning: Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility.
 
 **What the source says**
@@ -89,7 +89,7 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 ### Investigations that are not suggested, and why
 
 - **Ovarian reserve assessment** (Female partner), for the question: Diminished ovarian reserve
-  - **Result recorded.** A related result is recorded: AMH result: “low for her age”, recorded as Low. It does not show that the complete investigation was performed.
+  - **Result recorded.** A related result is recorded: AMH result: Low (original wording “low for her age”). It does not show that the complete investigation was performed.
   - Relevant because this assessment connects anti-Müllerian hormone (AMH) with the possible cause diminished ovarian reserve.
   - Relationships: E039, E055 (section 8).
 

@@ -2,7 +2,7 @@
 
 Seven cases prepared from the assignment text, and the report the application produces for each. Every case goes through the same API request. Neither the engine nor the report script has a rule for a particular vignette.
 
-- `cases/` holds the requests. They have not changed since they were prepared.
+- `cases/` holds the requests. TASK-069 moved their texts unchanged to `originalWording` and added only the numbers and choices that the texts state.
 - [Vignette 1](vignette-1.md), [2](vignette-2.md), [3](vignette-3.md), [4](vignette-4.md), [5](vignette-5.md), [6](vignette-6.md) and [7](vignette-7.md) are the reports, in Markdown.
 - `generate_reports.py` recreates the reports from a running backend. It only rearranges the answer.
 - [graph-change-review.md](graph-change-review.md) lists the graph and mapping changes that led to graph 2.2.0, with their evidence and authority.
@@ -13,7 +13,7 @@ The reports were generated on 2026-12-26 with knowledge graph 3.0.0. To recreate
 
 ## How the cases were prepared
 
-- Results are recorded in the words of the assignment. A laboratory result is classified as raised, low or normal only where the text says so. "Mildly raised" prolactin is recorded as raised, and AMH "low for her age" as low.
+- The words of the assignment are kept as the original wording. They are shown, but never evaluated. A laboratory result is classified as raised, low or normal only where the text says so. "Mildly raised" prolactin is recorded as raised, and AMH "low for her age" as low.
 - A few results described as normal or open have no classification: TSH in vignette 2, the semen analyses, and the tubal assessments in vignettes 6 and 7. The reports list them as entries the doctor still has to classify.
 - The original structured file with values, units and ranges is not in the repository, so no number was invented. The reports therefore show no comparison with a reference range, and say why.
 - **The menstrual classification needs a doctor's confirmation.** "Every 35 to 60 days" was recorded as oligomenorrhea, "no period for 8 months" as amenorrhea and "regular cycles" as regular when the cases were prepared. The first two are interpretations, not facts stated in the vignettes, and cases 1 and 2 record this with the classification. The reports mark all of them, and call everything that rests on them conditional. Vignette 3 ("irregular") and the fibroid in vignette 6 stay unclassified.
@@ -42,9 +42,13 @@ One result differs from the input form by design. In the form, vignette 4 shows 
 
 **Galactorrhea and prolactin.** Galactorrhea without a prolactin result leads to the suggestion to measure prolactin. The symptom supports hyperprolactinemia provisionally and does not confirm it. In vignette 3 a prolactin result is already recorded, so its report does not suggest the measurement. The rule was checked with a copy of case 3 without that result. The copy is not one of the seven reports and is not stored.
 
+## Compared with the reports before structured answers (TASK-069)
+
+Only the presentation changed: the reports show the answer and the original wording in separate columns, and weight entries as BMI or weight change. No cause, relationship, criterion, status or suggestion changed.
+
 ## Compared with the earlier reports
 
-The earlier reports used graph 2.2.0. The cases are the same.
+The first reports used graph 2.2.0.
 
 | Vignette | Before | Now |
 |---|---|---|

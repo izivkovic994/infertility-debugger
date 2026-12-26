@@ -50,8 +50,8 @@ class GraphStartupIntegrationTests {
             assertEquals(59, graph.edges().size());
             assertEquals(2, graph.logicalGroups().size());
             assertEquals("3.0.0", graph.metadata().version());
-            assertEquals("3.0.0", context.getBean(MappingCatalog.class).catalogVersion());
-            assertEquals("1.3.0", context.getBean(VocabularyRegistry.class).registryVersion());
+            assertEquals("4.0.0", context.getBean(MappingCatalog.class).catalogVersion());
+            assertEquals("1.4.0", context.getBean(VocabularyRegistry.class).registryVersion());
             assertEquals("2.1.0", context.getBean(InvestigationTargetMappingCatalog.class).version());
             assertEquals("1.1.0", context.getBean(TraversalPropagationPolicy.class).policyVersion());
             // The policy and the passage selection have no version in the application. Their loaders accept only

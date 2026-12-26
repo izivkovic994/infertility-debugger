@@ -9,7 +9,8 @@ import vignette7 from './requests/vignette-7.json';
 
 /**
  * The requests of the seven vignettes, stored before the record cards were changed. They are
- * compared after every task and never written again by a script (UX amendment, Section 17).
+ * compared after every task (UX amendment, Section 17). TASK-069 changed them once: the words of
+ * the assignment moved to `originalWording` (guided input amendment, Section 9).
  */
 export const VIGNETTE_REQUESTS = [
   vignette1,

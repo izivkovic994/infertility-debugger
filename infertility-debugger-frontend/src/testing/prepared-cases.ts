@@ -22,17 +22,23 @@ export function preparedRecords(name: string): CaseRecord[] {
 function toRecord(input: InputDto): CaseRecord {
   const { value, provenance, investigationLifecycle: lifecycle } = input;
   const content = (typeof value === 'object' && value !== null ? value : {}) as {
-    reportedDetails?: string;
     classification?: string;
+    shortestCycleDays?: number;
+    longestCycleDays?: number;
   };
-  const single = typeof value === 'object' ? undefined : value;
+  const text = typeof value === 'object' ? '' : String(value ?? '');
   return {
     ...emptyContent(),
     id: input.id,
     concept: input.concept,
     subject: subjectKey(input.attribution.subject),
     state: input.state,
-    entry: input.valueAsRecorded ?? content.reportedDetails ?? String(single ?? ''),
+    entry: input.valueAsRecorded ?? text,
+    unit: input.unit ?? '',
+    shortestCycle: String(content.shortestCycleDays ?? ''),
+    longestCycle: String(content.longestCycleDays ?? ''),
+    originalWording: input.originalWording ?? '',
+    note: input.note ?? '',
     classification: content.classification ?? null,
     classificationOrigin: input.classificationProvenance?.origin ?? null,
     origin: provenance.origin,

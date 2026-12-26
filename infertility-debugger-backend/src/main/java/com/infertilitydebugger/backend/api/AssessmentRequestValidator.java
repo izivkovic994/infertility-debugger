@@ -21,9 +21,11 @@ import tools.jackson.databind.JsonNode;
 final class AssessmentRequestValidator {
 
     private final AssessmentService assessmentService;
+    private final StructuredValueValidator structuredValues;
 
-    AssessmentRequestValidator(AssessmentService assessmentService) {
+    AssessmentRequestValidator(AssessmentService assessmentService, StructuredValueValidator structuredValues) {
         this.assessmentService = Objects.requireNonNull(assessmentService);
+        this.structuredValues = Objects.requireNonNull(structuredValues);
     }
 
     void validate(AssessmentRequest request) {
@@ -62,6 +64,12 @@ final class AssessmentRequestValidator {
                 errors.add(Entry.of(EntryCode.PARTNER_LABEL_ON_COUPLE_INPUT,
                         path + "/attribution/reportedPartnerLabel", input.id()));
             }
+            List<Entry> structure = structuredValues.validate(input, path);
+            // AGE_REQUIRED says what the one required record needs, so only its limits are reported here.
+            if (expected == Subject.PARTNER_ONE && input.concept().equals(AgeInYears.INPUT_KEY)) {
+                structure.removeIf(error -> error.code() != EntryCode.VALUE_OUT_OF_LIMITS);
+            }
+            errors.addAll(structure);
             validateValueAsRecorded(input, path, errors);
             validateReportedValue(input, path, errors);
             validateLifecycle(input, path, expected, errors);
@@ -107,7 +115,9 @@ final class AssessmentRequestValidator {
             if (found) {
                 errors.add(Entry.of(EntryCode.AGE_NOT_UNIQUE, path, input.id()));
             } else if (AgeInYears.of(ClinicalCaseMapper.toInput(input,
-                    new SubjectAttribution(Subject.PARTNER_ONE, null)), AgeInYears.UNIT) == null) {
+                    new SubjectAttribution(Subject.PARTNER_ONE, null)), AgeInYears.UNIT) == null
+                    && errors.stream().noneMatch(error -> error.path().equals(path + "/value")
+                            && error.code() == EntryCode.VALUE_OUT_OF_LIMITS)) {
                 errors.add(Entry.of(EntryCode.AGE_REQUIRED, path, input.id()));
             }
             found = true;

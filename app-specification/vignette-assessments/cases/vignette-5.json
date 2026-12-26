@@ -26,9 +26,11 @@
           "origin": "UNRESOLVED"
         },
         "value": {
-          "reportedDetails": "Regular 28-day cycles",
-          "classification": "REGULAR"
-        }
+          "classification": "REGULAR",
+          "shortestCycleDays": 28,
+          "longestCycleDays": 28
+        },
+        "originalWording": "Regular 28-day cycles"
       },
       {
         "id": "v5-3",
@@ -40,7 +42,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "at 22"
+        "originalWording": "at 22"
       },
       {
         "id": "v5-4",
@@ -52,7 +54,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "at 27"
+        "originalWording": "at 27"
       },
       {
         "id": "v5-6",
@@ -65,7 +67,10 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
         },
-        "value": "confirms ovulation"
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
+        "originalWording": "confirms ovulation"
       },
       {
         "id": "v5-thyroid_function_assessment",
@@ -183,7 +188,7 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "normal"
+        "originalWording": "normal"
       }
     ]
   },
@@ -199,7 +204,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "2 years"
+        "value": 2,
+        "valueAsRecorded": "2",
+        "unit": "years",
+        "originalWording": "2 years"
       }
     ]
   },

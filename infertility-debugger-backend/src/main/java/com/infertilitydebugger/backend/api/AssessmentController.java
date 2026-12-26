@@ -17,9 +17,10 @@ class AssessmentController {
     private final AssessmentRequestValidator validator;
     private final AssessmentResponseMapper responseMapper;
 
-    AssessmentController(AssessmentService assessmentService, KnowledgeGraph graph) {
+    AssessmentController(AssessmentService assessmentService, KnowledgeGraph graph,
+            StructuredValueValidator structuredValues) {
         this.assessmentService = assessmentService;
-        this.validator = new AssessmentRequestValidator(assessmentService);
+        this.validator = new AssessmentRequestValidator(assessmentService, structuredValues);
         this.responseMapper = new AssessmentResponseMapper(graph);
     }
 

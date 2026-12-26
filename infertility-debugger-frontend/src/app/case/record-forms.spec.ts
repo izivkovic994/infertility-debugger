@@ -19,48 +19,73 @@ import { CaseState } from './case-state';
 
 const AGE = 'person.age';
 const DURATION = 'couple.trying_duration';
-const WEIGHT = 'context.body_weight';
 const LAB = 'lab.prolactin_result';
 const SECTIONS = { female: 'Female partner', male: 'Male partner', couple: 'Couple' } as const;
 
 /**
- * UX amendment, Section 7.3, written out again: the answers, those under “More”, unit, reference
- * range, and whether the origin is asked in the form.
+ * The guided input amendment, Sections 4 and 6, written out again: the answers, the kind of entry,
+ * the units offered, whether the origin is asked in the form, and whether there is a note. The
+ * classifications are compared in `input-catalog.spec.ts`.
  */
-const FINDING = 'Present, Absent, Unknown, Not assessed | Not applicable';
-const TEXT = 'Unknown, Not assessed | Not applicable';
-const RESULT = 'Not tested, Unknown | Not applicable';
-const FORMS: Readonly<Record<string, readonly [string, string, boolean, 'form' | 'details']>> = {
-  'history.menstrual_pattern': [TEXT, '', false, 'details'],
-  'history.chlamydia_treatment': [FINDING, '', false, 'details'],
-  'history.ectopic_pregnancy': [FINDING, '', false, 'details'],
-  'symptom.dysmenorrhea': [FINDING, '', false, 'details'],
-  'symptom.deep_dyspareunia': [FINDING, '', false, 'details'],
-  'symptom.galactorrhea': [FINDING, '', false, 'form'],
-  'symptom.acne': [FINDING, '', false, 'form'],
-  'symptom.hirsutism': [FINDING, '', false, 'form'],
-  [AGE]: ['', '', false, 'details'],
-  [DURATION]: ['Unknown', 'Months or years', false, 'details'],
-  [WEIGHT]: ['Unknown', 'Unit (optional)', false, 'form'],
-  'context.reported_diet_exercise_training': [TEXT, '', false, 'details'],
-  'lab.lh_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.fsh_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.estradiol_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.amh_result': [RESULT, 'Unit (optional)', true, 'form'],
-  [LAB]: [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.tsh_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.testosterone_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'lab.progesterone_result': [RESULT, 'Unit (optional)', true, 'form'],
-  'test.pregnancy_result': [
-    'Positive, Negative, Unknown, Not tested | Not applicable',
-    '',
-    false,
+type Form = readonly [
+  answers: string,
+  entry: '' | 'number' | 'laboratory' | 'cycles' | 'text',
+  units: string,
+  origin: 'form' | 'details',
+  note: boolean,
+];
+const FORMS: Readonly<Record<string, Form>> = {
+  'history.menstrual_pattern': ['Unknown', 'cycles', '', 'details', true],
+  'history.chlamydia_treatment': ['Yes, No, Unknown', '', '', 'details', true],
+  'history.ectopic_pregnancy': ['Yes, No, Unknown', '', '', 'details', true],
+  'symptom.dysmenorrhea': ['Yes, No, Unknown, Not applicable', '', '', 'details', true],
+  'symptom.deep_dyspareunia': ['Yes, No, Unknown, Not applicable', '', '', 'details', true],
+  'symptom.galactorrhea': ['Yes, No, Unknown', '', '', 'form', true],
+  'symptom.acne': ['Yes, No, Unknown', '', '', 'form', true],
+  'symptom.hirsutism': ['Yes, No, Unknown', '', '', 'form', true],
+  'person.age': ['', 'number', '', 'details', false],
+  'couple.trying_duration': ['Unknown', 'number', 'months, years', 'details', false],
+  'context.bmi': ['Unknown', 'number', '', 'form', false],
+  'context.weight': ['Unknown', 'number', 'kg, lb', 'form', false],
+  'context.weight_change': ['Unknown', '', '', 'form', true],
+  'context.reported_diet_exercise_training': ['', 'text', '', 'details', false],
+  'lab.lh_result': ['Not tested, Unknown', 'laboratory', 'IU/L, mIU/mL, Other', 'form', false],
+  'lab.fsh_result': ['Not tested, Unknown', 'laboratory', 'IU/L, mIU/mL, Other', 'form', false],
+  'lab.estradiol_result': [
+    'Not tested, Unknown',
+    'laboratory',
+    'pg/mL, pmol/L, Other',
     'form',
+    false,
   ],
-  'assessment.antral_follicle_count': [TEXT, '', false, 'form'],
-  'imaging.pcom_report': [FINDING, '', false, 'form'],
-  'imaging.uterine_structural_report': [TEXT, '', false, 'form'],
-  'other.information': ['Unknown, Not assessed', '', false, 'details'],
+  'lab.amh_result': ['Not tested, Unknown', 'laboratory', 'ng/mL, pmol/L, Other', 'form', false],
+  'lab.prolactin_result': [
+    'Not tested, Unknown',
+    'laboratory',
+    'ng/mL, µg/L, mIU/L, Other',
+    'form',
+    false,
+  ],
+  'lab.tsh_result': ['Not tested, Unknown', 'laboratory', 'µU/mL, mIU/L, Other', 'form', false],
+  'lab.testosterone_result': [
+    'Not tested, Unknown',
+    'laboratory',
+    'ng/dL, nmol/L, Other',
+    'form',
+    false,
+  ],
+  'lab.progesterone_result': [
+    'Not tested, Unknown',
+    'laboratory',
+    'ng/mL, nmol/L, Other',
+    'form',
+    false,
+  ],
+  'test.pregnancy_result': ['Positive, Negative, Unknown', '', '', 'form', true],
+  'assessment.antral_follicle_count': ['Unknown', 'number', '', 'form', true],
+  'imaging.pcom_report': ['Present, Absent, Unclear', '', '', 'form', true],
+  'imaging.uterine_structural_report': ['', '', '', 'form', true],
+  'other.information': ['', 'text', '', 'details', false],
 };
 const FIELDS = Object.keys(FORMS);
 const STATES: readonly InformationState[] = [
@@ -98,6 +123,8 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
   const text = (element: Element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim();
   const form = () => root.querySelector('form')!;
   const field = (name: string) => form().querySelector<HTMLInputElement>(`[name="${name}"]`);
+  const options = (name: string) =>
+    [...form().querySelectorAll(`[name="${name}"] option`)].map(text);
   const chosen = () =>
     form().querySelector<HTMLInputElement>('[name="state"]:checked')?.value ?? null;
   const records = () => state.current()!.records;
@@ -142,32 +169,41 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
     return [...partnerOne.inputs, ...couple.inputs].at(-1)!;
   }
 
-  it('covers all 24 fields and Other information (criterion 16)', () => {
+  it('covers all 26 fields and Other information (criterion 16)', () => {
     const simple = [...INPUTS.filter((input) => !isInvestigation(input)), OTHER_INFORMATION];
     expect(FIELDS).toEqual(simple.map(({ key }) => key));
-    expect(FIELDS).toHaveLength(25);
+    expect(FIELDS).toHaveLength(27);
   });
 
   it.each(FIELDS)(
     'asks only what fits the field, and selects nothing: %s (criteria 6, 16, 42)',
     async (key) => {
       await add(key);
-      const [answers, unit, range, origin] = FORMS[key];
-      const [main, more = ''] = answers.split(' | ');
-      const labels = (inMore: boolean) =>
-        [...form().querySelectorAll('[name="state"]')]
-          .filter((item) => !!item.closest('details') === inMore)
-          .map((item) => text(item.closest('label')!))
-          .join(', ');
-      expect(labels(false)).toBe(main);
-      expect(labels(true)).toBe(more);
+      const [answers, entry, units, origin, note] = FORMS[key];
+      const labels = [...form().querySelectorAll('[name="state"]')].map((item) =>
+        text(item.closest('label')!),
+      );
+      expect(labels.join(', ')).toBe(answers);
       expect(chosen()).toBeNull();
-      expect(
-        field('unit') ? text(field('unit')!.closest('label')!.querySelector('span')!) : '',
-      ).toBe(unit);
-      for (const name of ['rangeLow', 'rangeHigh', 'rangeText', 'rangeUnit']) {
-        expect(field(name) !== null, name).toBe(range);
+      expect(field('entry')?.getAttribute('role') ?? field('entry')?.tagName).toBe(
+        { '': undefined, cycles: undefined, text: 'TEXTAREA' }[entry as string] ??
+          (['number', 'laboratory'].includes(entry) ? 'spinbutton' : undefined),
+      );
+      expect(field('shortestCycle') !== null).toBe(entry === 'cycles');
+      for (const name of ['comparator', 'rangeLow', 'rangeHigh', 'rangeUnit']) {
+        expect(field(name) !== null, name).toBe(entry === 'laboratory');
       }
+      expect(field('rangeText')).toBeNull();
+      const offered = units ? ['Choose unit', ...units.split(', ')] : [];
+      expect(options('unit')).toEqual(offered);
+      if (entry === 'laboratory') {
+        expect(options('rangeUnit')).toEqual(offered);
+        expect(options('comparator')).toEqual(['Exactly', 'Less than', 'More than']);
+      }
+      for (const name of ['unit', 'rangeUnit', 'comparator']) {
+        expect(field(name)?.value ?? '').toBe('');
+      }
+      expect(field('note') !== null).toBe(note);
       expect(field('origin')!.value).toBe('UNRESOLVED');
       expect(field('origin')!.closest('details') ? 'details' : 'form').toBe(origin);
       if (origin === 'details') expect(text(form())).toContain('(origin: Not established)');
@@ -229,10 +265,12 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       unit: 'years',
     });
     await add(AGE);
+    // Her age is recorded once, so the record opens. Letters are not taken over.
     await type('entry', 'about thirty');
+    expect(field('entry')!.value).toBe('29');
+    await type('entry', '');
     await confirm();
     expect(text(form())).toContain('Enter the age as a number, in years.');
-    expect(field('entry')!.value).toBe('about thirty');
     expect(records()).toHaveLength(1);
   });
 
@@ -241,15 +279,12 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
     await choose('POSITIVE');
     await type('origin', 'CLINICIAN_OBSERVED');
     await confirm();
-    expect(text(root.querySelector('article')!)).toMatch(/Present.*Observed by a clinician/);
+    expect(text(root.querySelector('article')!)).toMatch(/Acne: Yes.*Observed by a clinician/);
   });
 
   it('needs a number and months or years for a duration (criterion 17)', async () => {
     await add(DURATION);
     expect(text(form())).toContain('It can lead to a question about the male partner’s semen');
-    await type('entry', 'a while');
-    await confirm();
-    expect(text(form())).toContain('Enter a number, and choose months or years.');
     await type('entry', '14');
     await confirm();
     expect(text(form())).toContain('Choose months or years.');
@@ -265,45 +300,30 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
     });
   });
 
-  it('keeps the entry "14 months" as text until the doctor changes it (criteria 13, 17)', async () => {
-    const before = await edit(DURATION, { state: 'POSITIVE', entry: '14 months' });
-    expect(field('entry')!.value).toBe('14 months');
-    expect(field('unit')!.value).toBe('');
-    await type('context', 'changed');
-    await confirm();
-    expect(records()).toEqual([{ ...before, context: 'changed' }]);
-    expect(sent().value).toBe('14 months');
-    await press('Edit');
-    await type('entry', '15 months');
-    await confirm();
-    expect(text(form())).toContain('Enter a number, and choose months or years.');
-  });
-
   it('sets no classification, origin or negative finding by itself (criteria 6, 7)', async () => {
-    for (const [key, entry] of [
-      [LAB, 'low'],
-      [LAB, '900'],
-      ['history.menstrual_pattern', 'irregular'],
-      ['history.menstrual_pattern', 'every 35 to 60 days'],
-    ]) {
-      await add(key);
-      await type('entry', entry);
-      if (key === LAB) {
-        await type('unit', 'ng/mL');
-        await type('rangeLow', '1');
-        await type('rangeHigh', '4');
-      }
-      expect(chosen()).toBe('POSITIVE');
-      await confirm();
-      expect(records().at(-1)).toMatchObject({
+    await add(LAB);
+    await type('entry', '900');
+    await type('unit', 'ng/mL');
+    await type('rangeLow', '1');
+    await type('rangeHigh', '4');
+    expect(chosen()).toBe('POSITIVE');
+    await confirm();
+    await add('history.menstrual_pattern');
+    await type('shortestCycle', '35');
+    await type('longestCycle', '60');
+    expect(chosen()).toBe('POSITIVE');
+    expect(text(form())).not.toMatch(/\b(21|35|24|38) days/);
+    await confirm();
+    expect(records()).toHaveLength(2);
+    for (const item of records()) {
+      expect(item).toMatchObject({
         state: 'POSITIVE',
-        entry,
         classification: null,
         origin: 'UNRESOLVED',
       });
     }
     await add('symptom.acne');
-    await type('entry', 'no acne');
+    await type('note', 'no acne');
     expect(chosen()).toBeNull();
     await confirm();
     expect(text(form())).toContain('Enter the information or choose an answer.');
@@ -353,11 +373,11 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       )) {
         const before = await edit(key, { state, origin: 'IMAGING_REPORTED' });
         // The state is shown, also if it is not offered for a new record.
-        if (key !== AGE || state !== 'POSITIVE') {
+        // Without another answer, “Recorded” alone is no choice.
+        if (FORMS[key][0] || state !== 'POSITIVE') {
           expect(chosen()).toBe(state);
           const label = form().querySelector('[name="state"]:checked')!.closest('label')!;
           expect(text(label)).toBe(stateLabel(definition, state));
-          expect(label.closest('details')?.open ?? true).toBe(true);
         }
         expect(field('origin')!.value).toBe('IMAGING_REPORTED');
         await confirm();
@@ -397,7 +417,8 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       unit: 'ng/mL',
       rangeLow: '1.0',
       rangeUnit: 'µg/L',
-      rangeText: 'adult',
+      originalWording: 'raised',
+      note: 'repeated',
       classification: 'RAISED',
       classificationOrigin: 'CLINICIAN_OBSERVED',
       origin: 'LABORATORY_REPORTED',
@@ -409,19 +430,249 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       expect(field(name)!.value).toBe((content as Record<string, string>)[name]);
       expect(field(name)!.closest('details')!.open).toBe(true);
     }
+    // The original wording is shown, and nothing can change it (GDI-005).
+    expect(text(form().querySelector('.wording')!)).toBe('Original wording: “raised”');
+    expect(
+      [...form().querySelectorAll('input, textarea')].some((item) =>
+        ['raised'].includes((item as HTMLInputElement).value),
+      ),
+    ).toBe(false);
     await type('entry', '5.30');
     await confirm();
     expect(records()).toEqual([{ ...before, entry: '5.30' }]);
   });
 
-  it('says for body weight which fact to write, and never reads it (Section 8)', async () => {
-    await add(WEIGHT);
-    expect(text(form())).toContain(
-      'Write which one this is, for example BMI 31, 72 kg or gaining weight.',
-    );
-    await type('entry', 'BMI 31');
+  it('keeps BMI, weight and weight change apart (criterion 11)', async () => {
+    await add('context.bmi');
+    await type('entry', '31');
     await confirm();
-    expect(sent()).toMatchObject({ state: 'POSITIVE', value: 'BMI 31' });
-    expect(sent()).not.toHaveProperty('unit');
+    expect(sent()).toMatchObject({ state: 'POSITIVE', value: 31, unit: 'kg/m²' });
+    await add('context.weight');
+    await type('entry', '72,5');
+    await confirm();
+    expect(text(form())).toContain('Choose the unit.');
+    await type('unit', 'kg');
+    await confirm();
+    expect(sent()).toMatchObject({ value: 72.5, valueAsRecorded: '72,5', unit: 'kg' });
+    await add('context.weight_change');
+    await choose('LOSS', 'classification');
+    await confirm();
+    expect(sent()).toMatchObject({ value: { classification: 'LOSS' } });
+    expect([...root.querySelectorAll('.record-title')].map(text)).toEqual([
+      'BMI: 31 kg/m²',
+      'Weight: 72,5 kg',
+      'Weight change: Loss',
+    ]);
+  });
+
+  describe('number and unit fields (guided input amendment, criteria 2, 5 to 7)', () => {
+    const NUMBERS = FIELDS.filter((key) => ['number', 'laboratory'].includes(FORMS[key][1]));
+    const key = async (name: string) => {
+      const event = new KeyboardEvent('keydown', { key: name, cancelable: true });
+      field('entry')!.dispatchEvent(event);
+      await fixture.whenStable();
+      return event;
+    };
+
+    it.each(NUMBERS)('take no letters, and step with buttons and arrow keys: %s', async (input) => {
+      await add(input);
+      for (const letters of ['abc', '12a', '-5', '1e3', '<5']) {
+        await type('entry', letters);
+        expect(field('entry')!.value).toBe('');
+      }
+      const first = input === AGE ? 10 : FORMS[input][1] === 'laboratory' ? 0 : 1;
+      const lowest = input === 'assessment.antral_follicle_count' ? 0 : first;
+      await press('Increase', form());
+      expect(field('entry')!.value).toBe(String(lowest));
+      expect((await key('ArrowUp')).defaultPrevented).toBe(true);
+      expect(field('entry')!.value).toBe(String(lowest + 1));
+      await key('ArrowDown');
+      await key('ArrowDown');
+      await press('Decrease', form());
+      expect(field('entry')!.value).toBe(String(lowest));
+      expect(field('entry')!.getAttribute('aria-valuenow')).toBe(String(lowest));
+      expect(field('entry')!.type).toBe('text');
+      expect(field('entry')!.ariaLabel).not.toBe('');
+      // Letters do not remove what stands there.
+      await type('entry', `${lowest}x`);
+      expect(field('entry')!.value).toBe(String(lowest));
+    });
+
+    it('never change with the mouse wheel (GDI-012)', async () => {
+      await add(LAB);
+      await type('entry', '5.20');
+      field('entry')!.focus();
+      for (const deltaY of [100, -100]) {
+        const wheel = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true });
+        field('entry')!.dispatchEvent(wheel);
+        await fixture.whenStable();
+        // The page still scrolls.
+        expect(wheel.defaultPrevented).toBe(false);
+        expect(field('entry')!.value).toBe('5.20');
+      }
+    });
+
+    it('stop at the limits, also with the unit that sets them (GDI-011)', async () => {
+      await add(AGE);
+      await type('entry', '99.5');
+      await key('ArrowUp');
+      await key('ArrowUp');
+      expect(field('entry')!.value).toBe('100.0');
+      await press('Cancel', form());
+      await press('Discard changes');
+      await add(DURATION);
+      await type('unit', 'years');
+      await type('entry', '30');
+      await key('ArrowUp');
+      expect(field('entry')!.value).toBe('30');
+      await type('unit', 'months');
+      await key('ArrowUp');
+      expect(field('entry')!.value).toBe('31');
+    });
+
+    it('keep a number outside the limits visible, and refuse it (GDI-013)', async () => {
+      await add('person.age');
+      for (const entry of ['9.9', '100.1']) {
+        await type('entry', entry);
+        await confirm();
+        expect(text(form().querySelector('[role="alert"]')!)).toBe(
+          'Enter a number from 10 to 100 years.',
+        );
+        expect(field('entry')!.value).toBe(entry);
+      }
+      await type('entry', '17.9');
+      await confirm();
+      expect(sent()).toMatchObject({ value: 17.9, valueAsRecorded: '17.9' });
+    });
+
+    it('step a laboratory number in its last decimal place, and keep it as entered', async () => {
+      await add(LAB);
+      await type('entry', '5,20');
+      await key('ArrowUp');
+      expect(field('entry')!.value).toBe('5,21');
+      await key('ArrowDown');
+      await confirm();
+      expect(sent()).toMatchObject({ value: 5.2, valueAsRecorded: '5,20' });
+    });
+
+    it('need the text of another unit, and change no unit (GDI-023, GDI-024)', async () => {
+      await add(LAB);
+      await type('entry', '5');
+      await type('unit', 'other');
+      await confirm();
+      expect(text(form())).toContain('Enter the unit, or choose one from the list.');
+      await type('unitText', 'ug/l');
+      await confirm();
+      expect(sent()).toMatchObject({ value: 5, unit: 'ug/l' });
+      await press('Edit');
+      expect([field('unit')!.value, field('unitText')!.value]).toEqual(['other', 'ug/l']);
+      await type('unit', 'µg/L');
+      expect(field('unitText')).toBeNull();
+      expect(field('entry')!.value).toBe('5');
+      await confirm();
+      expect(sent()).toMatchObject({ value: 5, unit: 'µg/L' });
+    });
+
+    it('record a comparator, a number and a classification apart (GDI-020 to GDI-022)', async () => {
+      await add('lab.estradiol_result');
+      await type('comparator', 'LESS_THAN');
+      await confirm();
+      expect(text(form())).toContain('Enter the information or choose an answer.');
+      await type('entry', '20');
+      await type('unit', 'pg/mL');
+      await confirm();
+      expect(text(root.querySelector('.record-title')!)).toBe(
+        'Estradiol result: less than 20 pg/mL, not classified yet',
+      );
+      expect(sent().value).toEqual({
+        reportedDetails: '20',
+        reportedValue: 20,
+        comparator: 'LESS_THAN',
+      });
+      await press('Edit');
+      await choose('LOW', 'classification');
+      await confirm();
+      expect(records()[0]).toMatchObject({ entry: '20', comparator: 'LESS_THAN' });
+      await press('Edit');
+      await type('entry', '');
+      await type('comparator', '');
+      await confirm();
+      expect(sent().value).toEqual({ classification: 'LOW' });
+    });
+  });
+
+  it('keeps the situations of Section 2 apart, on the card and in the request (criterion 9)', async () => {
+    const titles = async (input: string, content: Partial<RecordContent>) => {
+      state.start(null);
+      const { id: _, ...item } = record('', input, 'female', content);
+      state.add(item);
+      await fixture.whenStable();
+      return text(root.querySelector('.record-title')!);
+    };
+    const words = { state: 'POSITIVE', originalWording: 'normal' } as const;
+    const seen = [
+      await titles('lab.tsh_result', words),
+      await titles('lab.tsh_result', { state: 'UNKNOWN' }),
+      await titles('lab.tsh_result', { state: 'NOT_ASSESSED' }),
+      await titles('investigation.tubal_patency_assessment', {
+        state: 'POSITIVE',
+        classification: 'UNCLEAR',
+      }),
+      await titles('investigation.tubal_patency_assessment', {
+        state: 'MISSING_NOT_RECORDED',
+        performance: 'PERFORMED',
+      }),
+      await titles('investigation.pelvic_ultrasound', {
+        state: 'MISSING_NOT_RECORDED',
+        performance: 'PERFORMED',
+      }),
+      await titles('imaging.pcom_report', { state: 'UNKNOWN' }),
+      await titles('symptom.dysmenorrhea', { state: 'NOT_APPLICABLE' }),
+      await titles('history.menstrual_pattern', {
+        state: 'POSITIVE',
+        classification: 'OTHER_OR_AMBIGUOUS',
+      }),
+      // No evaluation needs the choice of progesterone, so it is not missed.
+      await titles('lab.progesterone_result', { state: 'POSITIVE', entry: '12', unit: 'ng/mL' }),
+    ];
+    expect(seen).toEqual([
+      'TSH result: not classified yet',
+      'TSH result: Unknown',
+      'TSH result: Not tested',
+      'Tubal patency assessment: Unclear',
+      'Tubal patency assessment: performed, no result recorded',
+      'Pelvic ultrasound: performed',
+      'Polycystic ovarian morphology: Unclear',
+      'Painful periods (dysmenorrhea): Not applicable',
+      'Menstrual pattern: Other or ambiguous',
+      'Progesterone result: 12 ng/mL',
+    ]);
+  });
+
+  it('takes a chosen or removed classification of an existing record as its answer (GDI-001)', async () => {
+    await add('lab.tsh_result');
+    await choose('UNKNOWN');
+    await confirm();
+    expect(sent()).toMatchObject({ state: 'UNKNOWN' });
+    await press('Edit');
+    await choose('RAISED', 'classification');
+    await confirm();
+    expect(sent()).toMatchObject({ state: 'POSITIVE', value: { classification: 'RAISED' } });
+    await press('Edit');
+    await choose('', 'classification');
+    await confirm();
+    // Nothing is left that could be recorded.
+    expect(text(form())).toContain('Enter the information or choose an answer.');
+  });
+
+  it('shows the note and the original wording below the answer, and never as an answer (GDI-031)', async () => {
+    await add('symptom.acne');
+    await choose('NEGATIVE');
+    await type('note', 'severe acne, raised');
+    await confirm();
+    expect(text(root.querySelector('.record-title')!)).toBe('Acne: No');
+    expect(text(root.querySelector('article .wording')!)).toBe('Note: severe acne, raised');
+    expect(sent()).toMatchObject({ state: 'NEGATIVE', note: 'severe acne, raised' });
+    expect(sent()).not.toHaveProperty('value');
   });
 });

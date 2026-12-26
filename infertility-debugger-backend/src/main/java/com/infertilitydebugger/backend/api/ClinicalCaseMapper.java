@@ -45,7 +45,7 @@ final class ClinicalCaseMapper {
                 provenance(input.classificationProvenance()),
                 lifecycle == null ? null : new InvestigationLifecycle(lifecycle.applicability(),
                         lifecycle.performance(), lifecycle.resultAvailability(), lifecycle.performedAt()),
-                input.valueAsRecorded());
+                input.valueAsRecorded(), input.originalWording(), input.note());
     }
 
     static ClinicalInputDto toDto(ClinicalInput input) {
@@ -58,7 +58,8 @@ final class ClinicalCaseMapper {
                 provenance(input.provenance()), input.unit(), referenceRange(input.referenceRange()),
                 provenance(input.classificationProvenance()),
                 lifecycle == null ? null : new ClinicalInputDto.Lifecycle(lifecycle.applicability(),
-                        lifecycle.performance(), lifecycle.resultAvailability(), lifecycle.performedAt()));
+                        lifecycle.performance(), lifecycle.resultAvailability(), lifecycle.performedAt()),
+                input.originalWording(), input.note());
     }
 
     private static SubjectAttribution attribution(ClinicalInputDto.Attribution attribution) {

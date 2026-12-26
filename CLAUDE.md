@@ -61,7 +61,7 @@ The backend is a generic interpreter. Medical knowledge and the authority to act
 | Relationship eligibility policy | `app-specification/task-011-v1-relationship-eligibility-policy.json` | Per edge: whether, and for which partner, it may be evaluated |
 | Investigation target mappings | `app-specification/investigation-target-mappings-v1.json` | Which investigations may be suggested for which targets |
 | Clinical input to graph mappings | backend `resources/mappings/` (v2 is loaded; v1 is preserved and used only by tests) | Input concepts to nodes, input fields to edge conditions |
-| Value vocabularies | backend `resources/clinical-inputs/` | Recognized categorical values |
+| Value vocabularies and value rules | backend `resources/clinical-inputs/` | Recognized categorical values; form, limits and units of each input |
 | Traversal propagation policy | backend `resources/traversal/` | Which derived concepts may feed downstream edges |
 | Source passages and guideline notes | backend `resources/explanations/` | Which evidence a cause card shows, and when a guideline note applies |
 
@@ -82,7 +82,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 
 ### Frontend
 
-`case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts` and `model/vignettes.ts` mirror Sections 16 and 26 of the frontend specification. After an approved graph, mapping or API change, refresh the fixtures.
+`case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts`, `model/value-rules.ts` and `model/vignettes.ts` mirror the backend catalog, the backend value rules and Section 26 of the frontend specification; tests compare the first two with the backend files. After an approved graph, mapping or API change, refresh the fixtures.
 
 ### Windows desktop package
 
@@ -91,6 +91,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 ### API constraints that are easy to break
 
 - The controller takes and returns raw JSON through `ApiJson.MAPPER`, which keeps decimals exact (`5.20`) and rejects duplicate names. It is deliberately not a Spring bean, so do not replace it with data binding or the shared mapper.
+- A `value` has only the structured form of its input. Text belongs in `note` or, for a loaded case, `originalWording`; neither may ever influence an evaluation or a mapping.
 - Never log or return exception messages, paths, or submitted values. `ApiExceptionResolver` handles every error under `/api`.
 - Startup fails for a non-loopback `server.address`, a separate management port, or an inexact `app.api.allowed-origin`.
 - Investigation lifecycle rules (L1–L14) live in `InvestigationLifecycleValidator`, not in the API. `InvestigationLifecycleMatrixTests` holds the approved table of all 1,920 combinations.

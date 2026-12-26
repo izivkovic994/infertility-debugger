@@ -1,5 +1,5 @@
 {
-  "registryVersion": "1.3.0",
+  "registryVersion": "1.4.0",
   "authority": "Clinical Input Model",
   "fieldDefinitions": [
     {
@@ -136,6 +136,31 @@
       ],
       "inconclusiveValues": [
         "UNCLEAR"
+      ]
+    },
+    {
+      "inputKey": "lab.progesterone_result",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "PROGESTERONE_INTERPRETATION_V1",
+      "recognizedValues": [
+        "CONFIRMS_OVULATION",
+        "DOES_NOT_ESTABLISH_OVULATION",
+        "UNCLEAR"
+      ],
+      "inconclusiveValues": [
+        "UNCLEAR"
+      ]
+    },
+    {
+      "inputKey": "context.weight_change",
+      "valuePath": "/classification",
+      "expectedValueType": "string",
+      "vocabularyId": "WEIGHT_CHANGE_V1",
+      "recognizedValues": [
+        "LOSS",
+        "GAIN",
+        "STABLE"
       ]
     }
   ]

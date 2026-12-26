@@ -1,6 +1,7 @@
 // The seven assignment vignettes and what the application must show for them. Written from the
 // approved documents, never from the output of the application:
-//   facts      frontend specification, Section 26 (the wording of the assignment)
+//   facts      frontend specification, Section 26 (the wording of the assignment), with the
+//              structured answers of the guided input amendment, Sections 4 and 9
 //   results    frontend specification, Section 44.4, and the tables of TASK-064 in tasks.md
 //   records    the condition of each named relationship in the approved graph
 //   sources    amendment, Sections 3 and 6.3, and the evidence of the named relationships
@@ -9,23 +10,39 @@
 const F = 'Female partner';
 const M = 'Male partner';
 const C = 'Couple';
-/** One stated fact: person, input as named in the form, its key, and what the doctor enters. */
+/**
+ * One stated fact: person, input as named in the form, its key, and its answer. `words` is the
+ * wording of the assignment, which only a loaded case has. `chosen` is what a doctor chooses in the
+ * form where those words state no classification, because the form takes no text as an answer.
+ */
 const fact = (person, input, key, content) => ({ person, input, key, ...content });
 const age = (entry) => fact(F, 'Age', 'person.age', { entry });
 const trying = (entry, unit) =>
-  fact(C, 'Time trying to conceive', 'couple.trying_duration', { entry, unit });
-const periods = (entry) => fact(F, 'Menstrual pattern', 'history.menstrual_pattern', { entry });
+  fact(C, 'Time trying to conceive', 'couple.trying_duration', {
+    entry,
+    unit,
+    words: `${entry} ${unit}`,
+  });
+const periods = (words, chosen, shortestCycle, longestCycle = shortestCycle) =>
+  fact(F, 'Menstrual pattern', 'history.menstrual_pattern', {
+    words,
+    chosen,
+    shortestCycle,
+    longestCycle,
+  });
 const semen = (content) => fact(M, 'Semen analysis', 'investigation.semen_analysis', content);
 const other = (entry) => fact(F, 'Other information', 'other.information', { entry });
-const weight = (entry) =>
-  fact(F, 'Body weight, BMI or weight history', 'context.body_weight', { entry });
-const lab = (name, entry, classification, context) =>
-  fact(F, `${name} result`, `lab.${name.toLowerCase()}_result`, { entry, classification, context });
+const bmi = (entry) => fact(F, 'BMI', 'context.bmi', { entry, words: `BMI ${entry}` });
+const finding = (input, key, words, more) => fact(F, input, key, { state: 'Yes', words, ...more });
+const lab = (name, words, classification, context) =>
+  fact(F, `${name} result`, `lab.${name.toLowerCase()}_result`, { words, classification, context });
+const semenNormal = semen({ words: 'normal', chosen: 'Within the WHO reference' });
 const notTested = semen({ performance: 'Not performed', context: 'Partner not yet tested' });
-const ovulated = lab('Progesterone', 'confirms ovulation', undefined, 'Mid-luteal');
+const ovulated = lab('Progesterone', 'confirms ovulation', 'Confirms ovulation', 'Mid-luteal');
 const tubes = (context) =>
   fact(F, 'Tubal patency assessment', 'investigation.tubal_patency_assessment', {
-    entry: 'tubes open',
+    words: 'tubes open',
+    chosen: 'Open',
     context,
   });
 
@@ -168,17 +185,14 @@ export const VIGNETTES = [
     facts: [
       age('29'),
       trying('14', 'months'),
-      periods('Periods every 35 to 60 days'),
-      fact(F, 'Acne', 'symptom.acne', { state: 'Present' }),
-      fact(F, 'Excess hair growth (hirsutism)', 'symptom.hirsutism', {
-        state: 'Present',
-        entry: 'excess hair growth',
-      }),
-      weight('BMI 31'),
-      semen({ entry: 'normal' }),
+      periods('Periods every 35 to 60 days', 'Oligomenorrhea', '35', '60'),
+      finding('Acne', 'symptom.acne'),
+      finding('Excess hair growth (hirsutism)', 'symptom.hirsutism', 'excess hair growth'),
+      bmi('31'),
+      semenNormal,
       fact(F, 'Polycystic ovarian morphology', 'imaging.pcom_report', {
         state: 'Present',
-        entry: 'polycystic ovarian morphology in both ovaries',
+        words: 'polycystic ovarian morphology in both ovaries',
         context: 'Transvaginal ultrasound',
       }),
       lab('Testosterone', 'raised', 'Raised', 'Total testosterone'),
@@ -212,21 +226,21 @@ export const VIGNETTES = [
     facts: [
       age('24'),
       trying('12', 'months'),
-      periods('No period for 8 months'),
+      periods('No period for 8 months', 'Amenorrhea'),
       fact(F, 'Diet, exercise and training', 'context.reported_diet_exercise_training', {
         entry: 'runs about 70 km a week',
       }),
-      weight('BMI 18'),
-      semen({ entry: 'normal' }),
+      bmi('18'),
+      semenNormal,
       fact(F, 'Pregnancy test result', 'test.pregnancy_result', {
         state: 'Negative',
-        entry: 'negative',
+        words: 'negative',
       }),
       lab('LH', 'low', 'Low'),
       lab('FSH', 'low', 'Low'),
       lab('Estradiol', 'low', 'Low'),
       lab('Prolactin', 'normal', 'Normal'),
-      lab('TSH', 'normal'),
+      { ...lab('TSH', 'normal'), chosen: 'Normal' },
     ],
     loaded: v2,
     answer: ['Menstrual pattern', 'Amenorrhea'],
@@ -261,15 +275,19 @@ export const VIGNETTES = [
     facts: [
       age('32'),
       trying('18', 'months'),
-      periods('Irregular periods for a year'),
-      fact(F, 'Milky nipple discharge (galactorrhea)', 'symptom.galactorrhea', {
-        state: 'Present',
-        entry: 'milky nipple discharge',
-      }),
+      periods('Irregular periods for a year', 'Irregular'),
+      finding(
+        'Milky nipple discharge (galactorrhea)',
+        'symptom.galactorrhea',
+        'milky nipple discharge',
+      ),
       other('tired'),
-      weight('gaining weight'),
+      fact(F, 'Weight change', 'context.weight_change', {
+        classification: 'Gain',
+        words: 'gaining weight',
+      }),
       other('often feels cold'),
-      semen({ entry: 'normal' }),
+      semenNormal,
       lab('Prolactin', 'mildly raised', 'Raised'),
       other('No other blood tests yet'),
     ],
@@ -284,7 +302,7 @@ export const VIGNETTES = [
     facts: [
       age('38'),
       trying('7', 'months'),
-      periods('Regular cycles, shortened from 29 to 24 days over two years'),
+      periods('Regular cycles, shortened from 29 to 24 days over two years', 'Regular'),
       notTested,
       lab('AMH', 'low for her age', 'Low'),
       lab('FSH', 'raised', 'Raised', 'Cycle day 3'),
@@ -300,16 +318,10 @@ export const VIGNETTES = [
     facts: [
       age('31'),
       trying('2', 'years'),
-      periods('Regular 28-day cycles'),
-      fact(F, 'Chlamydia treatment', 'history.chlamydia_treatment', {
-        state: 'Present',
-        entry: 'at 22',
-      }),
-      fact(F, 'Ectopic pregnancy', 'history.ectopic_pregnancy', {
-        state: 'Present',
-        entry: 'at 27',
-      }),
-      semen({ entry: 'normal' }),
+      periods('Regular 28-day cycles', 'Regular', '28'),
+      finding('Chlamydia treatment', 'history.chlamydia_treatment', 'at 22'),
+      finding('Ectopic pregnancy', 'history.ectopic_pregnancy', 'at 27'),
+      semenNormal,
       ovulated,
     ],
     loaded: v5,
@@ -320,12 +332,13 @@ export const VIGNETTES = [
     facts: [
       age('34'),
       trying('15', 'months'),
-      periods('Regular 28-day cycles; heavy periods for 2 years'),
-      semen({ entry: 'normal' }),
+      periods('Regular 28-day cycles; heavy periods for 2 years', 'Regular', '28'),
+      semenNormal,
       ovulated,
       tubes('Hysterosalpingography'),
       fact(F, 'Uterine structural findings', 'imaging.uterine_structural_report', {
-        entry: 'a 3 cm fibroid bulging into the uterine cavity',
+        words: 'a 3 cm fibroid bulging into the uterine cavity',
+        chosen: 'Affects the cavity',
         context: 'Transvaginal ultrasound',
       }),
     ],
@@ -343,15 +356,13 @@ export const VIGNETTES = [
     facts: [
       age('33'),
       trying('16', 'months'),
-      periods('Regular cycles'),
-      fact(F, 'Painful periods (dysmenorrhea)', 'symptom.dysmenorrhea', {
-        state: 'Present',
-        entry: 'severe',
-      }),
-      fact(F, 'Deep pain during intercourse (deep dyspareunia)', 'symptom.deep_dyspareunia', {
-        state: 'Present',
-        entry: 'deep pain during intercourse',
-      }),
+      periods('Regular cycles', 'Regular'),
+      finding('Painful periods (dysmenorrhea)', 'symptom.dysmenorrhea', 'severe'),
+      finding(
+        'Deep pain during intercourse (deep dyspareunia)',
+        'symptom.deep_dyspareunia',
+        'deep pain during intercourse',
+      ),
       notTested,
       ovulated,
       lab('AMH', 'normal', 'Normal'),

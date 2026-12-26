@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.infertilitydebugger.backend.mapping.ClinicalInputValueRules;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.mapping.ConditionFieldMapping;
 import com.infertilitydebugger.backend.mapping.GraphNodeMapping;
@@ -16,18 +17,19 @@ public final class CrossArtifactValidator {
     }
 
     public static void validate(KnowledgeGraph graph, MappingCatalog catalog,
-            VocabularyRegistry vocabulary) {
+            VocabularyRegistry vocabulary, ClinicalInputValueRules valueRules) {
         List<String> errors = new ArrayList<>();
         if (!"3.0.0".equals(graph.metadata().version())
                 || !"2.0.0".equals(graph.metadata().schemaVersion())) {
             errors.add("graph content/schema version must be 3.0.0/2.0.0");
         }
-        if (!"3.0.0".equals(catalog.catalogVersion())) {
-            errors.add("mapping catalog version must be 3.0.0");
+        if (!"4.0.0".equals(catalog.catalogVersion())) {
+            errors.add("mapping catalog version must be 4.0.0");
         }
-        if (!"1.3.0".equals(vocabulary.registryVersion())) {
-            errors.add("vocabulary registry version must be 1.3.0");
+        if (!"1.4.0".equals(vocabulary.registryVersion())) {
+            errors.add("vocabulary registry version must be 1.4.0");
         }
+        validateValueRules(catalog, vocabulary, valueRules, errors);
 
         Set<String> nodeIds = new HashSet<>();
         for (KnowledgeGraph.GraphNode node : graph.nodes()) {
@@ -112,6 +114,28 @@ public final class CrossArtifactValidator {
         if (!errors.isEmpty()) {
             throw new IllegalStateException("Cross-artifact configuration inconsistency: "
                     + String.join("; ", errors));
+        }
+    }
+
+    /** Every input has one rule, every input with choices has a vocabulary, and no other input has one. */
+    private static void validateValueRules(MappingCatalog catalog,
+            VocabularyRegistry vocabulary, ClinicalInputValueRules valueRules, List<String> errors) {
+        Set<String> inputKeys = new HashSet<>();
+        for (GraphNodeMapping mapping : catalog.graphNodeMappings()) {
+            String inputKey = mapping.inputKey();
+            inputKeys.add(inputKey);
+            ClinicalInputValueRules.Rule rule = valueRules.rule(inputKey);
+            if (rule == null) {
+                errors.add("input has no value rule " + inputKey);
+            } else if (rule.form().hasClassification()
+                    != (vocabulary.definition(inputKey, ClinicalInputValueRules.CLASSIFICATION_PATH) != null)) {
+                errors.add("value rule and vocabulary disagree about choices of " + inputKey);
+            }
+        }
+        for (ClinicalInputValueRules.Rule rule : valueRules.rules()) {
+            if (!inputKeys.contains(rule.inputKey())) {
+                errors.add("value rule for unknown input " + rule.inputKey());
+            }
         }
     }
 

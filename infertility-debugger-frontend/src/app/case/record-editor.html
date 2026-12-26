@@ -33,6 +33,12 @@
     </p>
   }
 
+  @if (item.originalWording) {
+    <p class="wording">
+      Original wording: <span class="entered">“{{ item.originalWording }}”</span>
+    </p>
+  }
+
   @if (layout().control === 'choice') {
     <ng-container [ngTemplateOutlet]="stateQuestion" />
   }
@@ -71,48 +77,54 @@
     </fieldset>
   }
 
-  @if (bodyWeight()) {
-    <p class="hint">Write which one this is, for example BMI 31, 72 kg or gaining weight.</p>
-  }
-  <div class="row">
+  @if (rule()) {
+    <div class="row">
+      @if (laboratory()) {
+        <label class="field">
+          <span>Exactly, less than or more than</span>
+          <select name="comparator" (change)="choose('comparator', selected($event))">
+            <option value="" [selected]="!item.comparator">Exactly</option>
+            @for (option of comparators; track option[0]) {
+              <option [value]="option[0]" [selected]="item.comparator === option[0]">
+                {{ option[1] }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+      <app-number-field
+        #number
+        control="entry"
+        [label]="entryLabel()"
+        [value]="item.entry"
+        [limits]="limits()"
+        [byLastPlace]="laboratory()"
+        [required]="required()"
+        [describedBy]="asksAge() ? 'required-age' : null"
+        (changed)="answer('entry', $event)"
+      />
+      @if (asksUnit()) {
+        <app-unit-field
+          control="unit"
+          [label]="unitLabel()"
+          [value]="item.unit"
+          [units]="rule().units"
+          [other]="!!rule().otherUnit"
+          (changed)="set('unit', $event)"
+        />
+      }
+    </div>
+  } @else if (definition().entry === 'text') {
     <label class="field">
       <span>{{ entryLabel() }}</span>
-      @if (definition().entry === 'number') {
-        <input
-          #number
-          type="text"
-          name="entry"
-          [attr.aria-required]="required() || null"
-          [attr.aria-describedby]="asksAge() ? 'required-age' : null"
-          [value]="item.entry"
-          (input)="writeEntry($event)"
-        />
-      } @else {
-        <textarea
-          name="entry"
-          rows="2"
-          [value]="item.entry"
-          (input)="writeEntry($event)"
-        ></textarea>
-      }
+      <textarea
+        name="entry"
+        rows="2"
+        [value]="item.entry"
+        (input)="answer('entry', written($event))"
+      ></textarea>
     </label>
-    @if (layout().unit === 'duration') {
-      <label class="field">
-        <span>Months or years</span>
-        <select name="unit" (change)="write('unit', $event)">
-          <option value="" [selected]="!item.unit">Choose</option>
-          @for (unit of durationUnits(); track unit) {
-            <option [value]="unit" [selected]="item.unit === unit">{{ unit }}</option>
-          }
-        </select>
-      </label>
-    } @else if (showsUnit()) {
-      <label class="field">
-        <span>Unit (optional)</span>
-        <input type="text" name="unit" [value]="item.unit" (input)="write('unit', $event)" />
-      </label>
-    }
-  </div>
+  }
   @if (investigation()) {
     @if (asksReport()) {
       <label class="field">
@@ -127,8 +139,8 @@
         </select>
       </label>
     }
-    @if (item.availability === 'AVAILABLE' && !item.entry) {
-      <p class="hint">“Report available” also needs the result as reported.</p>
+    @if (item.availability === 'AVAILABLE' && !hasResult()) {
+      <p class="hint">“Report available” also needs the result.</p>
     }
     @for (contradiction of contradictions(); track contradiction) {
       <p class="notice" role="status">
@@ -145,74 +157,60 @@
   @if (asksAge()) {
     <p class="hint" id="required-age">{{ ageRequired }}</p>
   }
-  @if (noResult()) {
-    <p class="hint">No result has been entered. The record can still be confirmed.</p>
-  }
-  @if (message.entry) {
-    <p class="problem" role="alert">{{ message.entry }}</p>
+  @if (message.entry || message.unit) {
+    <p class="problem" role="alert">{{ message.entry }} {{ message.unit }}</p>
   }
 
-  @if (showsRange()) {
+  @if (laboratory()) {
     <fieldset>
       <legend>Reference range as reported (optional)</legend>
       <div class="row">
-        <label class="field">
-          <span>Lower limit</span>
-          <input
-            type="text"
-            name="rangeLow"
-            [value]="item.rangeLow"
-            (input)="write('rangeLow', $event)"
-          />
-        </label>
-        <label class="field">
-          <span>Upper limit</span>
-          <input
-            type="text"
-            name="rangeHigh"
-            [value]="item.rangeHigh"
-            (input)="write('rangeHigh', $event)"
-          />
-        </label>
-        <label class="field">
-          <span>Range as text</span>
-          <input
-            type="text"
-            name="rangeText"
-            [value]="item.rangeText"
-            (input)="write('rangeText', $event)"
-          />
-        </label>
+        <app-number-field
+          control="rangeLow"
+          label="Lower limit"
+          [value]="item.rangeLow"
+          [limits]="rangeLimits"
+          [byLastPlace]="true"
+          (changed)="set('rangeLow', $event)"
+        />
+        <app-number-field
+          control="rangeHigh"
+          label="Upper limit"
+          [value]="item.rangeHigh"
+          [limits]="rangeLimits"
+          [byLastPlace]="true"
+          (changed)="set('rangeHigh', $event)"
+        />
       </div>
       <details [open]="!!initial().rangeUnit">
         <summary>The range has a different unit</summary>
-        <label class="field">
-          <span>Unit of the range</span>
-          <input
-            type="text"
-            name="rangeUnit"
-            [value]="item.rangeUnit"
-            (input)="write('rangeUnit', $event)"
-          />
-        </label>
+        <app-unit-field
+          control="rangeUnit"
+          label="Unit of the range"
+          [value]="item.rangeUnit"
+          [units]="rule().units"
+          [other]="true"
+          (changed)="set('rangeUnit', $event)"
+        />
       </details>
     </fieldset>
   }
-  @if (
-    message.unit || message.rangeLow || message.rangeHigh || message.rangeUnit || message.rangeText;
-    as text
-  ) {
+  @if (message.rangeLow || message.rangeHigh || message.rangeUnit; as text) {
     <p class="problem" role="alert">{{ text }}</p>
   }
 
   @if (asksClassification()) {
     <fieldset>
       <legend>
-        {{ menstrual() ? 'Classification' : 'How was this result described?' }}
+        {{
+          layout().originInForm || investigation()
+            ? 'How was this result described?'
+            : 'Classification'
+        }}
       </legend>
       <p class="hint">
-        @if (menstrual()) {
-          Only you select a classification. The details never set it.
+        @if (cycle()) {
+          Only you select a classification. The cycle lengths and the note never set it.
         } @else if (definition().classifiable) {
           Choose what the laboratory or clinician reported. If you choose nothing, the application
           may use the comparison with the entered range. This choice is not a diagnosis.
@@ -249,8 +247,44 @@
     </fieldset>
   }
 
+  @if (cycle()) {
+    <div class="row">
+      <app-number-field
+        control="shortestCycle"
+        label="Shortest cycle in days (optional)"
+        [value]="item.shortestCycle"
+        [limits]="cycleLimits"
+        (changed)="answer('shortestCycle', $event)"
+      />
+      <app-number-field
+        control="longestCycle"
+        label="Longest cycle in days (optional)"
+        [value]="item.longestCycle"
+        [limits]="cycleLimits"
+        (changed)="answer('longestCycle', $event)"
+      />
+    </div>
+    @if (message.shortestCycle || message.longestCycle; as text) {
+      <p class="problem" role="alert">{{ text }}</p>
+    }
+  }
+
   @if (layout().control !== 'choice') {
     <ng-container [ngTemplateOutlet]="stateQuestion" />
+  }
+
+  @if (layout().note || item.note) {
+    <label class="field">
+      <span>Note (optional)</span>
+      <textarea
+        name="note"
+        rows="2"
+        aria-describedby="note-hint"
+        [value]="item.note"
+        (input)="set('note', written($event))"
+      ></textarea>
+      <span class="hint" id="note-hint">A note is only shown. It never changes the answer.</span>
+    </label>
   }
 
   @if (layout().originInForm) {
@@ -304,7 +338,7 @@
 <ng-template #stateQuestion>
   @if (showsStates()) {
     <fieldset>
-      <legend>State</legend>
+      <legend>Answer</legend>
       @for (option of states(); track option[0]) {
         <label class="choice">
           <input
@@ -316,23 +350,6 @@
           />
           {{ option[1] }}
         </label>
-      }
-      @if (moreStates().length) {
-        <details class="more" [open]="initial().state === moreStates()[0][0]">
-          <summary>More</summary>
-          @for (option of moreStates(); track option[0]) {
-            <label class="choice">
-              <input
-                type="radio"
-                name="state"
-                [value]="option[0]"
-                [checked]="item.state === option[0]"
-                (change)="choose('state', option[0])"
-              />
-              {{ option[1] }}
-            </label>
-          }
-        </details>
       }
       @if (message.state) {
         <p class="problem" role="alert">{{ message.state }}</p>
@@ -363,11 +380,16 @@
       type="text"
       name="sourceDescription"
       [value]="item.sourceDescription"
-      (input)="write('sourceDescription', $event)"
+      (input)="set('sourceDescription', written($event))"
     />
   </label>
   <label class="field">
     <span>Method, timing or other context (optional)</span>
-    <input type="text" name="context" [value]="item.context" (input)="write('context', $event)" />
+    <input
+      type="text"
+      name="context"
+      [value]="item.context"
+      (input)="set('context', written($event))"
+    />
   </label>
 </ng-template>

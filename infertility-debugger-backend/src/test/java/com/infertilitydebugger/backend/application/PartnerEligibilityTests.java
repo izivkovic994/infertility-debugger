@@ -50,7 +50,7 @@ class PartnerEligibilityTests {
             "lab.estradiol_result", "lab.amh_result", "lab.prolactin_result", "lab.testosterone_result");
     private static final List<String> OTHER_FINDINGS = List.of("history.chlamydia_treatment",
             "history.ectopic_pregnancy", "symptom.dysmenorrhea", "symptom.deep_dyspareunia",
-            "symptom.galactorrhea", "symptom.acne", "symptom.hirsutism", "context.body_weight",
+            "symptom.galactorrhea", "symptom.acne", "symptom.hirsutism", "context.bmi", "context.weight", "context.weight_change",
             "context.reported_diet_exercise_training", "person.age", "lab.tsh_result", "lab.progesterone_result",
             "test.pregnancy_result", "assessment.antral_follicle_count", "imaging.pcom_report",
             "imaging.uterine_structural_report");
@@ -230,7 +230,7 @@ class PartnerEligibilityTests {
         inputs.add(finding("t", "couple.trying_duration", InformationState.POSITIVE, SubjectAttribution.couple()));
         LABORATORY.forEach(concept -> inputs.add(classified(concept, classification, subject)));
         OTHER_FINDINGS.forEach(concept -> inputs.add(finding(concept, concept, InformationState.POSITIVE, subject)));
-        assertEquals(34, inputs.size() + INVESTIGATIONS.size(), "all approved inputs");
+        assertEquals(36, inputs.size() + INVESTIGATIONS.size(), "all approved inputs");
         INVESTIGATIONS.forEach(concept -> inputs.add(notPerformed(concept, concept, subject)));
         return caseWith(inputs.toArray(ClinicalInput[]::new));
     }
