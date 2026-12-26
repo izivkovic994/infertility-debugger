@@ -6,6 +6,7 @@ import { AssessmentApi } from '../api/assessment-api';
 import type { AssessmentResponse } from '../api/contract';
 import { toRequest } from '../api/request';
 import type { CaseRecord, CurrentCase } from '../model/case';
+import { hasRequiredAge } from '../model/required-age';
 import { vignetteRecords } from '../model/vignettes';
 
 export interface AssessmentResult {
@@ -35,6 +36,12 @@ export class CaseState {
   readonly stale = computed(() => {
     const result = this.resultSignal();
     return result !== null && result.revision !== this.revision();
+  });
+
+  /** The Female partner has no usable age yet, so nothing can be assessed (FWF-092). */
+  readonly ageMissing = computed(() => {
+    const current = this.caseSignal();
+    return current !== null && !hasRequiredAge(current.records);
   });
 
   /** Starts an empty case, or loads a vignette under the fixed subjects. */
@@ -71,15 +78,19 @@ export class CaseState {
     this.change((records) => records.filter((record) => record.id !== id));
   }
 
-  /** Started by the doctor: the first assessment, or a retry with the current case. */
+  /**
+   * Started by the doctor: the first assessment, or a retry with the current case. Without the age
+   * of the Female partner nothing is sent.
+   */
   assess(): void {
     const submitted = this.caseSignal();
     if (!submitted) return;
     const revision = this.revision();
-    this.assessmentRequested = true;
     this.pending?.unsubscribe();
     this.failureSignal.set(null);
-    this.inProgressSignal.set(true);
+    this.inProgressSignal.set(!this.ageMissing());
+    if (this.ageMissing()) return;
+    this.assessmentRequested = true;
     this.pending = this.api.evaluate(toRequest(submitted)).subscribe((attempt) => {
       if (revision !== this.revision()) return;
       this.inProgressSignal.set(false);

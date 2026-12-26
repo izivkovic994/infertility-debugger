@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063 and TASK-064 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064 and TASK-065 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3039,7 +3039,7 @@ Also tested: the Male partner with galactorrhea; galactorrhea absent, unknown, n
 
 ### TASK-065 — Frontend input: required age and new classifications
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-065-completion-record).
 - **Objective:** Let the doctor enter everything the new rules need, in simple forms.
 - **Description:** Extend the present forms; do not rebuild them. The accepted forms of TASK-056 and TASK-057, their safeguards and their order stay.
 - **Dependencies:** TASK-063.
@@ -3060,6 +3060,61 @@ Also tested: the Male partner with galactorrhea; galactorrhea absent, unknown, n
 - **Completion evidence:** A table of entries and sent requests.
 - **Out of scope:** Showing results, which still use stored responses of the earlier contract until TASK-066.
 - **Complexity:** High.
+
+#### TASK-065 completion record
+
+Completed on 2026-12-26. Only the frontend and this file changed. The backend, graph, policies, mappings, vocabulary, stored requests and responses, and vignette records are unchanged.
+
+**What changed**
+
+- **Required age (FWF-092, FCI-130):** The field says "Age in years (required)". Without a usable age, W15 stands on both screens with "Enter the age". That button and "Assess this case" open the field with the focus, and nothing is sent. Usable means the same as for the API: recorded, a number above 0, in years or without a unit.
+- **One age record:** It has no remove icon. Choosing Age again opens the existing record. The age of the Male partner stays optional: "Age of the Male partner in years (optional)".
+- **34 inputs:** 17-hydroxyprogesterone measurement, and FSH and LH measurement. The catalog version is 3.0.0, and hirsutism is mapped.
+- **Classifications:** TSH, tubes, semen, uterus and "Irregular". For tubes and semen the choice appears only with an entered result. If that result is deleted, the choice stays visible and the form asks for the result or "Not classified".
+- **Numbers:** A classified number is sent as text and as `reportedValue`. An entry that is no certain, exact number is sent as text only.
+- **Errors:** `AGE_REQUIRED`, `AGE_NOT_UNIQUE` and `REPORTED_VALUE_MISMATCH` have a text and lead to the field.
+
+**Entries and sent requests.** Every request was built by the frontend and sent to the real backend.
+
+| Entry | Sent `value` | Answer |
+|---|---|---|
+| Age 29 | `29`, `valueAsRecorded` "29", unit `years` | 200 |
+| 7 laboratory results, "6,10", each of Low, Normal, Raised | `reportedDetails` "6,10", `reportedValue` 6.1, `classification` | 200, 21 of 21 |
+| TSH "<0.5", Low | `reportedDetails` "<0.5", `classification`; no `reportedValue` | 200 |
+| Menstrual pattern, 5 choices including Irregular | `reportedDetails`, `classification` | 200, 5 of 5 |
+| Tubes, 4 choices | `reportedDetails`, `classification` | 200, 4 of 4 |
+| Semen, 3 choices, Male partner | `reportedDetails`, `classification` | 200, 3 of 3 |
+| Uterus, 3 choices; also Unclear without a text | `reportedDetails` if entered, `classification` | 200, 4 of 4 |
+| Two new investigations: not performed, with a result, not applicable | Text, or no value with the answers | 200, 6 of 6 |
+| Seven vignettes as loaded | Unchanged | 200, 7 of 7 |
+| Only the age of the Female partner | `30` | 200 |
+| No age; only an age of the Male partner; age 0 (the form sends none of these) | — | 400 `AGE_REQUIRED` |
+| Two ages (the form cannot create them) | — | 400 `AGE_NOT_UNIQUE` |
+
+**Criteria**
+
+| # | Test |
+|---|---|
+| 1, 2 | `required-age-and-choices.spec.ts`, "the age of the Female partner"; `case-state.spec.ts`, seven unusable ages |
+| 3 | `input-catalog.spec.ts` against the backend catalog; `required-age-and-choices.spec.ts`, the two new investigations |
+| 4 | Every choice against the backend vocabulary; every choice through the form to the request; Not classified differs from Unclear |
+| 5 | Classification only with a result, for tubes and semen |
+| 6 | `request.spec.ts`, `reportedValue` |
+| 7 | Enter, correct, replace and remove, with one request each |
+| 8 | "errors about the age" |
+| 9 | Labels and native controls; browser check below |
+
+**Checks:** 581 frontend tests passed (before: 503 passed and 2 failed, because the backend catalog was newer). Production and desktop builds succeeded. Browser check of the built application with the real backend: focus and announced names, choice by Tab and arrow keys, seven forms at 420 pixels without horizontal scrolling, no console error. No backend test was run, because no backend file changed.
+
+**Changed tests:** Tests that removed or duplicated the age of the Female partner use another record, and tests that assessed an empty case first record an age. Counts follow the 34 inputs. No test was removed.
+
+**Decisions within the approved texts**
+
+- Section 18 of the frontend specification does not name a partner section for the two new inputs, and CI-6 still counts 30 inputs for the Female partner. Both are offered to the Female partner only, because the policy makes E069 and E070 eligible for this partner only and FCI-020 excludes an input that leads to nothing. She has 32 inputs, the Male partner 16 as in CI-6.
+- W1 ("does not use it") is not shown at the age of the Female partner, because this age decides which PCOS criteria apply (Clinical Input Model). It stays for the Male partner.
+- Section 20.2 gives no explanation for its choices. FCI-056 mentions a range, which these results do not have. The form says: "Choose what the report or clinician stated. This choice is not a diagnosis."
+
+**For TASK-066:** The results still use the wording of the earlier contract. Known: W1 at the age of the Female partner, M9 for a result that the backend evaluated by its range, and no display of missing classifications, range comparisons and guideline notes.
 
 ### TASK-066 — Frontend results: the new contract and investigations
 

@@ -38,7 +38,7 @@ describe('assessment request', () => {
         classificationOrigin: 'CLINICIAN_OBSERVED',
       }),
     ).toMatchObject({
-      value: { reportedDetails: '5.20', classification: 'RAISED' },
+      value: { reportedDetails: '5.20', reportedValue: 5.2, classification: 'RAISED' },
       unit: 'ng/mL',
       referenceRange: { low: 1, high: 4, text: 'Lower limit as entered: 1.0' },
       classificationProvenance: { origin: 'CLINICIAN_OBSERVED' },
@@ -50,6 +50,31 @@ describe('assessment request', () => {
     expect(one('lab.lh_result', { state: 'POSITIVE', entry: 'low-normal' }).value).toBe(
       'low-normal',
     );
+  });
+
+  it('sends a classified number as text and as reportedValue, never rounded (contract API-074)', () => {
+    const value = (concept: string, entry: string, classification: string) =>
+      one(concept, { state: 'POSITIVE', entry, classification });
+    expect(value('lab.tsh_result', '6,10', 'RAISED')).toMatchObject({
+      value: { reportedDetails: '6,10', reportedValue: 6.1, classification: 'RAISED' },
+    });
+    expect(value('lab.tsh_result', '6,10', 'RAISED')).not.toHaveProperty('valueAsRecorded');
+    // Without one certain and exact number there is only the text.
+    for (const entry of ['<0.5', 'raised', '1,234', '0.12345678901234567890']) {
+      expect(value('lab.tsh_result', entry, 'RAISED').value).toEqual({
+        reportedDetails: entry,
+        classification: 'RAISED',
+      });
+    }
+    // A number that describes something else is no measured value.
+    expect(value('history.menstrual_pattern', '35', 'IRREGULAR').value).toEqual({
+      reportedDetails: '35',
+      classification: 'IRREGULAR',
+    });
+    expect(value('investigation.semen_analysis', '12', 'UNCLEAR').value).toEqual({
+      reportedDetails: '12',
+      classification: 'UNCLEAR',
+    });
   });
 
   it('sends menstrual details without deriving a classification (CI-14)', () => {

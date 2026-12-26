@@ -15,6 +15,9 @@
             >
               Go to this record
             </button>
+          } @else if (item.age) {
+            <strong>Age (Female partner):</strong> {{ item.text }}
+            <button type="button" (click)="openAge()">Enter the age</button>
           } @else {
             <strong>The case as a whole:</strong> {{ item.text }}
           }
@@ -145,12 +148,14 @@
               [name]="actionName('Edit', record)"
               (pressed)="correct(record)"
             />
-            <app-icon-button
-              icon="remove"
-              label="Remove"
-              [name]="actionName('Remove', record)"
-              (pressed)="remove(record)"
-            />
+            @if (removable(record)) {
+              <app-icon-button
+                icon="remove"
+                label="Remove"
+                [name]="actionName('Remove', record)"
+                (pressed)="remove(record)"
+              />
+            }
           </div>
         }
       </article>

@@ -268,6 +268,12 @@ export function record(
   return { ...emptyContent(), origin: 'PATIENT_REPORTED', ...content, id, concept, subject };
 }
 
+/** The one input without which no assessment is sent (FWF-092). */
+export function requiredAge(entry = '30'): Omit<CaseRecord, 'id'> {
+  const { id: _, ...age } = record('', 'person.age', 'female', { state: 'POSITIVE', entry });
+  return age;
+}
+
 export function scenarioCase(name: string): CurrentCase {
   return { caseId: `fixture-${name}`, records: SCENARIOS[name] };
 }

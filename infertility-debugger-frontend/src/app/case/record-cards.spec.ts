@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { record, scenarioCase } from '../../testing/scenarios';
+import { record, requiredAge, scenarioCase } from '../../testing/scenarios';
 import { VIGNETTE_REQUESTS } from '../../testing/requests';
 import { toRequest } from '../api/request';
 import { App } from '../app';
@@ -94,6 +94,12 @@ describe('record cards', () => {
         for (const card of cards(label)) {
           const [edit, remove, ...others] = card.querySelectorAll('button');
           expect(others).toEqual([]);
+          // The required age can be edited, but not removed (FCI-130).
+          if (card.ariaLabel === 'Age, Female partner') {
+            expect(edit.ariaLabel).toBe('Edit Age, Female partner');
+            expect(remove).toBeUndefined();
+            continue;
+          }
           expect(card.textContent).not.toMatch(/Correct|Edit|Remove|Add another/);
           expect(edit.ariaLabel).toBe(`Edit ${card.ariaLabel}`);
           expect(remove.ariaLabel).toBe(`Remove ${card.ariaLabel}`);
@@ -117,7 +123,7 @@ describe('record cards', () => {
     ['Remove', 'focus', 'blur'],
   ])('shows a tooltip for %s on %s, until %s or Escape (criterion 22)', async (name, on, off) => {
     await press('Vignette 1');
-    const icon = button(name, cards()[0]);
+    const icon = button(name, cards()[1]);
     const target = on === 'focus' ? icon : icon.closest('app-icon-button')!;
     const tooltips = () => [...root.querySelectorAll('.tooltip')].map(text);
     const send = async (type: string) => {
@@ -139,7 +145,7 @@ describe('record cards', () => {
   it('tells two and three records of one field apart (criterion 23)', async () => {
     await caseWith(
       pattern({ entry: 'every 35 days', classification: 'OLIGOMENORRHEA' }),
-      female('person.age', { state: 'POSITIVE', entry: '30' }),
+      female('lab.tsh_result', { state: 'POSITIVE', entry: '30' }),
       pattern({ entry: 'every 60 days' }),
     );
     expect(cards().map(names)).toEqual([
@@ -147,7 +153,7 @@ describe('record cards', () => {
         'Edit Menstrual pattern, record 1 of 2, Female partner',
         'Remove Menstrual pattern, record 1 of 2, Female partner',
       ],
-      ['Edit Age, Female partner', 'Remove Age, Female partner'],
+      ['Edit TSH result, Female partner', 'Remove TSH result, Female partner'],
       [
         'Edit Menstrual pattern, record 2 of 2, Female partner',
         'Remove Menstrual pattern, record 2 of 2, Female partner',
@@ -163,7 +169,7 @@ describe('record cards', () => {
     }
     expect(questions).toEqual([
       'Remove this record: Menstrual pattern (Female partner), record 1 of 3: “every 35 days”, Oligomenorrhea?',
-      'Remove this record: Age (Female partner): “30”?',
+      'Remove this record: TSH result (Female partner): “30”?',
       'Remove this record: Menstrual pattern (Female partner), record 2 of 3: “every 60 days”?',
       'Remove this record: Menstrual pattern (Female partner), record 3 of 3: Unknown?',
     ]);
@@ -183,7 +189,7 @@ describe('record cards', () => {
   });
 
   it.each([
-    ['Female partner', 'female', 'Age', 'person.age', 'female partner'],
+    ['Female partner', 'female', 'TSH result', 'lab.tsh_result', 'female partner'],
     ['Male partner', 'male', 'Age', 'person.age', 'male partner'],
     ['Couple', 'couple', 'Time trying to conceive', 'couple.trying_duration', 'couple'],
   ] as const)(
@@ -228,11 +234,15 @@ describe('record cards', () => {
         expect(document.activeElement).toBe(cards(label).at(-1));
       }
       expect(new Set(state.current()!.records.map(({ id }) => id)).size).toBe(3);
+      state.add(requiredAge());
+      await fixture.whenStable();
       await press('Assess this case');
       const { body } = http.expectOne(() => true).request;
       const { inputs } =
         body[{ female: 'partnerOne', male: 'partnerTwo', couple: 'couple' }[subject]];
-      expect(inputs).toHaveLength(3);
+      expect(inputs.filter((item: { concept: string }) => item.concept === concept)).toHaveLength(
+        3,
+      );
       expect(inputs[0].provenance.methodOrContext).toBe('first visit');
     },
   );
@@ -247,7 +257,7 @@ describe('record cards', () => {
     await press('Edit', cards()[0]);
     expect(form().querySelector('#already-recorded')).toBeNull();
     await press('Cancel', form());
-    await addAgain('Age');
+    await addAgain('Testosterone result');
     expect(form().querySelector('#already-recorded')).not.toBeNull();
     await press('Cancel', form());
     expect(state.current()).toBe(before);
@@ -418,6 +428,10 @@ describe('record cards', () => {
       'lab.amh_result',
       'lab.prolactin_result',
       'lab.testosterone_result',
+      'lab.tsh_result',
+      'imaging.uterine_structural_report',
+      'investigation.tubal_patency_assessment',
+      'investigation.semen_analysis',
     ])('keeps "Not classified" for a recorded %s only', async (concept) => {
       const label = 'Classification as recorded';
       expect((await shown(female(concept, { state: 'POSITIVE', entry: '5' })))[label]).toBe(
@@ -426,9 +440,9 @@ describe('record cards', () => {
       for (const state of ['UNKNOWN', 'NOT_ASSESSED'] as const) {
         expect(await shown(female(concept, { state }))).not.toHaveProperty([label]);
       }
-      expect(await shown(female('lab.tsh_result', { state: 'POSITIVE' }))).not.toHaveProperty([
-        label,
-      ]);
+      expect(
+        await shown(female('lab.progesterone_result', { state: 'POSITIVE' })),
+      ).not.toHaveProperty([label]);
     });
   });
 

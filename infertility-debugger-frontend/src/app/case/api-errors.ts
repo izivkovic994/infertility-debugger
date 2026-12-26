@@ -1,12 +1,15 @@
 import type { ApiError } from '../api/contract';
 import type { CaseRecord, CurrentCase, InternalSubject } from '../model/case';
 import { internalSubject } from '../model/case';
+import { isRequired, W15 } from '../model/required-age';
 import type { FieldMessages, RecordField } from '../model/record-validation';
 
 export interface RejectedField {
   readonly record: CaseRecord | null;
   readonly field: RecordField;
   readonly text: string;
+  /** The error concerns the required age, also if there is no record of it. */
+  readonly age: boolean;
   /** The returned code, if it has no wording of its own. It is shown in “Reference details”. */
   readonly unknownCode: string | null;
 }
@@ -28,12 +31,20 @@ const RULES: Readonly<Record<string, string>> = {
   L13: 'The state says that there is no result, but a result was entered.',
   L14: 'A time of performance contradicts the other answers.',
 };
+/** The errors about the one age of the Female partner (API-077). */
+const AGE_CODES: Readonly<Record<string, string>> = {
+  AGE_REQUIRED: W15,
+  AGE_NOT_UNIQUE:
+    'The Female partner can have only one age. Keep the right one and remove the other.',
+};
 const CODES: Readonly<Record<string, string>> = {
+  ...AGE_CODES,
   REQUIRED: 'Required information is missing here.',
   INVALID_TYPE: 'This entry was not accepted in this form.',
   INVALID_VALUE: 'This entry was not accepted.',
   VALUE_AS_RECORDED_MISMATCH: 'The number could not be submitted exactly as entered.',
   VALUE_AS_RECORDED_WITHOUT_NUMERIC_VALUE: 'The number could not be submitted exactly as entered.',
+  REPORTED_VALUE_MISMATCH: 'The number could not be submitted exactly as entered.',
 };
 const FIELDS: readonly (readonly [prefix: string, field: RecordField])[] = [
   ['investigationLifecycle', 'investigation'],
@@ -58,14 +69,17 @@ export function rejectedFields(current: CurrentCase, errors: readonly ApiError[]
   return errors.map((error) => {
     const [, container, index, rest] =
       /^\/(partnerOne|partnerTwo|couple)(?:\/inputs)?\/(\d+)\/?(.*)$/.exec(error.path ?? '') ?? [];
+    const age = error.code in AGE_CODES;
     const record =
       current.records.find((item) => item.id === error.inputId) ??
       (container ? recordsOf(current, container)[Number(index)] : undefined) ??
+      (age ? current.records.find((item) => isRequired(item.concept, item.subject)) : undefined) ??
       null;
-    const field = FIELDS.find(([prefix]) => rest?.startsWith(prefix))?.[1];
+    const field = age ? 'entry' : FIELDS.find(([prefix]) => rest?.startsWith(prefix))?.[1];
     const known = RULES[error.rule ?? ''] ?? CODES[error.code];
     return {
       record,
+      age,
       field: field ?? (error.rule ? 'investigation' : 'record'),
       text:
         known ??

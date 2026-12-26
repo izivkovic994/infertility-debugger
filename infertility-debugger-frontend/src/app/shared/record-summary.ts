@@ -126,11 +126,14 @@ export class RecordSummary {
   protected readonly classifiable = computed(
     () => classificationOptions(this.definition()).length > 0,
   );
-  /** “Not classified” decides whether a recorded result can be evaluated, so it stays (FCI-129). */
+  /**
+   * “Not classified” decides whether a recorded result can be evaluated, so it stays (FCI-129). An
+   * investigation without a result has nothing to classify.
+   */
   protected readonly showsClassification = computed(
     () =>
       this.classifiable() &&
-      (!this.recordedOnly() ||
+      ((!this.recordedOnly() && !this.investigation()) ||
         !!this.record().classification ||
         this.record().state === 'POSITIVE'),
   );

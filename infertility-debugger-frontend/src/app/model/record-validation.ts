@@ -35,8 +35,11 @@ const AMBIGUOUS =
 
 const NOTHING_ENTERED = 'Enter the information or choose an answer.';
 const AGE_NOT_A_NUMBER = 'Enter the age as a number, in years.';
+const AGE_NOT_ABOVE_ZERO = 'Enter an age greater than 0, in years.';
 const DURATION_NOT_A_NUMBER = 'Enter a number, and choose months or years.';
 const DURATION_WITHOUT_UNIT = 'Choose months or years.';
+const CLASSIFIED_WITHOUT_RESULT =
+  'A classification needs the result it describes. Enter the result, or choose Not classified.';
 
 /**
  * The only reasons that prevent confirmation (FCI-095). Clinical plausibility is never judged. What
@@ -54,7 +57,9 @@ export function confirmationProblems(
   const kept = (...fields: (keyof RecordContent)[]) =>
     previous !== null && fields.every((field) => content[field] === previous[field]);
   if (investigation) {
-    if (!content.state) problems.state = NOTHING_ENTERED;
+    if (content.classification && !content.entry && !kept('entry', 'classification')) {
+      problems.classification = CLASSIFIED_WITHOUT_RESULT;
+    } else if (!content.state) problems.state = NOTHING_ENTERED;
   } else {
     Object.assign(problems, missingContent(input, content, kept));
   }
@@ -88,7 +93,9 @@ function missingContent(
   if (control === 'choice') return state ? {} : { state: NOTHING_ENTERED };
   const answered = state !== null && state !== 'POSITIVE';
   if (control === 'age' && !kept('entry', 'state') && !(answered && !entry)) {
-    return exactNumber(entry) === null ? { entry: AGE_NOT_A_NUMBER } : {};
+    const age = exactNumber(entry);
+    if (age === null) return { entry: AGE_NOT_A_NUMBER };
+    return age > 0 ? {} : { entry: AGE_NOT_ABOVE_ZERO };
   }
   if (control === 'duration' && entry && !kept('entry', 'unit')) {
     if (exactNumber(entry) === null) return { entry: DURATION_NOT_A_NUMBER };

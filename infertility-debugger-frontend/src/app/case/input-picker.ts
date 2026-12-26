@@ -4,6 +4,7 @@ import type { SubjectKey } from '../model/case';
 import { permitsSubject } from '../model/case';
 import type { InputDefinition } from '../model/input-catalog';
 import { OTHER_INFORMATION, searchInputs } from '../model/input-catalog';
+import { isRequired } from '../model/required-age';
 
 /** Search or browse the inputs of one section, in the same order for every case (FCI-011, FCI-012). */
 @Component({
@@ -32,7 +33,12 @@ import { OTHER_INFORMATION, searchInputs } from '../model/input-catalog';
             <li>
               <button type="button" (click)="chosen.emit(item)">
                 <strong>{{ item.name }}</strong>
-                <span>{{ item.description }}</span>
+                <span>
+                  {{ item.description }}
+                  @if (required(item)) {
+                    Required for the assessment.
+                  }
+                </span>
               </button>
             </li>
           }
@@ -69,6 +75,10 @@ export class InputPicker {
     }
     return groups;
   });
+
+  protected required(item: InputDefinition): boolean {
+    return isRequired(item.key, this.subject());
+  }
 
   /** The search field, the first control of the list, receives the focus when the list opens. */
   firstControl(): HTMLElement {

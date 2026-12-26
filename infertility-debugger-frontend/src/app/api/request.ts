@@ -51,15 +51,16 @@ function toInput(record: CaseRecord): InputDto {
 
 function value(record: CaseRecord): Pick<InputDto, 'value' | 'valueAsRecorded'> {
   const definition = inputDefinition(record.concept);
+  const number = definition.entry === 'number' ? exactNumber(record.entry) : null;
   if (definition.entry === 'menstrual' || record.classification) {
     const content = {
       ...(record.entry && { reportedDetails: record.entry }),
+      ...(number !== null && { reportedValue: number }),
       ...(record.classification && { classification: record.classification }),
     };
     return Object.keys(content).length ? { value: content } : {};
   }
   if (!record.entry) return {};
-  const number = definition.entry === 'number' ? exactNumber(record.entry) : null;
   return number === null
     ? { value: record.entry }
     : { value: number, valueAsRecorded: record.entry };

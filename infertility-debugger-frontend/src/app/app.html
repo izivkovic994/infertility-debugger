@@ -42,7 +42,15 @@
     @if (!state.result() && !state.inProgress() && !state.failure()) {
       <p>
         <button type="button" class="primary" (click)="assess()">Assess this case</button>
-        An incomplete case can be assessed. After that, every confirmed change is reassessed.
+        @if (!state.ageMissing()) {
+          An incomplete case can be assessed. After that, every confirmed change is reassessed.
+        }
+      </p>
+    }
+    @if (state.ageMissing()) {
+      <p class="notice">
+        {{ ageRequired }}
+        <button type="button" (click)="enterAge()">Enter the age</button>
       </p>
     }
 

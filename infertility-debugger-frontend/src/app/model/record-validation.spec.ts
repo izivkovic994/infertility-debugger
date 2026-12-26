@@ -38,6 +38,10 @@ describe('confirming a record', () => {
     // Plausibility is never judged.
     expect(problems('person.age', { entry: '900' })).toEqual([]);
     expect(problems('person.age', { entry: '1,234' })).toEqual(['entry']);
+    for (const entry of ['0', '-1', '0.0']) {
+      expect(problems('person.age', { entry })).toEqual(['entry']);
+    }
+    expect(problems('person.age', { entry: '0.5' })).toEqual([]);
     const duration = 'couple.trying_duration';
     expect(problems(duration, { entry: '14', unit: 'months' })).toEqual([]);
     expect(problems(duration, { entry: '14' })).toEqual(['unit']);
@@ -61,6 +65,20 @@ describe('confirming a record', () => {
       const changed = { ...previous, context: 'changed', origin: 'OTHER' } as const;
       expect(confirmationProblems(inputDefinition(key), changed, previous)).toEqual({});
     }
+  });
+
+  it('needs the result that a classification of an investigation describes (Section 20.2)', () => {
+    const tubal = 'investigation.tubal_patency_assessment';
+    const classified = { classification: 'OPEN' };
+    expect(problems(tubal, { ...classified, state: null })).toEqual(['classification']);
+    expect(problems(tubal, { ...classified, state: 'MISSING_NOT_RECORDED' })).toEqual([
+      'classification',
+    ]);
+    expect(problems(tubal, { ...classified, entry: 'tubes open' })).toEqual([]);
+    // The uterine report is no investigation, so its classification alone is information.
+    expect(
+      problems('imaging.uterine_structural_report', { classification: 'AFFECTS_CAVITY' }),
+    ).toEqual([]);
   });
 
   it('asks about an ambiguous number (CI-12)', () => {

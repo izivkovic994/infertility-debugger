@@ -3,7 +3,7 @@
  * It supplies wording and grouping only. The mapping catalog named here stays authoritative
  * for keys, scopes and mappings; `input-catalog.spec.ts` fails when the two differ.
  */
-export const MAPPING_CATALOG_VERSION = '2.2.0';
+export const MAPPING_CATALOG_VERSION = '3.0.0';
 
 export type InputScope = 'PERSON' | 'SPECIMEN_PROVIDER' | 'COUPLE' | 'ANY';
 /** Where the input is offered. It is presentation only and is not part of the mapping catalog. */
@@ -20,7 +20,7 @@ export interface InputDefinition {
   readonly scope: InputScope;
   readonly section: InputSection;
   readonly entry: EntryKind;
-  /** Offers the recorded classification Low, Normal or Raised (Section 20.1). */
+  /** Offers Low, Normal or Raised (Section 20.1). Other choices are in `classificationOptions`. */
   readonly classifiable: boolean;
   readonly wording: Wording;
   /** Offers the state NEGATIVE (Section 19). */
@@ -152,7 +152,7 @@ export const INPUTS: readonly InputDefinition[] = [
     classifiable: false,
     wording: 'finding',
     allowsNegative: true,
-    mapped: false,
+    mapped: true,
   },
   {
     key: 'person.age',
@@ -289,7 +289,7 @@ export const INPUTS: readonly InputDefinition[] = [
     scope: 'PERSON',
     section: 'EITHER_PERSON',
     entry: 'number',
-    classifiable: false,
+    classifiable: true,
     wording: 'result',
     allowsNegative: false,
     mapped: true,
@@ -501,6 +501,44 @@ export const INPUTS: readonly InputDefinition[] = [
     searchTerms: ['semen', 'sperm', 'semen analysis'],
     scope: 'SPECIMEN_PROVIDER',
     section: 'MALE',
+    entry: 'text',
+    classifiable: false,
+    wording: 'result',
+    allowsNegative: false,
+    mapped: true,
+  },
+  {
+    key: 'investigation.gonadotropin_measurement',
+    graphNode: 'GONADOTROPIN_MEASUREMENT',
+    group: 'Investigations',
+    name: 'FSH and LH measurement',
+    description:
+      'Record of a blood test for FSH and LH: whether it applies, was performed, and has a result.',
+    searchTerms: [
+      'FSH',
+      'LH',
+      'gonadotropins',
+      'follicle-stimulating hormone',
+      'luteinizing hormone',
+    ],
+    scope: 'PERSON',
+    section: 'FEMALE',
+    entry: 'text',
+    classifiable: false,
+    wording: 'result',
+    allowsNegative: false,
+    mapped: true,
+  },
+  {
+    key: 'investigation.hydroxyprogesterone_measurement',
+    graphNode: 'HYDROXYPROGESTERONE_MEASUREMENT',
+    group: 'Investigations',
+    name: '17-hydroxyprogesterone measurement',
+    description:
+      'Record of a blood test for 17-hydroxyprogesterone: whether it applies, was performed, and has a result.',
+    searchTerms: ['17-OH progesterone', '17-OHP', '17-hydroxyprogesterone'],
+    scope: 'PERSON',
+    section: 'FEMALE',
     entry: 'text',
     classifiable: false,
     wording: 'result',

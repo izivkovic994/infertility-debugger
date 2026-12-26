@@ -16,6 +16,8 @@ import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../mode
 import { classificationLabel, stateLabel, subjectKey, subjectLabel, SUBJECTS } from '../model/case';
 import type { InputDefinition } from '../model/input-catalog';
 import { inputDefinition, investigationInput } from '../model/input-catalog';
+import { AGE_KEY } from '../model/input-form';
+import { isRequired } from '../model/required-age';
 import { bringIntoView } from '../shared/bring-into-view';
 import { IconButton } from '../shared/icon-button';
 import type { InvestigationLink } from '../shared/investigation-link';
@@ -107,6 +109,23 @@ export class CaseInformation implements OnInit {
     }
   }
 
+  /** Opens the one age of the Female partner, or an empty form for it, at its field (FCI-130). */
+  enterAge(): void {
+    const subject: SubjectKey = 'female';
+    const definition = inputDefinition(AGE_KEY);
+    const [record] = this.recorded(subject, AGE_KEY);
+    this.show(
+      record
+        ? { kind: 'correct', subject, definition, record, linked: true }
+        : { kind: 'add', subject, definition, linked: true },
+    );
+  }
+
+  /** From the list of returned errors, where an unfinished edit is possible. */
+  protected async openAge(): Promise<void> {
+    if (await this.prompts.mayLeaveEdit()) this.enterAge();
+  }
+
   /** Opens a form, a list of inputs or a choice, and brings it into view with the focus (FCI-113). */
   private show(edit: Edit): void {
     this.edit.set(edit);
@@ -192,7 +211,9 @@ export class CaseInformation implements OnInit {
     void this.open({ kind: 'pick', subject });
   }
 
+  /** The required age is never added a second time. Its record opens for editing instead. */
   protected chosen(subject: SubjectKey, definition: InputDefinition): void {
+    if (isRequired(definition.key, subject)) return this.enterAge();
     this.show({ kind: 'add', subject, definition });
   }
 
@@ -219,6 +240,14 @@ export class CaseInformation implements OnInit {
       this.state.add({ ...content, subject: edit.subject, concept: edit.definition.key });
       this.leaveTo(edit.subject, this.state.current()!.records.at(-1)!.id);
     }
+  }
+
+  /** The only age of the Female partner can be edited, but not removed (FCI-130). */
+  protected removable(record: CaseRecord): boolean {
+    return (
+      !isRequired(record.concept, record.subject) ||
+      this.recorded(record.subject, record.concept).length > 1
+    );
   }
 
   protected async remove(record: CaseRecord): Promise<void> {

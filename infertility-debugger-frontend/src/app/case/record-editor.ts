@@ -36,6 +36,7 @@ import {
 import type { InputDefinition } from '../model/input-catalog';
 import { OTHER_INFORMATION_KEY, TRYING_DURATION_KEY } from '../model/input-catalog';
 import {
+  AGE_KEY,
   BODY_WEIGHT_KEY,
   DURATION_UNITS,
   hasContent,
@@ -45,6 +46,7 @@ import {
 } from '../model/input-form';
 import type { FieldMessages } from '../model/record-validation';
 import { confirmationProblems } from '../model/record-validation';
+import { isRequired, W15 } from '../model/required-age';
 import { W1, W2, W8 } from '../shared/unused-information';
 import { bringIntoView } from '../shared/bring-into-view';
 import { Prompts } from '../shared/prompts';
@@ -74,7 +76,10 @@ export class RecordEditor implements OnDestroy {
   readonly record = input<CaseRecord | null>(null);
   /** Errors the backend returned for this record. */
   readonly rejected = input<FieldMessages>({});
-  /** Opened from an Applicability question, so the view moves to “Does it apply?” (FWF-076). */
+  /**
+   * Opened by a link that leads to one field: “Does it apply?” of an investigation (FWF-076), or
+   * the required age (W15).
+   */
   readonly linked = input(false);
   /** The field already has a record for this person or the couple (FCI-128). */
   readonly furtherRecord = input(false);
@@ -83,10 +88,12 @@ export class RecordEditor implements OnDestroy {
 
   private readonly prompts = inject(Prompts);
   private readonly applies = viewChild<ElementRef<HTMLSelectElement>>('applies');
+  private readonly number = viewChild<ElementRef<HTMLInputElement>>('number');
   private readonly form = viewChild.required<ElementRef<HTMLFormElement>>('form');
   protected readonly origins = ORIGINS;
   protected readonly applicability = APPLICABILITY;
   protected readonly performance = PERFORMANCE;
+  protected readonly ageRequired = W15;
 
   /** The origin of a new record starts as “Not established” (FCI-060). */
   protected readonly initial = computed<RecordContent>(
@@ -104,6 +111,17 @@ export class RecordEditor implements OnDestroy {
   });
 
   protected readonly layout = computed(() => inputForm(this.definition()));
+  protected readonly required = computed(() => isRequired(this.definition().key, this.subject()));
+  /** W15 stands at the field until the age is recorded. */
+  protected readonly asksAge = computed(() => this.required() && !this.record());
+  /** Says in words that her age is required, and that his is his and optional (FCI-130). */
+  protected readonly entryLabel = computed(() => {
+    const { entryLabel } = this.layout();
+    if (this.definition().key !== AGE_KEY) return entryLabel;
+    return this.required()
+      ? `${entryLabel} (required)`
+      : 'Age of the Male partner in years (optional)';
+  });
   protected readonly states = computed(() => {
     const layout = this.layout();
     const { state } = this.initial();
@@ -175,10 +193,23 @@ export class RecordEditor implements OnDestroy {
     return !!(sourceDescription || context || classificationOrigin || established);
   });
   protected readonly classes = computed(() => classificationOptions(this.definition()));
+  /**
+   * An investigation is classified only with an entered result (Section 20.2). A given
+   * classification stays visible, so that it is never kept unseen.
+   */
+  protected readonly asksClassification = computed(() => {
+    const { entry, classification } = this.draft();
+    return this.classes().length > 0 && (!this.investigation() || entry !== '' || !!classification);
+  });
+  protected readonly menstrual = computed(() => this.definition().entry === 'menstrual');
   protected readonly investigation = computed(() => this.layout().control === 'investigation');
   protected readonly other = computed(() => this.definition().key === OTHER_INFORMATION_KEY);
-  /** What this version does not do with the information (W1, W2, W8). */
+  /**
+   * What this version does not do with the information (W1, W2, W8). The age of the Female partner
+   * has no such text, because it decides which PCOS criteria apply.
+   */
   protected readonly unused = computed(() => {
+    if (this.required()) return '';
     if (this.other()) return W8;
     if (this.definition().key === TRYING_DURATION_KEY) return W2;
     return this.definition().mapped ? '' : W1;
@@ -224,9 +255,10 @@ export class RecordEditor implements OnDestroy {
     });
   }
 
-  /** Brings the form into view with the focus, or “Does it apply?” when a link led here. */
+  /** Brings the form into view with the focus, or the field a link leads to. */
   reveal(): void {
-    const question = this.linked() ? this.applies()?.nativeElement : undefined;
+    const field = this.applies() ?? this.number();
+    const question = this.linked() ? field?.nativeElement : undefined;
     if (question) bringIntoView(question, 'center');
     else bringIntoView(this.form().nativeElement);
   }

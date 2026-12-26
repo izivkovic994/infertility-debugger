@@ -1,8 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { CaseInformation } from './case/case-information';
 import { CaseState } from './case/case-state';
 import { StartCase } from './case/start-case';
+import { W15 } from './model/required-age';
 import { Results } from './results/results';
 import type { InvestigationLink } from './shared/investigation-link';
 import { FollowedLink } from './shared/investigation-link';
@@ -19,6 +28,9 @@ export class App {
   protected readonly state = inject(CaseState);
   private readonly prompts = inject(Prompts);
   private readonly followed = inject(FollowedLink);
+  private readonly injector = inject(Injector);
+  private readonly information = viewChild(CaseInformation);
+  protected readonly ageRequired = W15;
   protected readonly screen = signal<Screen>('case');
   protected readonly starting = signal(false);
   protected readonly failureText = computed(() => {
@@ -70,8 +82,16 @@ export class App {
     this.started();
   }
 
+  /** Opens the age field of the Female partner, from both screens (W15, FWF-092). */
+  protected async enterAge(): Promise<void> {
+    if (!(await this.prompts.mayLeaveEdit())) return;
+    this.screen.set('case');
+    afterNextRender(() => this.information()?.enterAge(), { injector: this.injector });
+  }
+
   /** An unfinished edit is not part of the case, so the doctor decides about it first. */
   protected async assess(): Promise<void> {
+    if (this.state.ageMissing()) return this.enterAge();
     if (!(await this.prompts.mayLeaveEdit())) return;
     this.state.assess();
     this.screen.set('results');

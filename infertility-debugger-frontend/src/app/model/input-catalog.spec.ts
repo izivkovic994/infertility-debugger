@@ -1,6 +1,7 @@
 import mappingCatalog from '../../../../infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v2.json';
 import targetCatalog from '../../../../app-specification/investigation-target-mappings-v1.json';
-import { permitsSubject, stateLabel } from './case';
+import vocabularies from '../../../../infertility-debugger-backend/src/main/resources/clinical-inputs/clinical-input-value-vocabularies-v1.json';
+import { classificationOptions, permitsSubject, stateLabel } from './case';
 import {
   investigationInput,
   isInvestigation,
@@ -12,7 +13,7 @@ import {
 import { inputDefinition } from './input-catalog';
 import { VIGNETTES } from './vignettes';
 
-const COUNT = 32;
+const COUNT = 34;
 
 describe('input catalog', () => {
   it('matches the backend mapping catalog exactly (CI-2)', () => {
@@ -67,8 +68,12 @@ describe('input catalog', () => {
     };
     const expected = catalog.graphNodeMappings
       .filter(({ inputKey }) => inputKey.startsWith('investigation.'))
-      .map(({ inputKey, graphNodeTargets }) => [inputKey, graphNodeTargets]);
-    expect(expected).toHaveLength(8);
+      // A recorded classification may also lead to a finding. That is not the investigation itself.
+      .map(({ inputKey, graphNodeTargets }) => [
+        inputKey,
+        graphNodeTargets.filter((node) => !node.endsWith('_FINDING')),
+      ]);
+    expect(expected).toHaveLength(10);
     expect(
       INPUTS.filter((input) => input.graphNode)
         .map((input) => [input.key, [input.graphNode]])
@@ -93,14 +98,53 @@ describe('input catalog', () => {
 
   it('offers the restricted answers only where approved (CI-8, CI-18, CI-29)', () => {
     expect(INPUTS.filter((input) => input.allowsNegative)).toHaveLength(9);
-    expect(INPUTS.filter(isInvestigation)).toHaveLength(8);
+    expect(INPUTS.filter(isInvestigation)).toHaveLength(10);
     expect(INPUTS.filter((input) => input.classifiable).map((input) => input.key)).toEqual([
       'lab.lh_result',
       'lab.fsh_result',
       'lab.estradiol_result',
       'lab.amh_result',
       'lab.prolactin_result',
+      'lab.tsh_result',
       'lab.testosterone_result',
+    ]);
+  });
+
+  it('offers exactly the classifications the backend recognizes, in the approved words', () => {
+    const offered = INPUTS.filter((input) => classificationOptions(input).length).map((input) => [
+      input.key,
+      classificationOptions(input).map(([value]) => value),
+    ]);
+    const recognized = vocabularies.fieldDefinitions.map(({ inputKey, recognizedValues }) => [
+      inputKey,
+      recognizedValues,
+    ]);
+    expect(offered.sort()).toEqual(recognized.sort());
+    const labels = (key: string) =>
+      classificationOptions(inputDefinition(key)).map(([, label]) => label);
+    expect(labels('history.menstrual_pattern')).toEqual([
+      'Oligomenorrhea',
+      'Amenorrhea',
+      'Regular',
+      'Irregular',
+      'Other or ambiguous',
+    ]);
+    expect(labels('lab.tsh_result')).toEqual(['Low', 'Normal', 'Raised']);
+    expect(labels('investigation.tubal_patency_assessment')).toEqual([
+      'Open',
+      'One side blocked',
+      'Both sides blocked',
+      'Unclear',
+    ]);
+    expect(labels('investigation.semen_analysis')).toEqual([
+      'Within the WHO reference',
+      'Outside the WHO reference',
+      'Unclear',
+    ]);
+    expect(labels('imaging.uterine_structural_report')).toEqual([
+      'Affects the cavity',
+      'Does not affect the cavity',
+      'Unclear',
     ]);
   });
 
@@ -123,6 +167,8 @@ describe('input catalog', () => {
       'investigation.ovulation_assessment',
       'investigation.pelvic_ultrasound',
       'investigation.tubal_patency_assessment',
+      'investigation.gonadotropin_measurement',
+      'investigation.hydroxyprogesterone_measurement',
     ]);
     expect(keys('MALE')).toEqual(['investigation.semen_analysis']);
     expect(keys('COUPLE')).toEqual(['couple.trying_duration']);
@@ -143,7 +189,7 @@ describe('input catalog', () => {
       'investigation.prolactin_measurement',
       'investigation.thyroid_function_assessment',
     ]);
-    expect(INPUTS.filter((input) => input.section !== 'ANY')).toHaveLength(32);
+    expect(INPUTS.filter((input) => input.section !== 'ANY')).toHaveLength(COUNT);
     for (const fact of VIGNETTES.flat()) {
       expect(permitsSubject(inputDefinition(fact.concept), fact.subject)).toBe(true);
     }

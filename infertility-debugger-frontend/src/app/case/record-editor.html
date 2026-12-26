@@ -76,9 +76,17 @@
   }
   <div class="row">
     <label class="field">
-      <span>{{ layout().entryLabel }}</span>
+      <span>{{ entryLabel() }}</span>
       @if (definition().entry === 'number') {
-        <input type="text" name="entry" [value]="item.entry" (input)="writeEntry($event)" />
+        <input
+          #number
+          type="text"
+          name="entry"
+          [attr.aria-required]="required() || null"
+          [attr.aria-describedby]="asksAge() ? 'required-age' : null"
+          [value]="item.entry"
+          (input)="writeEntry($event)"
+        />
       } @else {
         <textarea
           name="entry"
@@ -133,6 +141,9 @@
     @if (stateSet(); as text) {
       <p class="hint">State of the result: {{ text }}</p>
     }
+  }
+  @if (asksAge()) {
+    <p class="hint" id="required-age">{{ ageRequired }}</p>
   }
   @if (noResult()) {
     <p class="hint">No result has been entered. The record can still be confirmed.</p>
@@ -194,17 +205,19 @@
     <p class="problem" role="alert">{{ text }}</p>
   }
 
-  @if (classes().length) {
+  @if (asksClassification()) {
     <fieldset>
       <legend>
-        {{ definition().classifiable ? 'How was this result described?' : 'Classification' }}
+        {{ menstrual() ? 'Classification' : 'How was this result described?' }}
       </legend>
       <p class="hint">
-        @if (definition().classifiable) {
-          Choose what the laboratory or clinician reported. The application does not compare the
-          value with the reference range, and this choice is not a diagnosis.
-        } @else {
+        @if (menstrual()) {
           Only you select a classification. The details never set it.
+        } @else if (definition().classifiable) {
+          Choose what the laboratory or clinician reported. If you choose nothing, the application
+          may use the comparison with the entered range. This choice is not a diagnosis.
+        } @else {
+          Choose what the report or clinician stated. This choice is not a diagnosis.
         }
       </p>
       <label class="choice">

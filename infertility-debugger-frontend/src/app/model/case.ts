@@ -153,6 +153,7 @@ export const MENSTRUAL_CLASSES: readonly Option[] = [
   ['OLIGOMENORRHEA', 'Oligomenorrhea'],
   ['AMENORRHEA', 'Amenorrhea'],
   ['REGULAR', 'Regular'],
+  ['IRREGULAR', 'Irregular'],
   ['OTHER_OR_AMBIGUOUS', 'Other or ambiguous'],
 ];
 export const LAB_CLASSES: readonly Option[] = [
@@ -160,6 +161,25 @@ export const LAB_CLASSES: readonly Option[] = [
   ['NORMAL', 'Normal'],
   ['RAISED', 'Raised'],
 ];
+/** The described results of tubes, semen and uterus (Section 20.2). Unclear is an answer. */
+const DESCRIBED_CLASSES: Readonly<Record<string, readonly Option[]>> = {
+  'investigation.tubal_patency_assessment': [
+    ['OPEN', 'Open'],
+    ['ONE_SIDE_BLOCKED', 'One side blocked'],
+    ['BOTH_SIDES_BLOCKED', 'Both sides blocked'],
+    ['UNCLEAR', 'Unclear'],
+  ],
+  'investigation.semen_analysis': [
+    ['WITHIN_WHO_REFERENCE', 'Within the WHO reference'],
+    ['OUTSIDE_WHO_REFERENCE', 'Outside the WHO reference'],
+    ['UNCLEAR', 'Unclear'],
+  ],
+  'imaging.uterine_structural_report': [
+    ['AFFECTS_CAVITY', 'Affects the cavity'],
+    ['DOES_NOT_AFFECT_CAVITY', 'Does not affect the cavity'],
+    ['UNCLEAR', 'Unclear'],
+  ],
+};
 export const APPLICABILITY: readonly Option<Applicability>[] = [
   ['APPLICABLE', 'Applicable'],
   ['KNOWN_NOT_APPLICABLE', 'Not applicable'],
@@ -187,7 +207,7 @@ export function optionLabel(
 
 export function classificationOptions(input: InputDefinition): readonly Option[] {
   if (input.entry === 'menstrual') return MENSTRUAL_CLASSES;
-  return input.classifiable ? LAB_CLASSES : [];
+  return input.classifiable ? LAB_CLASSES : (DESCRIBED_CLASSES[input.key] ?? []);
 }
 
 export function classificationLabel(record: CaseRecord): string {

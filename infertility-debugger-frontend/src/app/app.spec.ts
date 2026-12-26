@@ -4,6 +4,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { RESPONSES } from '../testing/responses';
+import { requiredAge } from '../testing/scenarios';
 import { App } from './app';
 import { CaseState } from './case/case-state';
 import { emptyContent } from './model/case';
@@ -143,7 +144,7 @@ describe('App', () => {
     };
     const female = await offered('Female partner');
     const male = await offered('Male partner');
-    expect(female).toHaveLength(31);
+    expect(female).toHaveLength(33);
     expect(male).toHaveLength(17);
     expect(await offered('Couple')).toEqual(['Time trying to conceive', 'Other information']);
     expect(female).toEqual(
@@ -203,6 +204,8 @@ describe('App', () => {
         [...root.querySelectorAll('form select')].map((item) => item.getAttribute('name')),
       ).toEqual(label === 'Couple' ? ['unit', 'origin'] : ['origin']);
       await click('Cancel', root.querySelector('form')!);
+      state.add(requiredAge());
+      await fixture.whenStable();
       await click('Assess this case');
       const { body } = http.expectOne(() => true).request;
       const containers = {
@@ -212,7 +215,9 @@ describe('App', () => {
         unresolvedInputs: body.unresolvedInputs,
       };
       for (const [name, inputs] of Object.entries(containers)) {
-        expect(inputs).toHaveLength(name === container ? 1 : 0);
+        const own = inputs.filter((item: { concept: string }) => item.concept !== 'person.age');
+        expect(own).toHaveLength(name === container ? 1 : 0);
+        expect(inputs.length - own.length).toBe(name === 'partnerOne' ? 1 : 0);
       }
       expect(body[container].inputs[0].attribution).toEqual({ subject });
     },
@@ -297,7 +302,8 @@ describe('App', () => {
     await fixture.whenStable();
     expect(page()).toContain('Polycystic ovary syndrome (PCOS)');
     await click('Case information');
-    await click('Remove', root.querySelector('.record')!);
+    // The first record is the required age, which cannot be removed.
+    await click('Remove', root.querySelectorAll('.record')[1]);
     await click('Remove', root.querySelector('.dialog')!);
     await click('Results');
     expect(page()).toContain('Does not reflect the current case');
@@ -607,10 +613,13 @@ describe('App', () => {
       }
       expect(buttons(card('Female partner', 'Age')).map((item) => item.ariaLabel)).toEqual([
         'Edit Age, Female partner',
-        'Remove Age, Female partner',
       ]);
-      await click('Remove', card('Female partner', 'Age'));
-      expect(root.querySelector('.dialog')!.textContent).toContain('Age (Female partner)');
+      expect(buttons(card('Female partner', 'AMH result')).map((item) => item.ariaLabel)).toEqual([
+        'Edit AMH result, Female partner',
+        'Remove AMH result, Female partner',
+      ]);
+      await click('Remove', card('Female partner', 'AMH result'));
+      expect(root.querySelector('.dialog')!.textContent).toContain('AMH result (Female partner)');
     });
 
     it('does not repeat the partner in a list or a form, for all sections (criterion 1)', async () => {
@@ -666,13 +675,13 @@ describe('App', () => {
 
     it('opens the form for a further record of the same input with the focus (criterion 3)', async () => {
       await click('Vignette 1');
-      await open('Female partner', 'Age');
+      await open('Female partner', 'Menstrual pattern');
       expectFocus(section('Female partner').querySelector('form'));
       expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
       await fill('30');
       await click('Confirm');
       expect(
-        cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Age,')),
+        cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Menstrual pattern,')),
       ).toHaveLength(2);
       expectFocus(cards('Female partner').at(-1));
       await open('Female partner', 'Testosterone');
