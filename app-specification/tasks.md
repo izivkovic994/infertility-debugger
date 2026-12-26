@@ -3110,9 +3110,16 @@ Completed on 2026-12-26. Only the frontend and this file changed. The backend, g
 
 **Decisions within the approved texts**
 
-- Section 18 of the frontend specification does not name a partner section for the two new inputs, and CI-6 still counts 30 inputs for the Female partner. Both are offered to the Female partner only, because the policy makes E069 and E070 eligible for this partner only and FCI-020 excludes an input that leads to nothing. She has 32 inputs, the Male partner 16 as in CI-6.
+- Section 18 of the frontend specification does not name a partner section for the two new inputs, and CI-6 still counts 30 inputs for the Female partner. Both are offered to the Female partner only, because the policy makes E069 and E070 eligible for this partner only and FCI-020 excludes an input that leads to nothing. She has 32 inputs, the Male partner 16 as in CI-6. **Resolved on 2026-12-26; see the clarification below.**
 - W1 ("does not use it") is not shown at the age of the Female partner, because this age decides which PCOS criteria apply (Clinical Input Model). It stays for the Male partner.
 - Section 20.2 gives no explanation for its choices. FCI-056 mentions a range, which these results do not have. The form says: "Choose what the report or clinician stated. This choice is not a diagnosis."
+
+**Clarification of 2026-12-26 (documentation only).** The Project Owner decided that both new measurements belong to the Female partner only, as implemented. Changed in the frontend specification:
+
+- Section 18 names inputs 33 and 34 for the Female partner only: 17 inputs for her only, 1 for the Male partner only, 15 for both and 1 for the Couple, together 34. CI-6 now says 32 for the Female partner, 16 for the Male partner and 1 for the Couple.
+- Dependent counts: 25 inputs without a negative state (Section 19, before 23), and 6 without a graph mapping (Section 25.2 and CI-24, before 7, because hirsutism is mapped since catalog 3.0.0). Section 44.1 lists the changes, and criterion 16 of the UX amendment has a note.
+
+Code, tests, policy, mappings and the API contract are unchanged.
 
 **For TASK-066:** The results still use the wording of the earlier contract. Known: W1 at the age of the Female partner, M9 for a result that the backend evaluated by its range, and no display of missing classifications, range comparisons and guideline notes.
 

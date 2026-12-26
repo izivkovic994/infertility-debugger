@@ -726,7 +726,7 @@ The present tests for these points stay. A change of the form may adapt how a te
 13. An existing record with "Nothing recorded", or with any other state or origin, is unchanged after it is opened, and after only its context is corrected. **FCI-118, Section 4.4**
 14. All seven vignettes load, open for editing and give an unchanged request. **FCI-123**
 15. For every field, the same information in the old and the new form gives the same assessment. **FCI-123**
-16. Exactly the 32 fields and Other information are offered, each with the control of Section 7.3. **Section 7.3**
+16. Exactly the 32 fields and Other information are offered, each with the control of Section 7.3. **Section 7.3** Since 2026-12-26 there are 34: FSH and LH measurement and 17-hydroxyprogesterone measurement are added for the Female partner only, with the form of Section 7.2 (frontend specification, Section 18).
 17. In vignettes 4 and 7, time trying to conceive is not described as unused. A new entry needs a number and months or years; "a while" cannot be confirmed as a duration. The entry "14 months" of a vignette is unchanged. **W3, Section 7.1**
 18. No old label or text of Sections 4.3, 9.1 and 11.3 remains in the application or the frontend specification. **Sections 9.2, 13.2**
 19. A laboratory result marked "Not tested" creates no investigation record and changes none. **Section 7.1**

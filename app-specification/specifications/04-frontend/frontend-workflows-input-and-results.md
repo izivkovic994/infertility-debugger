@@ -400,13 +400,13 @@ The mapping catalog states whether an input concerns a person, the specimen prov
 
 | Offered under | Inputs (numbers of Section 16) | Count |
 |---|---|---|
-| Female partner only | 1 Menstrual pattern; 3 Ectopic pregnancy; 4 Painful periods; 5 Deep pain during intercourse; 8 Excess hair growth; 16 AMH result; 20 Progesterone result; 21 Pregnancy test result; 22 Antral follicle count; 23 Polycystic ovarian morphology; 24 Uterine structural findings; 25 Ovarian reserve assessment; 26 Ovulation assessment; 30 Pelvic ultrasound; 31 Tubal patency assessment | 15 |
+| Female partner only | 1 Menstrual pattern; 3 Ectopic pregnancy; 4 Painful periods; 5 Deep pain during intercourse; 8 Excess hair growth; 16 AMH result; 20 Progesterone result; 21 Pregnancy test result; 22 Antral follicle count; 23 Polycystic ovarian morphology; 24 Uterine structural findings; 25 Ovarian reserve assessment; 26 Ovulation assessment; 30 Pelvic ultrasound; 31 Tubal patency assessment; 33 FSH and LH measurement; 34 17-hydroxyprogesterone measurement | 17 |
 | Male partner only | 32 Semen analysis | 1 |
 | Female partner and Male partner | 2 Chlamydia treatment; 6 Milky nipple discharge; 7 Acne; 9 Age; 11 Body weight, BMI or weight history; 12 Diet, exercise and training; 13 LH; 14 FSH; 15 Estradiol; 17 Prolactin; 18 TSH; 19 Testosterone results; 27 Androgen assessment; 28 Prolactin measurement; 29 Thyroid function assessment | 15 |
 | Couple only | 10 Time trying to conceive | 1 |
 | Every section | Other information | — |
 
-The Project Owner confirmed this table on 2026-12-23. Androgen assessment stays under both partners because the catalog defines it as the "identity of a named androgen assessment", without naming female hyperandrogenism.
+The Project Owner confirmed this table on 2026-12-23. On 2026-12-26 the Project Owner assigned the two new inputs 33 and 34 to the Female partner only, because the relationship eligibility policy (version 1.2.0) makes their relationships E070 and E069 eligible for this partner only. The table therefore holds 34 inputs. The LH and FSH results (13 and 14) stay available to both partners. Androgen assessment stays under both partners because the catalog defines it as the "identity of a named androgen assessment", without naming female hyperandrogenism.
 
 A shared input is available to both partners, but its relationships are not. For the Male partner, only prolactin results and prolactin measurements lead to evaluated or listed conditions; the other shared inputs are recorded without a condition (policy version 1.1.0).
 
@@ -450,7 +450,7 @@ Every record has exactly one state. For a finding and the pregnancy test, the do
 - **Absent:** `history.chlamydia_treatment`, `history.ectopic_pregnancy`, `symptom.dysmenorrhea`, `symptom.deep_dyspareunia`, `symptom.galactorrhea`, `symptom.acne`, `symptom.hirsutism`, `imaging.pcom_report`
 - **Negative:** `test.pregnancy_result`
 
-For the other 23 inputs and Other information, a negative state has no approved meaning and could be read as normal or, for menstrual pattern, as an absence of periods. A result reported in the word "negative" is shown as Recorded, with that word as its value.
+For the other 25 inputs and Other information, a negative state has no approved meaning and could be read as normal or, for menstrual pattern, as an absence of periods. A result reported in the word "negative" is shown as Recorded, with that word as its value.
 
 | State | Finding (F) | Result (R) | Information (I) | Pregnancy test (P) |
 |---|---|---|---|---|
@@ -758,7 +758,7 @@ Section 7.2 of the [UX amendment](clinical-input-forms-amendment.md) shows the e
 | No record | Nothing is submitted. It is not shown as negative, normal, unknown or outstanding. |
 | State Unknown, Nothing recorded, Not assessed or Not applicable | Submitted and shown as that state. |
 | Optional field left empty | Omitted. No default is supplied. |
-| Input without a graph mapping (7 inputs) | Recorded and submitted in full. The interface shows W1, and for time trying to conceive W2. |
+| Input without a graph mapping (6 inputs) | Recorded and submitted in full. The interface shows W1, and for time trying to conceive W2. |
 | Information without an approved input | Other information, with W8. |
 | Relationship reported as `UNSUPPORTED` | Not an input error. Presentation belongs to TASK-021. |
 
@@ -938,7 +938,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 - **CI-3** The same search in the same section gives the same inputs in the same order in an empty case, after loading each vignette and after an assessment, without a recommendation. **FCI-011, FCI-012**
 - **CI-4** A search without a match selects nothing, shows W11. **FCI-013, FCI-014**
 - **CI-5** No text at entry says that an input is relevant, applicable or used in the assessment because it is available, grouped or mapped. No name, description or search term contains a threshold. **FCI-001, FCI-004, FCI-005**
-- **CI-6** Each section offers exactly the inputs of Section 18: 30 for the Female partner, 16 for the Male partner and 1 for the Couple, and Other information in each. **FCI-020, FCI-021, FCI-023**
+- **CI-6** Each section offers exactly the inputs of Section 18: 32 for the Female partner, 16 for the Male partner and 1 for the Couple, and Other information in each. FSH and LH measurement and 17-hydroxyprogesterone measurement are offered for the Female partner only. **FCI-020, FCI-021, FCI-023**
 - **CI-7** Before semen analysis is confirmed, the interface states that the male partner provides the specimen. **FCI-022**
 - **CI-8** `NEGATIVE` is offered for exactly the nine inputs in Section 19, as Absent for eight and Negative for the pregnancy test. A new record offers only the choices that fit its input, and none is preselected. Records with each of the six states are shown, edited and submitted without loss. A record with Nothing recorded differs from no record. **FCI-030, FCI-031, FCI-032**
 - **CI-9** While a record with a value is edited, changing its state to each other offered state leaves the value and all other fields unchanged. **FCI-033**
@@ -956,7 +956,7 @@ These criteria are numbered separately from Section 11. Criteria 1 to 20, 22 to 
 - **CI-21** Edit opens the current content and changes only the edited fields of that record. Adding the same field again opens an empty record with W14, and no function copies a record. Remove asks first and deletes one record. The input of a record cannot be changed. **FCI-090 to FCI-092, FCI-128**
 - **CI-22** Two records of the same input that differ in one field can be told apart, two identical records both stay, and none is marked as preferred. **FCI-093, FCI-094**
 - **CI-23** An entry that cannot be confirmed says why at the field concerned and keeps everything entered. Omitting any optional field or the origin does not prevent confirmation. **FCI-095, FCI-096**
-- **CI-24** Each of the seven inputs without a graph mapping can be recorded in full, is submitted, and shows W1, or W2 for time trying to conceive. Empty optional fields are omitted from the request. **FCI-098**
+- **CI-24** Each of the six inputs without a graph mapping can be recorded in full, is submitted, and shows W1, or W2 for time trying to conceive. Empty optional fields are omitted from the request. **FCI-098**
 - **CI-25** Loading each vignette gives exactly the records in Section 26, and each can be edited, added to and removed. The backend accepts all seven cases. **FCI-100, FCI-101**
 - **CI-26** A record with a value and the state Nothing recorded, Not assessed or Not applicable cannot be confirmed. The interface names the contradiction and keeps both the state and the value. **FCI-038**
 - **CI-27** "Does not apply" for an investigation is submitted with the state `NOT_APPLICABLE` and accepted. "Report available" is not offered, and an existing record that contains it keeps it. A result entered together with "Not performed" or "Does not apply" is kept, and the form asks which is right. If the record is confirmed anyway, the backend's error is shown and nothing is lost. **FCI-039**
@@ -1624,13 +1624,13 @@ The seven vignettes and their 62 records are unchanged. No applicability, perfor
 |---|---|
 | Changed requirements | FWF-005, FWF-007, FWF-046, FWF-076, FCI-002, FCI-023, FCI-044, FCI-052, FCI-056, FCI-081, FAR-063 |
 | New requirements | FWF-092, FCI-130, FAR-112 to FAR-117 |
-| Changed criteria | Section 11 items 1, 16 and 31; CI-1, CI-18, CI-29; RS-19, RS-21, RS-39 |
+| Changed criteria | Section 11 items 1, 16 and 31; CI-1, CI-6, CI-18, CI-24, CI-29; RS-19, RS-21, RS-39 |
 | New criteria | Section 11 item 32; RS-46 to RS-51 |
 | Texts | M31 to M38 and W15 added; M14 changed; M11, M12 and M15 replaced or withdrawn |
-| Changed sections | 8, 16, 20.1, 21, 24, 24.1, 28.1, 30.3, 34, 38.2, 39, 41.1 |
+| Changed sections | 8, 16, 18, 19, 20.1, 21, 24, 24.1, 25.2, 28.1, 30.3, 34, 38.2, 39, 41.1 |
 | New section | 20.2 |
 
-The two new inputs need no vignette record. The seven vignettes and their 62 records are unchanged.
+The two new inputs are offered for the Female partner only (Section 18). They need no vignette record. The seven vignettes and their 62 records are unchanged.
 
 ### 44.2 Presentation
 
