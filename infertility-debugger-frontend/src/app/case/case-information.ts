@@ -13,10 +13,11 @@ import {
 } from '@angular/core';
 
 import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../model/case';
-import { subjectKey, subjectLabel, SUBJECTS } from '../model/case';
+import { classificationLabel, stateLabel, subjectKey, subjectLabel, SUBJECTS } from '../model/case';
 import type { InputDefinition } from '../model/input-catalog';
-import { inputDefinition, investigationInput, OTHER_INFORMATION_KEY } from '../model/input-catalog';
+import { inputDefinition, investigationInput } from '../model/input-catalog';
 import { bringIntoView } from '../shared/bring-into-view';
+import { IconButton } from '../shared/icon-button';
 import type { InvestigationLink } from '../shared/investigation-link';
 import { FollowedLink } from '../shared/investigation-link';
 import { Prompts } from '../shared/prompts';
@@ -29,10 +30,9 @@ import { RecordEditor } from './record-editor';
 type Edit =
   | { readonly kind: 'pick'; readonly subject: SubjectKey }
   | {
-      readonly kind: 'add' | 'another';
+      readonly kind: 'add';
       readonly subject: SubjectKey;
       readonly definition: InputDefinition;
-      readonly after: string | null;
       readonly linked?: boolean;
     }
   | {
@@ -53,7 +53,7 @@ type Edit =
 /** Records of the female partner, the male partner and the couple. */
 @Component({
   selector: 'app-case-information',
-  imports: [InputPicker, RecordEditor, RecordSummary],
+  imports: [IconButton, InputPicker, RecordEditor, RecordSummary],
   templateUrl: './case-information.html',
 })
 export class CaseInformation implements OnInit {
@@ -92,15 +92,13 @@ export class CaseInformation implements OnInit {
   private follow({ partner, investigation }: InvestigationLink): void {
     const subject = subjectKey(partner);
     const definition = investigationInput(investigation);
-    const records = this.current().records.filter(
-      (record) => record.subject === subject && record.concept === definition.key,
-    );
+    const records = this.recorded(subject, definition.key);
     if (records.length > 1) {
       this.show({ kind: 'choose', subject, definition, records });
     } else if (records.length === 1) {
       this.show({ kind: 'correct', subject, definition, record: records[0], linked: true });
     } else {
-      this.show({ kind: 'add', subject, definition, after: null, linked: true });
+      this.show({ kind: 'add', subject, definition, linked: true });
     }
   }
 
@@ -114,12 +112,15 @@ export class CaseInformation implements OnInit {
     });
   }
 
-  /** Moves the focus to a record, or to “Add information” if there is none (FCI-113). */
-  private leaveTo(subject: SubjectKey, record: string | null, action = false): void {
+  /**
+   * Moves the focus to a record or to one of its icons, or to “Add information” if there is none
+   * (FCI-113, FCI-127).
+   */
+  private leaveTo(subject: SubjectKey, record: string | null, icon?: 'edit' | 'remove'): void {
     this.afterRender(() => {
       const id = record && this.cardId(record);
       const card = this.cards().find((item) => item.nativeElement.id === id)?.nativeElement;
-      const target = action ? card?.querySelector<HTMLElement>('.actions button') : card;
+      const target = icon ? card?.querySelector<HTMLElement>(`[icon="${icon}"] button`) : card;
       bringIntoView(target ?? this.adders()[SUBJECTS.indexOf(subject)].nativeElement, 'nearest');
     });
   }
@@ -132,9 +133,28 @@ export class CaseInformation implements OnInit {
     return `record-${record}`;
   }
 
-  /** The heading of the section is not part of a button, so its name states the partner (FCI-110). */
-  protected actionName(action: string, concept: string, subject: SubjectKey): string {
-    return `${action} ${inputDefinition(concept).name}, ${subjectLabel(subject)}`.trim();
+  /** The records of one field in one section. */
+  protected recorded(subject: SubjectKey, concept: string): readonly CaseRecord[] {
+    return this.current().records.filter(
+      (record) => record.subject === subject && record.concept === concept,
+    );
+  }
+
+  /** Which record of the field it is, if the section has several (FCI-126). */
+  private position(record: CaseRecord): string {
+    const records = this.recorded(record.subject, record.concept);
+    const index = records.findIndex(({ id }) => id === record.id);
+    return records.length > 1 ? `, record ${index + 1} of ${records.length}` : '';
+  }
+
+  /** The heading of the section is not part of a card, so its name states the partner (FCI-110). */
+  protected recordName(record: CaseRecord): string {
+    const { name } = inputDefinition(record.concept);
+    return `${name}${this.position(record)}, ${subjectLabel(record.subject)}`;
+  }
+
+  protected actionName(action: string, record: CaseRecord): string {
+    return `${action} ${this.recordName(record)}`;
   }
 
   protected choose(record: CaseRecord): void {
@@ -151,21 +171,12 @@ export class CaseInformation implements OnInit {
   }
 
   protected heading(edit: Exclude<Edit, { kind: 'pick' | 'choose' }>): string {
-    const action = { add: 'Add', another: 'Add another', correct: 'Correct' }[edit.kind];
+    const action = { add: 'Add', correct: 'Correct' }[edit.kind];
     return `${action}: ${edit.definition.name}`;
   }
 
   protected rejectedMessages(edit: Edit) {
     return edit.kind === 'correct' ? messagesFor(this.rejected(), edit.record.id) : {};
-  }
-
-  protected note(record: CaseRecord): string {
-    if (record.concept === OTHER_INFORMATION_KEY) {
-      return 'Not an approved clinical input. It is not used in the graph-based assessment.';
-    }
-    return inputDefinition(record.concept).mapped
-      ? ''
-      : 'This input has no approved graph mapping.';
   }
 
   protected async open(edit: Edit): Promise<void> {
@@ -177,12 +188,7 @@ export class CaseInformation implements OnInit {
   }
 
   protected chosen(subject: SubjectKey, definition: InputDefinition): void {
-    this.show({ kind: 'add', subject, definition, after: null });
-  }
-
-  protected another(record: CaseRecord): void {
-    const definition = inputDefinition(record.concept);
-    void this.open({ kind: 'another', subject: record.subject, definition, after: record.id });
+    this.show({ kind: 'add', subject, definition });
   }
 
   correct(record: CaseRecord): void {
@@ -194,8 +200,7 @@ export class CaseInformation implements OnInit {
     const edit = this.edit();
     if (!edit || !(await this.prompts.mayLeaveEdit())) return;
     this.edit.set(null);
-    if (edit.kind === 'correct') this.leaveTo(edit.subject, edit.record.id);
-    else this.leaveTo(edit.subject, edit.kind === 'another' ? edit.after : null);
+    this.leaveTo(edit.subject, edit.kind === 'correct' ? edit.record.id : null);
   }
 
   protected confirmed(content: RecordContent): void {
@@ -212,17 +217,28 @@ export class CaseInformation implements OnInit {
   }
 
   protected async remove(record: CaseRecord): Promise<void> {
-    const name = `${inputDefinition(record.concept).name} (${subjectLabel(record.subject)})`;
     if (!(await this.prompts.mayLeaveEdit())) return;
     this.edit.set(null);
-    if (!(await this.prompts.ask(`Remove this record: ${name}?`, 'Remove'))) {
-      this.leaveTo(record.subject, record.id);
+    if (!(await this.prompts.ask(this.removalQuestion(record), 'Remove'))) {
+      this.leaveTo(record.subject, record.id, 'remove');
       return;
     }
     const records = this.current().records.filter((item) => item.subject === record.subject);
     const index = records.findIndex((item) => item.id === record.id);
     const neighbor = records[index + 1] ?? records[index - 1];
     this.state.remove(record.id);
-    this.leaveTo(record.subject, neighbor?.id ?? null, true);
+    this.leaveTo(record.subject, neighbor?.id ?? null, 'edit');
+  }
+
+  /** Names the field, the partner and what was recorded, so that two records differ (FCI-127). */
+  private removalQuestion(record: CaseRecord): string {
+    const definition = inputDefinition(record.concept);
+    const unit = record.unit && ` ${record.unit}`;
+    const content = [
+      record.entry ? `“${record.entry}”${unit}` : stateLabel(definition, record.state!),
+      ...(record.classification ? [classificationLabel(record)] : []),
+    ].join(', ');
+    const name = `${definition.name} (${subjectLabel(record.subject)})${this.position(record)}`;
+    return `Remove this record: ${name}: ${content}?`;
   }
 }

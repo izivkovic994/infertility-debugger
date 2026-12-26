@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 is **Complete**; TASK-053 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 and TASK-053 are **Complete**; TASK-054 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 is Complete; TASK-053 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 and TASK-053 are Complete; TASK-054 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -1951,7 +1951,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 |---|---|---|---|
 | 1 | TASK-052 Case Information: partner labels and sticky headings | TASK-049 (Complete); merged amendment | Medium |
 | 2 | TASK-053 Record cards and their actions | TASK-052 (Complete) | Medium |
-| 3 | TASK-054 Wording and "Reference details" | TASK-053 | Medium |
+| 3 | TASK-054 Wording and "Reference details" | TASK-053 (Complete) | Medium |
 | 4 | TASK-055 Visibility and structure of the results | TASK-054 | High |
 | 5 | TASK-056 Form for simple fields | TASK-055; review of the body-weight question | High |
 | 6 | TASK-057 Form for investigations | TASK-056 | High |
@@ -2010,7 +2010,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-053 — Record cards and their actions
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. See the completion record below.
 - **Objective:** Make cards short without losing an action or an entry.
 - **Description:** First add the inventory test, the additional stored responses and the stored requests. Then replace the three buttons with two icons, move the function "Add another" to "Add information", and show only recorded content on a card.
 - **Dependencies:** TASK-052.
@@ -2025,6 +2025,29 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** Cards of vignette 1 before and after, and the list of what the inventory test checks.
 - **Out of scope:** Fields of the form, wording other than Section 10 and W14, parts of the results.
 - **Complexity:** Medium.
+
+#### TASK-053 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**Changed files** (in `infertility-debugger-frontend/src/`)
+
+- `app/case/case-information.html` and `.ts`, `app/case/record-editor.html` and `.ts`: two icons on each card instead of three buttons; a further record of the same field is added through "Add information" and never replaces the first.
+- `app/shared/icon-button.ts` (new): an icon with its accessible name and tooltip.
+- `app/shared/record-summary.ts`: a card in Case Information shows only recorded content. The results are unchanged.
+- `styles.css`: the cards and icons.
+- `app/case/record-cards.spec.ts` (new), `app/app.spec.ts`: tests of the cards.
+- `app/results/inventory.spec.ts`, `testing/inventory.ts` (new): the permanent inventory test.
+- `testing/requests.ts` and the seven vignette requests (new), nine further stored responses, `testing/scenarios.ts`, `testing/responses.ts`.
+
+**Verification**
+
+- Complete frontend suite: 322 tests pass. The production build succeeds.
+- The inventory test passed on the display before the card change and passes after it.
+- 209 browser checks with the real backend pass. The 38 earlier stored responses are reproduced unchanged.
+- 28 deliberate mistakes in a separate copy were detected.
+
+**Limit of the inventory test, accepted by the Project Owner:** it checks every record with its entry, state and classification, but not its context, source, origin or reference range. It can take the unit of a range for the unit of the value. All of these are shown today, and `results.spec.ts` covers them with single examples. A test of every field was decided to be outside this task.
 
 ### TASK-054 — Wording and "Reference details"
 

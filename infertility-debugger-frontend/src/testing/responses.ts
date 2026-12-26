@@ -1,4 +1,13 @@
 import type { AssessmentResponse } from '../app/api/contract';
+import allNegative from './responses/all-negative.json';
+import answersFinding from './responses/answers-finding.json';
+import answersInvestigation from './responses/answers-investigation.json';
+import answersResult from './responses/answers-result.json';
+import identicalRecords from './responses/identical-records.json';
+import maleNotUsed from './responses/male-not-used.json';
+import menstrualRegular from './responses/menstrual-regular.json';
+import numberWithoutUnit from './responses/number-without-unit.json';
+import resultsNormal from './responses/results-normal.json';
 import bothPartners from './responses/both-partners.json';
 import empty from './responses/empty.json';
 import onlyCouple from './responses/only-couple.json';
@@ -40,6 +49,15 @@ import vignette7UltrasoundUnknown from './responses/vignette-7-ultrasound-unknow
 
 /** Real backend responses, by scenario name. */
 export const RESPONSES = {
+  'all-negative': allNegative,
+  'answers-finding': answersFinding,
+  'answers-investigation': answersInvestigation,
+  'answers-result': answersResult,
+  'identical-records': identicalRecords,
+  'male-not-used': maleNotUsed,
+  'menstrual-regular': menstrualRegular,
+  'number-without-unit': numberWithoutUnit,
+  'results-normal': resultsNormal,
   'both-partners': bothPartners,
   empty: empty,
   'only-couple': onlyCouple,

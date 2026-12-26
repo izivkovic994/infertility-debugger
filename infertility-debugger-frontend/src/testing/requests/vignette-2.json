@@ -1,0 +1,175 @@
+{
+  "caseId": "fixture-vignette-2",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "r1",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "value": 24,
+        "valueAsRecorded": "24",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r3",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "No period for 8 months"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r4",
+        "concept": "context.reported_diet_exercise_training",
+        "state": "POSITIVE",
+        "value": "runs about 70 km a week",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r5",
+        "concept": "context.body_weight",
+        "state": "POSITIVE",
+        "value": "BMI 18",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r7",
+        "concept": "test.pregnancy_result",
+        "state": "NEGATIVE",
+        "value": "negative",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r8",
+        "concept": "lab.lh_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "low",
+          "classification": "LOW"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r9",
+        "concept": "lab.fsh_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "low",
+          "classification": "LOW"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r10",
+        "concept": "lab.estradiol_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "low",
+          "classification": "LOW"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r11",
+        "concept": "lab.prolactin_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "normal",
+          "classification": "NORMAL"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r12",
+        "concept": "lab.tsh_result",
+        "state": "POSITIVE",
+        "value": "normal",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "r6",
+        "concept": "investigation.semen_analysis",
+        "state": "POSITIVE",
+        "value": "normal",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "r2",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "value": "12 months",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

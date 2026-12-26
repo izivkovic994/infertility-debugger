@@ -1,0 +1,114 @@
+{
+  "caseId": "fixture-vignette-4",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "r1",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "value": 38,
+        "valueAsRecorded": "38",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r3",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "Regular cycles, shortened from 29 to 24 days over two years"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r5",
+        "concept": "lab.amh_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "low for her age",
+          "classification": "LOW"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r6",
+        "concept": "lab.fsh_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "raised",
+          "classification": "RAISED"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Cycle day 3"
+        }
+      },
+      {
+        "id": "r7",
+        "concept": "assessment.antral_follicle_count",
+        "state": "POSITIVE",
+        "value": 4,
+        "valueAsRecorded": "4",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "r4",
+        "concept": "investigation.semen_analysis",
+        "state": "NOT_ASSESSED",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Partner not yet tested"
+        },
+        "investigationLifecycle": {
+          "performance": "NOT_PERFORMED"
+        }
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "r2",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "value": "7 months",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

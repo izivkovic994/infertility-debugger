@@ -1,0 +1,450 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { record, scenarioCase } from '../../testing/scenarios';
+import { VIGNETTE_REQUESTS } from '../../testing/requests';
+import { toRequest } from '../api/request';
+import { App } from '../app';
+import type { CaseRecord, RecordContent, SubjectKey } from '../model/case';
+import { CaseState } from './case-state';
+
+/** Record cards and further records (TASK-053, amendment criteria 22 to 26). */
+describe('record cards', () => {
+  let fixture: ComponentFixture<App>;
+  let root: HTMLElement;
+  let http: HttpTestingController;
+  let state: CaseState;
+  const scrollIntoView = Element.prototype.scrollIntoView;
+
+  beforeEach(async () => {
+    // jsdom has no layout and does not implement this method.
+    Element.prototype.scrollIntoView = () => undefined;
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    fixture = TestBed.createComponent(App);
+    root = fixture.nativeElement as HTMLElement;
+    document.body.append(root);
+    http = TestBed.inject(HttpTestingController);
+    state = TestBed.inject(CaseState);
+    await fixture.whenStable();
+  });
+  afterEach(() => {
+    Element.prototype.scrollIntoView = scrollIntoView;
+    root.remove();
+    http.verify();
+  });
+
+  const MENSTRUAL = 'history.menstrual_pattern';
+  const text = (element: Element) => {
+    const texts: string[] = [];
+    const nodes = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    while (nodes.nextNode()) texts.push(nodes.currentNode.textContent ?? '');
+    return texts.join(' ').replace(/\s+/g, ' ').trim();
+  };
+  const section = (label: string) => root.querySelector(`section[aria-label="${label}"]`)!;
+  const cards = (label = 'Female partner') => [...section(label).querySelectorAll('article')];
+  const names = (within: Element) =>
+    [...within.querySelectorAll('button')].map((item) => item.ariaLabel);
+  const dialog = () => root.querySelector('.dialog');
+  const form = () => root.querySelector('form')!;
+  const button = (name: string, within: Element = root) =>
+    [...within.querySelectorAll('button')].find((item) =>
+      (item.ariaLabel ?? item.textContent!.trim()).startsWith(name),
+    )!;
+  async function press(name: string, within?: Element): Promise<void> {
+    button(name, within).click();
+    await fixture.whenStable();
+  }
+  async function addAgain(field: string, label = 'Female partner'): Promise<void> {
+    await press('Add information', section(label));
+    const choice = [...section(label).querySelectorAll<HTMLButtonElement>('.picker button')].find(
+      (item) => item.querySelector('strong')!.textContent === field,
+    )!;
+    choice.click();
+    await fixture.whenStable();
+  }
+  async function fill(entry: string): Promise<void> {
+    form().querySelector<HTMLInputElement>('[name="state"][value="POSITIVE"]')!.click();
+    const origin = form().querySelector<HTMLSelectElement>('[name="origin"]')!;
+    origin.value = 'OTHER';
+    origin.dispatchEvent(new Event('change'));
+    const field = form().querySelector<HTMLInputElement>('[name="entry"]')!;
+    field.value = entry;
+    field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+  /** A case with these records, in the given order. */
+  async function caseWith(...records: CaseRecord[]): Promise<void> {
+    state.start(null);
+    records.forEach(({ id: _, ...content }) => state.add(content));
+    await fixture.whenStable();
+  }
+  const female = (concept: string, content: Partial<RecordContent>) =>
+    record('', concept, 'female', content);
+  const pattern = (content: Partial<RecordContent>) =>
+    female(MENSTRUAL, { state: 'POSITIVE', ...content });
+
+  it('has two icons and no text button, edit before remove (criterion 22)', async () => {
+    for (let vignette = 1; vignette <= 7; vignette++) {
+      state.start(vignette);
+      await fixture.whenStable();
+      for (const label of ['Female partner', 'Male partner', 'Couple']) {
+        for (const card of cards(label)) {
+          const [edit, remove, ...others] = card.querySelectorAll('button');
+          expect(others).toEqual([]);
+          expect(card.textContent).not.toMatch(/Correct|Edit|Remove|Add another/);
+          expect(edit.ariaLabel).toBe(`Edit ${card.ariaLabel}`);
+          expect(remove.ariaLabel).toBe(`Remove ${card.ariaLabel}`);
+          for (const icon of [edit, remove]) {
+            expect(icon.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+            expect(icon.tabIndex).toBe(0);
+          }
+          // Two different shapes, so the meaning does not depend on color.
+          expect(edit.querySelector('path')!.getAttribute('d')).not.toBe(
+            remove.querySelector('path')!.getAttribute('d'),
+          );
+        }
+      }
+    }
+  });
+
+  it.each([
+    ['Edit', 'mouseenter', 'mouseleave'],
+    ['Remove', 'mouseenter', 'mouseleave'],
+    ['Edit', 'focus', 'blur'],
+    ['Remove', 'focus', 'blur'],
+  ])('shows a tooltip for %s on %s, until %s or Escape (criterion 22)', async (name, on, off) => {
+    await press('Vignette 1');
+    const icon = button(name, cards()[0]);
+    const target = on === 'focus' ? icon : icon.closest('app-icon-button')!;
+    const tooltips = () => [...root.querySelectorAll('.tooltip')].map(text);
+    const send = async (type: string) => {
+      target.dispatchEvent(new Event(type));
+      await fixture.whenStable();
+    };
+    expect(tooltips()).toEqual([]);
+    await send(on);
+    expect(tooltips()).toEqual([name]);
+    expect(root.querySelector('.tooltip')!.getAttribute('aria-hidden')).toBe('true');
+    await send(off);
+    expect(tooltips()).toEqual([]);
+    await send(on);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(tooltips()).toEqual([]);
+  });
+
+  it('tells two and three records of one field apart (criterion 23)', async () => {
+    await caseWith(
+      pattern({ entry: 'every 35 days', classification: 'OLIGOMENORRHEA' }),
+      female('person.age', { state: 'POSITIVE', entry: '30' }),
+      pattern({ entry: 'every 60 days' }),
+    );
+    expect(cards().map(names)).toEqual([
+      [
+        'Edit Menstrual pattern, record 1 of 2, Female partner',
+        'Remove Menstrual pattern, record 1 of 2, Female partner',
+      ],
+      ['Edit Age, Female partner', 'Remove Age, Female partner'],
+      [
+        'Edit Menstrual pattern, record 2 of 2, Female partner',
+        'Remove Menstrual pattern, record 2 of 2, Female partner',
+      ],
+    ]);
+    state.add(pattern({ state: 'UNKNOWN' }));
+    await fixture.whenStable();
+    const questions: string[] = [];
+    for (const card of cards()) {
+      await press('Remove', card);
+      questions.push(text(dialog()!.querySelector('p')!));
+      await press('Cancel', dialog()!);
+    }
+    expect(questions).toEqual([
+      'Remove this record: Menstrual pattern (Female partner), record 1 of 3: “every 35 days”, Oligomenorrhea?',
+      'Remove this record: Age (Female partner): “30”?',
+      'Remove this record: Menstrual pattern (Female partner), record 2 of 3: “every 60 days”?',
+      'Remove this record: Menstrual pattern (Female partner), record 3 of 3: Unknown?',
+    ]);
+  });
+
+  it('counts the records of each partner separately', async () => {
+    await caseWith(
+      female('person.age', { state: 'POSITIVE', entry: '30' }),
+      record('', 'person.age', 'male', { state: 'POSITIVE', entry: '35', unit: 'years' }),
+    );
+    expect(cards('Male partner').map((card) => card.ariaLabel)).toEqual(['Age, Male partner']);
+    await press('Remove', cards('Male partner')[0]);
+    expect(text(dialog()!)).toContain('Remove this record: Age (Male partner): “35” years?');
+    await press('Cancel', dialog()!);
+    await addAgain('Prolactin result', 'Male partner');
+    expect(form().textContent).not.toContain('already recorded');
+  });
+
+  it.each([
+    ['Female partner', 'female', 'Age', 'person.age', 'female partner'],
+    ['Male partner', 'male', 'Age', 'person.age', 'male partner'],
+    ['Couple', 'couple', 'Time trying to conceive', 'couple.trying_duration', 'couple'],
+  ] as const)(
+    'adds a second and a third record after W14 and replaces none: %s (criterion 24)',
+    async (label, subject, field, concept, partner) => {
+      const first = record('', concept, subject as SubjectKey, {
+        state: 'POSITIVE',
+        entry: '30',
+        sourceDescription: 'letter',
+        context: 'first visit',
+      });
+      await caseWith(first);
+      for (const [entry, count] of [
+        ['31', 2],
+        ['30', 3],
+      ] as const) {
+        const before = state.current()!.records;
+        await addAgain(field, label);
+        const notice = form().querySelector('#already-recorded')!;
+        expect(text(notice)).toBe(
+          `${field} is already recorded for the ${partner}. This adds another record and does not replace the existing one.`,
+        );
+        expect(form().getAttribute('aria-describedby')).toBe(notice.id);
+        expect(document.activeElement).toBe(form());
+        expect(form().querySelector('[name="state"]:checked')).toBeNull();
+        for (const name of ['entry', 'origin', 'sourceDescription', 'context']) {
+          expect(form().querySelector<HTMLInputElement>(`[name="${name}"]`)!.value).toBe('');
+        }
+        expect(state.current()!.records).toBe(before);
+        await fill(entry);
+        await press('Confirm', form());
+        expect(state.current()!.records.slice(0, -1)).toEqual(before);
+        expect(cards(label)).toHaveLength(count);
+        expect(document.activeElement).toBe(cards(label).at(-1));
+      }
+      expect(new Set(state.current()!.records.map(({ id }) => id)).size).toBe(3);
+      await press('Assess this case');
+      const { body } = http.expectOne(() => true).request;
+      const { inputs } =
+        body[{ female: 'partnerOne', male: 'partnerTwo', couple: 'couple' }[subject]];
+      expect(inputs).toHaveLength(3);
+      expect(inputs[0].provenance.methodOrContext).toBe('first visit');
+    },
+  );
+
+  it('shows W14 only for a further record, and adds nothing when cancelled', async () => {
+    await press('Vignette 1');
+    const before = state.current();
+    await addAgain('TSH result');
+    expect(form().querySelector('#already-recorded')).toBeNull();
+    expect(form().getAttribute('aria-describedby')).toBeNull();
+    await press('Cancel', form());
+    await press('Edit', cards()[0]);
+    expect(form().querySelector('#already-recorded')).toBeNull();
+    await press('Cancel', form());
+    await addAgain('Age');
+    expect(form().querySelector('#already-recorded')).not.toBeNull();
+    await press('Cancel', form());
+    expect(state.current()).toBe(before);
+  });
+
+  it('edits only the chosen one of two records (FWF-055)', async () => {
+    await caseWith(pattern({ entry: 'first' }), pattern({ entry: 'second' }));
+    const [first] = state.current()!.records;
+    await press('Edit', cards()[1]);
+    expect(cards()[1].contains(form())).toBe(true);
+    expect(cards()[1].querySelector('app-icon-button')).toBeNull();
+    await fill('second, changed');
+    await press('Confirm', form());
+    expect(state.current()!.records.map(({ entry }) => entry)).toEqual([
+      'first',
+      'second, changed',
+    ]);
+    expect(state.current()!.records[0]).toBe(first);
+  });
+
+  it('asks before removing, and returns to the icon when cancelled (criterion 25)', async () => {
+    await caseWith(
+      pattern({ entry: 'same' }),
+      pattern({ entry: 'same' }),
+      female('symptom.acne', { state: 'NEGATIVE' }),
+    );
+    const before = state.current()!;
+    await press('Remove', cards()[1]);
+    expect(text(dialog()!)).toContain('record 2 of 2: “same”');
+    expect(state.current()).toBe(before);
+    await press('Cancel', dialog()!);
+    expect(state.current()).toBe(before);
+    expect(document.activeElement).toBe(button('Remove', cards()[1]));
+
+    await press('Remove', cards()[1]);
+    await press('Remove', dialog()!);
+    expect(state.current()!.records).toEqual([before.records[0], before.records[2]]);
+    expect(document.activeElement).toBe(button('Edit Acne'));
+    await press('Remove', cards()[1]);
+    await press('Remove', dialog()!);
+    expect(document.activeElement).toBe(button('Edit Menstrual pattern, Female partner'));
+    await press('Remove', cards()[0]);
+    await press('Remove', dialog()!);
+    expect(document.activeElement).toBe(button('Add information, Female partner'));
+  });
+
+  it('protects an unfinished edit from both icons and from a further record (FWF-006)', async () => {
+    await press('Vignette 1');
+    await press('Edit', cards()[0]);
+    await fill('unfinished');
+    const before = state.current();
+    for (const name of ['Edit', 'Remove']) {
+      await press(name, cards()[1]);
+      expect(text(dialog()!)).toContain('Discard them?');
+      await press('Cancel', dialog()!);
+      expect(form().querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('unfinished');
+    }
+    await press('Add information', section('Female partner'));
+    await press('Cancel', dialog()!);
+    expect(root.querySelector('.picker')).toBeNull();
+    expect(state.current()).toBe(before);
+  });
+
+  describe('what a card shows (criterion 26)', () => {
+    /** The labels and contents of the only card. */
+    async function shown(item: CaseRecord): Promise<Record<string, string>> {
+      await caseWith(item);
+      const [card] = cards();
+      expect(text(card)).not.toMatch(/Unanswered|Not established|mapping/);
+      return Object.fromEntries(
+        [...card.querySelectorAll('dl > div')].map((fact) => [
+          text(fact.querySelector('dt')!),
+          text(fact.querySelector('dd')!),
+        ]),
+      );
+    }
+
+    it('shows nothing that was not recorded', async () => {
+      expect(
+        await shown(female('symptom.acne', { state: 'NEGATIVE', origin: 'UNRESOLVED' })),
+      ).toEqual({
+        State: 'Reported absent',
+      });
+      expect(
+        await shown(
+          female('investigation.pelvic_ultrasound', {
+            state: 'NOT_ASSESSED',
+            origin: 'UNRESOLVED',
+          }),
+        ),
+      ).toEqual({ State: 'Not assessed' });
+    });
+
+    it('shows everything that was recorded', async () => {
+      expect(
+        await shown(
+          female('lab.testosterone_result', {
+            state: 'POSITIVE',
+            entry: '2.9',
+            unit: 'nmol/L',
+            rangeLow: '0.3',
+            rangeHigh: '1.9',
+            rangeUnit: 'nmol/L',
+            classification: 'RAISED',
+            classificationOrigin: 'CLINICIAN_OBSERVED',
+            origin: 'LABORATORY_REPORTED',
+            sourceDescription: 'letter of 3 May',
+            context: 'Total testosterone',
+          }),
+        ),
+      ).toEqual({
+        State: 'Result reported',
+        'As entered': '2.9 nmol/L',
+        'Reference range as entered': 'lower limit 0.3; upper limit 1.9; unit nmol/L',
+        'Classification as recorded': 'Raised (origin: Observed by a clinician)',
+        Origin: 'Laboratory report (letter of 3 May)',
+        'Method, timing or context': 'Total testosterone',
+      });
+    });
+
+    it('shows each answer that was given, also Unknown', async () => {
+      expect(
+        await shown(
+          female('investigation.pelvic_ultrasound', {
+            state: 'UNKNOWN',
+            applicability: 'UNKNOWN',
+            performance: 'PERFORMED',
+            availability: 'UNKNOWN',
+            origin: 'OTHER',
+          }),
+        ),
+      ).toEqual({
+        State: 'Unknown',
+        Applies: 'Unknown',
+        Performed: 'Performed',
+        Report: 'Unknown',
+        Origin: 'Other',
+      });
+      expect(
+        await shown(
+          female('investigation.pelvic_ultrasound', {
+            state: 'NOT_ASSESSED',
+            performance: 'NOT_PERFORMED',
+            origin: 'UNRESOLVED',
+          }),
+        ),
+      ).toEqual({ State: 'Not assessed', Performed: 'Not performed' });
+    });
+
+    it('shows a source description also without an established origin', async () => {
+      expect(
+        await shown(
+          female('person.age', {
+            state: 'POSITIVE',
+            entry: '30',
+            origin: 'UNRESOLVED',
+            sourceDescription: 'letter of 3 May',
+          }),
+        ),
+      ).toEqual({ State: 'Information reported', 'As entered': '30', Source: 'letter of 3 May' });
+    });
+
+    it.each([
+      MENSTRUAL,
+      'lab.lh_result',
+      'lab.fsh_result',
+      'lab.estradiol_result',
+      'lab.amh_result',
+      'lab.prolactin_result',
+      'lab.testosterone_result',
+    ])('keeps "Not classified" for a recorded %s only', async (concept) => {
+      const label = 'Classification as recorded';
+      expect((await shown(female(concept, { state: 'POSITIVE', entry: '5' })))[label]).toBe(
+        'Not classified',
+      );
+      for (const state of ['UNKNOWN', 'NOT_ASSESSED'] as const) {
+        expect(await shown(female(concept, { state }))).not.toHaveProperty([label]);
+      }
+      expect(await shown(female('lab.tsh_result', { state: 'POSITIVE' }))).not.toHaveProperty([
+        label,
+      ]);
+    });
+  });
+
+  describe('the requests of the seven vignettes (criterion 4 of TASK-053)', () => {
+    it.each([1, 2, 3, 4, 5, 6, 7])('are unchanged: %i', async (vignette) => {
+      const stored = VIGNETTE_REQUESTS[vignette - 1];
+      expect(toRequest(scenarioCase(`vignette-${vignette}`))).toEqual(stored);
+
+      // The same after every record was opened and closed, and confirmed without a change.
+      state.start(vignette);
+      await fixture.whenStable();
+      for (const label of ['Female partner', 'Male partner', 'Couple']) {
+        for (let index = 0; index < cards(label).length; index++) {
+          for (const end of ['Cancel', 'Confirm']) {
+            await press('Edit', cards(label)[index]);
+            await press(end, form());
+            expect(root.querySelector('form')).toBeNull();
+          }
+        }
+      }
+      await press('Assess this case');
+      const { body } = http.expectOne(() => true).request;
+      expect({ ...body, caseId: stored.caseId }).toEqual(stored);
+    });
+  });
+});

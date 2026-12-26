@@ -166,6 +166,94 @@ export const SCENARIOS: Readonly<Record<string, readonly CaseRecord[]>> = {
   'only-male': [
     record('a', 'investigation.semen_analysis', 'male', { state: 'POSITIVE', entry: 'normal' }),
   ],
+  // More negative findings, answers and unused records for the inventory test (amendment, Section 17).
+  'all-negative': [
+    'history.chlamydia_treatment',
+    'history.ectopic_pregnancy',
+    'symptom.dysmenorrhea',
+    'symptom.deep_dyspareunia',
+    'symptom.galactorrhea',
+    'symptom.acne',
+    'symptom.hirsutism',
+    'test.pregnancy_result',
+    'imaging.pcom_report',
+  ].map((concept, index) => record(`n${index + 1}`, concept, 'female', { state: 'NEGATIVE' })),
+  'results-normal': [
+    ['lab.lh_result', '5.1'],
+    ['lab.fsh_result', '6.2'],
+    ['lab.estradiol_result', '150'],
+    ['lab.amh_result', '2.4'],
+    ['lab.prolactin_result', '11'],
+    ['lab.testosterone_result', '1.1'],
+  ].map(([concept, entry], index) =>
+    record(`n${index + 1}`, concept, 'female', {
+      state: 'POSITIVE',
+      entry,
+      classification: 'NORMAL',
+    }),
+  ),
+  'answers-finding': [
+    record('a', 'symptom.acne', 'female', { state: 'UNKNOWN' }),
+    record('b', 'symptom.hirsutism', 'female', { state: 'MISSING_NOT_RECORDED' }),
+    record('c', 'test.pregnancy_result', 'female', { state: 'NOT_ASSESSED' }),
+    record('d', 'imaging.pcom_report', 'female', { state: 'NOT_APPLICABLE' }),
+    record('e', 'person.age', 'male', { state: 'UNKNOWN' }),
+    record('f', 'couple.trying_duration', 'couple', { state: 'UNKNOWN' }),
+  ],
+  'answers-result': [
+    record('a', 'lab.tsh_result', 'female', { state: 'UNKNOWN' }),
+    record('b', 'lab.fsh_result', 'female', { state: 'MISSING_NOT_RECORDED' }),
+    record('c', 'lab.amh_result', 'female', { state: 'NOT_ASSESSED' }),
+    record('d', 'lab.progesterone_result', 'female', { state: 'NOT_APPLICABLE' }),
+  ],
+  'answers-investigation': [
+    record('a', 'investigation.pelvic_ultrasound', 'female', {
+      state: 'UNKNOWN',
+      applicability: 'UNKNOWN',
+      performance: 'UNKNOWN',
+    }),
+    record('b', 'investigation.tubal_patency_assessment', 'female', {
+      state: 'MISSING_NOT_RECORDED',
+      applicability: 'APPLICABLE',
+      performance: 'PERFORMED',
+      availability: 'NO_RESULT_RECORD',
+    }),
+    record('c', 'investigation.ovulation_assessment', 'female', {
+      state: 'NOT_ASSESSED',
+      performance: 'NOT_PERFORMED',
+    }),
+    record('d', 'investigation.semen_analysis', 'male', {
+      state: 'NOT_APPLICABLE',
+      applicability: 'KNOWN_NOT_APPLICABLE',
+    }),
+  ],
+  'male-not-used': [
+    record('a', 'lab.lh_result', 'male', { state: 'POSITIVE', classification: 'LOW' }),
+    record('b', 'lab.testosterone_result', 'male', {
+      state: 'POSITIVE',
+      entry: '9.8',
+      classification: 'RAISED',
+    }),
+    record('c', 'history.chlamydia_treatment', 'male', { state: 'POSITIVE' }),
+    record('d', 'symptom.acne', 'male', { state: 'NEGATIVE' }),
+  ],
+  'menstrual-regular': [
+    record('a', 'history.menstrual_pattern', 'female', {
+      state: 'POSITIVE',
+      entry: 'every 28 days',
+      classification: 'REGULAR',
+    }),
+  ],
+  'number-without-unit': [
+    record('a', 'lab.fsh_result', 'female', { state: 'POSITIVE', entry: '8.5' }),
+    record('b', 'person.age', 'female', { state: 'POSITIVE', entry: '34' }),
+  ],
+  // Two records with the same content both stay (FCI-093), beside one that differs.
+  'identical-records': [
+    record('a', 'symptom.acne', 'female', { state: 'NEGATIVE' }),
+    record('b', 'symptom.acne', 'female', { state: 'NEGATIVE' }),
+    record('c', 'symptom.acne', 'female', { state: 'POSITIVE' }),
+  ],
   // The prepared cases, with the note about the menstrual classification.
   'prepared-1': preparedRecords('prepared-1'),
   'prepared-2': preparedRecords('prepared-2'),

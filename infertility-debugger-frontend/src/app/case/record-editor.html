@@ -5,10 +5,14 @@
   class="editor"
   tabindex="-1"
   [attr.aria-label]="heading() + ', ' + partner()"
+  [attr.aria-describedby]="furtherRecord() ? 'already-recorded' : null"
   novalidate
   (submit)="$event.preventDefault(); confirm()"
 >
   <h4>{{ heading() }}</h4>
+  @if (furtherRecord()) {
+    <p class="notice" id="already-recorded">{{ alreadyRecorded() }}</p>
+  }
   <p class="hint">{{ definition().description }}</p>
   @if (other()) {
     <p class="notice">

@@ -1,0 +1,106 @@
+{
+  "caseId": "fixture-vignette-6",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "r1",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "value": 34,
+        "valueAsRecorded": "34",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r3",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "Regular 28-day cycles; heavy periods for 2 years"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r5",
+        "concept": "lab.progesterone_result",
+        "state": "POSITIVE",
+        "value": "confirms ovulation",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Mid-luteal"
+        }
+      },
+      {
+        "id": "r6",
+        "concept": "investigation.tubal_patency_assessment",
+        "state": "POSITIVE",
+        "value": "tubes open",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Hysterosalpingography"
+        }
+      },
+      {
+        "id": "r7",
+        "concept": "imaging.uterine_structural_report",
+        "state": "POSITIVE",
+        "value": "a 3 cm fibroid bulging into the uterine cavity",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Transvaginal ultrasound"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "r4",
+        "concept": "investigation.semen_analysis",
+        "state": "POSITIVE",
+        "value": "normal",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "r2",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "value": "15 months",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}

@@ -47,6 +47,8 @@ export class RecordEditor implements OnDestroy {
   readonly rejected = input<FieldMessages>({});
   /** Opened from an Applicability question, so the view moves to “Does it apply?” (FWF-076). */
   readonly linked = input(false);
+  /** The field already has a record for this person or the couple (FCI-128). */
+  readonly furtherRecord = input(false);
   readonly confirmed = output<RecordContent>();
   readonly cancelled = output<void>();
 
@@ -77,6 +79,11 @@ export class RecordEditor implements OnDestroy {
   );
   /** The section heading states the partner, so only accessible names repeat it (FCI-110). */
   protected readonly partner = computed(() => subjectLabel(this.subject()));
+  /** W14. */
+  protected readonly alreadyRecorded = computed(
+    () =>
+      `${this.definition().name} is already recorded for the ${this.partner().toLowerCase()}. This adds another record and does not replace the existing one.`,
+  );
   protected readonly name = computed(() => `${this.definition().name}, ${this.partner()}`);
   protected readonly entryLabel = computed(() => {
     const definition = this.definition();

@@ -10,7 +10,7 @@
             {{ item.text }}
             <button
               type="button"
-              [attr.aria-label]="actionName('Go to this record:', record.concept, record.subject)"
+              [attr.aria-label]="actionName('Go to this record:', record)"
               (click)="correct(record)"
             >
               Go to this record
@@ -74,9 +74,7 @@
               <app-record-summary [record]="record" />
               <button
                 type="button"
-                [attr.aria-label]="
-                  actionName('Correct this record:', record.concept, record.subject)
-                "
+                [attr.aria-label]="actionName('Correct this record:', record)"
                 (click)="choose(record)"
               >
                 Correct this record
@@ -85,7 +83,7 @@
           }
           <button
             type="button"
-            [attr.aria-label]="actionName('Cancel', open.definition.key, section.subject)"
+            [attr.aria-label]="'Cancel ' + open.definition.name + ', ' + section.label"
             (click)="cancel()"
           >
             Cancel
@@ -97,6 +95,7 @@
           [definition]="open.definition"
           [subject]="open.subject"
           [linked]="open.linked ?? false"
+          [furtherRecord]="recorded(open.subject, open.definition.key).length > 0"
           (confirmed)="confirmed($event)"
           (cancelled)="cancel()"
         />
@@ -105,10 +104,10 @@
     @for (record of section.records; track record.id) {
       <article
         #card
-        class="record"
+        class="record card"
         tabindex="-1"
         [id]="cardId(record.id)"
-        [attr.aria-label]="actionName('', record.concept, record.subject)"
+        [attr.aria-label]="recordName(record)"
       >
         @if (open && open.kind === 'correct' && open.record.id === record.id) {
           <app-record-editor
@@ -122,44 +121,23 @@
             (cancelled)="cancel()"
           />
         } @else {
-          <app-record-summary [record]="record" />
-          @if (note(record)) {
-            <p class="hint">{{ note(record) }}</p>
-          }
-          <div class="actions">
-            <button
-              type="button"
-              [attr.aria-label]="actionName('Correct', record.concept, record.subject)"
-              (click)="correct(record)"
-            >
-              Correct
-            </button>
-            <button
-              type="button"
-              [attr.aria-label]="actionName('Add another', record.concept, record.subject)"
-              (click)="another(record)"
-            >
-              Add another
-            </button>
-            <button
-              type="button"
-              [attr.aria-label]="actionName('Remove', record.concept, record.subject)"
-              (click)="remove(record)"
-            >
-              Remove
-            </button>
+          <app-record-summary [record]="record" [recordedOnly]="true" />
+          <div class="card-actions">
+            <app-icon-button
+              icon="edit"
+              label="Edit"
+              [name]="actionName('Edit', record)"
+              (pressed)="correct(record)"
+            />
+            <app-icon-button
+              icon="remove"
+              label="Remove"
+              [name]="actionName('Remove', record)"
+              (pressed)="remove(record)"
+            />
           </div>
         }
       </article>
-      @if (open && open.kind === 'another' && open.after === record.id) {
-        <app-record-editor
-          [heading]="heading(open)"
-          [definition]="open.definition"
-          [subject]="open.subject"
-          (confirmed)="confirmed($event)"
-          (cancelled)="cancel()"
-        />
-      }
     } @empty {
       <p class="hint">No records.</p>
     }

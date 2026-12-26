@@ -40,7 +40,10 @@ describe('App', () => {
   const page = () => (root.textContent ?? '').replace(/\s+/g, ' ');
   const buttons = (within: Element = root) => [...within.querySelectorAll('button')];
   async function click(label: string, within: Element = root): Promise<void> {
-    const button = buttons(within).find((item) => item.textContent!.trim().startsWith(label));
+    // An icon has no text, only a name (FCI-124, FCI-126).
+    const button = buttons(within).find((item) =>
+      (item.textContent!.trim() || item.ariaLabel || '').startsWith(label),
+    );
     if (!button) throw new Error(`No button "${label}"`);
     button.click();
     await fixture.whenStable();
@@ -172,7 +175,7 @@ describe('App', () => {
       await pick('state', 'POSITIVE');
       await select('origin', 'OTHER');
       await click('Confirm');
-      await click('Correct', section(label));
+      await click('Edit', section(label));
       expect(root.querySelectorAll('form select')).toHaveLength(1);
       await click('Cancel', root.querySelector('form')!);
       await click('Assess this case');
@@ -209,7 +212,7 @@ describe('App', () => {
     const record = [...root.querySelectorAll('.record')].find((item) =>
       item.textContent!.includes('AMH result'),
     )!;
-    await click('Correct', record);
+    await click('Edit', record);
     await pick('state', 'NOT_ASSESSED');
     expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('normal');
     await click('Confirm');
@@ -225,12 +228,9 @@ describe('App', () => {
     });
   });
 
-  it('opens an empty record for Add another (CI-15, CI-21)', async () => {
+  it('opens an empty record when a field is added again (CI-15, CI-21)', async () => {
     await click('Vignette 1');
-    const record = [...root.querySelectorAll('.record')].find((item) =>
-      item.textContent!.includes('Testosterone'),
-    )!;
-    await click('Add another', record);
+    await open('Female partner', 'Testosterone');
     expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
     expect(root.querySelector('input[name="state"]:checked')).toBeNull();
     expect(root.querySelector<HTMLSelectElement>('select[name="origin"]')!.value).toBe('');
@@ -572,12 +572,11 @@ describe('App', () => {
         }
       }
       expect(buttons(card('Female partner', 'Age')).map((item) => item.ariaLabel)).toEqual([
-        'Correct Age, Female partner',
-        'Add another Age, Female partner',
+        'Edit Age, Female partner',
         'Remove Age, Female partner',
       ]);
       await click('Remove', card('Female partner', 'Age'));
-      expect(root.querySelector('.dialog')!.textContent).toContain('Age (Female partner)?');
+      expect(root.querySelector('.dialog')!.textContent).toContain('Age (Female partner)');
     });
 
     it('does not repeat the partner in a list or a form, for all sections (criterion 1)', async () => {
@@ -623,10 +622,10 @@ describe('App', () => {
 
     it('opens a record at its place, also from another partner (criterion 3)', async () => {
       await click('Vignette 4');
-      await click('Correct', card('Female partner', 'AMH result'));
+      await click('Edit', card('Female partner', 'AMH result'));
       expectFocus(root.querySelector('form'));
       expect(root.querySelector('form')!.closest('article')).toBe(cards('Female partner')[2]);
-      await click('Correct', card('Male partner', 'Semen analysis'));
+      await click('Edit', card('Male partner', 'Semen analysis'));
       expect(root.querySelectorAll('form')).toHaveLength(1);
       expectFocus(section('Male partner').querySelector('article form'));
     });
@@ -642,10 +641,10 @@ describe('App', () => {
         cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Age,')),
       ).toHaveLength(2);
       expectFocus(cards('Female partner').at(-1));
-      await click('Add another', card('Female partner', 'Testosterone'));
+      await open('Female partner', 'Testosterone');
       expectFocus(root.querySelector('form'));
       await click('Cancel', root.querySelector('form')!);
-      expectFocus(card('Female partner', 'Testosterone'));
+      expectFocus(adder('Female partner'));
     });
 
     it.each(PARTNERS)(
@@ -663,12 +662,12 @@ describe('App', () => {
         await type('entry', 'first');
         await click('Confirm');
         expectFocus(cards(label)[0]);
-        await click('Correct', cards(label)[0]);
+        await click('Edit', cards(label)[0]);
         await type('entry', 'changed');
         await click('Confirm');
         expectFocus(cards(label)[0]);
         expect(cards(label)[0].textContent).toContain('changed');
-        await click('Correct', cards(label)[0]);
+        await click('Edit', cards(label)[0]);
         await click('Cancel', section(label));
         expectFocus(cards(label)[0]);
       },
@@ -700,11 +699,13 @@ describe('App', () => {
         await click('Remove', cards(label)[index]);
         await click('Remove', root.querySelector('.dialog')!);
       };
-      const action = (item: Element) => item.querySelector('.actions button');
+      const icon = (item: Element, name: string) =>
+        buttons(item).find((button) => button.ariaLabel!.startsWith(name));
+      const action = (item: Element) => icon(item, 'Edit');
       const [first, second, third] = cards('Female partner');
       await click('Remove', second);
       await click('Cancel', root.querySelector('.dialog')!);
-      expectFocus(second);
+      expectFocus(icon(second, 'Remove'));
       await remove('Female partner', 1);
       expect(cards('Female partner')).not.toContain(second);
       expect(cards('Female partner').slice(0, 2)).toEqual([first, third]);

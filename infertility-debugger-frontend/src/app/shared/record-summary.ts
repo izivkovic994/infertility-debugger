@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { CaseRecord } from '../model/case';
+import type { CaseRecord, Origin } from '../model/case';
 import {
   APPLICABILITY,
   AVAILABILITY,
@@ -50,7 +50,7 @@ import { inputDefinition, isInvestigation } from '../model/input-catalog';
           <dd>{{ range() }}</dd>
         </div>
       }
-      @if (classifiable()) {
+      @if (showsClassification()) {
         <div>
           <dt>Classification as recorded</dt>
           <dd>
@@ -62,28 +62,41 @@ import { inputDefinition, isInvestigation } from '../model/input-catalog';
         </div>
       }
       @if (investigation()) {
+        @if (item.applicability || !recordedOnly()) {
+          <div>
+            <dt>Applies</dt>
+            <dd>{{ applicability() }}</dd>
+          </div>
+        }
+        @if (item.performance || !recordedOnly()) {
+          <div>
+            <dt>Performed</dt>
+            <dd>{{ performance() }}</dd>
+          </div>
+        }
+        @if (item.availability || !recordedOnly()) {
+          <div>
+            <dt>Report</dt>
+            <dd>{{ availability() }}</dd>
+          </div>
+        }
+      }
+      @if (origin()) {
         <div>
-          <dt>Applies</dt>
-          <dd>{{ applicability() }}</dd>
+          <dt>Origin</dt>
+          <dd>
+            {{ origin() }}
+            @if (item.sourceDescription) {
+              <span>({{ item.sourceDescription }})</span>
+            }
+          </dd>
         </div>
+      } @else if (item.sourceDescription) {
         <div>
-          <dt>Performed</dt>
-          <dd>{{ performance() }}</dd>
-        </div>
-        <div>
-          <dt>Report</dt>
-          <dd>{{ availability() }}</dd>
+          <dt>Source</dt>
+          <dd>{{ item.sourceDescription }}</dd>
         </div>
       }
-      <div>
-        <dt>Origin</dt>
-        <dd>
-          {{ origin() }}
-          @if (item.sourceDescription) {
-            <span>({{ item.sourceDescription }})</span>
-          }
-        </dd>
-      </div>
       @if (item.context) {
         <div>
           <dt>Method, timing or context</dt>
@@ -99,6 +112,8 @@ export class RecordSummary {
   readonly record = input.required<CaseRecord>();
   /** Left out inside a section whose heading already states it (FCI-110). */
   readonly subject = input('');
+  /** On a card of Case Information: no unanswered question and no unknown origin (FCI-129). */
+  readonly recordedOnly = input(false);
 
   protected readonly definition = computed(() => inputDefinition(this.record().concept));
   protected readonly state = computed(() => {
@@ -109,11 +124,17 @@ export class RecordSummary {
   protected readonly classifiable = computed(
     () => classificationOptions(this.definition()).length > 0,
   );
+  /** “Not classified” decides whether a recorded result can be evaluated, so it stays (FCI-129). */
+  protected readonly showsClassification = computed(
+    () =>
+      this.classifiable() &&
+      (!this.recordedOnly() ||
+        !!this.record().classification ||
+        this.record().state === 'POSITIVE'),
+  );
   protected readonly classification = computed(() => classificationLabel(this.record()));
   protected readonly classificationOrigin = computed(() =>
-    this.record().classification
-      ? optionLabel(ORIGINS, this.record().classificationOrigin, '')
-      : '',
+    this.record().classification ? this.originLabel(this.record().classificationOrigin) : '',
   );
   protected readonly investigation = computed(() => isInvestigation(this.definition()));
   protected readonly applicability = computed(() =>
@@ -125,5 +146,9 @@ export class RecordSummary {
   protected readonly availability = computed(() =>
     optionLabel(AVAILABILITY, this.record().availability, 'Unanswered'),
   );
-  protected readonly origin = computed(() => optionLabel(ORIGINS, this.record().origin, ''));
+  protected readonly origin = computed(() => this.originLabel(this.record().origin));
+
+  private originLabel(origin: Origin | null): string {
+    return this.recordedOnly() && origin === 'UNRESOLVED' ? '' : optionLabel(ORIGINS, origin, '');
+  }
 }

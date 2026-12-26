@@ -1,0 +1,143 @@
+{
+  "caseId": "fixture-vignette-1",
+  "partnerOne": {
+    "inputs": [
+      {
+        "id": "r1",
+        "concept": "person.age",
+        "state": "POSITIVE",
+        "value": 29,
+        "valueAsRecorded": "29",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r3",
+        "concept": "history.menstrual_pattern",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "Periods every 35 to 60 days"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r4",
+        "concept": "symptom.acne",
+        "state": "POSITIVE",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r5",
+        "concept": "symptom.hirsutism",
+        "state": "POSITIVE",
+        "value": "excess hair growth",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r6",
+        "concept": "context.body_weight",
+        "state": "POSITIVE",
+        "value": "BMI 31",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      },
+      {
+        "id": "r8",
+        "concept": "imaging.pcom_report",
+        "state": "POSITIVE",
+        "value": "polycystic ovarian morphology in both ovaries",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Transvaginal ultrasound"
+        }
+      },
+      {
+        "id": "r9",
+        "concept": "lab.testosterone_result",
+        "state": "POSITIVE",
+        "value": {
+          "reportedDetails": "raised",
+          "classification": "RAISED"
+        },
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED",
+          "methodOrContext": "Total testosterone"
+        }
+      },
+      {
+        "id": "r10",
+        "concept": "other.information",
+        "state": "POSITIVE",
+        "value": "No other blood tests yet",
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "partnerTwo": {
+    "inputs": [
+      {
+        "id": "r7",
+        "concept": "investigation.semen_analysis",
+        "state": "POSITIVE",
+        "value": "normal",
+        "attribution": {
+          "subject": "PARTNER_TWO"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "couple": {
+    "inputs": [
+      {
+        "id": "r2",
+        "concept": "couple.trying_duration",
+        "state": "POSITIVE",
+        "value": "14 months",
+        "attribution": {
+          "subject": "COUPLE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
+      }
+    ]
+  },
+  "unresolvedInputs": []
+}
