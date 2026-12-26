@@ -34,10 +34,10 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-050 are **Complete**; TASK-051 is **Not started**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067 and TASK-068 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068 and TASK-050 are **Complete**; TASK-051 is **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -1160,7 +1160,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-049 are Complete; TASK-050 and TASK-051 are Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-050 are Complete; TASK-051 is Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -2234,7 +2234,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-050 — Regenerating the seven vignette reports
 
-- **Readiness:** Not started. **Revised and approved on 2026-12-26.** The text approved on 2026-12-24 described graph 2.2.0, for example that no investigation is Outstanding. It is in the Git history.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-050-completion-record). **Revised and approved on 2026-12-26.** The text approved on 2026-12-24 described graph 2.2.0, for example that no investigation is Outstanding. It is in the Git history.
 - **Objective:** Produce the seven reports under the new rules from the unchanged cases.
 - **Description:** Adapt `generate_reports.py` to the new response, regenerate the reports, and replace the outdated results and limitations in their README with the actual ones.
 - **Dependencies:** TASK-064. It is placed after TASK-068 in the [current order](#order-and-dependencies).
@@ -2253,6 +2253,35 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** A short comparison of the old and new reports.
 - **Out of scope:** Changing a case, adding an answer to obtain a suggestion, and code for a single vignette.
 - **Complexity:** Medium.
+
+#### TASK-050 completion record
+
+Completed on 2026-12-26. Only the reports, their script, their README and this file changed. The case files, graph, policies, mappings, backend, frontend and desktop package are unchanged.
+
+**Result:** [`vignette-1.md`](vignette-assessments/vignette-1.md) to [`vignette-7.md`](vignette-assessments/vignette-7.md) in `app-specification/vignette-assessments/`, in Markdown, with the same sections in the same order. `generate_reports.py` was rewritten for the current response. It rearranges the answer and has no clinical logic and no branch for a vignette. It takes the input names and guideline notes from the frontend, so that both use the same approved words.
+
+| Criterion | Evidence |
+|---|---|
+| 1 | The SHA-256 checksums of the seven case files are equal before and after, and Git shows no change since commit `f8c4e4a` |
+| 2 | An automatic comparison with the seven "Prepared case" entries of the TASK-064 results: causes with their relationships, PCOS features, statuses, suggestions, missing classifications and guideline notes. 268 checks, none failed |
+| 3 | The same comparison checks the reason and main citation of every suggestion and the citation of every withheld test. Reports 2 and 6 have no suggestion and say why |
+| 4 | Every prepared menstrual classification is marked. Each cause, suggestion or withheld test that rests on it is called conditional |
+| 5 | Reports 1 and 2 name the adult criteria, the counted features and the 18-year convention |
+| 6 | The README states the results, limits and that this is no clinical validation |
+| 7 | A second run gave seven identical files |
+
+**Old and new reports.** The [README](vignette-assessments/README.md#compared-with-the-earlier-reports) compares them. The main changes: PCOS in vignette 2 is only to consider instead of tied with FHA, and vignettes 1, 3, 4, 5 and 7 now have suggestions with sources.
+
+**Reading pass.** All seven reports were read once and then corrected; the source tables were checked automatically against the graph. Corrections: the summary now names every cause that waits for a classification, passage summaries no longer look like quotations, and two choice labels use the approved words.
+
+**Observations, no rule changed**
+
+- Section 44.4 expects note G1 for vignette 4 with regular periods. That row describes the input form, where nothing is recorded about ovulation. Prepared case 4 records it as unknown, so the approved condition "no record about ovulation" is not met. TASK-064 accepted both results.
+- The earlier README said that each case records the note "a doctor must confirm it". Only cases 1 and 2 do. The cases stay unchanged; the reports add the note for cases 4 to 7.
+- Vignette 3 has a prolactin result, so its report has no prolactin suggestion. A temporary copy without that result returned prolactin measurement as Outstanding by E060, with hyperprolactinemia supported provisionally.
+- The root README still shows the earlier results of the seven cases. It is outside the files of this task and belongs to TASK-051.
+
+**Not run:** the backend, frontend, desktop and packaged test suites, because no application code changed.
 
 ### TASK-051 — Verifying the complete change and closing the documentation
 

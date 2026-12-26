@@ -2,100 +2,154 @@
 
 **Provisional decision support. No diagnosis is established. The doctor interprets and decides.**
 
-## 1. Case summary
+## Summary
 
-- Woman: age: 32
-- Couple: trying duration: 18 months
+| Question | Answer of the application |
+|---|---|
+| Causes supported by recorded findings | Hyperprolactinemia |
+| Causes to consider only | None |
+| Causes that cannot be evaluated until an entry is classified | Polycystic ovary syndrome (PCOS), Male-factor infertility |
+| Investigations suggested for the doctor's decision | Thyroid function assessment (Female partner) |
+| Investigations withheld, with a reason | None |
+| Relevant investigations that already have a result | None |
+| Entries that need a classification | Menstrual pattern (Female partner), Semen analysis (Male partner) |
 
-## 2. Clinical findings
+## 1. Recorded information
 
-| Person | Finding | As recorded | Context | Graph concept |
+| Person | Information | As recorded | Classification | Use in this assessment |
 |---|---|---|---|---|
-| Woman | menstrual pattern | Irregular periods for a year | — | Menstrual pattern |
-| Woman | galactorrhea | milky nipple discharge | — | Galactorrhea |
-| Woman | information | tired | — | None; kept but not used |
-| Woman | body weight | gaining weight | — | Body-weight context |
-| Woman | information | often feels cold | — | None; kept but not used |
-| Woman | prolactin result | mildly raised; recorded as raised | — | Prolactin, Elevated prolactin |
-| Woman | information | No other blood tests yet | — | None; kept but not used |
-| Partner | semen analysis | normal | — | Semen analysis |
+| Female partner | Age | 32 | — | Decides which PCOS criteria apply |
+| Female partner | Menstrual pattern | Irregular periods for a year | — | Not evaluated yet; a classification is missing (section 2) |
+| Female partner | Milky nipple discharge (galactorrhea) | milky nipple discharge | — | Evaluated; meets a condition |
+| Female partner | Other information | tired | — | Recorded; not used to evaluate causes |
+| Female partner | Body weight, BMI or weight history | gaining weight | — | Recorded, but this version cannot evaluate it |
+| Female partner | Other information | often feels cold | — | Recorded; not used to evaluate causes |
+| Female partner | Prolactin result | mildly raised | Raised | Evaluated; meets a condition |
+| Female partner | Other information | No other blood tests yet | — | Recorded; not used to evaluate causes |
+| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 18 months | — | Recorded; not used to evaluate causes |
 
-## 3. Provisional candidate causes
+**Comparison with reference ranges**
 
-**Supported by recorded findings**
+- Not compared, because the result is not a single number: Prolactin result.
 
-- **Hyperprolactinemia**, provisional. Basis:
-  - Elevated prolactin: Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause.
+The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
 
-**Needing clarification**
+## 2. Entries that need a classification
 
-- Unexplained infertility: Parallel unresolved couple-level candidate; incomplete or missing E045-E049 sufficiency does not establish unexplained infertility.
+The application does not classify an entry by itself. Only the doctor can do this.
 
-## 4. Order and ties
+- **Menstrual pattern** (Female partner): “Irregular periods for a year”
+  - Polycystic ovary syndrome (PCOS) cannot be evaluated yet.
+  - Finding concerned: Ovulatory dysfunction.
+  - Next step: classify this entry. Choices: Oligomenorrhea, Amenorrhea, Regular, Irregular, Other or ambiguous.
+- **Semen analysis** (Male partner): “normal”
+  - Male-factor infertility cannot be evaluated yet.
+  - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
-Candidates supported by recorded findings come before candidates needing clarification. There are no scores or probabilities.
+A missing classification does not show whether a result is normal or abnormal.
 
-No group holds more than one candidate, so there is no tie.
-
-## 5. Supporting evidence and graph relationships
+## 3. Causes supported by recorded findings
 
 ### Hyperprolactinemia
 
-- **Elevated prolactin → indicates → Hyperprolactinemia (E026)**
-  - Findings (Woman): prolactin result: mildly raised; recorded as raised
-  - Meaning: Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause. Reasoning contribution: Separates an abnormal result from the condition's etiology. Structured condition: prolactin recorded as raised against its own laboratory range.
-  - Sources: SRC-011
+**Provisional. Not a diagnosis.** At least one recorded finding matches the evidence this application uses for this cause. This does not mean that diagnostic criteria are met or that other causes have been excluded.
 
-### Findings represented without supporting a candidate
+**Based on**
 
-- **galactorrhea: milky nipple discharge** is represented as Galactorrhea. The graph says about it: Hyperprolactinemia → associated with → Galactorrhea (E027). Association only; galactorrhea neither proves hyperprolactinemia nor establishes its cause. Reasoning contribution: Preserves the reported symptom as associated evidence, not a diagnosis. Sources: SRC-011
+- **Galactorrhea** (Female partner, E060)
+  - Milky nipple discharge (galactorrhea): “milky nipple discharge”
+  - Meaning: Raises consideration of hyperprolactinemia only; galactorrhea neither proves hyperprolactinemia nor establishes its cause, and hyperprolactinemia can remain without symptoms.
+- **Prolactin** (Female partner, E068)
+  - Prolactin result: “mildly raised”, recorded as Raised
+  - Meaning: Result must exceed the applicable upper limit and be interpreted with the source's sampling qualification; it does not identify a cause.
 
-## 6. Unmet conditions and unresolved information
+**What the source says**
 
-**Checked, condition not met**
+- Regardless of its cause, hyperprolactinemia may result in hypogonadism, infertility and galactorrhea, or may remain asymptomatic. (SRC-011, PDF p. 2, printed p. 274; Introduction)
+- Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent. (SRC-011, PDF p. 2, printed p. 274; Introduction and recommendation 1.1)
+
+**Results that do not fit**
+
+- None of the evaluated results was returned as not fitting this cause.
+
+## 4. Causes to consider
 
 None.
 
-**Cannot be decided yet**
+## 5. Causes that are open or not supported
 
-- Menstrual pattern → indicates → Ovulatory dysfunction (E001), Woman. Findings: menstrual pattern: Irregular periods for a year. Sources: SRC-003
+**Relevant information is recorded, but it does not settle the question**
 
-**Open questions**
+None beyond the entries in section 2.
 
-- Hyperprolactinemia (Woman)
-- Ovulatory dysfunction (Woman): no approved investigation link
+**Checked, but the recorded result does not support the cause**
+
+None.
+
+**Unexplained infertility** stays an unresolved question for the couple in every case. This version has no approved rule that could establish it.
+
+## 6. Next steps
+
+### Suggested investigations
+
+Suggestions for the doctor's decision, not instructions to order a test. The order has no clinical meaning.
+
+- **Thyroid function assessment** (Female partner), for the question: Thyroid dysfunction
+  - Relevant because thyroid dysfunction may contribute to hyperprolactinemia. In this assessment, the basis for hyperprolactinemia is galactorrhea and prolactin.
+  - Record: Recorded as unknown whether this was performed. It is recorded as unknown whether it applies.
+  - Source (E031, E032):
+    - Table lists prolactinoma, chronic renal failure, hypothyroidism/thyroid failure, and pharmacological causes; adjacent text states that thyroid-failure-related hyperprolactinemia can reverse with thyroid treatment. (SRC-011, PDF p. 4, printed p. 276; Table 1 and adjacent text)
+    - Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present. (SRC-002, PDF p. 27, printed p. 27; recommendations 1.18.11–1.18.12)
+    - Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought. (SRC-003, PDF p. 4, printed p. 1030; Hormonal testing)
+  - The findings behind it: E060, E068 (section 8).
+
+### Investigations that are not suggested, and why
+
+None was returned.
+
+### Open questions without an investigation
+
+- Hyperprolactinemia (Female partner): with the recorded information, no investigation is suggested for this question.
+- Ovulatory dysfunction (Female partner): with the recorded information, no investigation is suggested for this question.
 
 ## 7. Missing information
 
-- Nothing is recorded as not done.
-- Not mentioned, so unknown: thyroid function assessment, androgen assessment, ovarian reserve assessment, ovulation assessment, pelvic ultrasound, tubal patency assessment.
+- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Androgen assessment, Ovarian reserve assessment, Ovulation assessment, Pelvic ultrasound and Tubal patency assessment.
+- Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
 
-## 8. Investigation suggestions
+## 8. Relationships and sources
 
-None. No open question has an approved link to an investigation that is still outstanding. This does not mean that no investigation is needed.
+Each relationship comes from the approved knowledge graph. The sources support it in general; they say nothing about this patient. The last column is the graph's summary of the passage, not a quotation. The application did not open the documents during the assessment.
 
-## 9. Graph coverage and limitations
+| Relationship | Location | What the passage says |
+|---|---|---|
+| E031: Thyroid dysfunction → may contribute to → Hyperprolactinemia | SRC-011, PDF p. 4, printed p. 276; Table 1 and adjacent text | Table lists prolactinoma, chronic renal failure, hypothyroidism/thyroid failure, and pharmacological causes; adjacent text states that thyroid-failure-related hyperprolactinemia can reverse with thyroid treatment. |
+| E032: Thyroid function assessment → assesses → Thyroid dysfunction | SRC-002, PDF p. 27, printed p. 27; recommendations 1.18.11–1.18.12 | Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present. |
+| E032: Thyroid function assessment → assesses → Thyroid dysfunction | SRC-003, PDF p. 4, printed p. 1030; Hormonal testing | Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought. |
+| E060: Galactorrhea → supports → Hyperprolactinemia | SRC-011, PDF p. 2, printed p. 274; Introduction | Regardless of its cause, hyperprolactinemia may result in hypogonadism, infertility and galactorrhea, or may remain asymptomatic. |
+| E060: Galactorrhea → supports → Hyperprolactinemia | SRC-003, PDF p. 4, printed p. 1030; Hormonal testing | Prolactin is not part of the routine infertility evaluation but is indicated in the setting of galactorrhea, oligomenorrhea or amenorrhea. |
+| E068: Prolactin → indicates → Hyperprolactinemia | SRC-011, PDF p. 2, printed p. 274; Introduction and recommendation 1.1 | Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent. |
 
-- No combination of outstanding investigations covers the open questions.
-- Reached but not evaluated, because the graph has no approved rule for them: E002, E005, E018, E019, E021, E032, E033, E035, E039, E040, E041, E042, E043, E045, E046, E047, E048, E049, E051.
-- Connected to a record but not supported; this neither suspects nor excludes them: Congenital adrenal hyperplasia, Diminished ovarian reserve, Endometriosis, Functional hypothalamic amenorrhea (FHA), Male-factor infertility, Premature ovarian insufficiency (POI), Thyroid dysfunction, Tubal factor infertility.
-- Kept, but without an approved graph concept: age: 32; information: tired; information: often feels cold; information: No other blood tests yet; trying duration: 18 months.
+| Source | Document | Year |
+|---|---|---|
+| SRC-002 | [Fertility problems: assessment and treatment](https://www.nice.org.uk/guidance/NG257) | 2026 |
+| SRC-003 | [Fertility evaluation of infertile women: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/) | 2026 |
+| SRC-011 | [Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline](https://doi.org/10.1210/jc.2010-1692) | 2011 |
 
-## 10. Sources
+## 9. Limits
 
-| Relationship | Source | Document | Location | What the passage says |
-|---|---|---|---|---|
-| E001 | SRC-003 | [Fertility evaluation of infertile women: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/), 2026 | PDF p. 2, printed p. 1028; ovulatory function | Menstrual history and cycle irregularity are used in assessing ovulatory function; clearly abnormal histories warrant evaluation of the cause. |
-| E026 | SRC-011 | [Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline](https://doi.org/10.1210/jc.2010-1692), 2011 | PDF p. 2, printed p. 274; Introduction and recommendation 1.1 | Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent. |
-| E027 | SRC-011 | [Diagnosis and Treatment of Hyperprolactinemia: An Endocrine Society Clinical Practice Guideline](https://doi.org/10.1210/jc.2010-1692), 2011 | PDF pp. 2–3, printed pp. 274–275; Introduction/natural history | Describes galactorrhea and reproductive effects; the reported menstrual associations are not proof of cause or diagnosis in an individual. |
-
-The sources support the relationships in general, not a finding in this patient. The application did not open them during the assessment.
-
-## 11. Safety and status
-
-- Every candidate is provisional. None is a diagnosis or an established cause.
-- A risk factor or an imaging finding is not proof of disease or of a cause of infertility.
-- Findings of one person are never used for the other.
-- Produced by the generic engine with knowledge graph 2.2.0. This is not a clinical validation.
+- This version evaluates only some possible causes.
+  - Female partner: it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis, tubal factor infertility and uterine factor infertility.
+  - Male partner: it can find support for hyperprolactinemia and male-factor infertility.
+  - Female partner: it can only raise consideration of thyroid dysfunction.
+  - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
+- A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Endometriosis; Functional hypothalamic amenorrhea (FHA); Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction; Tubal factor infertility.
+- Relationships that a record reached, but that have no approved rule for an evaluation: E002, E005, E018, E019, E032, E035, E039, E040, E041, E042, E043, E045, E046, E047, E048, E049, E058.
+- The graph holds no approved rating of how certain the evidence is.
+- The application gives no scores or probabilities.
+- A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.
+- Produced by the application with knowledge graph 3.0.0 from a prepared case. This is not a clinical validation, and no doctor has reviewed it.

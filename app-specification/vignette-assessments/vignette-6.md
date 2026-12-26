@@ -2,89 +2,126 @@
 
 **Provisional decision support. No diagnosis is established. The doctor interprets and decides.**
 
-## 1. Case summary
+## Summary
 
-- Woman: age: 34
-- Couple: trying duration: 15 months
+| Question | Answer of the application |
+|---|---|
+| Causes supported by recorded findings | None |
+| Causes to consider only | None |
+| Causes that cannot be evaluated until an entry is classified | Uterine factor infertility, Tubal factor infertility, Male-factor infertility |
+| Investigations suggested for the doctor's decision | None |
+| Investigations withheld, with a reason | None |
+| Relevant investigations that already have a result | None |
+| Entries that need a classification | Tubal patency assessment (Female partner), Uterine structural findings (Female partner), Semen analysis (Male partner) |
 
-## 2. Clinical findings
+## 1. Recorded information
 
-| Person | Finding | As recorded | Context | Graph concept |
+| Person | Information | As recorded | Classification | Use in this assessment |
 |---|---|---|---|---|
-| Woman | menstrual pattern | Regular 28-day cycles; heavy periods for 2 years; recorded as regular | — | Menstrual pattern |
-| Woman | progesterone result | confirms ovulation | Mid-luteal | None; kept but not used |
-| Woman | tubal patency assessment | tubes open | Hysterosalpingography | Tubal patency assessment |
-| Woman | uterine structural report | a 3 cm fibroid bulging into the uterine cavity | Transvaginal ultrasound | Uterine structural finding |
-| Partner | semen analysis | normal | — | Semen analysis |
+| Female partner | Age | 34 | — | Decides which PCOS criteria apply |
+| Female partner | Menstrual pattern | Regular 28-day cycles; heavy periods for 2 years | Regular \* | Evaluated; does not settle the question |
+| Female partner | Progesterone result | confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
+| Female partner | Tubal patency assessment | tubes open. Context: Hysterosalpingography | — | Not evaluated yet; a classification is missing (section 2) |
+| Female partner | Uterine structural findings | a 3 cm fibroid bulging into the uterine cavity. Context: Transvaginal ultrasound | — | Not evaluated yet; a classification is missing (section 2) |
+| Male partner | Semen analysis | normal | — | Not evaluated yet; a classification is missing (section 2) |
+| Couple | Time trying to conceive | 15 months | — | Recorded; not used to evaluate causes |
 
-## 3. Provisional candidate causes
+\* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
 
-**Supported by recorded findings**
+**Comparison with reference ranges**
 
-None. No recorded finding satisfies a graph relationship that supports a candidate. This does not exclude any cause.
+- Not compared, because the result is not a single number: Progesterone result.
 
-**Needing clarification**
+The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
 
-- Unexplained infertility: Parallel unresolved couple-level candidate; incomplete or missing E045-E049 sufficiency does not establish unexplained infertility.
+## 2. Entries that need a classification
 
-## 4. Order and ties
+The application does not classify an entry by itself. Only the doctor can do this.
 
-Candidates supported by recorded findings come before candidates needing clarification. There are no scores or probabilities.
+- **Tubal patency assessment** (Female partner): “tubes open”
+  - Tubal factor infertility cannot be evaluated yet.
+  - Next step: classify this entry. Choices: Open, One side blocked, Both sides blocked, Unclear.
+- **Uterine structural findings** (Female partner): “a 3 cm fibroid bulging into the uterine cavity”
+  - Uterine factor infertility cannot be evaluated yet.
+  - Next step: classify this entry. Choices: Affects the cavity, Does not affect the cavity, Unclear.
+- **Semen analysis** (Male partner): “normal”
+  - Male-factor infertility cannot be evaluated yet.
+  - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
 
-No group holds more than one candidate, so there is no tie.
+A missing classification does not show whether a result is normal or abnormal.
 
-## 5. Supporting evidence and graph relationships
+## 3. Causes supported by recorded findings
 
-No relationship supports a candidate in this case.
+None. The recorded information does not support any of the causes this version evaluates. This does not exclude any cause.
 
-### Findings represented without supporting a candidate
-
-- **uterine structural report: a 3 cm fibroid bulging into the uterine cavity** is represented as Uterine structural finding. The graph says about it: Pelvic ultrasound → assesses → Uterine structural finding (E040). Imaging evaluates uterine anatomy; a reported lesion does not establish that it caused infertility. Reasoning contribution: Maps structural assessment while preserving uncertainty about clinical significance. Sources: SRC-003
-
-## 6. Unmet conditions and unresolved information
-
-**Checked, condition not met**
+## 4. Causes to consider
 
 None.
 
-**Cannot be decided yet**
+## 5. Causes that are open or not supported
 
-- Menstrual pattern → indicates → Ovulatory dysfunction (E001), Woman. Findings: menstrual pattern: Regular 28-day cycles; heavy periods for 2 years; recorded as regular. Sources: SRC-003
+**Relevant information is recorded, but it does not settle the question**
 
-**Open questions**
+- **Uterine factor infertility**: relevant information is recorded, but it is neither supported nor excluded.
+  - Uterine structural findings: “a 3 cm fibroid bulging into the uterine cavity”
+  - Meaning of a classified entry: Raises a uterine factor as a possible cause only when the doctor has recorded that the finding affects the uterine cavity. It does not establish that the finding causes the infertility. A fibroid or its location in report text alone has no effect.
 
-- Ovulatory dysfunction (Woman): no approved investigation link
+**Checked, but the recorded result does not support the cause**
+
+None.
+
+**Unexplained infertility** stays an unresolved question for the couple in every case. This version has no approved rule that could establish it.
+
+## 6. Next steps
+
+### Suggested investigations
+
+None. This does not mean that no investigation is needed.
+
+Why nothing is suggested:
+
+- No open question has an investigation that this version can suggest with the recorded information.
+- Section 2 lists the entries to classify first. Until then, the causes named there cannot be evaluated from these entries.
+
+### Investigations that are not suggested, and why
+
+None was returned.
+
+### Open questions without an investigation
+
+- Ovulatory dysfunction (Female partner): with the recorded information, no investigation is suggested for this question.
+- Uterine factor infertility (Female partner): this version cannot name an investigation for it.
 
 ## 7. Missing information
 
-- Nothing is recorded as not done.
-- Not mentioned, so unknown: thyroid function assessment, prolactin measurement, androgen assessment, ovarian reserve assessment.
+- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Prolactin measurement, Androgen assessment and Ovarian reserve assessment.
+- Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
 
-## 8. Investigation suggestions
+## 8. Relationships and sources
 
-None. No open question has an approved link to an investigation that is still outstanding. This does not mean that no investigation is needed.
+Each relationship comes from the approved knowledge graph. The sources support it in general; they say nothing about this patient. The last column is the graph's summary of the passage, not a quotation. The application did not open the documents during the assessment.
 
-## 9. Graph coverage and limitations
+| Relationship | Location | What the passage says |
+|---|---|---|
+| E067: Uterine structural finding → supports → Uterine factor infertility | SRC-003, PDF p. 6, printed p. 1032; Uterine abnormalities | Acquired abnormalities of the uterine cavity, such as endometrial polyps, submucous myomas and synechiae, may impact reproduction. The wording is conditional and does not establish a cause in an individual. |
 
-- No combination of outstanding investigations covers the open questions.
-- Reached but not evaluated, because the graph has no approved rule for them: E018, E021, E024, E025, E032, E033, E035, E039, E041, E042, E045, E047, E049, E051.
-- Connected to a record but not supported; this neither suspects nor excludes them: Congenital adrenal hyperplasia, Diminished ovarian reserve, Hyperprolactinemia, Male-factor infertility, Premature ovarian insufficiency (POI), Thyroid dysfunction, Tubal factor infertility.
-- Kept, but without an approved graph concept: age: 34; progesterone result: confirms ovulation; trying duration: 15 months.
+| Source | Document | Year |
+|---|---|---|
+| SRC-003 | [Fertility evaluation of infertile women: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/) | 2026 |
 
-## 10. Sources
+## 9. Limits
 
-| Relationship | Source | Document | Location | What the passage says |
-|---|---|---|---|---|
-| E001 | SRC-003 | [Fertility evaluation of infertile women: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/), 2026 | PDF p. 2, printed p. 1028; ovulatory function | Menstrual history and cycle irregularity are used in assessing ovulatory function; clearly abnormal histories warrant evaluation of the cause. |
-| E040 | SRC-003 | [Fertility evaluation of infertile women: a committee opinion](https://www.asrm.org/practice-guidance/practice-committee-documents/fertility-evaluation-of-infertile-women-a-committee-opinion-2026/), 2026 | PDF p. 6, printed p. 1032; Uterine abnormalities | Describes ultrasound as the best available imaging for assessing uterine anatomy. Transvaginal ultrasound allows visualization of most uterine pathologies, such as leiomyomas (fibroids), polyps and adenomyosis, "which may play a role in infertility". The wording is conditional and does not establish a cause. |
-
-The sources support the relationships in general, not a finding in this patient. The application did not open them during the assessment.
-
-## 11. Safety and status
-
-- Every candidate is provisional. None is a diagnosis or an established cause.
-- A risk factor or an imaging finding is not proof of disease or of a cause of infertility.
-- Findings of one person are never used for the other.
-- Produced by the generic engine with knowledge graph 2.2.0. This is not a clinical validation.
+- This version evaluates only some possible causes.
+  - Female partner: it can find support for polycystic ovary syndrome (PCOS), functional hypothalamic amenorrhea (FHA), hyperprolactinemia, diminished ovarian reserve, endometriosis, tubal factor infertility and uterine factor infertility.
+  - Male partner: it can find support for hyperprolactinemia and male-factor infertility.
+  - Female partner: it can only raise consideration of thyroid dysfunction.
+  - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
+- A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction; Tubal factor infertility.
+- Relationships that a record reached, but that have no approved rule for an evaluation: E018, E025, E032, E035, E039, E041, E042, E045, E047, E049.
+- The graph holds no approved rating of how certain the evidence is.
+- The application gives no scores or probabilities.
+- A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.
+- Produced by the application with knowledge graph 3.0.0 from a prepared case. This is not a clinical validation, and no doctor has reviewed it.
