@@ -10,7 +10,7 @@ Infertility Debugger supports a doctor in evaluating why a couple has not concei
 - **Clearer results:** each cause shows its basis, criteria, sources and results that do not fit. PCOS names its counted features and uses separate criteria under and from 18 years. Missing classifications are named, with a link to the record.
 - **Investigation guidance:** each relevant investigation is suggested, withheld or already answered, with its reason. A recorded result ends the suggestion. The application names points where guidelines differ, and the parts of the basic work-up without a record.
 - **Knowledge:** knowledge graph 3.0.0 with 54 concepts and 59 relationships (before: 2.2.0), and investigation catalog 2.1.0 (before: 1.1.0).
-- **Seven vignette reports:** [1](app-specification/vignette-assessments/vignette-1.md), [2](app-specification/vignette-assessments/vignette-2.md), [3](app-specification/vignette-assessments/vignette-3.md), [4](app-specification/vignette-assessments/vignette-4.md), [5](app-specification/vignette-assessments/vignette-5.md), [6](app-specification/vignette-assessments/vignette-6.md), [7](app-specification/vignette-assessments/vignette-7.md)
+- **Seven vignette reports:** [1](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-1.md), [2](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-2.md), [3](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-3.md), [4](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-4.md), [5](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-5.md), [6](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-6.md), [7](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/app-specification/vignette-assessments/vignette-7.md)
 
 ## Installation
 
@@ -37,4 +37,4 @@ This installer was manually verified on Windows 11. These tests cover installati
 - The installer is not signed, so Windows may warn about an unknown publisher. It was tested on Windows 11 only; Windows 10 has not been tested. There is no installer for macOS or Linux.
 - The API request format has changed. Requests made for version 0.1.0 are not accepted.
 
-The [README](README.md#limitations) has the complete list.
+The [README](https://github.com/izivkovic994/infertility-debugger/blob/v2.0.0/README.md#limitations) has the complete list.
