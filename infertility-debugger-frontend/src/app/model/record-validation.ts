@@ -41,7 +41,7 @@ const DURATION_WITHOUT_UNIT = 'Choose months or years.';
 /**
  * The only reasons that prevent confirmation (FCI-095). Clinical plausibility is never judged. What
  * an existing record already contained never prevents it, so only changed fields are checked. The
- * form for investigations keeps its present rules until TASK-057.
+ * doctor's own contradictory answers about an investigation do not prevent it either (FCI-039).
  */
 export function confirmationProblems(
   input: InputDefinition,
@@ -52,12 +52,9 @@ export function confirmationProblems(
   const other = input.key === OTHER_INFORMATION_KEY;
   const investigation = isInvestigation(input);
   const kept = (...fields: (keyof RecordContent)[]) =>
-    !investigation &&
-    previous !== null &&
-    fields.every((field) => content[field] === previous[field]);
+    previous !== null && fields.every((field) => content[field] === previous[field]);
   if (investigation) {
     if (!content.state) problems.state = NOTHING_ENTERED;
-    if (!content.origin) problems.origin = 'Choose where this information comes from.';
   } else {
     Object.assign(problems, missingContent(input, content, kept));
   }
@@ -69,6 +66,7 @@ export function confirmationProblems(
   const hasValue = content.entry !== '' || content.classification !== null;
   if (
     !other &&
+    !investigation &&
     hasValue &&
     STATES_WITHOUT_VALUE.includes(content.state) &&
     !kept('state', 'entry', 'classification')

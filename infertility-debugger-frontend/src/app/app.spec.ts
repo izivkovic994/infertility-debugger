@@ -218,18 +218,21 @@ describe('App', () => {
     },
   );
 
-  it('states the specimen provider and which other answer is needed (CI-7, CI-18, CI-27)', async () => {
+  it('states the specimen provider and sends what “Not applicable” needs (CI-7, CI-18, CI-27)', async () => {
     await click('Start an empty case');
     await open('Male partner', 'Semen analysis');
     expect(page()).toContain('the male partner provides the specimen.');
-    await pick('state', 'NOT_APPLICABLE');
-    expect(page()).toContain('also needs the answer “Not applicable”');
-    for (const name of ['applicability', 'performance', 'availability']) {
+    for (const name of ['applicability', 'performance']) {
       expect(root.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!.value).toBe('');
     }
-    await select('availability', 'AVAILABLE');
-    expect(page()).toContain('also needs the result as reported');
+    await select('applicability', 'KNOWN_NOT_APPLICABLE');
     expect(root.querySelector<HTMLSelectElement>('select[name="performance"]')!.value).toBe('');
+    await click('Confirm');
+    expect(state.current()!.records[0]).toMatchObject({
+      state: 'NOT_APPLICABLE',
+      applicability: 'KNOWN_NOT_APPLICABLE',
+      performance: null,
+    });
   });
 
   it('keeps the value when the state changes, and names a contradiction (CI-9, CI-26)', async () => {
@@ -388,9 +391,12 @@ describe('App', () => {
         expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
           'Add: Pelvic ultrasound',
         );
-        for (const name of ['applicability', 'performance', 'availability', 'origin', 'entry']) {
+        for (const name of ['applicability', 'performance', 'entry']) {
           expect(value(name)).toBe('');
         }
+        expect(value('origin')).toBe('UNRESOLVED');
+        // Asked only for a performed investigation without a result.
+        expect(root.querySelector('form [name="availability"]')).toBeNull();
         expect(root.querySelector('input:checked')).toBeNull();
         expect(document.activeElement).toBe(applies());
         expect(scrolled).toEqual([applies()]);
@@ -408,7 +414,7 @@ describe('App', () => {
       );
       expect(value('applicability')).toBe('');
       expect(value('performance')).toBe('NOT_PERFORMED');
-      expect(value('availability')).toBe('');
+      expect(root.querySelector('form [name="availability"]')).toBeNull();
       expect(value('context')).toBe('Partner not yet tested');
       expect(document.activeElement).toBe(applies());
 
@@ -517,13 +523,12 @@ describe('App', () => {
       await assessed(5);
       const before = state.current()!.records;
       await follow('Female partner', 'app-investigation-card');
-      await select('applicability', 'APPLICABLE');
-      // Nothing else is supplied, so the form still asks for a state and an origin.
+      // Nothing is supplied, so nothing can be confirmed.
       await click('Confirm');
       expect(state.current()!.records).toBe(before);
       expect(page()).toContain('Enter the information or choose an answer.');
+      await select('applicability', 'APPLICABLE');
       await select('performance', 'NOT_PERFORMED');
-      await pick('state', 'NOT_ASSESSED');
       await select('origin', 'PATIENT_REPORTED');
       await click('Confirm');
       const added = state.current()!.records.at(-1)!;
@@ -533,6 +538,8 @@ describe('App', () => {
         subject: 'female',
         applicability: 'APPLICABLE',
         performance: 'NOT_PERFORMED',
+        state: 'NOT_ASSESSED',
+        origin: 'PATIENT_REPORTED',
       });
       await click('Results');
       expect(page()).toContain('Does not reflect the current case');

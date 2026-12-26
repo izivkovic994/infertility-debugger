@@ -23,11 +23,12 @@ describe('confirming a record', () => {
     expect(problems('lab.fsh_result', { entry: '900000', origin: null })).toEqual([]);
     expect(problems(OTHER_INFORMATION_KEY, { entry: ' ' })).toEqual(['state']);
     expect(problems(OTHER_INFORMATION_KEY, { state: 'UNKNOWN' })).toEqual([]);
-    // The form for investigations still asks for both.
-    expect(problems('investigation.semen_analysis', { state: null, origin: null })).toEqual([
-      'state',
-      'origin',
-    ]);
+    // An investigation has a state as soon as one of its questions is answered.
+    const semen = 'investigation.semen_analysis';
+    expect(problems(semen, { state: null })).toEqual(['state']);
+    expect(problems(semen, { state: 'MISSING_NOT_RECORDED' })).toEqual([]);
+    // The doctor's own contradictory answers are kept and reported, not blocked (FCI-039).
+    expect(problems(semen, { state: 'NOT_ASSESSED', entry: 'low count' })).toEqual([]);
   });
 
   it('needs a number for an age, and a number with its unit for a duration (CI-23)', () => {

@@ -33,7 +33,7 @@
     </p>
   }
 
-  @if (investigation() || layout()?.control === 'choice') {
+  @if (layout().control === 'choice') {
     <ng-container [ngTemplateOutlet]="stateQuestion" />
   }
 
@@ -67,24 +67,7 @@
             }
           </select>
         </label>
-        <label class="field">
-          <span>Is there a report?</span>
-          <select name="availability" (change)="choose('availability', selected($event))">
-            <option value="" [selected]="!item.availability">Unanswered</option>
-            @for (option of availability; track option[0]) {
-              <option [value]="option[0]" [selected]="item.availability === option[0]">
-                {{ option[1] }}
-              </option>
-            }
-          </select>
-        </label>
       </div>
-      @if (item.availability === 'AVAILABLE' && !item.entry) {
-        <p class="hint">“Report available” also needs the result as reported.</p>
-      }
-      @if (message.investigation) {
-        <p class="problem" role="alert">{{ message.investigation }}</p>
-      }
     </fieldset>
   }
 
@@ -93,7 +76,7 @@
   }
   <div class="row">
     <label class="field">
-      <span>{{ entryLabel() }}</span>
+      <span>{{ layout().entryLabel }}</span>
       @if (definition().entry === 'number') {
         <input type="text" name="entry" [value]="item.entry" (input)="writeEntry($event)" />
       } @else {
@@ -105,7 +88,7 @@
         ></textarea>
       }
     </label>
-    @if (layout()?.unit === 'duration') {
+    @if (layout().unit === 'duration') {
       <label class="field">
         <span>Months or years</span>
         <select name="unit" (change)="write('unit', $event)">
@@ -122,6 +105,35 @@
       </label>
     }
   </div>
+  @if (investigation()) {
+    @if (asksReport()) {
+      <label class="field">
+        <span>Is there a report?</span>
+        <select name="availability" (change)="choose('availability', selected($event))">
+          <option value="" [selected]="!item.availability">Unanswered</option>
+          @for (option of reportAnswers(); track option[0]) {
+            <option [value]="option[0]" [selected]="item.availability === option[0]">
+              {{ option[1] }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @if (item.availability === 'AVAILABLE' && !item.entry) {
+      <p class="hint">“Report available” also needs the result as reported.</p>
+    }
+    @for (contradiction of contradictions(); track contradiction) {
+      <p class="notice" role="status">
+        {{ contradiction }} Which is right? Both are kept until you change one of them.
+      </p>
+    }
+    @if (message.investigation) {
+      <p class="problem" role="alert">{{ message.investigation }}</p>
+    }
+    @if (stateSet(); as text) {
+      <p class="hint">State of the result: {{ text }}</p>
+    }
+  }
   @if (noResult()) {
     <p class="hint">No result has been entered. The record can still be confirmed.</p>
   }
@@ -223,52 +235,43 @@
     </fieldset>
   }
 
-  @if (!investigation() && layout()?.control !== 'choice') {
+  @if (layout().control !== 'choice') {
     <ng-container [ngTemplateOutlet]="stateQuestion" />
   }
 
-  @if (investigation()) {
-    <div class="row">
-      <ng-container [ngTemplateOutlet]="originQuestion" />
-      <ng-container [ngTemplateOutlet]="sourceQuestions" />
-    </div>
-  } @else {
-    @if (layout()?.originInForm) {
+  @if (layout().originInForm) {
+    <ng-container [ngTemplateOutlet]="originQuestion" />
+  }
+  <details class="source" [open]="detailsOpen()">
+    <summary>
+      Source and details
+      @if (!layout().originInForm) {
+        <span class="hint">(origin: {{ originName() }})</span>
+      }
+    </summary>
+    @if (!layout().originInForm) {
       <ng-container [ngTemplateOutlet]="originQuestion" />
     }
-    <details class="source" [open]="detailsOpen()">
-      <summary>
-        Source and details
-        @if (!layout()?.originInForm) {
-          <span class="hint">(origin: {{ originName() }})</span>
-        }
-      </summary>
-      @if (!layout()?.originInForm) {
-        <ng-container [ngTemplateOutlet]="originQuestion" />
-      }
-      <div class="row">
-        <ng-container [ngTemplateOutlet]="sourceQuestions" />
-      </div>
-      @if (item.classification) {
-        <label class="field">
-          <span>Origin of the classification, if different</span>
-          <select
-            name="classificationOrigin"
-            (change)="choose('classificationOrigin', selected($event))"
-          >
-            <option value="" [selected]="!item.classificationOrigin">
-              Not recorded separately
+    <div class="row">
+      <ng-container [ngTemplateOutlet]="sourceQuestions" />
+    </div>
+    @if (item.classification) {
+      <label class="field">
+        <span>Origin of the classification, if different</span>
+        <select
+          name="classificationOrigin"
+          (change)="choose('classificationOrigin', selected($event))"
+        >
+          <option value="" [selected]="!item.classificationOrigin">Not recorded separately</option>
+          @for (option of origins; track option[0]) {
+            <option [value]="option[0]" [selected]="item.classificationOrigin === option[0]">
+              {{ option[1] }}
             </option>
-            @for (option of origins; track option[0]) {
-              <option [value]="option[0]" [selected]="item.classificationOrigin === option[0]">
-                {{ option[1] }}
-              </option>
-            }
-          </select>
-        </label>
-      }
-    </details>
-  }
+          }
+        </select>
+      </label>
+    }
+  </details>
   @if (message.origin || message.context || message.sourceDescription; as text) {
     <p class="problem" role="alert">{{ text }}</p>
   }
@@ -320,13 +323,6 @@
       @if (message.state) {
         <p class="problem" role="alert">{{ message.state }}</p>
       }
-      @if (
-        investigation() &&
-        item.state === 'NOT_APPLICABLE' &&
-        item.applicability !== 'KNOWN_NOT_APPLICABLE'
-      ) {
-        <p class="hint">This state also needs the answer “Not applicable” to “Does it apply?”.</p>
-      }
     </fieldset>
   } @else if (message.state) {
     <p class="problem" role="alert">{{ message.state }}</p>
@@ -337,9 +333,6 @@
   <label class="field">
     <span>Origin</span>
     <select name="origin" (change)="choose('origin', selected($event))">
-      @if (investigation()) {
-        <option value="" [selected]="!item.origin">Choose an origin</option>
-      }
       @for (option of origins; track option[0]) {
         <option [value]="option[0]" [selected]="item.origin === option[0]">
           {{ option[1] }}

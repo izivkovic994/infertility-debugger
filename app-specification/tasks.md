@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-056 are **Complete**; TASK-057 is **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-056 are Complete; TASK-057 is Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-057 are Complete.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -2176,7 +2176,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-057 — Form for investigations
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. See the completion record below.
 - **Objective:** Ask the three separate facts clearly and keep the way from a question to its answer.
 - **Description:** The form of amendment Section 7.2 for the eight investigations, with the safeguards of Section 14.
 - **Dependencies:** TASK-056.
@@ -2190,6 +2190,44 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** The table of Section 7.2 with the actual requests and statuses.
 - **Out of scope:** Which question an investigation addressed; interpreting results.
 - **Complexity:** High.
+
+#### TASK-057 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**What changed** (in `infertility-debugger-frontend/src/app/`)
+
+- `case/record-editor`: asks "Does it apply?", "Was it performed?" and "What was the result?". "Is there a report?" follows only for a performed investigation without a result. The state is not asked; it is shown before confirmation. The origin starts as "Not established" under "Source and details".
+- `model/input-form.ts`: sets the state as in Section 24.1. An existing record keeps its state until its applicability, performance or result is changed.
+- `model/record-validation.ts`: an origin is not required, and contradictory answers do not prevent confirmation (FCI-039).
+
+**Verification**
+
+- Complete frontend suite: 505 tests pass, 33 of them new. The production build succeeds. The tests of TASK-048 check the same safeguards.
+- 37 combinations were entered through the form for a tubal patency assessment in vignette 5 and sent to the real backend. Changing only the origin changed no assessment.
+
+| Situation | State sent | Lifecycle answers sent | Status or rule |
+|---|---|---|---|
+| Not performed | `NOT_ASSESSED` | `NOT_PERFORMED` | Applicability question |
+| Applies and not performed | `NOT_ASSESSED` | `APPLICABLE`, `NOT_PERFORMED` | Outstanding |
+| Performed, without a result, with each report answer or none | `MISSING_NOT_RECORDED` | `PERFORMED`, the report answer if given | Performed |
+| Performed, with a result | `POSITIVE` | `PERFORMED` | Performed |
+| Result, performance unanswered | `POSITIVE` | None | Performed |
+| Performance unknown, with or without a result | `POSITIVE` or `MISSING_NOT_RECORDED` | `UNKNOWN` | Record unclear |
+| Does not apply, with performance unanswered, not performed or unknown | `NOT_APPLICABLE` | `KNOWN_NOT_APPLICABLE`, the performance answer if given | Not applicable |
+| Only "Applicable" | `MISSING_NOT_RECORDED` | `APPLICABLE` | Record unclear |
+| Only applicability unknown | `MISSING_NOT_RECORDED` | `UNKNOWN` | Applicability question |
+| Existing record with "Performed" | `NOT_ASSESSED` | `PERFORMED` | Performed |
+| Result and not performed | `NOT_ASSESSED` | `NOT_PERFORMED` | Rejected: L2, L13 |
+| Result and does not apply | `NOT_APPLICABLE` | `KNOWN_NOT_APPLICABLE` | Rejected: L7 |
+| Performed and does not apply | `NOT_APPLICABLE` | `KNOWN_NOT_APPLICABLE`, `PERFORMED` | Rejected: L6 |
+
+- Browser check, also at 420 pixels: no console error and no horizontal overflow. A rejected contradiction stayed as entered.
+
+**Details accepted with the task**
+
+1. The specification gives no text for contradictory answers. The form names the conflict and adds: "Which is right? Both are kept until you change one of them."
+2. The report question stands below the result, so that the result field does not move while the doctor types.
 
 **Effect on the existing tasks:** The content of TASK-050 is unchanged. TASK-051 also checks the criteria of TASK-052 to TASK-057. The texts of TASK-049 are merged as far as the amendment contains them; TASK-051 adds the rest.
 

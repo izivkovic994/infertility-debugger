@@ -138,11 +138,6 @@ export function stateLabel(input: InputDefinition, state: InformationState): str
   return STATE_LABELS[input.wording][state];
 }
 
-export function offeredStates(input: InputDefinition): readonly InformationState[] {
-  const states = Object.keys(STATE_LABELS.finding) as InformationState[];
-  return states.filter((state) => state !== 'NEGATIVE' || input.allowsNegative);
-}
-
 export type Option<T extends string = string> = readonly [value: T, label: string];
 
 export const ORIGINS: readonly Option<Origin>[] = [

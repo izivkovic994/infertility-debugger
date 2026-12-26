@@ -9,11 +9,11 @@ import {
 
 /**
  * How the state of a record comes about: the doctor chooses it, or the form sets it when something
- * is entered (Section 19.5).
+ * is entered (Section 19.5) or answered about an investigation (Section 24.1).
  */
-export type Control = 'choice' | 'age' | 'duration' | 'entry';
+export type Control = 'choice' | 'age' | 'duration' | 'entry' | 'investigation';
 
-/** What the form of a field without investigation questions asks (UX amendment, Section 7.3). */
+/** What the form of a field asks (UX amendment, Section 7.3). */
 export interface InputForm {
   readonly control: Control;
   readonly entryLabel: string;
@@ -53,21 +53,26 @@ const ENTRY_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function inputForm(input: InputDefinition): InputForm {
-  if (isInvestigation(input)) throw new Error('An investigation has its own form');
   const { key } = input;
   const laboratory = key.startsWith('lab.');
-  const control: Control = input.allowsNegative
-    ? 'choice'
-    : key === AGE_KEY
-      ? 'age'
-      : key === TRYING_DURATION_KEY
-        ? 'duration'
-        : 'entry';
+  const control: Control = isInvestigation(input)
+    ? 'investigation'
+    : input.allowsNegative
+      ? 'choice'
+      : key === AGE_KEY
+        ? 'age'
+        : key === TRYING_DURATION_KEY
+          ? 'duration'
+          : 'entry';
   return {
     control,
     entryLabel:
       ENTRY_LABELS[key] ??
-      (input.allowsNegative ? 'Details, in your own words (optional)' : 'Result as reported'),
+      (control === 'investigation'
+        ? 'What was the result?'
+        : control === 'choice'
+          ? 'Details, in your own words (optional)'
+          : 'Result as reported'),
     ...answers(input, control),
     unit:
       control === 'age'
@@ -83,7 +88,7 @@ export function inputForm(input: InputDefinition): InputForm {
 }
 
 function answers(input: InputDefinition, control: Control): Pick<InputForm, 'answers' | 'more'> {
-  if (control === 'age') return { answers: [], more: [] };
+  if (control === 'age' || control === 'investigation') return { answers: [], more: [] };
   if (control === 'duration' || input.key === BODY_WEIGHT_KEY) {
     return { answers: ['UNKNOWN'], more: [] };
   }
@@ -118,4 +123,26 @@ export function stateFromContent(
   if (unchanged) return initial.state;
   if (hasContent(content)) return 'POSITIVE';
   return hasContent(initial) ? null : initial.state;
+}
+
+/**
+ * The state of an investigation record. It describes only the result, and never answers whether the
+ * investigation applies or was performed (Section 24.1). An existing record keeps its state until
+ * one of the three answers it depends on is changed.
+ */
+export function stateFromAnswers(
+  content: RecordContent,
+  previous: RecordContent | null,
+): InformationState | null {
+  const { applicability, performance, availability, entry } = content;
+  const unchanged =
+    previous !== null &&
+    applicability === previous.applicability &&
+    performance === previous.performance &&
+    entry === previous.entry;
+  if (unchanged) return previous.state;
+  if (applicability === 'KNOWN_NOT_APPLICABLE') return 'NOT_APPLICABLE';
+  if (performance === 'NOT_PERFORMED') return 'NOT_ASSESSED';
+  if (entry.trim()) return 'POSITIVE';
+  return applicability || performance || availability ? 'MISSING_NOT_RECORDED' : null;
 }
