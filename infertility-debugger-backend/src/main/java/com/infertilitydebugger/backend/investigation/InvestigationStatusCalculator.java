@@ -140,6 +140,14 @@ public final class InvestigationStatusCalculator {
                 status == Status.WITHHELD ? withheldBy : List.of());
     }
 
+    /** Whether a result is recorded that answers the question of the link, in its own or in a related record. */
+    public boolean resultRecorded(Entry link, Subject partner, List<ClinicalInput> inputs) {
+        return answered(link, partner, inputs).complete()
+                || status(link, partner, inputs).status() == Status.PERFORMED
+                        && any(records(link.investigationId(), partner, inputs),
+                                InvestigationStatusCalculator::recordsResult);
+    }
+
     /** @param missing the parts without a record, if another part is recorded */
     private record Answered(boolean complete, List<String> missing) {
     }

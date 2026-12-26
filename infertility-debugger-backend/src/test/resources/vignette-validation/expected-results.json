@@ -1380,7 +1380,7 @@
         "remove": "lab.prolactin_result"
       }
     ],
-    "reference": "Stage 1 5.3, C6",
+    "reference": "Stage 1 5.3, C6; amendment 3.1, indication",
     "expected": {
       "supported": [
         "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
@@ -1390,11 +1390,11 @@
       "pcosCriterion": null,
       "notFitting": [],
       "investigations": [
-        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
         "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
       ],
       "sources": {
-        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 2",
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 4",
         "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
       },
       "missingClassifications": [
@@ -1407,17 +1407,6 @@
         "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
       ],
       "guidelineNotes": []
-    },
-    "openConflict": {
-      "note": "Stage 1 row C6 expects a prolactin suggestion. Amendment 3.1 and the mapping catalog make E025 relevant only as a listed cause, so a supported hyperprolactinemia does not suggest it. Both are approved. Not resolved here.",
-      "byTheAmendment": {
-        "investigations": [
-          "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
-        ],
-        "sources": {
-          "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
-        }
-      }
     }
   },
   {
@@ -1727,6 +1716,471 @@
         "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: PERFORMED by OPEN_CAUSE"
       ],
       "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: measurement unknown",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "UNKNOWN",
+          "investigationLifecycle": {
+            "performance": "UNKNOWN"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [PERFORMANCE_UNKNOWN, APPLICABILITY_NOT_RECORDED] by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 4",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: measurement not performed",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_ASSESSED",
+          "investigationLifecycle": {
+            "performance": "NOT_PERFORMED"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 4",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: performed, no result",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_ASSESSED",
+          "investigationLifecycle": {
+            "applicability": "APPLICABLE",
+            "performance": "PERFORMED",
+            "resultAvailability": "NO_RESULT_RECORD"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: PERFORMED by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: performed, result available",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": "report on file",
+          "investigationLifecycle": {
+            "applicability": "APPLICABLE",
+            "performance": "PERFORMED",
+            "resultAvailability": "AVAILABLE"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: performed and not performed",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_ASSESSED",
+          "investigationLifecycle": {
+            "performance": "PERFORMED"
+          }
+        }
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_ASSESSED",
+          "investigationLifecycle": {
+            "performance": "NOT_PERFORMED"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: RECORD_UNCLEAR [RECORDS_CONTRADICT, NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: not applicable",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "investigation.prolactin_measurement",
+          "subject": "PARTNER_ONE",
+          "state": "NOT_APPLICABLE",
+          "investigationLifecycle": {
+            "applicability": "KNOWN_NOT_APPLICABLE"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: NOT_APPLICABLE by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: result entered as normal",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "lab.prolactin_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "normal",
+            "classification": "NORMAL"
+          }
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [
+        "HYPERPROLACTINEMIA: E068 lab.prolactin_result"
+      ],
+      "investigations": [
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: result removed again",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "add": {
+          "concept": "lab.prolactin_result",
+          "subject": "PARTNER_ONE",
+          "state": "POSITIVE",
+          "value": {
+            "reportedDetails": "normal",
+            "classification": "NORMAL"
+          }
+        }
+      },
+      {
+        "remove": "lab.prolactin_result"
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "HYPERPROLACTINEMIA of PARTNER_ONE: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_ONE: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
+        "THYROID_FUNCTION_ASSESSMENT for THYROID_DYSFUNCTION of PARTNER_ONE: OUTSTANDING [NO_RECORD] by LISTED_CAUSE"
+      ],
+      "sources": {
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 4",
+        "THYROID_FUNCTION_ASSESSMENT": "SRC-011 PDF p. 4"
+      },
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: galactorrhea removed too",
+    "case": "interface-vignette-3",
+    "changes": [
+      {
+        "remove": "lab.prolactin_result"
+      },
+      {
+        "remove": "symptom.galactorrhea"
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [],
+      "sources": {},
+      "missingClassifications": [
+        "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION",
+        "investigation.semen_analysis: MALE_FACTOR_INFERTILITY"
+      ],
+      "workupWithoutRecord": [
+        "OVULATION_ASSESSMENT of PARTNER_ONE",
+        "PELVIC_ULTRASOUND of PARTNER_ONE",
+        "TUBAL_PATENCY_ASSESSMENT of PARTNER_ONE"
+      ],
+      "guidelineNotes": []
+    }
+  },
+  {
+    "state": "Prolactin: Male partner with galactorrhea",
+    "case": "interface-vignette-4",
+    "changes": [
+      {
+        "add": {
+          "concept": "symptom.galactorrhea",
+          "subject": "PARTNER_TWO",
+          "state": "POSITIVE"
+        }
+      }
+    ],
+    "reference": "Amendment 3.1, indication; 3.2",
+    "expected": {
+      "supported": [
+        "DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: E055",
+        "HYPERPROLACTINEMIA of PARTNER_TWO: E060"
+      ],
+      "toConsider": [],
+      "notYetEvaluated": [],
+      "pcosCriterion": null,
+      "notFitting": [],
+      "investigations": [
+        "OVARIAN_RESERVE_ASSESSMENT for DIMINISHED_OVARIAN_RESERVE of PARTNER_ONE: RESULT_RECORDED [NO_RECORD, RELATED_RESULT_RECORDED] by OPEN_CAUSE",
+        "PROLACTIN_MEASUREMENT for HYPERPROLACTINEMIA of PARTNER_TWO: OUTSTANDING [NO_RECORD] by OPEN_CAUSE",
+        "SEMEN_ANALYSIS for MALE_FACTOR_INFERTILITY of PARTNER_TWO: OUTSTANDING [NOT_PERFORMED, APPLICABILITY_NOT_RECORDED] by PARTNER_EVALUATION"
+      ],
+      "sources": {
+        "PROLACTIN_MEASUREMENT": "SRC-003 PDF p. 4",
+        "SEMEN_ANALYSIS": "SRC-004 PDF p. 2"
+      },
       "missingClassifications": [
         "history.menstrual_pattern: PCOS, OVULATORY_DYSFUNCTION"
       ],

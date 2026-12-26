@@ -17,12 +17,13 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
     /**
      * @param missingFeatureOfGroup the counted group whose missing feature is assessed, or {@code null}
      * @param withheldWhen when the investigation is not suggested for this target, or {@code null}
+     * @param indicatedBy what else makes the investigation relevant while it has no result, or {@code null}
      */
     public record Entry(String edgeId, String investigationId, String targetId, List<String> sourceReferences,
             Authorization catalogueInclusion, Authorization discoveryAuthorization,
             Authorization subjectApplicabilityAuthorization, Authorization resultInterpretationAuthorization,
             PartnerEvaluationRule partnerEvaluationRule, RelevanceRule relevanceRule,
-            String missingFeatureOfGroup, WithheldRule withheldWhen) {
+            String missingFeatureOfGroup, WithheldRule withheldWhen, Indication indicatedBy) {
         public Entry { sourceReferences = List.copyOf(sourceReferences); }
 
         public Entry(String edgeId, String investigationId, String targetId, List<String> sourceReferences,
@@ -30,7 +31,7 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
                 Authorization subjectApplicabilityAuthorization, Authorization resultInterpretationAuthorization) {
             this(edgeId, investigationId, targetId, sourceReferences, catalogueInclusion, discoveryAuthorization,
                     subjectApplicabilityAuthorization, resultInterpretationAuthorization, null,
-                    RelevanceRule.OPEN_CAUSE, null, null);
+                    RelevanceRule.OPEN_CAUSE, null, null, null);
         }
 
         public boolean discoveryApproved() {
@@ -46,6 +47,13 @@ public record InvestigationTargetMappingCatalog(String artifactId, String versio
     public record WithheldRule(List<String> anyInputRecordedLow, String reason, String sourceReference,
             String locator) {
         public WithheldRule { anyInputRecordedLow = List.copyOf(anyInputRecordedLow); }
+    }
+
+    /**
+     * A supporting relationship of the target that indicates the investigation, with the passage that says so. It
+     * is not a result and adds nothing to the evaluation of the target.
+     */
+    public record Indication(String edgeId, String sourceReference, String locator) {
     }
 
     /** Whether a related result answers the question of its relationship completely or in part. */

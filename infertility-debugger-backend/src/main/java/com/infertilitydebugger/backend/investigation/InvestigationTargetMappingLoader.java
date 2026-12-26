@@ -25,7 +25,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /** Loads the static TASK-015 catalog and validates graph, V2 identity and source references. */
 public final class InvestigationTargetMappingLoader {
-    private static final String VERSION = "2.0.0";
+    private static final String VERSION = "2.1.0";
 
     private final ObjectMapper mapper;
     public InvestigationTargetMappingLoader(ObjectMapper mapper) { this.mapper = mapper; }
@@ -95,7 +95,7 @@ public final class InvestigationTargetMappingLoader {
                         auth(row, "catalogueInclusion"), auth(row, "discoveryAuthorization"),
                         auth(row, "subjectApplicabilityAuthorization"), auth(row, "resultInterpretationAuthorization"),
                         partnerEvaluationRule(row, v2), relevance, countedGroup(row, graph),
-                        withheldRule(row, v2, sources)));
+                        withheldRule(row, v2, sources), indication(row, edgeId, target, relevance, graph)));
             }
             if (entries.size() != graph.edges().stream().filter(e -> e.type() == RelationshipType.ASSESSES).count()) {
                 throw new IllegalStateException("Every assesses relationship needs one investigation mapping");
@@ -174,6 +174,28 @@ public final class InvestigationTargetMappingLoader {
         }
         return new InvestigationTargetMappingCatalog.WithheldRule(inputs, rule.path("reason").asString(), source,
                 rule.path("locator").asString());
+    }
+    /** The relationship must support the target of the investigation, and its own evidence must hold the passage. */
+    private static InvestigationTargetMappingCatalog.Indication indication(JsonNode row, String edgeId,
+            String target, RelevanceRule relevance, KnowledgeGraph graph) {
+        if (!row.has("indicatedBy")) return null;
+        if (relevance == RelevanceRule.NONE || relevance == RelevanceRule.OPEN_CAUSE) {
+            throw new IllegalStateException("An indication does not fit the relevance rule of " + edgeId);
+        }
+        JsonNode rule = row.path("indicatedBy");
+        String id = rule.path("edgeId").asString();
+        String source = rule.path("sourceReference").asString();
+        String locator = rule.path("locator").asString();
+        var edge = graph.edges().stream().filter(e -> e.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Indication by unknown graph edge " + id));
+        if (edge.type() != RelationshipType.SUPPORTS || !edge.target().equals(target)) {
+            throw new IllegalStateException("Indication by an edge that does not support " + target + ": " + id);
+        }
+        if (edge.evidence().stream().noneMatch(e -> e.sourceId().equals(source)
+                && e.locator().startsWith(locator))) {
+            throw new IllegalStateException("Indication without this passage in the evidence of " + id);
+        }
+        return new InvestigationTargetMappingCatalog.Indication(id, source, locator);
     }
     private String read(Resource r) throws IOException {
         try (var in = r.getInputStream()) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }

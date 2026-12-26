@@ -40,7 +40,7 @@ The graph has thirteen directed edges of type `assesses`. The mapping catalog st
 | E002 | `OVULATION_ASSESSMENT` | `OVULATION` | None; context only |
 | E018 | `ANDROGEN_ASSESSMENT` | `BIOCHEMICAL_HYPERANDROGENISM` | Open cause |
 | E019 | `PELVIC_ULTRASOUND` | `POLYCYSTIC_OVARIAN_MORPHOLOGY` | Open cause |
-| E025 | `PROLACTIN_MEASUREMENT` | `HYPERPROLACTINEMIA` | Listed cause |
+| E025 | `PROLACTIN_MEASUREMENT` | `HYPERPROLACTINEMIA` | Listed cause; also indicated by galactorrhea (E060) while no prolactin result is recorded |
 | E032 | `THYROID_FUNCTION_ASSESSMENT` | `THYROID_DYSFUNCTION` | Listed cause |
 | E039 | `OVARIAN_RESERVE_ASSESSMENT` | `DIMINISHED_OVARIAN_RESERVE` | Open cause |
 | E040 | `PELVIC_ULTRASOUND` | `UTERINE_STRUCTURAL_FINDING` | None; context only |
@@ -84,6 +84,7 @@ The application shall not present an investigation solely because:
 - **Open cause:** the investigation assesses a cause that is supported or to consider, or an open feature of such a cause.
 - **Listed cause:** it assesses a cause that the graph lists for a supported cause or an established derived finding. One step only, and never from a question that is merely open.
 - **Condition:** its relationship has its own condition, and the condition is satisfied.
+- **Indication** (added by the approved correction of 2026-12-26): the catalog names a supporting relationship of the same target. It is satisfied for the partner, and no result of the investigation is recorded. Used only for prolactin measurement with galactorrhea (SRC-003 PDF p. 4). The symptom is not a result.
 
 A test for one feature of a counted criterion is relevant only while that criterion is not met and the feature is open. A feature that does not count at the recorded age is not a missing feature: under 18 years the ultrasound for polycystic ovaries is not suggested for PCOS, while the androgen assessment can be. Without a usable age neither is suggested (Graph Evaluation Semantics Section 7.2). An ultrasound for another question, such as endometriosis, is not affected.
 
@@ -537,6 +538,7 @@ The graph's existing evaluation outcomes—satisfied, not satisfied, indetermina
 45. A tubal patency assessment with the result "tubes open" and unanswered performance gives Performed. The returned record still has no performance answer. **NSP-006**
 46. Contradictory records of an investigation without an open question show the warning. No question, status or suggestion appears. **NSP-035**
 47. A pelvic ultrasound recorded as performed is Performed for every linked open question, and no repeat is suggested. **NSP-008, NSP-036**
+48. Galactorrhea without a prolactin result makes the prolactin measurement Outstanding, also when the measurement is recorded as unknown or not performed. Performed or Not applicable is no suggestion. **NSP-037, NSP-038; NSR-011**
 
 ## 13. Prioritization and sequencing
 
@@ -694,7 +696,7 @@ Sections 16.1 to 16.5 record the amendment of 2026-12-24 and keep its versions a
 |---|---|---|
 | Knowledge graph | 2.2.0 | 3.0.0 |
 | Eligibility policy | 1.1.0 | 1.2.0 |
-| Investigation mapping catalog | 1.2.0 | 2.0.0 |
+| Investigation mapping catalog | 1.2.0 | 2.0.0; 2.1.0 with the indication of prolactin measurement |
 | Clinical input mapping catalog | 2.2.0 | 3.0.0 |
 | Value vocabulary | 1.2.0 | 1.3.0 |
 | Passage selection | 1.0.0 | 1.1.0 |

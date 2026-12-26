@@ -26,12 +26,14 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.graph.SourceRegistry;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Answers;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Entry;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Indication;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.RelevanceRule;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.ResultAssociation;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.WithheldRule;
 import com.infertilitydebugger.backend.mapping.MappingCatalog;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -64,7 +66,7 @@ class InvestigationResultAssociationTests {
 
     @Test
     void startupLoadsExactlyTheNineApprovedAssociations() {
-        assertEquals("2.0.0", started.version());
+        assertEquals("2.1.0", started.version());
         assertEquals(List.of(
                 new ResultAssociation("lab.prolactin_result", "PROLACTIN_MEASUREMENT", "E025",
                         List.of("SRC-011", "SRC-002"), Answers.COMPLETE,
@@ -96,9 +98,15 @@ class InvestigationResultAssociationTests {
                 started.resultAssociations());
     }
 
+    /** Version 2.1.0 adds one indication and changes nothing else in the entries. */
     @Test
     void theThirteenEntriesAreTheApprovedOnes() throws Exception {
-        var entries = catalog().path("entries");
+        ObjectNode catalog = catalog();
+        JsonNode indication = entry(catalog, "E025").remove("indicatedBy");
+        assertEquals(new Indication("E060", "SRC-003", "PDF p. 4, printed p. 1030"), new Indication(
+                indication.path("edgeId").asString(), indication.path("sourceReference").asString(),
+                indication.path("locator").asString()));
+        var entries = catalog.path("entries");
         assertEquals(13, entries.size());
         assertEquals(ENTRIES_OF_2_0_0, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(mapper.writeValueAsString(entries).getBytes(StandardCharsets.UTF_8))));
@@ -147,6 +155,8 @@ class InvestigationResultAssociationTests {
             boolean feature = Set.of("E018", "E019").contains(entry.edgeId());
             assertEquals(feature ? "LG006" : null, entry.missingFeatureOfGroup(), entry.edgeId());
             assertEquals(feature ? withheld : null, entry.withheldWhen(), entry.edgeId());
+            assertEquals(entry.edgeId().equals("E025") ? new Indication("E060", "SRC-003", "PDF p. 4, printed p. 1030")
+                    : null, entry.indicatedBy(), entry.edgeId());
         }
     }
 
@@ -168,6 +178,28 @@ class InvestigationResultAssociationTests {
                 .path("withheldWhen")).put("sourceReference", "SRC-999"));
         assertFails("schema errors", catalog -> entry(catalog, "E018").put("relevanceRule", "ALWAYS"));
         assertFails("schema errors", catalog -> association(catalog, 0).put("answers", "MAYBE"));
+    }
+
+    /** The relationship must exist, support the same target and hold the cited passage. */
+    @Test
+    void anIndicationThatDoesNotFitTheGraphFails() {
+        assertFails("Indication by unknown graph edge E999", catalog -> indication(catalog).put("edgeId", "E999"));
+        // E056 supports another cause. E031 ends at hyperprolactinemia, but does not support it.
+        for (String edge : List.of("E056", "E031")) {
+            assertFails("does not support HYPERPROLACTINEMIA: " + edge,
+                    catalog -> indication(catalog).put("edgeId", edge));
+        }
+        assertFails("without this passage in the evidence of E060",
+                catalog -> indication(catalog).put("sourceReference", "SRC-002"));
+        assertFails("without this passage in the evidence of E060",
+                catalog -> indication(catalog).put("locator", "PDF p. 5"));
+        assertFails("An indication does not fit the relevance rule of E043", catalog -> entry(catalog, "E043")
+                .set("indicatedBy", indication(catalog)));
+        assertFails("schema errors", catalog -> indication(catalog).remove("locator"));
+    }
+
+    private static ObjectNode indication(ObjectNode catalog) {
+        return (ObjectNode) entry(catalog, "E025").path("indicatedBy");
     }
 
     @Test
@@ -197,7 +229,7 @@ class InvestigationResultAssociationTests {
         ((ObjectNode) oldSchema.path("properties")).remove("resultAssociations");
         ArrayNode required = (ArrayNode) oldSchema.path("required");
         required.remove(required.size() - 1);
-        assertEquals("Investigation mapping version must be 2.0.0", assertThrows(IllegalStateException.class,
+        assertEquals("Investigation mapping version must be 2.1.0", assertThrows(IllegalStateException.class,
                 () -> load(old, oldSchema.toString())).getMessage());
     }
 

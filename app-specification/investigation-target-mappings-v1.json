@@ -64,6 +64,11 @@
                         "resultInterpretationAuthorization":  "BLOCKED",
                         "edgeId":  "E025",
                         "relevanceRule":  "LISTED_CAUSE",
+                        "indicatedBy":  {
+                                            "edgeId":  "E060",
+                                            "sourceReference":  "SRC-003",
+                                            "locator":  "PDF p. 4, printed p. 1030"
+                                        },
                         "discoveryAuthorization":  "APPROVED",
                         "investigationId":  "PROLACTIN_MEASUREMENT",
                         "subjectApplicabilityAuthorization":  "APPROVED",
@@ -302,5 +307,5 @@
                 ],
     "graphVersion":  "3.0.0",
     "artifactId":  "investigation-target-mappings",
-    "version":  "2.0.0"
+    "version":  "2.1.0"
 }

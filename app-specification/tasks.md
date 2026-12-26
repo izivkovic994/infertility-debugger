@@ -2966,7 +2966,7 @@ Also tested: one side blocked, tubal result Unclear, and a TSH number above its 
 
 | # | Difference | Cause | Decision |
 |---|---|---|---|
-| 1 | **Open.** C6: vignette 3 without the prolactin result. Stage 1 expects a prolactin suggestion. The application makes none | Two approved texts disagree. Amendment 3.1 and the catalog make E025 relevant only as a listed cause (`LISTED_CAUSE`), not when hyperprolactinemia itself is supported. The code follows them | For the Project Owner. Milky discharge without a prolactin result gives no prolactin suggestion, for either partner, unless ovulatory dysfunction is also established. SRC-003 PDF p. 4, cited on E060, says that the test is indicated with galactorrhea. The seven vignettes are not affected. The test keeps the Stage 1 expectation, names the conflict and fails when either side changes |
+| 1 | **Resolved by the [follow-up](#task-064-follow-up-prolactin-measurement-with-galactorrhea).** C6: vignette 3 without the prolactin result. Stage 1 expects a prolactin suggestion. The application makes none | Two approved texts disagree. Amendment 3.1 and the catalog make E025 relevant only as a listed cause (`LISTED_CAUSE`), not when hyperprolactinemia itself is supported. The code follows them | For the Project Owner. Milky discharge without a prolactin result gives no prolactin suggestion, for either partner, unless ovulatory dysfunction is also established. SRC-003 PDF p. 4, cited on E060, says that the test is indicated with galactorrhea. The seven vignettes are not affected. The test keeps the Stage 1 expectation, names the conflict and fails when either side changes |
 | 2 | Stage 1 lists only tubes and uterus as work-up without a record for vignettes 1 to 4, and semen for 4 and 7 | The later amendment 6.2 defines it differently: ovulation has no record in vignettes 1 to 4; the ovarian ultrasound report of vignette 1 and the "not performed" semen record of 4 and 7 are records | The amendment applies. Expected so before the run |
 | 3 | Stage 1 says that unexplained infertility does not apply in vignette 6. The application shows it as an unresolved question of the couple | E045 to E049 are not evaluated in this version (approved) | No change. It is never supported or to consider |
 | 4 | Three expectations of the first run were wrong: a second rule for the thyroid test after a TSH result, estradiol beside raised FSH as not fitting FHA (C4), and the order of the causes of one missing classification | The catalog gives E032 one rule. Amendment 6.1 names only the result that misses the condition. The order has no meaning | Expectations corrected from these texts |
@@ -2990,8 +2990,52 @@ A trial change for difference 1, not kept, gave the C6 suggestion. It changed no
 
 **For later tasks**
 
-1. Difference 1 needs a decision of the Project Owner before TASK-068. A change would affect the amendment, the catalog and possibly the relevance rules.
+1. Difference 1 needed a decision of the Project Owner. It was made and implemented on 2026-12-26; see the [follow-up](#task-064-follow-up-prolactin-measurement-with-galactorrhea).
 2. Section 44.4 may be called "tested" after acceptance of this task. This is agreement with approved rules, not clinical validation.
+
+#### TASK-064 follow-up: prolactin measurement with galactorrhea
+
+Completed on 2026-12-26. TASK-064 stays complete. **Decision of the Project Owner:** when galactorrhea is recorded and no prolactin result is available, prolactin measurement is a relevant recommended investigation. Source: SRC-003 PDF p. 4, checked in the document: prolactin "is indicated in the setting of galactorrhea, oligomenorrhea, or amenorrhea".
+
+This resolves difference 1 above. Row C6 of the Stage 1 proposal now agrees with the amendment. The proposal, the graph, the policies, the case files and the frontend are unchanged.
+
+**What changed**
+
+- **Specifications:** amendment Section 3.1 (indication), NSR-011 and criterion 21; Next-Step Prioritization Sections 2, 3 and 16.6 and criterion 48; API-072. The catalog version is updated in the knowledge graph contract, the Clinical Input Model and the implementation plan.
+- **Mapping catalog 2.1.0** (before: 2.0.0) and its schema: the entry E025 has `indicatedBy` with relationship E060, SRC-003 and the page. Its rule `LISTED_CAUSE` and all other entries are unchanged.
+- **`InvestigationRelevance`:** an investigation is also relevant while its indicating relationship supports the target for the same partner and no result is recorded. The code names no symptom, test or cause.
+- **`InvestigationTargetMappingLoader`:** startup fails if the relationship does not exist, does not support the same target, or does not hold the cited passage.
+- **Response format:** unchanged. The reason is returned as `OPEN_CAUSE` with E060.
+
+**Scope**
+
+- The rule ends as soon as a prolactin result is recorded, as the decision says. Vignette 3 therefore stays exactly as it was, including its combination of investigations.
+- It applies to both partners. SRC-003 is about women. For the Male partner the basis is SRC-011, already cited on E060 and E025, and the eligibility policy.
+
+**Comparison before and after.** Complete responses of the running backend for the 46 cases and the 35 stored baseline cases: **80 of 81 are identical.** Only C6 differs: the prolactin measurement is suggested ("No record of this investigation") and joins thyroid function in the combination. Causes, groups, evidence and the other suggestions are the same.
+
+**Records tested with vignette 3 without its prolactin result**
+
+| Record | Prolactin measurement | Result |
+|---|---|---|
+| None | Suggested | Pass |
+| Unknown | Suggested, reason "unknown whether performed" | Pass |
+| Not performed | Suggested, reason "not performed" | Pass |
+| Performed, no result | Performed, not suggested | Pass |
+| Performed, with a result | Not relevant by this rule | Pass |
+| Not applicable | Not applicable, not suggested | Pass |
+| Performed and not performed | Record unclear, not suggested | Pass |
+| Result entered as normal | Not relevant by this rule. The normal result is shown as not fitting | Pass |
+| That result removed again | Suggested | Pass |
+| Galactorrhea removed too | Not relevant | Pass |
+
+Also tested: the Male partner with galactorrhea; galactorrhea absent, unknown, not assessed or contradictory; the other partner's result; infrequent periods and galactorrhea together; another catalog entry with an indication.
+
+**Changed expectations.** Of the 46 cases only C6 changed. Its suggestion is the one Stage 1 expected; its rule and passage now follow the corrected amendment. The mark of the open conflict and the test that kept it are removed, because the conflict no longer exists. Ten cases were added (56 in total).
+
+**Tests:** 904, none failed, none skipped (before: 890).
+
+**For later tasks:** none. The frontend already receives this rule name in the response format that TASK-066 implements.
 
 ### TASK-065 — Frontend input: required age and new classifications
 

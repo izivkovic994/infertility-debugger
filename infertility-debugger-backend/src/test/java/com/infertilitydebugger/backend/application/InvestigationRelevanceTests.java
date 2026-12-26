@@ -8,6 +8,7 @@ import static com.infertilitydebugger.backend.application.AssessmentFixtures.fin
 import static com.infertilitydebugger.backend.application.AssessmentFixtures.investigation;
 import static com.infertilitydebugger.backend.application.AssessmentFixtures.menstrual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculat
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.Status;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Entry;
+import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.Indication;
 import com.infertilitydebugger.backend.investigation.InvestigationTargetMappingCatalog.RelevanceRule;
 import com.infertilitydebugger.backend.mapping.MappingRegistry;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
@@ -293,6 +295,66 @@ class InvestigationRelevanceTests {
         for (var link : result.investigations().relevantLinks()) assertEquals(List.of("p1"), link.inputIds());
     }
 
+    /** Amendment 3.1, indication: the symptom leads to the measurement, for the partner who has it. */
+    @Test
+    void anIndicatingSymptomMakesTheMeasurementRelevantWhileItHasNoResult() {
+        for (SubjectAttribution partner : List.of(ONE, TWO)) {
+            ClinicalInput discharge = finding("g", "symptom.galactorrhea", InformationState.POSITIVE, partner);
+            AssessmentResult result = service.evaluate(caseWith(discharge));
+            assertEquals("OUTSTANDING", of("E025", result));
+            assertEquals(partner.subject(), question("E025", result).subject());
+            var link = result.investigations().relevantLinks().stream()
+                    .filter(relevant -> relevant.link().edgeId().equals("E025")).findFirst().orElseThrow();
+            assertEquals(List.of("g"), link.inputIds());
+            assertEquals(List.of("E060"), link.edgeIds());
+            // The symptom is not a result, and the other partner's result says nothing about this partner.
+            assertTrue(result.investigations().investigations().stream()
+                    .allMatch(investigation -> investigation.relatedResults().isEmpty()));
+            SubjectAttribution other = partner == ONE ? TWO : ONE;
+            assertEquals("OUTSTANDING", of("E025", discharge,
+                    classified("p", "lab.prolactin_result", "NORMAL", other)));
+            // Any recorded result ends the indication, also one without a classification.
+            for (String value : List.of("LOW", "NORMAL", "RAISED", "not classified")) {
+                assertNull(of("E025", discharge, classified("p", "lab.prolactin_result", value, partner)), value);
+            }
+            assertEquals("OUTSTANDING", of("E025", discharge,
+                    finding("p", "lab.prolactin_result", InformationState.UNKNOWN, partner)));
+        }
+    }
+
+    @Test
+    void onlyAPresentSymptomIsAnIndication() {
+        for (InformationState state : List.of(InformationState.NEGATIVE, InformationState.UNKNOWN,
+                InformationState.NOT_ASSESSED)) {
+            assertEquals(Set.of(), statuses(finding("g", "symptom.galactorrhea", state, ONE)), state.name());
+        }
+        assertEquals(Set.of(), statuses(finding("g1", "symptom.galactorrhea", InformationState.POSITIVE, ONE),
+                finding("g2", "symptom.galactorrhea", InformationState.NEGATIVE, ONE)));
+    }
+
+    /** Infrequent periods keep their own rule. With galactorrhea both reasons are named. */
+    @Test
+    void anIndicationStandsBesideTheRuleOfAListedCause() {
+        AssessmentResult both = service.evaluate(caseWith(menstrual("m", "OLIGOMENORRHEA", ONE),
+                finding("g", "symptom.galactorrhea", InformationState.POSITIVE, ONE)));
+        assertEquals(Set.of("LISTED_CAUSE", "SUPPORTED_CAUSE"), both.investigations().relevantLinks().stream()
+                .filter(link -> link.link().edgeId().equals("E025")).map(link -> link.relevance().name())
+                .collect(java.util.stream.Collectors.toSet()));
+        assertEquals(1, questions(both).stream().filter(status -> status.link().edgeId().equals("E025")).count());
+    }
+
+    /** The code knows no symptom or test: another catalog entry with an indication behaves the same. */
+    @Test
+    void anIndicationWorksForAnyLink() {
+        ClinicalInput infection = finding("c", "history.chlamydia_treatment", InformationState.POSITIVE, ONE);
+        ClinicalInput ectopic = finding("e", "history.ectopic_pregnancy", InformationState.POSITIVE, ONE);
+        AssessmentService service = synthetic("E041", RelevanceRule.LISTED_CAUSE, null,
+                new Indication("E056", "SRC-006", "p. 1"));
+        assertEquals(Set.of("E041 OUTSTANDING"), statuses(service.evaluate(caseWith(infection))));
+        // Tubal factor is supported here too, but by another relationship than the indicating one.
+        assertEquals(Set.of(), statuses(service.evaluate(caseWith(ectopic))));
+    }
+
     /** The rule belongs to the catalog entry: the same link behaves as another rule says. */
     @Test
     void theRuleOfTheEntryDecidesForAnyLink() {
@@ -317,10 +379,15 @@ class InvestigationRelevanceTests {
     }
 
     private AssessmentService synthetic(String edgeId, RelevanceRule rule, String group) {
+        return synthetic(edgeId, rule, group, null);
+    }
+
+    private AssessmentService synthetic(String edgeId, RelevanceRule rule, String group, Indication indication) {
         Entry real = catalog.entries().stream().filter(entry -> entry.edgeId().equals(edgeId)).findFirst().orElseThrow();
         Entry changed = new Entry(real.edgeId(), real.investigationId(), real.targetId(), real.sourceReferences(),
                 real.catalogueInclusion(), real.discoveryAuthorization(), real.subjectApplicabilityAuthorization(),
-                real.resultInterpretationAuthorization(), null, rule, group, null);
+                real.resultInterpretationAuthorization(), null, rule, group, null,
+                indication);
         return SyntheticAssessments.service(new InvestigationTargetMappingCatalog("test", "1", catalog.graphId(),
                 catalog.graphVersion(), List.of(changed), catalog.resultAssociations()), graph, mapping, engine,
                 relationships, groups, aggregator, policy, conditions, builder);

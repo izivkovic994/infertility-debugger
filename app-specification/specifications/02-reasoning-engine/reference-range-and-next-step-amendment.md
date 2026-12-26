@@ -4,6 +4,8 @@
 
 This is the common record of the changes that follow from the [Stage 1 proposal](../../graph-inventory-stage-1-proposal.md) and graph decision D-034. The approved documents in Section 7 are updated and refer to it. If they differ, the difference shall be reported.
 
+**Correction approved by the Project Owner on 2026-12-26,** after the check of the vignettes (TASK-064): galactorrhea without a prolactin result makes the prolactin measurement relevant (Section 3.1, indication; NSR-011). It resolves the conflict with row C6 of the Stage 1 proposal, Section 5.3. It is implemented.
+
 ## 1. Purpose
 
 | Assignment (Part 2) | Before | Now specified |
@@ -87,6 +89,19 @@ The condition is Satisfied if it accepts every possible value, Not satisfied if 
 - `LISTED_CAUSE` goes one step only and never starts from a question that is merely open. The listed cause does not become a candidate.
 - A relevant investigation is a suggestion only if the records allow it (Section 3.2).
 
+**Indication.** `indicatedBy` in the catalog names a supporting relationship of the same target, with the source passage that states the indication. While this relationship is satisfied for a partner and no result of the investigation is recorded for that partner, the investigation is also relevant. It is used once:
+
+| Investigation | Indicated by | Source |
+|---|---|---|
+| Prolactin measurement (E025) | Galactorrhea recorded as present (E060) | SRC-003 PDF p. 4: prolactin "is not recommended as part of the routine infertility evaluation, but is indicated in the setting of galactorrhea, oligomenorrhea, or amenorrhea" |
+
+- The symptom only makes the measurement relevant. It is not a laboratory result, gives no prolactin value and confirms nothing biochemically. Causes are evaluated as before.
+- A result is recorded if a prolactin result exists, or if the measurement is recorded as performed with a result. The indication then ends, and the other rules still apply. A contradictory measurement record without a prolactin result stays visible as `RECORD_UNCLEAR`.
+- Performed without a result, Not applicable, Unknown, Not performed and no record follow Section 3.2 unchanged. Only the last three are suggestions.
+- Galactorrhea that is absent, unknown, not assessed or contradictory indicates nothing.
+- Infrequent and absent periods stay with the listed cause (E061). If both rules apply, both are returned.
+- SRC-003 is about women. For the Male partner the rule rests on SRC-011, cited on E060 and E025: hyperprolactinemia may result in galactorrhea (PDF p. 2), and one serum prolactin measurement is recommended to establish it (recommendation 1.1). Neither passage is limited to women, and the eligibility policy applies both relationships to both partners.
+
 **Features counted by a group.** `missingFeatureOfGroup` marks a test for one feature of a counted group (Section 4). It is relevant only while the cause is to consider, the required number is not reached, this feature is open and it counts at the recorded age (Section 4.1).
 
 **Withheld tests.** `withheldWhen` withholds only its own entry (Section 3.5).
@@ -133,6 +148,7 @@ These situations stay distinct in the record, the status and the text. A missing
 | NSR-008 | Coverage combinations use Outstanding investigations only. |
 | NSR-009 | A relevant investigation that is not suggested shall stay visible with its reason. |
 | NSR-010 | "Applicability question" is withdrawn as a status. Whether the investigation applies stays a question in the form. |
+| NSR-011 | An indication shall make an investigation relevant only while its relationship is satisfied for the same partner and no result of the investigation is recorded for that partner. It shall change no cause, result or other investigation. |
 
 ### 3.4 Semen analysis
 
@@ -370,6 +386,7 @@ The data belong in separate test files that name the laboratory and state "synth
 18. TSH recorded as raised puts thyroid dysfunction to consider, not supported. **DR-042**
 19. A case without a usable age of the Female partner is refused. If it reaches the engine in another way, PCOS is at most to consider, also with two or three features. **CCR-007, CIN-025**
 20. Raised testosterone with polycystic ovaries: PCOS is supported at 18 years and to consider at 17. Adding infrequent periods supports it at 17. The ultrasound for polycystic ovaries is not suggested at 17. No text attributes 18 years to a source. **CCR-007, CCR-008**
+21. Vignette 3 without the prolactin result: the prolactin measurement is suggested, with the galactorrhea relationship as its reason. With a prolactin result, or without galactorrhea, this rule makes nothing relevant. **NSR-011**
 
 ## 10. Decisions
 

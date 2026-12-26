@@ -332,7 +332,7 @@ public class InvestigationStatusCalculatorTests {
                 "SRC-003", "p. 1");
         Entry entry = new Entry(real.edgeId(), real.investigationId(), real.targetId(), real.sourceReferences(),
                 real.catalogueInclusion(), real.discoveryAuthorization(), real.subjectApplicabilityAuthorization(),
-                real.resultInterpretationAuthorization(), null, real.relevanceRule(), null, rule);
+                real.resultInterpretationAuthorization(), null, real.relevanceRule(), null, rule, null);
         for (String value : List.of("LOW", "NORMAL", "RAISED")) {
             var inputs = List.of(classified("t", "lab.tsh_result", value, ONE));
             assertEquals(value.equals("LOW") ? Status.WITHHELD : Status.OUTSTANDING,

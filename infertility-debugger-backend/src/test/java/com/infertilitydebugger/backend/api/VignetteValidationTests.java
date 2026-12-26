@@ -27,7 +27,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * The seven assignment vignettes and the three result scenarios, over HTTP (TASK-064). The expected results in
  * {@code vignette-validation/expected-results.json} were written by hand from Frontend Specification 44.4, the
- * amendment of 2026-12-26 and the Stage 1 proposal, before the first run. They are never recorded from a response.
+ * amendment of 2026-12-26 and the Stage 1 proposal. They are never recorded from a response.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class VignetteValidationTests {
@@ -51,12 +51,6 @@ class VignetteValidationTests {
     Stream<DynamicTest> everyStateGivesTheExpectedResult() {
         return STATES.valueStream().map(state -> DynamicTest.dynamicTest(state.get("state").asString(), () -> {
             ObjectNode expected = (ObjectNode) state.get("expected").deepCopy();
-            if (state.has("openConflict")) {
-                // Two approved texts disagree. The expectation stays; the test fails as soon as either side changes.
-                JsonNode other = state.at("/openConflict/byTheAmendment");
-                assertNotEquals(expected.get("investigations"), other.get("investigations"));
-                expected.setAll((ObjectNode) other);
-            }
             ObjectNode actual = summary(assess(request(state)));
             JsonNode mainPassages = expected.remove("sources");
             JsonNode cited = actual.remove("sources");
@@ -68,12 +62,6 @@ class VignetteValidationTests {
                         .contains(mainPassages.get(investigation).asString()), investigation);
             }
         }));
-    }
-
-    @Test
-    void onlyOneStateHasAnOpenConflictBetweenApprovedTexts() {
-        assertEquals(List.of("C6: vignette 3 without the prolactin result"), STATES.valueStream()
-                .filter(state -> state.has("openConflict")).map(state -> state.get("state").asString()).toList());
     }
 
     @Test
@@ -89,7 +77,7 @@ class VignetteValidationTests {
     /** Every step sends the whole case. The answer is the one of the same case sent for the first time. */
     @Test
     void noStepOfAScenarioLeavesATrace() {
-        for (String scenario : List.of("Tubes: ", "Semen: ", "TSH: ")) {
+        for (String scenario : List.of("Tubes: ", "Semen: ", "TSH: ", "Prolactin: ")) {
             List<JsonNode> steps = STATES.valueStream()
                     .filter(state -> state.get("state").asString().startsWith(scenario)).toList();
             assertTrue(steps.size() >= 3);

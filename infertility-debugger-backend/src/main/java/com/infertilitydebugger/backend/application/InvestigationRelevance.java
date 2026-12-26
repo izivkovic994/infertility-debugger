@@ -61,7 +61,7 @@ final class InvestigationRelevance {
     private record Basis(List<String> inputIds, List<String> edgeIds) {
     }
 
-    /** By partner, then in catalog order. A link has two entries if its rule and the partner rule both apply. */
+    /** By partner, then in catalog order. A link has several entries if several of its rules apply. */
     List<RelevantLink> relevantLinks(ClinicalCase clinicalCase, TraversalResult traversal,
             List<PartnerGroupResult> groups, CandidateDifferential differential) {
         List<RelevantLink> links = new ArrayList<>();
@@ -91,6 +91,14 @@ final class InvestigationRelevance {
                     }
                     case NONE -> { }
                 }
+                if (entry.indicatedBy() != null
+                        && !calculator.resultRecorded(entry, partner, clinicalCase.allInputs())) {
+                    String edgeId = entry.indicatedBy().edgeId();
+                    add(links, entry, partner, Relevance.SUPPORTED_CAUSE,
+                            through(edgeId, support(entry.targetId(), partner, differential)));
+                    add(links, entry, partner, Relevance.CAUSE_TO_CONSIDER,
+                            through(edgeId, toConsider(entry.targetId(), partner, own, differential)));
+                }
                 add(links, entry, partner, Relevance.PARTNER_EVALUATION,
                         partnerEvaluation(entry, partner, clinicalCase));
             }
@@ -104,6 +112,11 @@ final class InvestigationRelevance {
         links.add(new RelevantLink(entry, partner, relevance,
                 bases.stream().flatMap(basis -> basis.inputIds().stream()).distinct().sorted().toList(),
                 bases.stream().flatMap(basis -> basis.edgeIds().stream()).distinct().sorted().toList()));
+    }
+
+    /** The bases that rest on this relationship. */
+    private static List<Basis> through(String edgeId, List<Basis> bases) {
+        return bases.stream().filter(basis -> basis.edgeIds().contains(edgeId)).toList();
     }
 
     /** Only this partner's own support counts, although a cause is listed once for both partners. */
