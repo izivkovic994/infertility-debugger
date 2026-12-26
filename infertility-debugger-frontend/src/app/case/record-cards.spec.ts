@@ -67,7 +67,6 @@ describe('record cards', () => {
     await fixture.whenStable();
   }
   async function fill(entry: string): Promise<void> {
-    form().querySelector<HTMLInputElement>('[name="state"][value="POSITIVE"]')!.click();
     const origin = form().querySelector<HTMLSelectElement>('[name="origin"]')!;
     origin.value = 'OTHER';
     origin.dispatchEvent(new Event('change'));
@@ -210,11 +209,19 @@ describe('record cards', () => {
         expect(form().getAttribute('aria-describedby')).toBe(notice.id);
         expect(document.activeElement).toBe(form());
         expect(form().querySelector('[name="state"]:checked')).toBeNull();
-        for (const name of ['entry', 'origin', 'sourceDescription', 'context']) {
+        for (const name of ['entry', 'sourceDescription', 'context']) {
           expect(form().querySelector<HTMLInputElement>(`[name="${name}"]`)!.value).toBe('');
         }
+        expect(form().querySelector<HTMLSelectElement>('[name="origin"]')!.value).toBe(
+          'UNRESOLVED',
+        );
         expect(state.current()!.records).toBe(before);
         await fill(entry);
+        const unit = form().querySelector<HTMLSelectElement>('select[name="unit"]');
+        if (unit) {
+          unit.value = 'months';
+          unit.dispatchEvent(new Event('change'));
+        }
         await press('Confirm', form());
         expect(state.current()!.records.slice(0, -1)).toEqual(before);
         expect(cards(label)).toHaveLength(count);

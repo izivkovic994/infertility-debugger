@@ -33,31 +33,9 @@
     </p>
   }
 
-  <fieldset>
-    <legend>State</legend>
-    @for (option of states(); track option[0]) {
-      <label class="choice">
-        <input
-          type="radio"
-          name="state"
-          [value]="option[0]"
-          [checked]="item.state === option[0]"
-          (change)="choose('state', option[0])"
-        />
-        {{ option[1] }}
-      </label>
-    }
-    @if (message.state) {
-      <p class="problem" role="alert">{{ message.state }}</p>
-    }
-    @if (
-      investigation() &&
-      item.state === 'NOT_APPLICABLE' &&
-      item.applicability !== 'KNOWN_NOT_APPLICABLE'
-    ) {
-      <p class="hint">This state also needs the answer “Not applicable” to “Does it apply?”.</p>
-    }
-  </fieldset>
+  @if (investigation() || layout()?.control === 'choice') {
+    <ng-container [ngTemplateOutlet]="stateQuestion" />
+  }
 
   @if (investigation()) {
     <fieldset>
@@ -110,19 +88,40 @@
     </fieldset>
   }
 
-  <label class="field">
-    <span>{{ entryLabel() }}</span>
-    @if (definition().entry === 'number') {
-      <input type="text" name="entry" [value]="item.entry" (input)="write('entry', $event)" />
-    } @else {
-      <textarea
-        name="entry"
-        rows="2"
-        [value]="item.entry"
-        (input)="write('entry', $event)"
-      ></textarea>
+  @if (bodyWeight()) {
+    <p class="hint">Write which one this is, for example BMI 31, 72 kg or gaining weight.</p>
+  }
+  <div class="row">
+    <label class="field">
+      <span>{{ entryLabel() }}</span>
+      @if (definition().entry === 'number') {
+        <input type="text" name="entry" [value]="item.entry" (input)="writeEntry($event)" />
+      } @else {
+        <textarea
+          name="entry"
+          rows="2"
+          [value]="item.entry"
+          (input)="writeEntry($event)"
+        ></textarea>
+      }
+    </label>
+    @if (layout()?.unit === 'duration') {
+      <label class="field">
+        <span>Months or years</span>
+        <select name="unit" (change)="write('unit', $event)">
+          <option value="" [selected]="!item.unit">Choose</option>
+          @for (unit of durationUnits(); track unit) {
+            <option [value]="unit" [selected]="item.unit === unit">{{ unit }}</option>
+          }
+        </select>
+      </label>
+    } @else if (showsUnit()) {
+      <label class="field">
+        <span>Unit (optional)</span>
+        <input type="text" name="unit" [value]="item.unit" (input)="write('unit', $event)" />
+      </label>
     }
-  </label>
+  </div>
   @if (noResult()) {
     <p class="hint">No result has been entered. The record can still be confirmed.</p>
   }
@@ -130,13 +129,7 @@
     <p class="problem" role="alert">{{ message.entry }}</p>
   }
 
-  @if (definition().entry === 'number') {
-    <div class="row">
-      <label class="field">
-        <span>Unit (optional)</span>
-        <input type="text" name="unit" [value]="item.unit" (input)="write('unit', $event)" />
-      </label>
-    </div>
+  @if (showsRange()) {
     <fieldset>
       <legend>Reference range as reported (optional)</legend>
       <div class="row">
@@ -159,15 +152,6 @@
           />
         </label>
         <label class="field">
-          <span>Unit of the range</span>
-          <input
-            type="text"
-            name="rangeUnit"
-            [value]="item.rangeUnit"
-            (input)="write('rangeUnit', $event)"
-          />
-        </label>
-        <label class="field">
           <span>Range as text</span>
           <input
             type="text"
@@ -177,17 +161,25 @@
           />
         </label>
       </div>
-      @if (
-        message.unit ||
-          message.rangeLow ||
-          message.rangeHigh ||
-          message.rangeUnit ||
-          message.rangeText;
-        as text
-      ) {
-        <p class="problem" role="alert">{{ text }}</p>
-      }
+      <details [open]="!!initial().rangeUnit">
+        <summary>The range has a different unit</summary>
+        <label class="field">
+          <span>Unit of the range</span>
+          <input
+            type="text"
+            name="rangeUnit"
+            [value]="item.rangeUnit"
+            (input)="write('rangeUnit', $event)"
+          />
+        </label>
+      </details>
     </fieldset>
+  }
+  @if (
+    message.unit || message.rangeLow || message.rangeHigh || message.rangeUnit || message.rangeText;
+    as text
+  ) {
+    <p class="problem" role="alert">{{ text }}</p>
   }
 
   @if (classes().length) {
@@ -225,6 +217,38 @@
           {{ option[1] }}
         </label>
       }
+      @if (message.classification) {
+        <p class="problem" role="alert">{{ message.classification }}</p>
+      }
+    </fieldset>
+  }
+
+  @if (!investigation() && layout()?.control !== 'choice') {
+    <ng-container [ngTemplateOutlet]="stateQuestion" />
+  }
+
+  @if (investigation()) {
+    <div class="row">
+      <ng-container [ngTemplateOutlet]="originQuestion" />
+      <ng-container [ngTemplateOutlet]="sourceQuestions" />
+    </div>
+  } @else {
+    @if (layout()?.originInForm) {
+      <ng-container [ngTemplateOutlet]="originQuestion" />
+    }
+    <details class="source" [open]="detailsOpen()">
+      <summary>
+        Source and details
+        @if (!layout()?.originInForm) {
+          <span class="hint">(origin: {{ originName() }})</span>
+        }
+      </summary>
+      @if (!layout()?.originInForm) {
+        <ng-container [ngTemplateOutlet]="originQuestion" />
+      }
+      <div class="row">
+        <ng-container [ngTemplateOutlet]="sourceQuestions" />
+      </div>
       @if (item.classification) {
         <label class="field">
           <span>Origin of the classification, if different</span>
@@ -243,40 +267,10 @@
           </select>
         </label>
       }
-      @if (message.classification) {
-        <p class="problem" role="alert">{{ message.classification }}</p>
-      }
-    </fieldset>
+    </details>
   }
-
-  <div class="row">
-    <label class="field">
-      <span>Origin</span>
-      <select name="origin" (change)="choose('origin', selected($event))">
-        <option value="" [selected]="!item.origin">Choose an origin</option>
-        @for (option of origins; track option[0]) {
-          <option [value]="option[0]" [selected]="item.origin === option[0]">
-            {{ option[1] }}
-          </option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      <span>Source description (optional)</span>
-      <input
-        type="text"
-        name="sourceDescription"
-        [value]="item.sourceDescription"
-        (input)="write('sourceDescription', $event)"
-      />
-    </label>
-    <label class="field">
-      <span>Method, timing or other context (optional)</span>
-      <input type="text" name="context" [value]="item.context" (input)="write('context', $event)" />
-    </label>
-  </div>
-  @if (message.origin) {
-    <p class="problem" role="alert">{{ message.origin }}</p>
+  @if (message.origin || message.context || message.sourceDescription; as text) {
+    <p class="problem" role="alert">{{ text }}</p>
   }
 
   <div class="actions">
@@ -289,3 +283,84 @@
     }
   </div>
 </form>
+
+<ng-template #stateQuestion>
+  @if (showsStates()) {
+    <fieldset>
+      <legend>State</legend>
+      @for (option of states(); track option[0]) {
+        <label class="choice">
+          <input
+            type="radio"
+            name="state"
+            [value]="option[0]"
+            [checked]="item.state === option[0]"
+            (change)="choose('state', option[0])"
+          />
+          {{ option[1] }}
+        </label>
+      }
+      @if (moreStates().length) {
+        <details class="more" [open]="initial().state === moreStates()[0][0]">
+          <summary>More</summary>
+          @for (option of moreStates(); track option[0]) {
+            <label class="choice">
+              <input
+                type="radio"
+                name="state"
+                [value]="option[0]"
+                [checked]="item.state === option[0]"
+                (change)="choose('state', option[0])"
+              />
+              {{ option[1] }}
+            </label>
+          }
+        </details>
+      }
+      @if (message.state) {
+        <p class="problem" role="alert">{{ message.state }}</p>
+      }
+      @if (
+        investigation() &&
+        item.state === 'NOT_APPLICABLE' &&
+        item.applicability !== 'KNOWN_NOT_APPLICABLE'
+      ) {
+        <p class="hint">This state also needs the answer “Not applicable” to “Does it apply?”.</p>
+      }
+    </fieldset>
+  } @else if (message.state) {
+    <p class="problem" role="alert">{{ message.state }}</p>
+  }
+</ng-template>
+
+<ng-template #originQuestion>
+  <label class="field">
+    <span>Origin</span>
+    <select name="origin" (change)="choose('origin', selected($event))">
+      @if (investigation()) {
+        <option value="" [selected]="!item.origin">Choose an origin</option>
+      }
+      @for (option of origins; track option[0]) {
+        <option [value]="option[0]" [selected]="item.origin === option[0]">
+          {{ option[1] }}
+        </option>
+      }
+    </select>
+  </label>
+</ng-template>
+
+<ng-template #sourceQuestions>
+  <label class="field">
+    <span>Source description (optional)</span>
+    <input
+      type="text"
+      name="sourceDescription"
+      [value]="item.sourceDescription"
+      (input)="write('sourceDescription', $event)"
+    />
+  </label>
+  <label class="field">
+    <span>Method, timing or other context (optional)</span>
+    <input type="text" name="context" [value]="item.context" (input)="write('context', $event)" />
+  </label>
+</ng-template>

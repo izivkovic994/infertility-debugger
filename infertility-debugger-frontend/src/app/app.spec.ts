@@ -108,17 +108,18 @@ describe('App', () => {
     expect(
       root.querySelector<HTMLInputElement>('input[name="classification"]:checked')!.value,
     ).toBe('');
-    expect(root.querySelector<HTMLSelectElement>('select[name="origin"]')!.value).toBe('');
+    expect(root.querySelector<HTMLSelectElement>('select[name="origin"]')!.value).toBe(
+      'UNRESOLVED',
+    );
     expect(page()).toContain('How was this result described?');
+    await click('Confirm');
+    expect(page()).toContain('Enter the information or choose an answer.');
+    expect(page()).not.toContain('Choose where this information comes from.');
+    expect(state.current()!.records).toHaveLength(0);
     await type('entry', 'low');
     expect(
       root.querySelector<HTMLInputElement>('input[name="classification"]:checked')!.value,
     ).toBe('');
-    await click('Confirm');
-    expect(page()).toContain('Enter the information or choose an answer.');
-    expect(page()).toContain('Choose where this information comes from.');
-    expect(state.current()!.records).toHaveLength(0);
-    await pick('state', 'POSITIVE');
     await pick('classification', 'LOW');
     await select('origin', 'LABORATORY_REPORTED');
     await click('Confirm');
@@ -192,11 +193,15 @@ describe('App', () => {
       await click('Start an empty case');
       await open(label, input);
       expect(root.querySelector('form')!.textContent).not.toContain('Concerns');
-      await pick('state', 'POSITIVE');
+      await type('entry', '12');
+      if (label === 'Couple') await select('unit', 'months');
       await select('origin', 'OTHER');
       await click('Confirm');
       await click('Edit', section(label));
-      expect(root.querySelectorAll('form select')).toHaveLength(1);
+      // No question asks for the person again.
+      expect(
+        [...root.querySelectorAll('form select')].map((item) => item.getAttribute('name')),
+      ).toEqual(label === 'Couple' ? ['unit', 'origin'] : ['origin']);
       await click('Cancel', root.querySelector('form')!);
       await click('Assess this case');
       const { body } = http.expectOne(() => true).request;
@@ -253,7 +258,9 @@ describe('App', () => {
     await open('Female partner', 'Testosterone');
     expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
     expect(root.querySelector('input[name="state"]:checked')).toBeNull();
-    expect(root.querySelector<HTMLSelectElement>('select[name="origin"]')!.value).toBe('');
+    expect(root.querySelector<HTMLSelectElement>('select[name="origin"]')!.value).toBe(
+      'UNRESOLVED',
+    );
   });
 
   it('asks before discarding an unfinished edit or replacing a case (criteria 4, 23)', async () => {
@@ -568,8 +575,8 @@ describe('App', () => {
       expect(document.activeElement).toBe(element);
       expect(scrolled.at(-1)).toBe(target);
     }
-    async function fill(): Promise<void> {
-      await pick('state', 'POSITIVE');
+    async function fill(entry: string): Promise<void> {
+      await type('entry', entry);
       await select('origin', 'OTHER');
     }
 
@@ -655,7 +662,7 @@ describe('App', () => {
       await open('Female partner', 'Age');
       expectFocus(section('Female partner').querySelector('form'));
       expect(root.querySelector<HTMLInputElement>('[name="entry"]')!.value).toBe('');
-      await fill();
+      await fill('30');
       await click('Confirm');
       expect(
         cards('Female partner').filter((item) => item.ariaLabel!.startsWith('Age,')),
@@ -678,8 +685,7 @@ describe('App', () => {
         await click('Cancel', section(label));
         expectFocus(adder(label));
         await open(label, 'Other information');
-        await fill();
-        await type('entry', 'first');
+        await fill('first');
         await click('Confirm');
         expectFocus(cards(label)[0]);
         await click('Edit', cards(label)[0]);

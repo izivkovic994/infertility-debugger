@@ -1,7 +1,8 @@
 import type { InformationState, RecordContent } from './case';
 import type { InputDefinition } from './input-catalog';
-import { OTHER_INFORMATION_KEY } from './input-catalog';
-import { isAmbiguousNumber } from './numbers';
+import { isInvestigation, OTHER_INFORMATION_KEY } from './input-catalog';
+import { DURATION_UNITS, hasContent, inputForm } from './input-form';
+import { exactNumber, isAmbiguousNumber } from './numbers';
 
 export type RecordField =
   | 'state'
@@ -32,25 +33,69 @@ const STATES_WITHOUT_VALUE: readonly (InformationState | null)[] = [
 const AMBIGUOUS =
   'This could be read as two different numbers. Please write it so that only one reading is possible, for example 1234 or 1.234.';
 
-/** The only reasons that prevent confirmation (FCI-095). Clinical plausibility is never judged. */
+const NOTHING_ENTERED = 'Enter the information or choose an answer.';
+const AGE_NOT_A_NUMBER = 'Enter the age as a number, in years.';
+const DURATION_NOT_A_NUMBER = 'Enter a number, and choose months or years.';
+const DURATION_WITHOUT_UNIT = 'Choose months or years.';
+
+/**
+ * The only reasons that prevent confirmation (FCI-095). Clinical plausibility is never judged. What
+ * an existing record already contained never prevents it, so only changed fields are checked. The
+ * form for investigations keeps its present rules until TASK-057.
+ */
 export function confirmationProblems(
   input: InputDefinition,
   content: RecordContent,
+  previous: RecordContent | null = null,
 ): FieldMessages {
   const problems: FieldMessages = {};
   const other = input.key === OTHER_INFORMATION_KEY;
-  if (!content.state) problems.state = 'Enter the information or choose an answer.';
-  if (!content.origin) problems.origin = 'Choose where this information comes from.';
-  if (other && !content.entry.trim()) problems.entry = 'Enter the information.';
+  const investigation = isInvestigation(input);
+  const kept = (...fields: (keyof RecordContent)[]) =>
+    !investigation &&
+    previous !== null &&
+    fields.every((field) => content[field] === previous[field]);
+  if (investigation) {
+    if (!content.state) problems.state = NOTHING_ENTERED;
+    if (!content.origin) problems.origin = 'Choose where this information comes from.';
+  } else {
+    Object.assign(problems, missingContent(input, content, kept));
+  }
   if (input.entry === 'number') {
-    if (isAmbiguousNumber(content.entry)) problems.entry = AMBIGUOUS;
-    if (isAmbiguousNumber(content.rangeLow)) problems.rangeLow = AMBIGUOUS;
-    if (isAmbiguousNumber(content.rangeHigh)) problems.rangeHigh = AMBIGUOUS;
+    for (const field of ['entry', 'rangeLow', 'rangeHigh'] as const) {
+      if (!kept(field) && isAmbiguousNumber(content[field])) problems[field] = AMBIGUOUS;
+    }
   }
   const hasValue = content.entry !== '' || content.classification !== null;
-  if (!other && hasValue && STATES_WITHOUT_VALUE.includes(content.state)) {
+  if (
+    !other &&
+    hasValue &&
+    STATES_WITHOUT_VALUE.includes(content.state) &&
+    !kept('state', 'entry', 'classification')
+  ) {
     problems.state =
       'This state says that there is no result or information, but a value or classification is recorded. Change the state, or remove the value and classification.';
   }
   return problems;
+}
+
+/** An entry or an answer is needed, and for an age and a duration a number (W12, Section 7.1). */
+function missingContent(
+  input: InputDefinition,
+  content: RecordContent,
+  kept: (...fields: (keyof RecordContent)[]) => boolean,
+): FieldMessages {
+  const { control } = inputForm(input);
+  const { entry, state, unit } = content;
+  if (control === 'choice') return state ? {} : { state: NOTHING_ENTERED };
+  const answered = state !== null && state !== 'POSITIVE';
+  if (control === 'age' && !kept('entry', 'state') && !(answered && !entry)) {
+    return exactNumber(entry) === null ? { entry: AGE_NOT_A_NUMBER } : {};
+  }
+  if (control === 'duration' && entry && !kept('entry', 'unit')) {
+    if (exactNumber(entry) === null) return { entry: DURATION_NOT_A_NUMBER };
+    return DURATION_UNITS.includes(unit) ? {} : { unit: DURATION_WITHOUT_UNIT };
+  }
+  const nothing = !answered && !hasContent(content);
+  return nothing && !kept('entry', 'classification', 'state') ? { state: NOTHING_ENTERED } : {};
 }

@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-055 are **Complete**; TASK-056 and TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-056 are **Complete**; TASK-057 is **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-055 are Complete; TASK-056 and TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-056 are Complete; TASK-057 is Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -2135,7 +2135,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-056 — Form for simple fields
 
-- **Readiness:** Not started. The question of separate inputs for weight, BMI and weight history is reviewed first; without a decision the present field stays.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. No decision on separate inputs for weight, BMI and weight history was made, so the present field stays. See the completion record below.
 - **Objective:** Give each field a natural control and ask only what fits it.
 - **Description:** New controls for the 24 fields without investigation questions and for Other information. The form sets the state and starts the origin as "Not established".
 - **Dependencies:** TASK-055; review of the body-weight question.
@@ -2149,6 +2149,30 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** A table of all fields with control, request and result of the comparison.
 - **Out of scope:** Investigations; new input keys; entering results from a report in one step.
 - **Complexity:** High. If the review shows that it is too large, it is split into findings and background, and laboratory and imaging results.
+
+#### TASK-056 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**What changed** (in `infertility-debugger-frontend/src/app/`)
+
+- `model/input-form.ts` (new): what the form of each of the 24 fields and Other information asks, as in Section 7.3 of the UX amendment.
+- `case/record-editor`: shows only that. Entering something sets "Recorded"; an answer the doctor chose is never replaced. The origin starts as "Not established".
+- `model/record-validation.ts`: an entry or an answer is needed, for an age a number, and for a duration a number with months or years. What an existing record already contained never prevents confirmation.
+- The form for investigations is unchanged.
+
+**Verification**
+
+- Complete frontend suite: 472 tests pass, 88 of them new. The production build succeeds.
+- The requests of all seven vignettes are unchanged.
+- Old and new form on the real backend: 168 pairs for all 25 forms, with no difference in the assessment. The requests differ only in the origin, the unit of an age, and the number and unit of a duration (amendment Section 13.4).
+- Browser check of six forms, two of them also at 420 pixels: no console error and no horizontal overflow.
+
+**Details accepted with the task**
+
+1. Messages that the specification does not contain: "Enter the age as a number, in years.", "Enter a number, and choose months or years." and "Choose months or years."
+2. "Recorded" appears among the choices once something is entered, so that a mistaken answer can be taken back.
+3. If an existing record has a text and the answer Unknown, changing the text keeps Unknown (FCI-115).
 
 ### TASK-057 — Form for investigations
 

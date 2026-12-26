@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -12,15 +13,17 @@ import {
   viewChild,
 } from '@angular/core';
 
-import type { CaseRecord, RecordContent, SubjectKey } from '../model/case';
+import type { CaseRecord, InformationState, RecordContent, SubjectKey } from '../model/case';
 import {
   APPLICABILITY,
   AVAILABILITY,
   classificationOptions,
   emptyContent,
   offeredStates,
+  optionLabel,
   ORIGINS,
   PERFORMANCE,
+  rangeSummary,
   stateLabel,
   subjectLabel,
 } from '../model/case';
@@ -30,15 +33,26 @@ import {
   OTHER_INFORMATION_KEY,
   TRYING_DURATION_KEY,
 } from '../model/input-catalog';
+import {
+  BODY_WEIGHT_KEY,
+  DURATION_UNITS,
+  hasContent,
+  inputForm,
+  stateFromContent,
+} from '../model/input-form';
 import type { FieldMessages } from '../model/record-validation';
 import { confirmationProblems } from '../model/record-validation';
 import { W1, W2, W8 } from '../shared/unused-information';
 import { bringIntoView } from '../shared/bring-into-view';
 import { Prompts } from '../shared/prompts';
 
-/** Enters or corrects one record. No answer sets or suggests another one. */
+/**
+ * Enters or edits one record. No answer sets or suggests another one. The form of a field follows
+ * `inputForm`; the eight investigations have their own questions.
+ */
 @Component({
   selector: 'app-record-editor',
+  imports: [NgTemplateOutlet],
   templateUrl: './record-editor.html',
 })
 export class RecordEditor implements OnDestroy {
@@ -65,15 +79,66 @@ export class RecordEditor implements OnDestroy {
   protected readonly performance = PERFORMANCE;
   protected readonly availability = AVAILABILITY;
 
-  private readonly initial = computed<RecordContent>(() => this.record() ?? emptyContent());
+  /** The origin of a new record starts as “Not established” (FCI-060). */
+  protected readonly initial = computed<RecordContent>(
+    () =>
+      this.record() ??
+      (this.investigation() ? emptyContent() : { ...emptyContent(), origin: 'UNRESOLVED' }),
+  );
   protected readonly draft = linkedSignal<RecordContent>(() => this.initial());
   private readonly attempted = signal(false);
+  /**
+   * The doctor chose the state, so the form does not replace it (FCI-115). An answer that already
+   * stood beside an entry, such as Unknown for a described topic, was chosen as well.
+   */
+  private readonly answered = linkedSignal(() => {
+    const initial = this.initial();
+    return !!initial.state && initial.state !== 'POSITIVE' && hasContent(initial);
+  });
 
-  protected readonly states = computed(() =>
-    offeredStates(this.definition()).map(
-      (state) => [state, stateLabel(this.definition(), state)] as const,
-    ),
+  /** What the form asks. An investigation has its own questions. */
+  protected readonly layout = computed(() =>
+    this.investigation() ? null : inputForm(this.definition()),
   );
+  protected readonly states = computed(() => {
+    const layout = this.layout();
+    if (!layout) return this.labeled(offeredStates(this.definition()));
+    const { state } = this.initial();
+    const offered = [...layout.answers];
+    // “Recorded” is not asked. It is shown once something was entered, and can be chosen again.
+    const recorded =
+      layout.control !== 'choice' &&
+      (hasContent(this.draft()) || this.draft().state === 'POSITIVE' || state === 'POSITIVE');
+    if (recorded) offered.unshift('POSITIVE');
+    // A state that a new record is not offered stays visible in an existing one (F1).
+    if (state && ![...offered, ...layout.more].includes(state)) offered.push(state);
+    return this.labeled(offered);
+  });
+  protected readonly moreStates = computed(() => this.labeled(this.layout()?.more ?? []));
+  /** An age has nothing to choose, so its state is not shown as a question. */
+  protected readonly showsStates = computed(() =>
+    this.states().some(([state]) => state !== 'POSITIVE'),
+  );
+  /** Content that the field no longer offers stays visible in an existing record (FCI-118). */
+  protected readonly showsUnit = computed(() => {
+    const unit = this.layout()?.unit;
+    return unit === 'optional' || (unit === 'none' && !!this.initial().unit);
+  });
+  protected readonly showsRange = computed(
+    () => !!this.layout()?.range || !!rangeSummary(this.initial()),
+  );
+  protected readonly durationUnits = computed(() => {
+    const { unit } = this.initial();
+    return !unit || DURATION_UNITS.includes(unit) ? DURATION_UNITS : [...DURATION_UNITS, unit];
+  });
+  protected readonly bodyWeight = computed(() => this.definition().key === BODY_WEIGHT_KEY);
+  protected readonly originName = computed(() => optionLabel(ORIGINS, this.draft().origin, ''));
+  /** “Source and details” starts open if something stands there. */
+  protected readonly detailsOpen = computed(() => {
+    const { sourceDescription, context, classificationOrigin, origin } = this.initial();
+    const established = !this.layout()?.originInForm && !!origin && origin !== 'UNRESOLVED';
+    return !!(sourceDescription || context || classificationOrigin || established);
+  });
   protected readonly classes = computed(() => classificationOptions(this.definition()));
   protected readonly investigation = computed(() => isInvestigation(this.definition()));
   protected readonly other = computed(() => this.definition().key === OTHER_INFORMATION_KEY);
@@ -97,13 +162,11 @@ export class RecordEditor implements OnDestroy {
   );
   protected readonly name = computed(() => `${this.definition().name}, ${this.partner()}`);
   protected readonly entryLabel = computed(() => {
-    const definition = this.definition();
-    if (this.other()) return 'Information, in your own words';
-    if (definition.entry === 'menstrual') return 'Details as reported';
-    if (definition.wording === 'finding') return 'Details as reported (optional)';
-    return definition.wording === 'information' ? 'Information as reported' : 'Result as reported';
+    return this.layout()?.entryLabel ?? 'Result as reported';
   });
-  private readonly problems = computed(() => confirmationProblems(this.definition(), this.draft()));
+  private readonly problems = computed(() =>
+    confirmationProblems(this.definition(), this.draft(), this.record()),
+  );
   protected readonly messages = computed<FieldMessages>(() => ({
     ...this.rejected(),
     ...(this.attempted() ? this.problems() : {}),
@@ -143,6 +206,36 @@ export class RecordEditor implements OnDestroy {
   /** An unanswered choice is the empty string in the form and `null` in the record. */
   protected choose(field: keyof RecordContent, value: string): void {
     this.draft.update((draft) => ({ ...draft, [field]: value || null }));
+    if (field === 'state') this.answered.set(true);
+    // The classification of an existing record leaves its state as it is (Section 19.5).
+    if (field === 'classification' && !this.record()) this.updateState();
+  }
+
+  private labeled(states: readonly InformationState[]) {
+    return states.map((state) => [state, stateLabel(this.definition(), state)] as const);
+  }
+
+  /** Says that something was recorded. It never says more, and never replaces an answer. */
+  private updateState(): void {
+    const layout = this.layout();
+    if (!layout || layout.control === 'choice' || this.answered()) return;
+    this.draft.update((draft) => ({ ...draft, state: stateFromContent(draft, this.initial()) }));
+  }
+
+  protected writeEntry(event: Event): void {
+    this.write('entry', event);
+    const { control } = this.layout() ?? {};
+    if (control === 'age' || control === 'duration') {
+      this.draft.update((draft) => ({ ...draft, entry: draft.entry.trim() }));
+    }
+    if (control === 'age') {
+      const { entry, unit } = this.initial();
+      this.draft.update((draft) => ({
+        ...draft,
+        unit: draft.entry === entry ? unit : draft.entry && 'years',
+      }));
+    }
+    this.updateState();
   }
 
   protected write(field: keyof RecordContent, event: Event): void {
