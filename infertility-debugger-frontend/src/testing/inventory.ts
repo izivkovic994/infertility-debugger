@@ -100,7 +100,8 @@ const SAFETY = {
 };
 
 /** The elements that show exactly one record each. */
-const RECORD = 'app-record-summary, app-supporting-record, app-record-list li';
+const RECORD =
+  'app-record-summary, app-supporting-record, app-record-list li, .record-line, .related li';
 
 /** The page as the doctor sees it before opening anything. */
 export function withDetailsClosed(root: Element): Element {
@@ -218,7 +219,9 @@ function recordItems(page: Element, response: AssessmentResponse): Item[] {
         items.push({
           kind: 'answer about the investigation',
           what: `${SUBJECTS[subject]}, ${name}: ${answers.join(', ')}`,
-          shown: places.filter((item) => answers.every((answer) => has(textOf(item), answer))),
+          shown: places.filter((item) =>
+            answers.every((answer) => hasAnswer(textOf(item), answer)),
+          ),
           needed: 1,
         });
       }
@@ -267,6 +270,12 @@ function lifecycleAnswers({ investigationLifecycle: answers }: InputDto): string
   ].filter(Boolean);
 }
 
+/** A record in one line writes “performed: Unknown” for “Performed Unknown” (FAR-101). */
+function hasAnswer(text: string, answer: string): boolean {
+  const [question, ...words] = answer.split(' ');
+  return has(text, answer) || has(text, `${question.toLowerCase()}: ${words.join(' ')}`);
+}
+
 function conclusionItems(page: Element, response: AssessmentResponse): Item[] {
   const names = nodeNames(response);
   return response.relationships.reached.flatMap(({ derivedConceptId, subject }) => {
@@ -310,7 +319,7 @@ function conditionItems(page: Element, response: AssessmentResponse): Item[] {
           )
         : [],
     );
-    const elsewhere = elements(here, '.usage li, .record > p').filter((item) => {
+    const elsewhere = elements(here, '.record > p').filter((item) => {
       const text = textOf(item);
       return (
         startsWithNode(text, edge.source) && has(text, sentence) && namesNode(text, edge.target)

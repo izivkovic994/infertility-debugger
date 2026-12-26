@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
 import type { Relationship } from '../api/contract';
+import { subjectKey } from '../model/case';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordList } from './record-list';
@@ -24,7 +25,12 @@ import { OUTCOMES } from './wording';
         {{ result.subject(item.subject) }}
       </p>
       <p class="hint">From:</p>
-      <app-record-list [view]="result" [records]="result.recordsOf(item.originalInputIds)" />
+      <app-record-list
+        [view]="result"
+        [records]="result.recordsOf(item.originalInputIds)"
+        [section]="section()"
+        [notes]="false"
+      />
       @if (path()) {
         <p>Path in the graph: {{ path() }}</p>
       }
@@ -46,6 +52,7 @@ export class RelationshipDetail {
   readonly relationship = input.required<Relationship>();
 
   protected readonly outcomes = OUTCOMES;
+  protected readonly section = computed(() => subjectKey(this.relationship().subject));
   protected readonly edge = computed(() => this.view().edge(this.relationship().edgeId));
   protected readonly path = computed(() => {
     const { nodePath } = this.relationship();

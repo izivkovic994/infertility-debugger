@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
+import { subjectKey } from '../model/case';
 import type { InvestigationLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
 import { ReferenceDetails } from '../shared/reference-details';
@@ -44,7 +45,7 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
       }
       <p class="hint">What is recorded about it:</p>
       @for (record of records(); track record.id) {
-        <app-record-summary [record]="record" [subject]="result.recordSubject(record)" />
+        <app-record-summary [record]="record" [recordedOnly]="true" [unanswered]="true" />
       } @empty {
         <p>{{ noRecord }}</p>
       }
@@ -53,7 +54,7 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
         <p class="hint">Related results, recorded separately from this investigation:</p>
         <ul class="related">
           @for (record of related(); track record.id) {
-            <li>{{ result.brief(record) }}</li>
+            <li>{{ result.brief(record, section()) }}</li>
           }
         </ul>
       }
@@ -80,6 +81,7 @@ export class InvestigationCard {
   readonly followed = output<InvestigationLink>();
   protected readonly goToQuestions = GO_TO_QUESTIONS;
   protected readonly noRecord = NO_INVESTIGATION_RECORD;
+  protected readonly section = computed(() => subjectKey(this.entry().investigation.subject));
   protected readonly limitations = computed(() => this.view().entryLimitations(this.entry()));
   protected readonly records = computed(() =>
     this.view().recordsOf(this.entry().investigation.records.map((record) => record.inputId)),

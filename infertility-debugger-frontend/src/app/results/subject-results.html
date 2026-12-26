@@ -1,208 +1,204 @@
 @let result = items();
-<app-result-part heading="Possible causes" [stale]="stale()">
-  <h4>Possible causes supported by the recorded information</h4>
-  @if (result.supported.length) {
-    <p class="hint">{{ text.M7 }}</p>
-  } @else {
+@if (!result.supported.length) {
+  <section class="panel statement">
+    @if (stale()) {
+      <span class="stale">{{ text.STALE }}</span>
+    }
     <p>{{ view().withoutSupportOf(subject()) }}</p>
-  }
-  @for (candidate of result.supported; track candidate.node.id) {
-    <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
-  }
+  </section>
+}
 
-  <h4>Possible causes that need clarification</h4>
-  @if (result.clarification.length) {
-    <p class="hint">{{ text.M7 }}</p>
-  } @else {
-    <p>No candidate is in this group. This does not exclude any cause.</p>
-  }
-  @for (candidate of result.clarification; track candidate.node.id) {
-    <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
-  }
-
-  @if (result.groupedElsewhere.length) {
-    <h4>Grouped by the other partner’s records</h4>
-    @for (candidate of result.groupedElsewhere; track candidate.node.id) {
-      <app-candidate-card
-        [view]="view()"
-        [candidate]="candidate"
-        [subject]="subject()"
-        [elsewhere]="true"
-      />
-    }
-  }
-
-  <div class="context">
-    <h4>Related to the recorded information, but not supported</h4>
-    @if (hasContext()) {
-      <p class="hint">
-        These entries appear because recorded information is related to them. This says nothing
-        about whether a recorded result was normal or abnormal. {{ text.M7 }}
-      </p>
-    } @else {
-      <p>This list has no entries.</p>
-    }
-    @for (group of contextGroups; track group[0]) {
-      @if (result.context[group[0]]; as candidates) {
-        @if (candidates.length) {
-          <h5 class="context-heading">{{ group[1] }}</h5>
-          @for (candidate of candidates; track candidate.node.id) {
-            <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
-          }
-        }
-      }
-    }
-    @if (result.unresolvedCouple.length) {
-      <h4>Listed for context, unresolved</h4>
-      @for (candidate of result.unresolvedCouple; track candidate.node.id) {
+@if (hasCauses()) {
+  <app-result-part heading="Possible causes" [stale]="stale()">
+    @if (result.supported.length) {
+      <h4>Possible causes supported by the recorded information</h4>
+      <p class="hint">{{ text.M7 }}</p>
+      @for (candidate of result.supported; track candidate.node.id) {
         <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
       }
     }
-  </div>
-</app-result-part>
-
-<app-result-part heading="Findings the application concluded from the records" [stale]="stale()">
-  @for (item of result.derived; track item.traceId) {
-    <div class="record">
-      <p>
-        <strong>{{ view().name(item.derivedConceptId!) }}</strong> – concluded by the application
-        for {{ view().subject(item.subject) }}. It is not a recorded finding and not a diagnosis.
-      </p>
-      <p>Concluded from:</p>
-      <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
-      <details
-        [appReferenceDetails]="view().about(view().name(item.derivedConceptId!), item.subject)"
-      >
-        <app-relationship-detail [view]="view()" [relationship]="item" />
-      </details>
-    </div>
-  } @empty {
-    <p>No finding was concluded from the recorded information.</p>
-  }
-</app-result-part>
-
-<app-result-part [heading]="text.OPEN_QUESTIONS" [stale]="stale()">
-  @for (target of result.questions; track $index) {
-    <div class="record question">
-      <p>
-        <strong>{{ target.node.name }}</strong>
-        <span class="subject">{{ view().subject(target.subject) }}</span>
-      </p>
-      @for (message of view().questionMessages(target); track message) {
-        <p>{{ message }}</p>
+    @if (result.clarification.length) {
+      <h4>Possible causes that need clarification</h4>
+      <p class="hint">{{ text.M7 }}</p>
+      @for (candidate of result.clarification; track candidate.node.id) {
+        <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
       }
-      <p class="hint">
-        {{
-          target.discoverable
-            ? 'An approved investigation link exists for this question.'
-            : 'No approved investigation link exists for this question.'
-        }}
-      </p>
-      <p>Records behind it:</p>
-      <app-record-list [view]="view()" [records]="view().recordsOf(target.upstreamInputIds)" />
-      @for (investigation of view().applicabilityQuestions(target); track investigation.node.id) {
-        <button
-          type="button"
-          [attr.aria-label]="view().linkName(investigation)"
-          (click)="followed.emit(view().link(investigation))"
-        >
-          {{ text.GO_TO_QUESTIONS }}
-        </button>
-      }
-    </div>
-  }
-  @for (item of result.undetermined; track item.traceId) {
-    <div class="record">
-      <p>{{ view().conditionText(item) }}</p>
-      <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
-      <app-limitation-list [limitations]="item.limitations" />
-      <details [appReferenceDetails]="view().aboutRelationship(item)">
-        <app-relationship-detail [view]="view()" [relationship]="item" />
-      </details>
-    </div>
-  }
-  @if (!result.questions.length && !result.undetermined.length) {
-    <p>
-      The assessment identified no open question. This does not mean that everything is settled.
-    </p>
-  }
-</app-result-part>
-
-<app-result-part heading="Missing or uncertain information" [stale]="stale()">
-  @for (record of result.missing; track record.id) {
-    <div class="record">
-      @if (record.performance === 'NOT_PERFORMED') {
-        <p>
-          Recorded as not performed for {{ view().recordSubject(record) }}. This is not a finding
-          about that person.
-        </p>
-      }
-      <app-record-summary [record]="record" [subject]="view().recordSubject(record)" />
-      <app-record-conflicts [view]="view()" [records]="[record]" />
-    </div>
-  } @empty {
-    <p>No record is marked as unknown, not recorded, not assessed or not applicable.</p>
-  }
-</app-result-part>
-
-<app-result-part heading="Investigations" [stale]="stale()">
-  @if (!hasSuggestion()) {
-    <p>{{ text.M1 }}</p>
-  }
-  @for (group of statusGroups(); track group.status) {
-    <h4>{{ group.label }}</h4>
-    @if (group.status === 'OUTSTANDING') {
-      <p class="hint">
-        The suggestions are parallel. {{ text.M7 }} None of them is an instruction to order an
-        investigation.
-      </p>
     }
-    @for (entry of group.entries; track entry.investigation.node.id) {
-      <app-investigation-card [view]="view()" [entry]="entry" (followed)="followed.emit($event)" />
+
+    @if (result.groupedElsewhere.length) {
+      <h4>Grouped by the other partner’s records</h4>
+      @for (candidate of result.groupedElsewhere; track candidate.node.id) {
+        <app-candidate-card
+          [view]="view()"
+          [candidate]="candidate"
+          [subject]="subject()"
+          [elsewhere]="true"
+        />
+      }
     }
-  }
-  @if (withoutInvestigation().length) {
-    <h4>{{ text.OPEN_QUESTIONS }}</h4>
-    @for (target of withoutInvestigation(); track target.node.id) {
-      <div class="record not-evaluable">
-        <p>
-          <strong>{{ target.node.name }}</strong>
-        </p>
-        @for (message of view().questionMessages(target); track message) {
-          <p>{{ message }}</p>
+
+    @if (hasContext() || result.unresolvedCouple.length) {
+      <div class="context">
+        @if (hasContext()) {
+          <h4>Related to the recorded information, but not supported</h4>
+          <p class="hint">
+            These entries appear because recorded information is related to them. This says nothing
+            about whether a recorded result was normal or abnormal. {{ text.M7 }}
+          </p>
+        }
+        @for (group of contextGroups; track group[0]) {
+          @if (result.context[group[0]]; as candidates) {
+            @if (candidates.length) {
+              <h5 class="context-heading">{{ group[1] }}</h5>
+              @for (candidate of candidates; track candidate.node.id) {
+                <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
+              }
+            }
+          }
+        }
+        @if (result.unresolvedCouple.length) {
+          <h4>Listed for context, unresolved</h4>
+          @for (candidate of result.unresolvedCouple; track candidate.node.id) {
+            <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
+          }
         }
       </div>
     }
-  }
-</app-result-part>
+  </app-result-part>
+}
 
-<app-result-part heading="Other recorded information" [stale]="stale()">
-  @for (item of result.usage; track item.record.id) {
-    <div class="record usage">
-      <app-record-summary [record]="item.record" [subject]="view().recordSubject(item.record)" />
-      <app-record-conflicts [view]="view()" [records]="[item.record]" />
-      <p>{{ item.description }}</p>
-      @if (item.conditions.length) {
-        <ul>
-          @for (condition of item.conditions; track $index) {
-            <li>{{ condition }}</li>
-          }
-        </ul>
-      }
-      @for (note of item.notes; track note) {
-        <p class="hint">{{ note }}</p>
-      }
-      @if (item.outcomes.length) {
-        <details [appReferenceDetails]="view().aboutRecord(item.record)">
-          <ul>
-            @for (outcome of item.outcomes; track $index) {
-              <li>{{ outcome }}</li>
-            }
-          </ul>
+@if (result.derived.length) {
+  <app-result-part heading="Findings the application concluded from the records" [stale]="stale()">
+    @for (item of result.derived; track item.traceId) {
+      <div class="record">
+        <p>
+          <strong>{{ view().name(item.derivedConceptId!) }}</strong> – concluded by the application
+          for {{ view().subject(item.subject) }}. It is not a recorded finding and not a diagnosis.
+        </p>
+        <p>Concluded from:</p>
+        <app-record-list
+          [view]="view()"
+          [records]="view().recordsOf(item.originalInputIds)"
+          [section]="subject()"
+        />
+        <details
+          [appReferenceDetails]="view().about(view().name(item.derivedConceptId!), item.subject)"
+        >
+          <app-relationship-detail [view]="view()" [relationship]="item" />
         </details>
+      </div>
+    }
+  </app-result-part>
+}
+
+@if (result.questions.length) {
+  <app-result-part [heading]="text.OPEN_QUESTIONS" [stale]="stale()">
+    @for (question of result.questions; track $index) {
+      <div class="record question">
+        <p>
+          <strong>{{ question.name }}</strong>
+        </p>
+        @for (reason of question.reasons; track $index) {
+          <p>{{ reason }}</p>
+        }
+        <app-limitation-list [limitations]="question.limitations" />
+        @if (question.records.length) {
+          <p>Records behind it:</p>
+          <app-record-list [view]="view()" [records]="question.records" [section]="subject()" />
+        }
+        @for (step of question.steps; track $index) {
+          <p>{{ step }}</p>
+        }
+        @for (investigation of question.asked; track investigation.node.id) {
+          <button
+            type="button"
+            [attr.aria-label]="view().linkName(investigation)"
+            (click)="followed.emit(view().link(investigation))"
+          >
+            {{ text.GO_TO_QUESTIONS }}
+          </button>
+        }
+        @if (question.undetermined.length) {
+          <details [appReferenceDetails]="view().about(question.name, question.subject)">
+            @for (item of question.undetermined; track item.traceId) {
+              <app-relationship-detail [view]="view()" [relationship]="item" />
+            }
+          </details>
+        }
+      </div>
+    }
+  </app-result-part>
+}
+
+@if (result.missing.length) {
+  <app-result-part heading="Missing or uncertain information" [stale]="stale()">
+    @for (record of result.missing; track record.id) {
+      <div class="record">
+        @if (record.performance === 'NOT_PERFORMED') {
+          <p>
+            Recorded as not performed for {{ view().recordSubject(record) }}. This is not a finding
+            about that person.
+          </p>
+        }
+        <app-record-summary [record]="record" [recordedOnly]="true" />
+        <app-record-conflicts [view]="view()" [records]="[record]" />
+        @for (
+          note of view().recordNotes(record).concat(view().recordLimitations(record));
+          track note
+        ) {
+          <p class="hint">{{ note }}</p>
+        }
+      </div>
+    }
+  </app-result-part>
+}
+
+@if (statusGroups().length) {
+  <app-result-part heading="Investigations" [stale]="stale()">
+    @for (group of statusGroups(); track group.status) {
+      <h4>{{ group.label }}</h4>
+      @if (group.status === 'OUTSTANDING') {
+        <p class="hint">
+          The suggestions are parallel. {{ text.M7 }} None of them is an instruction to order an
+          investigation.
+        </p>
       }
-    </div>
-  } @empty {
-    <p>No records.</p>
-  }
-</app-result-part>
+      @for (entry of group.entries; track entry.investigation.node.id) {
+        <app-investigation-card
+          [view]="view()"
+          [entry]="entry"
+          (followed)="followed.emit($event)"
+        />
+      }
+    }
+  </app-result-part>
+}
+
+@if (result.other.length) {
+  <app-result-part heading="Other recorded information" [stale]="stale()">
+    @for (item of result.other; track item.record.id) {
+      <div class="record usage">
+        <p class="record-line">{{ view().brief(item.record, subject()) }}</p>
+        <app-record-conflicts [view]="view()" [records]="[item.record]" />
+        @if (item.description) {
+          <p>{{ item.description }}</p>
+        }
+        @for (condition of item.conditions; track $index) {
+          <p>{{ condition }}</p>
+        }
+        @for (note of item.notes.concat(view().recordNotes(item.record)); track note) {
+          <p class="hint">{{ note }}</p>
+        }
+        @if (item.outcomes.length) {
+          <details [appReferenceDetails]="view().aboutRecord(item.record)">
+            <ul>
+              @for (outcome of item.outcomes; track $index) {
+                <li>{{ outcome }}</li>
+              }
+            </ul>
+          </details>
+        }
+      </div>
+    }
+  </app-result-part>
+}

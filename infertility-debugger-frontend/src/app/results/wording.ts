@@ -108,6 +108,13 @@ export const M24 =
 export const OTHER_PARTNER =
   'This possible cause is shown here because of information recorded for the other partner, not this partner.';
 
+/** What the doctor can do about an open question (Section 30.3). None promises an effect. */
+export const M28 =
+  'No classification is recorded. If a clinician has assigned one, you can add it to this record.';
+export const M29 = 'You can edit this record when you have more information.';
+export const M30 =
+  'These records differ. You can review them under Case information. The application has not chosen between them.';
+
 export const PROVISIONAL =
   'These results are provisional. They support your clinical decision and do not confirm a diagnosis.';
 export const STALE = 'Does not reflect the current case';
@@ -137,6 +144,12 @@ export const OUTCOMES: Readonly<Record<Outcome, string>> = {
 
 /** The sixth label of Section 33, for a relationship without an outcome. */
 export const OUTCOME_NOT_REACHED = 'Not reached';
+
+/** Stand only in “Reference details” when no combination is returned (FAR-080, FAR-109). */
+export const SECONDARY_COVERAGE_LIMITATIONS: readonly string[] = [
+  'GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY',
+  'NO_COMPLETE_COVERAGE_COMBINATION',
+];
 
 /** Fixed wording for the 25 limitation codes of Section 38.1. */
 export const LIMITATIONS: Readonly<Record<string, string>> = {
@@ -190,6 +203,11 @@ const ISSUES: Readonly<Record<string, string>> = {
   REFERENCE_RANGE_UNIT_DIFFERS:
     'The unit of the value and the unit of the range are written differently.',
 };
+
+/** Shown for a laboratory result only (FAR-111). */
+export function isNumberNote(code: string): boolean {
+  return Object.hasOwn(ISSUES, code);
+}
 
 export function issueText(code: string): string {
   return ISSUES[code] ?? `Additional note about this record (${code}).`;

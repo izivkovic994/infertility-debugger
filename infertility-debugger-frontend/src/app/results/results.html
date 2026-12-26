@@ -13,6 +13,9 @@
     <app-coverage-notice [view]="result" />
   </app-result-part>
   <p class="hint">{{ text.M8 }}</p>
+  @if (!result.hasSuggestion) {
+    <p class="hint">{{ text.M1 }}</p>
+  }
 
   @for (subject of subjects; track subject.key) {
     <section class="subject-section" [attr.aria-label]="subject.heading">
@@ -28,27 +31,29 @@
 
   <section class="subject-section" aria-label="Whole assessment">
     <h2>Whole assessment</h2>
-    <app-result-part heading="Investigation options for the open questions" [stale]="stale">
-      @for (alternative of result.response.coverage.alternatives; track $index) {
-        <div class="record">
-          <p>
-            {{ alternative.tied ? 'Combination, tied with the others listed:' : 'Combination:' }}
-          </p>
-          <ul>
-            @for (line of result.covering(alternative); track line) {
-              <li>{{ line }}</li>
+    @if (result.hasOptions) {
+      <app-result-part heading="Investigation options for the open questions" [stale]="stale">
+        @for (alternative of result.response.coverage.alternatives; track $index) {
+          <div class="record">
+            <p>
+              {{ alternative.tied ? 'Combination, tied with the others listed:' : 'Combination:' }}
+            </p>
+            <ul>
+              @for (line of result.covering(alternative); track line) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+            @if (result.notCovered(alternative).join('; '); as open) {
+              <p>Open questions it does not cover: {{ open }}.</p>
             }
-          </ul>
-          @if (result.notCovered(alternative); as open) {
-            <p>Open questions it does not cover: {{ open.length ? open.join('; ') : 'none' }}.</p>
-          }
-        </div>
-      }
-      <app-limitation-list [limitations]="result.coverageLimitations" />
-    </app-result-part>
+          </div>
+        }
+        <app-limitation-list [limitations]="result.coverageLimitations" />
+      </app-result-part>
+    }
 
     <app-result-part heading="Limitations" [stale]="stale">
-      <app-limitation-list [limitations]="result.response.limitations" />
+      <app-limitation-list [limitations]="result.limitations" />
       <ul class="limitations">
         <li>
           This version shows conditions that were not met. It does not provide comprehensive
@@ -61,7 +66,14 @@
           evaluate possible causes.
         </li>
       </ul>
+    </app-result-part>
+
+    <section class="panel">
+      @if (stale) {
+        <span class="stale">{{ text.STALE }}</span>
+      }
       <details appReferenceDetails="Whole assessment">
+        <app-limitation-list [limitations]="result.secondaryLimitations" />
         <app-limitation-list [limitations]="result.unknownLimitations" [showIds]="true" />
         @for (edge of result.response.graphEdges; track edge.id) {
           <div class="relationship">
@@ -82,7 +94,7 @@
           </p>
         }
       </details>
-    </app-result-part>
+    </section>
   </section>
 } @else {
   <section class="panel">

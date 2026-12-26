@@ -1,10 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { CaseRecord } from '../model/case';
-import { classificationLabel, classificationOptions, stateLabel } from '../model/case';
+import type { CaseRecord, SubjectKey } from '../model/case';
+import {
+  classificationLabel,
+  classificationOptions,
+  rangeSummary,
+  stateLabel,
+} from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
 import type { ResultView } from './result-view';
-import { knownOrigin } from './result-view';
+import { originText } from './result-view';
 import { CONDITIONAL_SUPPORT } from './wording';
 
 /**
@@ -34,11 +39,16 @@ import { CONDITIONAL_SUPPORT } from './wording';
       <p class="conditional">{{ conditional }}</p>
     }
     <p class="hint">{{ facts() }}</p>
+    @for (text of view().recordNotes(item); track text) {
+      <p class="hint">{{ text }}</p>
+    }
   `,
 })
 export class SupportingRecord {
   readonly view = input.required<ResultView>();
   readonly record = input.required<CaseRecord>();
+  /** The section of the card. The person is named only where it differs (FAR-110). */
+  readonly section = input.required<SubjectKey>();
 
   protected readonly conditional = CONDITIONAL_SUPPORT;
   protected readonly definition = computed(() => inputDefinition(this.record().concept));
@@ -53,9 +63,11 @@ export class SupportingRecord {
   protected readonly facts = computed(() => {
     const { state, subject, origin, sourceDescription } = this.record();
     const separate = this.provenance();
+    const range = rangeSummary(this.record());
     return [
       state && stateLabel(this.definition(), state),
-      this.view().recordSubject({ subject }),
+      range && `reference range as entered: ${range}`,
+      subject !== this.section() && this.view().recordSubject({ subject }),
       originText('origin', origin, sourceDescription),
       separate &&
         originText('origin of the classification', separate.origin, separate.sourceDescription),
@@ -63,11 +75,4 @@ export class SupportingRecord {
       .filter(Boolean)
       .join('; ');
   });
-}
-
-/** A description that was entered is shown, also if the origin is not established. */
-function originText(label: string, origin: string | null, description?: string | null): string {
-  const known = knownOrigin(origin);
-  if (!known) return description ? `${label}: ${description}` : '';
-  return `${label}: ${known}${description ? ` (${description})` : ''}`;
 }

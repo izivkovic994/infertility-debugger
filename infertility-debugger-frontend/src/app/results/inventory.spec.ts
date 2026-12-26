@@ -112,7 +112,7 @@ describe('nothing returned disappears from the results', () => {
     const sections = ['Female partner', 'Male partner'].map((name) =>
       page.querySelector(`section[aria-label="${name}"]`)!,
     );
-    const acne = [...sections[1].querySelectorAll('app-record-summary')].find((item) =>
+    const acne = [...sections[1].querySelectorAll('.record-line')].find((item) =>
       item.textContent.includes('Acne'),
     )!;
     sections[0].append(acne);

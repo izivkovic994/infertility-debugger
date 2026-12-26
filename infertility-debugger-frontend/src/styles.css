@@ -308,6 +308,20 @@ button.icon svg {
   padding-top: 0.5rem;
   border-top: 2px solid var(--line);
 }
+/* Nothing stands above it that it would have to be separated from. */
+:not(app-candidate-card) + .context {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+/* A record in one line with one text (FAR-101). */
+.usage {
+  padding: 0.4rem 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.usage p {
+  margin: 0.15rem 0;
+}
 .subject-section > h2,
 .subject-section > .panel-heading h2 {
   font-size: 1.3rem;

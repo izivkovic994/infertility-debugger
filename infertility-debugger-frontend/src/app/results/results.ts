@@ -10,7 +10,7 @@ import { LimitationList } from './limitation-list';
 import { ResultPart } from './result-part';
 import { ResultView } from './result-view';
 import { SubjectResults } from './subject-results';
-import { M8, OUTCOME_NOT_REACHED, PROVISIONAL, STALE } from './wording';
+import { M1, M8, OUTCOME_NOT_REACHED, PROVISIONAL, STALE } from './wording';
 
 /** Presents a returned assessment by subject (frontend specification, Section 30). */
 @Component({
@@ -28,7 +28,7 @@ import { M8, OUTCOME_NOT_REACHED, PROVISIONAL, STALE } from './wording';
 export class Results {
   readonly followed = output<InvestigationLink>();
   protected readonly state = inject(CaseState);
-  protected readonly text = { M8, OUTCOME_NOT_REACHED, PROVISIONAL, STALE };
+  protected readonly text = { M1, M8, OUTCOME_NOT_REACHED, PROVISIONAL, STALE };
   protected readonly subjects = SUBJECTS.map((key) => ({
     key,
     heading: key === 'couple' ? 'Couple-level findings' : subjectLabel(key),

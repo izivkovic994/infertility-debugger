@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-054 are **Complete**; TASK-055 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-055 are **Complete**; TASK-056 and TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-054 are Complete; TASK-055 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-055 are Complete; TASK-056 and TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -2093,7 +2093,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-055 — Visibility and structure of the results
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. See the completion record below.
 - **Objective:** Show only meaningful information and lose none.
 - **Description:** Leave out empty parts, bring open questions together, replace "Use of recorded information" with "Other recorded information", and show each safety statement once.
 - **Dependencies:** TASK-054.
@@ -2108,6 +2108,30 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** Height and number of lines of each vignette before and after; screenshots of vignettes 1, 6 and 7 and the empty case.
 - **Out of scope:** New explanations, the form.
 - **Complexity:** High.
+
+#### TASK-055 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**What changed** (in `infertility-debugger-frontend/src/`)
+
+- `app/results`: a part without content is left out with its heading (FAR-102). "Questions still open" has one entry for each question, with its reason, records and next step, including M28 to M30 (FAR-105). "Other recorded information" lists only records that were not used or that no other part of their section shows (FAR-101).
+- The provisional statement, M8 and M20 stand once in every result, and M1 once whenever no investigation is Outstanding for anyone (FAR-104). The investigation options appear only with a combination; otherwise only the two secondary limitations move to "Reference details" (FAR-109).
+- `app/shared/record-summary.ts`: "Unanswered" appears on investigation cards only (FAR-108).
+- `testing/inventory.ts`: follows the approved places and the one-line form of a record. Its list did not become shorter.
+
+**Verification**
+
+- Complete frontend suite: 384 tests pass. The production build succeeds.
+- The inventory test finds nothing missing in all 47 stored responses.
+- M1 is shown once, outside "Reference details", in the 42 stored cases without a suggestion, and not in the 5 with one.
+- Browser check of the empty case and vignettes 1, 6 and 7: no console error and no horizontal overflow.
+- Visible lines before and after: empty 75 and 26; vignettes 1 to 7: 171 and 109, 183 and 107, 170 and 113, 189 and 138, 162 and 105, 135 and 82, 204 and 150. They were counted before a last revision that removed a few repeated sentences.
+
+**Known limits**
+
+1. A record that was not used can stand both at a related cause and under "Other recorded information", as FAR-101 requires.
+2. The inventory test does not check context, source, origin or reference range. One separate test checks them for the one-line form.
 
 ### TASK-056 — Form for simple fields
 

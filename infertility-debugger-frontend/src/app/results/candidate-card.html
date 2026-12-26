@@ -35,7 +35,11 @@
               @if (entry.repeated) {
                 {{ sameRecord(entry.record) }}
               } @else {
-                <app-supporting-record [view]="result" [record]="entry.record" />
+                <app-supporting-record
+                  [view]="result"
+                  [record]="entry.record"
+                  [section]="subject()"
+                />
               }
             </li>
           }
@@ -48,7 +52,7 @@
     }
   } @else if (connected().length) {
     <p>Connected records:</p>
-    <app-record-list [view]="result" [records]="connected()" />
+    <app-record-list [view]="result" [records]="connected()" [section]="subject()" />
   }
   @if (passages().length) {
     <h6>What the source says</h6>

@@ -18,9 +18,14 @@ import type {
 import type { AssessmentResult } from '../case/case-state';
 import type { CaseRecord, InternalSubject, SubjectKey } from '../model/case';
 import {
+  APPLICABILITY,
+  AVAILABILITY,
   classificationLabel,
+  classificationOptions,
   optionLabel,
   ORIGINS,
+  PERFORMANCE,
+  rangeSummary,
   stateLabel,
   subjectKey,
   subjectLabel,
@@ -32,6 +37,7 @@ import {
   CONFLICT_KINDS,
   GO_TO_QUESTIONS,
   isKnownLimitation,
+  isNumberNote,
   issueText,
   limitationText,
   M10,
@@ -47,6 +53,9 @@ import {
   M19,
   M2,
   M20,
+  M28,
+  M29,
+  M30,
   M9,
   FAMILIAR_ABBREVIATIONS,
   M4,
@@ -55,6 +64,7 @@ import {
   OUTCOMES,
   UNMET,
   RESULT_IS_EVIDENCE,
+  SECONDARY_COVERAGE_LIMITATIONS,
   STATUSES,
 } from './wording';
 
@@ -104,21 +114,43 @@ export interface SubjectResult {
   readonly context: Readonly<Record<ContextCategory, readonly Candidate[]>>;
   readonly unresolvedCouple: readonly Candidate[];
   readonly derived: readonly Relationship[];
-  readonly undetermined: readonly Relationship[];
-  readonly questions: readonly UnresolvedTarget[];
+  readonly questions: readonly OpenQuestion[];
   readonly missing: readonly CaseRecord[];
   readonly investigations: readonly InvestigationEntry[];
-  readonly usage: readonly RecordUsage[];
+  /** Records that were not used, or that no other part of the section shows (FAR-101). */
+  readonly other: readonly RecordUsage[];
+}
+
+/** One open question, with everything the response says about it (FAR-105, Section 30.3). */
+export interface OpenQuestion {
+  readonly name: string;
+  readonly subject: InternalSubject;
+  /** Why it is open, as far as the response says so. */
+  readonly reasons: readonly string[];
+  readonly records: readonly CaseRecord[];
+  readonly limitations: readonly Limitation[];
+  /** What the doctor can do, and what is not established about a linked investigation. */
+  readonly steps: readonly string[];
+  /** The investigations of which the backend asks if they apply. */
+  readonly asked: readonly Investigation[];
+  /** The relationships that could not be determined, for “Reference details”. */
+  readonly undetermined: readonly Relationship[];
 }
 
 export interface RecordUsage {
   readonly record: CaseRecord;
+  /** Whether this version used the record. */
+  readonly used: boolean;
+  /** W1 or W3 to W8. Empty for a used record, which has its conditions instead. */
   readonly description: string;
   /** M25 to M27 for what was not met, not settled or not assessable. */
   readonly conditions: readonly string[];
   /** Relationships with the label of their outcome, for “Reference details” only. */
   readonly outcomes: readonly string[];
+  /** What the returned limitation says when the record does not apply to this partner. */
   readonly notes: readonly string[];
+  /** The relationships behind the conditions and outcomes. */
+  readonly evaluated: readonly Relationship[];
 }
 
 /**
@@ -171,10 +203,26 @@ export class ResultView extends ResultSource {
         input.investigationLifecycle?.performance === 'NOT_PERFORMED',
     )
     .map(({ input }) => this.record(input.id));
+  /** M1 is shown once if nothing is Outstanding for anyone in the case (FAR-045). */
+  readonly hasSuggestion = this.response.investigations.some(({ targets }) =>
+    targets.some(({ status }) => status === 'OUTSTANDING'),
+  );
+  readonly hasOptions = this.response.coverage.alternatives.length > 0;
   /** The missing link is stated at each open question instead. */
   readonly coverageLimitations = this.response.coverage.limitations.filter(
     ({ code }) => code !== 'TARGET_WITHOUT_APPROVED_INVESTIGATION',
   );
+
+  /** Without a combination only these leave the visible results. Any other one stays (FAR-080). */
+  readonly secondaryLimitations = this.coverageLimitations.filter(
+    ({ code }) => !this.hasOptions && SECONDARY_COVERAGE_LIMITATIONS.includes(code),
+  );
+  readonly limitations = [
+    ...this.response.limitations,
+    ...(this.hasOptions
+      ? []
+      : this.coverageLimitations.filter((item) => !this.secondaryLimitations.includes(item))),
+  ];
 
   /** Every returned limitation that has no wording here, wherever it was returned (FAR-081). */
   readonly unknownLimitations = limitationsIn(this.response).filter(
@@ -200,7 +248,7 @@ export class ResultView extends ResultSource {
         (candidate) => candidate.contextCategory === category && concerned(candidate),
       );
     const reached = this.response.relationships.reached.filter(here);
-    return {
+    const result = {
       supported: supported.filter(isSupported),
       clarification: clarification.filter(isOpen),
       groupedElsewhere: [
@@ -215,17 +263,190 @@ export class ResultView extends ResultSource {
       unresolvedCouple:
         subject === 'couple' ? this.response.candidates.filter(isUnresolvedCoupleCandidate) : [],
       derived: reached.filter((item) => item.derivedConceptId),
-      undetermined: reached.filter((item) => item.outcome === 'INDETERMINATE'),
-      questions: this.response.coverage.unresolvedTargets.filter(here),
+      questions: this.openQuestions(subject),
       missing: this.missing.filter((record) => record.subject === subject),
       investigations: this.response.investigations.filter(here).flatMap(byStatus),
-      usage: this.usage.filter((item) => item.record.subject === subject),
     };
+    return { ...result, other: this.otherRecords(subject, result) };
+  }
+
+  /**
+   * Every record that was not used, and every one that the rest of its section does not show, or
+   * whose unmet condition stands on no card there (FAR-100, FAR-101).
+   */
+  private otherRecords(subject: SubjectKey, result: Omit<SubjectResult, 'other'>): RecordUsage[] {
+    const candidates = [
+      ...result.supported,
+      ...result.clarification,
+      ...result.groupedElsewhere,
+      ...Object.values(result.context).flat(),
+      ...result.unresolvedCouple,
+    ];
+    const shown = new Set<CaseRecord>([
+      ...candidates.flatMap((candidate) => this.recordsOnCard(candidate, subject)),
+      ...result.derived.flatMap((item) => this.recordsOf(item.originalInputIds)),
+      ...result.questions.flatMap((question) => question.records),
+      ...result.missing,
+      ...result.investigations.flatMap(({ investigation }) => [
+        ...this.recordsOf(investigation.records.map(({ inputId }) => inputId)),
+        ...this.related(investigation),
+      ]),
+    ]);
+    const onCards = new Set(
+      candidates
+        .filter((candidate) => !isUnresolvedCoupleCandidate(candidate))
+        .flatMap((candidate) => this.relationships(candidate, subject))
+        .map(({ traceId }) => traceId),
+    );
+    const limited = (record: CaseRecord) =>
+      result.missing.includes(record) ? [] : this.recordLimitations(record);
+    return (
+      this.usage
+        .filter(
+          ({ record, used, evaluated }) =>
+            record.subject === subject &&
+            (!used ||
+              limited(record).length > 0 ||
+              !shown.has(record) ||
+              evaluated.some(
+                ({ outcome, traceId }) =>
+                  ['NOT_SATISFIED', 'NOT_EVALUABLE'].includes(outcome) && !onCards.has(traceId),
+              )),
+        )
+        // The part about missing information already states the limitation of its records.
+        .map((item) => ({ ...item, notes: [...item.notes, ...limited(item.record)] }))
+    );
+  }
+
+  /** The records a card shows: those behind the support, or all connected ones without support. */
+  private recordsOnCard(candidate: Candidate, subject: SubjectKey): CaseRecord[] {
+    const bases = this.bases(candidate, subject);
+    return bases.length
+      ? bases.flatMap(({ records }) => records.map(({ record }) => record))
+      : this.connected(candidate, subject);
+  }
+
+  /** One entry for each returned question, and for a target that only an outcome leaves open. */
+  private openQuestions(subject: SubjectKey): OpenQuestion[] {
+    const here = (item: { readonly subject: InternalSubject }) =>
+      subjectKey(item.subject) === subject;
+    const undetermined = this.response.relationships.reached.filter(
+      (item) => here(item) && item.outcome === 'INDETERMINATE',
+    );
+    const targetOf = ({ edgeId }: Relationship) => this.edge(edgeId)?.target.id;
+    const targets = this.response.coverage.unresolvedTargets.filter(here);
+    const others = undetermined.filter(
+      (item) => !targets.some(({ node }) => node.id === targetOf(item)),
+    );
+    return [
+      ...targets.map((target) =>
+        this.question(
+          target.node,
+          target.subject,
+          undetermined.filter((item) => targetOf(item) === target.node.id),
+          target,
+        ),
+      ),
+      ...[...new Set(others.map(targetOf))].map((id) => {
+        const own = others.filter((item) => targetOf(item) === id);
+        const name = this.edge(own[0].edgeId)?.target.name ?? own[0].edgeId;
+        return this.question({ id: id ?? '', name }, own[0].subject, own);
+      }),
+    ];
+  }
+
+  private question(
+    node: NodeRef,
+    subject: InternalSubject,
+    undetermined: readonly Relationship[],
+    target?: UnresolvedTarget,
+  ): OpenQuestion {
+    const records = this.recordsOf([
+      ...new Set([
+        ...(target?.upstreamInputIds ?? []),
+        ...undetermined.flatMap(({ originalInputIds }) => originalInputIds),
+      ]),
+    ]);
+    const linked = this.response.investigations
+      .filter((item) => target && item.subject === target.subject)
+      .flatMap((investigation) =>
+        investigation.targets
+          .filter(({ targetNodeId }) => targetNodeId === node.id)
+          .map((link) => ({ investigation, link })),
+      );
+    const differs = undetermined.some(
+      ({ limitations, originalInputIds }) =>
+        limitations.some(({ code }) => code === 'DIFFERING_RECORDS_INDETERMINATE') &&
+        // M13 already says it about contradictory investigation records.
+        !this.conflictsOf(this.recordsOf(originalInputIds)).length,
+    );
+    return {
+      name: node.name,
+      subject,
+      reasons: [
+        ...(target && onlyPartnerEvaluation(target) ? [M10] : []),
+        ...undetermined.map((item) => this.conditionText(item)),
+      ],
+      records,
+      // M26 states that it could not be determined.
+      limitations: undetermined
+        .flatMap(({ limitations }) => limitations)
+        .filter(
+          ({ code }, index, all) =>
+            code !== 'RELATIONSHIP_INDETERMINATE' &&
+            all.findIndex((item) => item.code === code) === index,
+        ),
+      steps: [
+        ...(records.some(isNotClassified) ? [M28] : []),
+        ...(differs ? [M30] : []),
+        ...(records.some(({ state }) => state === 'UNKNOWN') ? [M29] : []),
+        ...linked.flatMap(({ investigation, link }) => {
+          const texts = this.statusTexts(investigation, link);
+          if (link.status === 'APPLICABILITY_QUESTION') return texts;
+          return link.status === 'RECORD_UNCLEAR'
+            ? [`${investigation.node.name}: ${texts.join(' ')}`]
+            : [];
+        }),
+        ...(target && !target.discoverable ? [M2] : []),
+      ],
+      asked: linked
+        .filter(({ link }) => link.status === 'APPLICABILITY_QUESTION')
+        .map(({ investigation }) => investigation),
+      undetermined,
+    };
+  }
+
+  /**
+   * Notes that belong to one record wherever it is shown: M9, and a missing unit or range of a
+   * laboratory number (FAR-111).
+   */
+  recordNotes(record: CaseRecord): string[] {
+    return [
+      ...(inputDefinition(record.concept).classifiable && isNotClassified(record) ? [M9] : []),
+      ...this.response.validationIssues
+        .filter(
+          ({ inputId, code }) =>
+            inputId === record.id && (record.concept.startsWith('lab.') || !isNumberNote(code)),
+        )
+        .map(({ code }) => issueText(code)),
+    ];
+  }
+
+  /** The returned limitations of a record. W1 and W8 state the two that are left out here. */
+  recordLimitations(record: CaseRecord): string[] {
+    const returned = this.response.inputs.find(({ input }) => input.id === record.id);
+    return [
+      ...new Set(
+        (returned?.limitations ?? [])
+          .filter(({ code }) => !['INPUT_UNMAPPED', 'INPUT_OUT_OF_CONTRACT'].includes(code))
+          .map(({ code }) => limitationText(code)),
+      ),
+    ];
   }
 
   /** M4 for the whole assessment. Without any record, nothing was evaluated (FAR-012). */
   get withoutSupport(): string {
-    return this.usage.length ? M4 : NOTHING_RECORDED('couple');
+    return this.records.size ? M4 : NOTHING_RECORDED('couple');
   }
 
   /**
@@ -233,8 +454,8 @@ export class ResultView extends ResultSource {
    * nothing is recorded for the couple only if the whole case is empty.
    */
   withoutSupportOf(subject: SubjectKey): string {
-    if (subject === 'couple') return this.usage.length ? NO_SUPPORT('couple') : this.withoutSupport;
-    const recorded = this.usage.some(({ record }) => record.subject === subject);
+    if (subject === 'couple') return this.records.size ? NO_SUPPORT('couple') : this.withoutSupport;
+    const recorded = [...this.records.values()].some((record) => record.subject === subject);
     return (recorded ? NO_SUPPORT : NOTHING_RECORDED)(subjectLabel(subject));
   }
 
@@ -290,18 +511,39 @@ export class ResultView extends ResultSource {
     return `${inputDefinition(record.concept).name} (${this.recordSubject(record)})`;
   }
 
-  /** The record in one line: value as entered, state, classification and origin (FAR-023). */
-  brief(record: CaseRecord): string {
+  /** Names the person only where a record belongs to another section than the one it stands in. */
+  private otherSubject(record: CaseRecord, section: SubjectKey): string {
+    return record.subject === section ? '' : ` (${this.recordSubject(record)})`;
+  }
+
+  /**
+   * The record in one line, with everything that was recorded (FAR-023, FAR-063). An unanswered
+   * question and an origin that is not established are left out (FAR-108).
+   */
+  brief(record: CaseRecord, section: SubjectKey): string {
     const definition = inputDefinition(record.concept);
-    const parts = [record.state ? stateLabel(definition, record.state) : ''];
-    if (record.entry)
-      parts.push(`as entered: “${record.entry}”${record.unit && ` ${record.unit}`}`);
-    if (definition.entry === 'menstrual' || definition.classifiable) {
-      parts.push(`classification as recorded: ${classificationLabel(record)}`);
-    }
-    const origin = knownOrigin(record.origin);
-    if (origin) parts.push(`origin: ${origin}`);
-    return `${definition.name} (${this.recordSubject(record)}): ${parts.join('; ')}`;
+    const range = rangeSummary(record);
+    const answers = [
+      ['applies', optionLabel(APPLICABILITY, record.applicability, '')],
+      ['performed', optionLabel(PERFORMANCE, record.performance, '')],
+      ['report', optionLabel(AVAILABILITY, record.availability, '')],
+    ];
+    const classified =
+      classificationOptions(definition).length > 0 &&
+      (record.classification || isNotClassified(record));
+    const parts = [
+      record.state && stateLabel(definition, record.state),
+      record.entry && `as entered: “${record.entry}”${record.unit && ` ${record.unit}`}`,
+      !record.entry && record.unit && `unit: ${record.unit}`,
+      range && `reference range as entered: ${range}`,
+      classified && `classification as recorded: ${classificationLabel(record)}`,
+      ...answers.map(([question, answer]) => answer && `${question}: ${answer}`),
+      originText('origin', record.origin, record.sourceDescription),
+      record.classification &&
+        originText('origin of the classification', record.classificationOrigin),
+      record.context && `method, timing or context: ${record.context}`,
+    ];
+    return `${definition.name}${this.otherSubject(record, section)}: ${parts.filter(Boolean).join('; ')}`;
   }
 
   /** The reasoning for one subject, or for every subject of a couple-level candidate. */
@@ -384,18 +626,6 @@ export class ResultView extends ResultSource {
     );
   }
 
-  /** The investigations of which the backend asks if they apply, for this question and person. */
-  applicabilityQuestions(target: UnresolvedTarget): Investigation[] {
-    return this.response.investigations.filter(
-      (item) =>
-        item.subject === target.subject &&
-        item.targets.some(
-          (link) =>
-            link.targetNodeId === target.node.id && link.status === 'APPLICABILITY_QUESTION',
-        ),
-    );
-  }
-
   link({ node, subject }: Investigation): InvestigationLink {
     return { partner: subject, investigation: node.id };
   }
@@ -421,11 +651,6 @@ export class ResultView extends ResultSource {
         ? [RESULT_IS_EVIDENCE]
         : []),
     ];
-  }
-
-  /** M2 and M10 as assigned in Sections 34 and 34.1. */
-  questionMessages(target: UnresolvedTarget): string[] {
-    return [...(onlyPartnerEvaluation(target) ? [M10] : []), ...(target.discoverable ? [] : [M2])];
   }
 
   opensOnlyForPartnerEvaluation(target: UnresolvedTarget): boolean {
@@ -487,7 +712,7 @@ export class ResultView extends ResultSource {
 
   /** How each record was used, with the approved descriptions of Section 36. */
   private readonly usage: readonly RecordUsage[] = this.response.inputs.map(
-    ({ input, mapping, limitations }) => {
+    ({ input, mapping }) => {
       const reached = this.response.relationships.reached.filter((item) =>
         item.originalInputIds.includes(input.id),
       );
@@ -498,42 +723,29 @@ export class ResultView extends ResultSource {
           (item) => item.excludedInputIds.includes(input.id) && item.outcome === 'NOT_EVALUABLE',
         );
       const record = this.record(input.id);
+      const description =
+        mapping.status === 'OUT_OF_CONTRACT'
+          ? W8
+          : mapping.status === 'UNMAPPED'
+            ? this.unusedText(record)
+            : inapplicable
+              ? W7
+              : evaluated.length
+                ? ''
+                : reached.length
+                  ? W5
+                  : W6;
+      const used = inapplicable ? [] : evaluated;
       return {
         record,
-        description:
-          mapping.status === 'OUT_OF_CONTRACT'
-            ? W8
-            : mapping.status === 'UNMAPPED'
-              ? this.unusedText(record)
-              : inapplicable
-                ? W7
-                : evaluated.length
-                  ? 'Evaluated, with that outcome'
-                  : reached.length
-                    ? W5
-                    : W6,
-        conditions: (inapplicable ? [] : evaluated).flatMap(
-          (item) => this.conditionText(item) || [],
-        ),
-        outcomes: (inapplicable ? [] : evaluated).map(
+        used: !description || description === W3,
+        description,
+        conditions: used.flatMap((item) => this.conditionText(item) || []),
+        outcomes: used.map(
           (item) => `${this.relationshipName(item.edgeId)}: ${OUTCOMES[item.outcome]}`,
         ),
-        notes: [
-          ...(inapplicable ? [limitationText('RELATIONSHIP_NOT_EVALUABLE')] : []),
-          ...(inputDefinition(record.concept).classifiable &&
-          record.state === 'POSITIVE' &&
-          !record.classification
-            ? [M9]
-            : []),
-          ...this.response.validationIssues
-            .filter((issue) => issue.inputId === input.id)
-            .map((issue) => issueText(issue.code)),
-          ...new Set(
-            limitations
-              .filter(({ code }) => !['INPUT_UNMAPPED', 'INPUT_OUT_OF_CONTRACT'].includes(code))
-              .map(({ code }) => limitationText(code)),
-          ),
-        ],
+        notes: inapplicable ? [limitationText('RELATIONSHIP_NOT_EVALUABLE')] : [],
+        evaluated: used,
       };
     },
   );
@@ -617,6 +829,26 @@ function limitationsIn(value: unknown): Limitation[] {
   return Object.entries(value).flatMap(([key, item]) =>
     key === 'limitations' ? (item as Limitation[]) : limitationsIn(item),
   );
+}
+
+/** Something was recorded for a field that offers a classification, but none was chosen (M28). */
+function isNotClassified(record: CaseRecord): boolean {
+  return (
+    record.state === 'POSITIVE' &&
+    !record.classification &&
+    classificationOptions(inputDefinition(record.concept)).length > 0
+  );
+}
+
+/** A description that was entered is shown, also if the origin is not established. */
+export function originText(
+  label: string,
+  origin: string | null,
+  description?: string | null,
+): string {
+  const known = knownOrigin(origin);
+  if (!known) return description ? `${label}: ${description}` : '';
+  return `${label}: ${known}${description ? ` (${description})` : ''}`;
 }
 
 /** An origin that is not established says nothing, so it is not shown in the results. */

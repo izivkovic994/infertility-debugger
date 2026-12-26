@@ -62,13 +62,13 @@ import { inputDefinition, isInvestigation } from '../model/input-catalog';
         </div>
       }
       @if (investigation()) {
-        @if (item.applicability || !recordedOnly()) {
+        @if (item.applicability || unanswered() || !recordedOnly()) {
           <div>
             <dt>Applies</dt>
             <dd>{{ applicability() }}</dd>
           </div>
         }
-        @if (item.performance || !recordedOnly()) {
+        @if (item.performance || unanswered() || !recordedOnly()) {
           <div>
             <dt>Performed</dt>
             <dd>{{ performance() }}</dd>
@@ -112,8 +112,10 @@ export class RecordSummary {
   readonly record = input.required<CaseRecord>();
   /** Left out inside a section whose heading already states it (FCI-110). */
   readonly subject = input('');
-  /** On a card of Case Information: no unanswered question and no unknown origin (FCI-129). */
+  /** No unanswered question and no origin that is not established (FCI-129, FAR-108). */
   readonly recordedOnly = input(false);
+  /** Still says that applicability or performance is unanswered, on an investigation card. */
+  readonly unanswered = input(false);
 
   protected readonly definition = computed(() => inputDefinition(this.record().concept));
   protected readonly state = computed(() => {
