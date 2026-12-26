@@ -28,7 +28,7 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 | Version | State | Windows installer |
 |---|---|---|
-| **2.0.0** (current) | The installer is being prepared and awaits manual verification | **Not published yet.** Until then, [run it from source](#developer-setup--running-from-source) or [build the installer](#windows-installer) |
+| **2.0.0** (current) | Current release, manually verified on Windows 11 | [Infertility-Debugger-Setup-2.0.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.0.0/Infertility-Debugger-Setup-2.0.0.exe), 161 MB |
 | 0.1.0 (legacy) | Published on 2026-12-24 as a pre-release | [Infertility-Debugger-Setup-0.1.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v0.1.0/Infertility-Debugger-Setup-0.1.0.exe), 161 MB |
 
 Installers exist for 64-bit Windows only. Published versions are on the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases).
@@ -323,7 +323,7 @@ It works without an internet connection. Only opening a cited source needs one.
 
 - **Raise the version for each new installer,** in `infertility-debugger-desktop/package.json`. The frontend `package.json` and the backend `pom.xml` carry the same number, and `scripts/verify-package.mjs` names the jar.
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
-- **It was tested on Windows 11 only.** Version 2.0.0 was installed over version 0.1.0 on the development computer, where it started and gave the expected results of the seven vignettes. Its manual test, and a test on a clean computer, are still open. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
+- **It was tested on Windows 11 only.** Version 2.0.0 passed two manual tests: a direct upgrade from version 0.1.0, and a fresh installation on a clean Windows 11 Pro virtual machine. The [release notes](RELEASE-NOTES-2.0.0.md#installation-tests) list the results. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
 
