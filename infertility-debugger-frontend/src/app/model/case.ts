@@ -1,5 +1,5 @@
 import type { InputDefinition } from './input-catalog';
-import { inputDefinition } from './input-catalog';
+import { inputDefinition, isInvestigation, isTest } from './input-catalog';
 
 export type InformationState =
   'POSITIVE' | 'NEGATIVE' | 'UNKNOWN' | 'MISSING_NOT_RECORDED' | 'NOT_ASSESSED' | 'NOT_APPLICABLE';
@@ -126,13 +126,15 @@ const SHARED_STATES = {
 } as const;
 
 const STATE_LABELS = {
-  finding: { POSITIVE: 'Reported present', NEGATIVE: 'Reported absent', ...SHARED_STATES },
-  result: { POSITIVE: 'Result reported', NEGATIVE: '', ...SHARED_STATES },
-  information: { POSITIVE: 'Information reported', NEGATIVE: '', ...SHARED_STATES },
+  finding: { POSITIVE: 'Present', NEGATIVE: 'Absent', ...SHARED_STATES },
+  result: { POSITIVE: 'Recorded', NEGATIVE: '', ...SHARED_STATES },
+  information: { POSITIVE: 'Recorded', NEGATIVE: '', ...SHARED_STATES },
   pregnancy: { POSITIVE: 'Positive', NEGATIVE: 'Negative', ...SHARED_STATES },
 } as const;
 
 export function stateLabel(input: InputDefinition, state: InformationState): string {
+  if (state === 'NOT_ASSESSED' && isTest(input)) return 'Not tested';
+  if (state === 'MISSING_NOT_RECORDED' && isInvestigation(input)) return 'No result recorded';
   return STATE_LABELS[input.wording][state];
 }
 

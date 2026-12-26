@@ -16,13 +16,12 @@
   <p class="hint">{{ definition().description }}</p>
   @if (other()) {
     <p class="notice">
-      Do not enter patient names or contact details. This text is kept and shown, but it is not used
-      in the graph-based assessment.
+      Do not enter patient names or contact details. This text is kept and shown, but this version
+      does not use it to evaluate possible causes.
     </p>
-  } @else if (!definition().mapped) {
-    <p class="hint">
-      This input has no approved graph mapping. It is recorded and submitted in full.
-    </p>
+  }
+  @if (unused(); as text) {
+    <p class="hint">{{ text }}</p>
   }
   @if (message.record) {
     <p class="problem" role="alert">{{ message.record }}</p>

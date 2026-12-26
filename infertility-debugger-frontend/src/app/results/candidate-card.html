@@ -11,19 +11,15 @@
           {{ m6 }}
         }
         @case ('NOT_EVALUABLE') {
-          Connected to recorded information that does not apply.
+          {{ m23 }}
         }
         @default {
-          Connected to recorded information. No evaluated relationship supports it in this
-          assessment. This does not exclude it.
+          {{ m24 }}
         }
       }
     </p>
   } @else if (elsewhere()) {
-    <p>
-      The assessment grouped this candidate by the other partner’s records, not by the records in
-      this section. It is shown here because records in this section are connected to it.
-    </p>
+    <p>{{ otherPartner }}</p>
   } @else {
     <p class="hint">{{ m18a }}</p>
   }
@@ -76,8 +72,9 @@
   }
   @for (target of open(); track target.subject) {
     <p>
-      Still an open question for {{ result.subject(target.subject) }}. It is listed under
-      “Unresolved information”.
+      Still an open question for {{ result.subject(target.subject) }}. It is listed under “{{
+        openQuestions
+      }}”.
       @if (result.opensOnlyForPartnerEvaluation(target)) {
         {{ m10 }}
       }
@@ -87,8 +84,7 @@
     <p class="hint">{{ notAssessed }}</p>
   }
 
-  <details>
-    <summary>Reference details</summary>
+  <details [appReferenceDetails]="about()">
     @for (relationship of relationships(); track relationship.traceId) {
       <app-relationship-detail [view]="result" [relationship]="relationship" />
     }

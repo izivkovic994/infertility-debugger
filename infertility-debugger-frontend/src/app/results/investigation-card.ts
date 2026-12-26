@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 import type { InvestigationLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
+import { ReferenceDetails } from '../shared/reference-details';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordConflicts } from './record-conflicts';
@@ -11,7 +12,7 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
 /** One investigation for one person and one status, with the questions that have it (FAR-040). */
 @Component({
   selector: 'app-investigation-card',
-  imports: [EvidenceList, LimitationList, RecordConflicts, RecordSummary],
+  imports: [EvidenceList, LimitationList, RecordConflicts, RecordSummary, ReferenceDetails],
   template: `
     @let item = entry().investigation;
     @let result = view();
@@ -20,7 +21,7 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
       <p>
         Concerns: <strong>{{ result.subject(item.subject) }}</strong>
       </p>
-      <p>An investigation that the graph links to an unresolved question:</p>
+      <p>An investigation linked to an open question:</p>
       <ul>
         @for (target of entry().targets; track target.edgeId) {
           <li>
@@ -56,8 +57,7 @@ import { GO_TO_QUESTIONS, M13, NO_INVESTIGATION_RECORD } from './wording';
           }
         </ul>
       }
-      <details>
-        <summary>Relationship and evidence</summary>
+      <details [appReferenceDetails]="result.about(item.node.name, item.subject)">
         @for (target of entry().targets; track target.edgeId) {
           <div class="relationship">
             <p>

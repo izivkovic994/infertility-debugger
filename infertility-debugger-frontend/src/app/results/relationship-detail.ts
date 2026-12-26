@@ -51,6 +51,8 @@ export class RelationshipDetail {
     const { nodePath } = this.relationship();
     if (nodePath.length < 2) return '';
     const [recorded, ...derived] = nodePath.map((id) => this.view().name(id));
-    return [recorded, ...derived.map((name) => `${name} (derived by the application)`)].join(' → ');
+    return [recorded, ...derived.map((name) => `${name} (concluded by the application)`)].join(
+      ' → ',
+    );
   });
 }

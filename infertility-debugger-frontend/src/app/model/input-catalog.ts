@@ -31,6 +31,7 @@ export interface InputDefinition {
 }
 
 export const OTHER_INFORMATION_KEY = 'other.information';
+export const TRYING_DURATION_KEY = 'couple.trying_duration';
 
 export const INPUTS: readonly InputDefinition[] = [
   {
@@ -513,7 +514,7 @@ export const OTHER_INFORMATION: InputDefinition = {
   group: 'Other information',
   name: 'Other information',
   description:
-    'Information that has no approved input, in your own words. It is not an approved clinical input and is not used in the graph-based assessment.',
+    'Anything that has no field of its own, in your own words. This version does not use it to evaluate possible causes.',
   searchTerms: [],
   scope: 'ANY',
   section: 'ANY',
@@ -541,6 +542,11 @@ export function investigationInput(graphNode: string): InputDefinition {
 
 export function isInvestigation(input: InputDefinition): boolean {
   return input.key.startsWith('investigation.');
+}
+
+/** A laboratory result or the pregnancy test, which is “Not tested” instead of “Not assessed”. */
+export function isTest(input: InputDefinition): boolean {
+  return input.key.startsWith('lab.') || input.wording === 'pregnancy';
 }
 
 /** Same order for every case; nothing is ranked or recommended. */

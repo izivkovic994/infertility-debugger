@@ -7,6 +7,8 @@ export interface RejectedField {
   readonly record: CaseRecord | null;
   readonly field: RecordField;
   readonly text: string;
+  /** The returned code, if it has no wording of its own. It is shown in “Reference details”. */
+  readonly unknownCode: string | null;
 }
 
 /** Doctor-facing wording for the investigation rules L1-L14 of the REST API contract. */
@@ -61,13 +63,14 @@ export function rejectedFields(current: CurrentCase, errors: readonly ApiError[]
       (container ? recordsOf(current, container)[Number(index)] : undefined) ??
       null;
     const field = FIELDS.find(([prefix]) => rest?.startsWith(prefix))?.[1];
+    const known = RULES[error.rule ?? ''] ?? CODES[error.code];
     return {
       record,
       field: field ?? (error.rule ? 'investigation' : 'record'),
       text:
-        RULES[error.rule ?? ''] ??
-        CODES[error.code] ??
-        `This was not accepted by the assessment (${error.code}).`,
+        known ??
+        'This was not accepted by the assessment. The code is in a closed “Reference details” section below the list of errors.',
+      unknownCode: known ? null : error.code,
     };
   });
 }

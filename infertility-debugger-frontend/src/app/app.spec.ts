@@ -115,7 +115,7 @@ describe('App', () => {
       root.querySelector<HTMLInputElement>('input[name="classification"]:checked')!.value,
     ).toBe('');
     await click('Confirm');
-    expect(page()).toContain('Choose a state.');
+    expect(page()).toContain('Enter the information or choose an answer.');
     expect(page()).toContain('Choose where this information comes from.');
     expect(state.current()!.records).toHaveLength(0);
     await pick('state', 'POSITIVE');
@@ -128,7 +128,7 @@ describe('App', () => {
       classification: 'LOW',
       origin: 'LABORATORY_REPORTED',
     });
-    expect(section('Female partner').textContent).toContain('Result reported');
+    expect(section('Female partner').textContent).toContain('Recorded');
     expect(section('Female partner').textContent).not.toMatch(/positive/i);
   });
 
@@ -159,7 +159,27 @@ describe('App', () => {
     search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(names()).toEqual(['Other information']);
-    expect(page()).toContain('No approved input in this section matches this search.');
+    expect(page()).toContain('Nothing in this section matches this search.');
+  });
+
+  it('says in the form what this version does not use, in plain words (W1, W2, W8 to W10)', async () => {
+    await click('Start an empty case');
+    for (const [section, input, text] of [
+      ['Female partner', 'Acne', 'Recorded. This version does not use it to evaluate'],
+      [
+        'Couple',
+        'Time trying to conceive',
+        'It can lead to a question about the male partner’s semen analysis. It does not support or exclude a cause.',
+      ],
+      ['Couple', 'Other information', 'Recorded in your own words. This version does not use it'],
+    ]) {
+      await open(section, input);
+      const form = root.querySelector('form')!.textContent!.replace(/\s+/g, ' ');
+      expect(form).toContain(text);
+      expect(form).not.toMatch(/graph|mapping|approved/i);
+    }
+    await open('Female partner', 'Menstrual pattern');
+    expect(root.querySelector('form')!.textContent).not.toContain('does not use it');
   });
 
   it.each([
@@ -377,7 +397,7 @@ describe('App', () => {
       await follow('Male partner', 'app-investigation-card');
       expect(root.querySelectorAll('form')).toHaveLength(1);
       expect(section('Male partner').querySelector('form h4')!.textContent).toBe(
-        'Correct: Semen analysis',
+        'Edit: Semen analysis',
       );
       expect(value('applicability')).toBe('');
       expect(value('performance')).toBe('NOT_PERFORMED');
@@ -422,12 +442,12 @@ describe('App', () => {
       expect(root.querySelector('form')).toBeNull();
       const choice = section('Male partner').querySelector('[role="group"]')!;
       expect(choice.textContent).toContain(
-        'Several records exist for this investigation. Choose the one to correct.',
+        'Several records exist for this investigation. Choose the one to edit.',
       );
       expect(document.activeElement).toBe(choice);
       const options = [...choice.querySelectorAll('.record')];
       expect(options).toHaveLength(2);
-      await click('Correct this record', options[1]);
+      await click('Edit this record', options[1]);
       expect(root.querySelectorAll('form')).toHaveLength(1);
       expect(value('context')).toBe('second');
       expect(value('applicability')).toBe('UNKNOWN');
@@ -454,7 +474,7 @@ describe('App', () => {
       });
       for (const [partner, person, heading] of [
         ['PARTNER_ONE', 'Female partner', 'Add: Prolactin measurement'],
-        ['PARTNER_TWO', 'Male partner', 'Correct: Prolactin measurement'],
+        ['PARTNER_TWO', 'Male partner', 'Edit: Prolactin measurement'],
       ] as const) {
         await click('Results');
         TestBed.inject(FollowedLink).follow({ partner, investigation: 'PROLACTIN_MEASUREMENT' });
@@ -494,7 +514,7 @@ describe('App', () => {
       // Nothing else is supplied, so the form still asks for a state and an origin.
       await click('Confirm');
       expect(state.current()!.records).toBe(before);
-      expect(page()).toContain('Choose a state.');
+      expect(page()).toContain('Enter the information or choose an answer.');
       await select('performance', 'NOT_PERFORMED');
       await pick('state', 'NOT_ASSESSED');
       await select('origin', 'PATIENT_REPORTED');
@@ -714,6 +734,41 @@ describe('App', () => {
       expectFocus(action(cards('Female partner').at(-1)!));
       await remove('Male partner', 0);
       expectFocus(adder('Male partner'));
+    });
+
+    it('keeps an unknown error code in “Reference details” below the list (FAR-097)', async () => {
+      await click('Vignette 4');
+      await click('Assess this case');
+      const error = { path: null, inputId: 'r4', rule: null, message: '' };
+      http
+        .expectOne(() => true)
+        .flush(
+          {
+            code: 'VALIDATION_FAILED',
+            message: '',
+            errors: [
+              { ...error, code: 'SOMETHING_NEW' },
+              { ...error, code: 'INVALID_VALUE' },
+            ],
+          },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await fixture.whenStable();
+      await click('Case information');
+      const failure = root.querySelector('section.failure')!;
+      const [first] = failure.querySelectorAll('li');
+      expect(first.textContent).toContain(
+        'This was not accepted by the assessment. The code is in a closed “Reference details” section below the list of errors.',
+      );
+      const details = failure.querySelector('details')!;
+      expect(details.open).toBe(false);
+      expect(details.querySelector('summary')!.ariaLabel).toBe(
+        'Reference details: The assessment did not accept these entries',
+      );
+      expect(details.querySelectorAll('li')).toHaveLength(1);
+      expect(details.textContent).toContain('SOMETHING_NEW');
+      details.remove();
+      expect(page()).not.toContain('SOMETHING_NEW');
     });
 
     it('leads from a returned error to the form (criteria 1, 3)', async () => {

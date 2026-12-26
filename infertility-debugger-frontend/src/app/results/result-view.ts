@@ -25,11 +25,13 @@ import {
   subjectKey,
   subjectLabel,
 } from '../model/case';
-import { inputDefinition } from '../model/input-catalog';
+import { inputDefinition, TRYING_DURATION_KEY } from '../model/input-catalog';
 import type { InvestigationLink } from '../shared/investigation-link';
+import { W1, W3, W4, W5, W6, W7, W8 } from '../shared/unused-information';
 import {
   CONFLICT_KINDS,
   GO_TO_QUESTIONS,
+  isKnownLimitation,
   issueText,
   limitationText,
   M10,
@@ -112,6 +114,9 @@ export interface SubjectResult {
 export interface RecordUsage {
   readonly record: CaseRecord;
   readonly description: string;
+  /** M25 to M27 for what was not met, not settled or not assessable. */
+  readonly conditions: readonly string[];
+  /** Relationships with the label of their outcome, for “Reference details” only. */
   readonly outcomes: readonly string[];
   readonly notes: readonly string[];
 }
@@ -169,6 +174,11 @@ export class ResultView extends ResultSource {
   /** The missing link is stated at each open question instead. */
   readonly coverageLimitations = this.response.coverage.limitations.filter(
     ({ code }) => code !== 'TARGET_WITHOUT_APPROVED_INVESTIGATION',
+  );
+
+  /** Every returned limitation that has no wording here, wherever it was returned (FAR-081). */
+  readonly unknownLimitations = limitationsIn(this.response).filter(
+    ({ code }) => !isKnownLimitation(code),
   );
 
   /** Follows the subject the backend returned for each item, never its position. */
@@ -266,6 +276,20 @@ export class ResultView extends ResultSource {
       : edgeId;
   }
 
+  /** What a “Reference details” section belongs to, for its accessible name (FAR-098). */
+  about(name: string, subject: InternalSubject): string {
+    return `${name} (${this.subject(subject)})`;
+  }
+
+  aboutRelationship({ edgeId, subject }: Relationship): string {
+    const edge = this.edge(edgeId);
+    return this.about(edge ? `${edge.source.name}, ${edge.target.name}` : '', subject);
+  }
+
+  aboutRecord(record: CaseRecord): string {
+    return `${inputDefinition(record.concept).name} (${this.recordSubject(record)})`;
+  }
+
   /** The record in one line: value as entered, state, classification and origin (FAR-023). */
   brief(record: CaseRecord): string {
     const definition = inputDefinition(record.concept);
@@ -333,15 +357,18 @@ export class ResultView extends ResultSource {
 
   /** The conditions of a candidate that were not met or could not be settled, in words (FAR-021). */
   unmetConditions(candidate: Candidate, subject: SubjectKey): string[] {
-    return this.relationships(candidate, subject).flatMap(({ edgeId, outcome }) => {
-      const edge = this.edge(edgeId);
-      if (!edge || outcome === 'SATISFIED' || outcome === 'UNSUPPORTED') return [];
-      const cause = shortName(edge.target);
-      return UNMET[outcome](
-        shortName(edge.source),
-        cause === edge.target.name ? inSentence([edge.target]) : cause,
-      );
-    });
+    return this.relationships(candidate, subject).flatMap((item) => this.conditionText(item) || []);
+  }
+
+  /** M25, M26 or M27 for one relationship. Empty if it was met or is outside this version. */
+  conditionText({ edgeId, outcome }: Relationship): string {
+    const edge = this.edge(edgeId);
+    if (!edge || outcome === 'SATISFIED' || outcome === 'UNSUPPORTED') return '';
+    const cause = shortName(edge.target);
+    return UNMET[outcome](
+      shortName(edge.source),
+      cause === edge.target.name ? inSentence([edge.target]) : cause,
+    );
   }
 
   /** Records through which a candidate is connected, without repeating one. */
@@ -475,16 +502,19 @@ export class ResultView extends ResultSource {
         record,
         description:
           mapping.status === 'OUT_OF_CONTRACT'
-            ? 'Other information. Not an approved clinical input, so not used.'
+            ? W8
             : mapping.status === 'UNMAPPED'
-              ? 'Recorded. No approved graph mapping, so not used.'
+              ? this.unusedText(record)
               : inapplicable
-                ? 'Recorded. The approved graph relationships of this input do not apply to this partner, so not used.'
+                ? W7
                 : evaluated.length
                   ? 'Evaluated, with that outcome'
                   : reached.length
-                    ? 'Connected to the graph, but not evaluated in this version'
-                    : 'Connected to the graph, but no relationship starts from it in this assessment',
+                    ? W5
+                    : W6,
+        conditions: (inapplicable ? [] : evaluated).flatMap(
+          (item) => this.conditionText(item) || [],
+        ),
         outcomes: (inapplicable ? [] : evaluated).map(
           (item) => `${this.relationshipName(item.edgeId)}: ${OUTCOMES[item.outcome]}`,
         ),
@@ -507,6 +537,16 @@ export class ResultView extends ResultSource {
       };
     },
   );
+
+  /** W1. Time trying to conceive can lead to a question, which then names the record (W3, W4). */
+  private unusedText({ id, concept }: CaseRecord): string {
+    if (concept !== TRYING_DURATION_KEY) return W1;
+    return this.response.coverage.unresolvedTargets.some(({ upstreamInputIds }) =>
+      upstreamInputIds.includes(id),
+    )
+      ? W3
+      : W4;
+  }
 
   private statusTexts(
     investigation: Investigation,
@@ -569,6 +609,14 @@ export class ResultView extends ResultSource {
       .flatMap((group) => this.byTrace(group.members.flatMap((member) => member.traceId ?? [])))
       .filter((item) => item.outcome === 'SATISFIED');
   }
+}
+
+/** Every limitation in the response, at any depth. */
+function limitationsIn(value: unknown): Limitation[] {
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, item]) =>
+    key === 'limitations' ? (item as Limitation[]) : limitationsIn(item),
+  );
 }
 
 /** An origin that is not established says nothing, so it is not shown in the results. */

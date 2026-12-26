@@ -102,7 +102,7 @@ describe('nothing returned disappears from the results', () => {
       [1, 1],
     ]);
     acne()[1].shown[0].remove();
-    expect(lost(acne())).toEqual(['record: Female partner, Acne: Reported present']);
+    expect(lost(acne())).toEqual(['record: Female partner, Acne: Present']);
     acne()[0].shown[0].remove();
     expect(lost(acne())).toHaveLength(2);
   });
@@ -117,7 +117,7 @@ describe('nothing returned disappears from the results', () => {
     )!;
     sections[0].append(acne);
     expect(lost(items(page, 'male-not-used'))).toEqual([
-      'negative finding: Male partner, Acne: Reported absent',
+      'negative finding: Male partner, Acne: Absent',
     ]);
     for (const [from, to] of [
       ['Unknown', 'Not assessed'],

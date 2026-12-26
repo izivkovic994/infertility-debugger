@@ -20,8 +20,8 @@ import { OTHER_INFORMATION, searchInputs } from '../model/input-catalog';
     </label>
     @if (groups().length === 0) {
       <p role="status">
-        No approved input in this section matches this search. It may belong to another section. You
-        can also record it as Other information, below.
+        Nothing in this section matches this search. It may belong to another section. You can also
+        record it as Other information, below.
       </p>
     }
     <div class="picker">

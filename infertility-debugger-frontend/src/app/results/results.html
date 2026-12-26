@@ -28,7 +28,7 @@
 
   <section class="subject-section" aria-label="Whole assessment">
     <h2>Whole assessment</h2>
-    <app-result-part heading="Graph coverage" [stale]="stale">
+    <app-result-part heading="Investigation options for the open questions" [stale]="stale">
       @for (alternative of result.response.coverage.alternatives; track $index) {
         <div class="record">
           <p>
@@ -47,7 +47,7 @@
       <app-limitation-list [limitations]="result.coverageLimitations" />
     </app-result-part>
 
-    <app-result-part heading="Limitations and evidence" [stale]="stale">
+    <app-result-part heading="Limitations" [stale]="stale">
       <app-limitation-list [limitations]="result.response.limitations" />
       <ul class="limitations">
         <li>
@@ -57,12 +57,12 @@
         <li>This version does not compare numeric laboratory results with reference ranges.</li>
         <li>
           A menstrual pattern classified as Regular does not settle whether ovulatory dysfunction is
-          present: the approved rule leaves it undetermined. A progesterone result has no approved
-          graph mapping and is not used.
+          present: this version leaves that open. This version does not use a progesterone result to
+          evaluate possible causes.
         </li>
       </ul>
-      <details>
-        <summary>All relationships in this result, with their evidence</summary>
+      <details appReferenceDetails="Whole assessment">
+        <app-limitation-list [limitations]="result.unknownLimitations" [showIds]="true" />
         @for (edge of result.response.graphEdges; track edge.id) {
           <div class="relationship">
             <p>
@@ -73,9 +73,7 @@
             <app-evidence-list [evidence]="edge.evidence" />
           </div>
         }
-      </details>
-      <details>
-        <summary>Relationships that were not reached</summary>
+        <h4>{{ text.OUTCOME_NOT_REACHED }}</h4>
         <p class="hint">No recorded information leads to them. This is not missing information.</p>
         @for (item of result.response.relationships.notReached; track item.subject) {
           <p>

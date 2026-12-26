@@ -57,7 +57,7 @@ export class EvidenceList {
       ['Passage summary', item.passageSummary],
       ['DOI', item.doi],
       ['PMID', item.pmid],
-      ['Status recorded in the graph', item.status],
+      ['Recorded status of the source', item.status],
     ] as const;
     return facts.flatMap(([name, value]) => (value ? [[name, value] as const] : []));
   }

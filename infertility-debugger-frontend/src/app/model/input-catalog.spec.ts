@@ -1,11 +1,12 @@
 import mappingCatalog from '../../../../infertility-debugger-backend/src/main/resources/mappings/clinical-input-to-graph-v2.json';
 import targetCatalog from '../../../../app-specification/investigation-target-mappings-v1.json';
-import { permitsSubject } from './case';
+import { permitsSubject, stateLabel } from './case';
 import {
   investigationInput,
   isInvestigation,
   INPUTS,
   MAPPING_CATALOG_VERSION,
+  OTHER_INFORMATION,
   searchInputs,
 } from './input-catalog';
 import { inputDefinition } from './input-catalog';
@@ -25,6 +26,39 @@ describe('input catalog', () => {
     expect(MAPPING_CATALOG_VERSION).toBe(catalog.catalogVersion);
     expect(INPUTS.map((input) => [input.key, input.mapped, input.scope]).sort()).toEqual(expected);
     expect(INPUTS).toHaveLength(COUNT);
+  });
+
+  it('names and describes every input without a technical term (FAR-097)', () => {
+    for (const { name, description } of [...INPUTS, OTHER_INFORMATION]) {
+      expect(`${name} ${description}`).not.toMatch(/graph\b|mapp|approved|node|edge\b/i);
+    }
+  });
+
+  it('labels each state as Section 19 states', () => {
+    const labels = (key: string) =>
+      (['POSITIVE', 'NEGATIVE', 'NOT_ASSESSED', 'MISSING_NOT_RECORDED'] as const).map((state) =>
+        stateLabel(inputDefinition(key), state),
+      );
+    expect(labels('symptom.acne')).toEqual([
+      'Present',
+      'Absent',
+      'Not assessed',
+      'Nothing recorded',
+    ]);
+    expect(labels('person.age')).toEqual(['Recorded', '', 'Not assessed', 'Nothing recorded']);
+    expect(labels('lab.lh_result')).toEqual(['Recorded', '', 'Not tested', 'Nothing recorded']);
+    expect(labels('test.pregnancy_result')).toEqual([
+      'Positive',
+      'Negative',
+      'Not tested',
+      'Nothing recorded',
+    ]);
+    expect(labels('investigation.semen_analysis')).toEqual([
+      'Recorded',
+      '',
+      'Not assessed',
+      'No result recorded',
+    ]);
   });
 
   it('names the graph node of each investigation as the backend maps it (TASK-048)', () => {

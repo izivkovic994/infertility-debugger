@@ -21,6 +21,22 @@
         </li>
       }
     </ul>
+    @if (unknownErrors().length) {
+      <details appReferenceDetails="The assessment did not accept these entries">
+        <ul>
+          @for (item of unknownErrors(); track $index) {
+            <li>
+              @if (item.record; as record) {
+                {{ definitionName(record) }} ({{ label(record.subject) }}):
+              } @else {
+                The case as a whole:
+              }
+              <span class="ids">{{ item.unknownCode }}</span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
   </section>
 }
 
@@ -68,16 +84,16 @@
           [attr.aria-label]="open.definition.name + ', ' + section.label"
         >
           <h4>{{ open.definition.name }}</h4>
-          <p>Several records exist for this investigation. Choose the one to correct.</p>
+          <p>Several records exist for this investigation. Choose the one to edit.</p>
           @for (record of open.records; track record.id) {
             <div class="record">
               <app-record-summary [record]="record" />
               <button
                 type="button"
-                [attr.aria-label]="actionName('Correct this record:', record)"
+                [attr.aria-label]="actionName('Edit this record:', record)"
                 (click)="choose(record)"
               >
-                Correct this record
+                Edit this record
               </button>
             </div>
           }

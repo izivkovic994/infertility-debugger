@@ -39,7 +39,7 @@ export function confirmationProblems(
 ): FieldMessages {
   const problems: FieldMessages = {};
   const other = input.key === OTHER_INFORMATION_KEY;
-  if (!content.state) problems.state = 'Choose a state.';
+  if (!content.state) problems.state = 'Enter the information or choose an answer.';
   if (!content.origin) problems.origin = 'Choose where this information comes from.';
   if (other && !content.entry.trim()) problems.entry = 'Enter the information.';
   if (input.entry === 'number') {

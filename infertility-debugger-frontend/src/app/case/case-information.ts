@@ -22,6 +22,7 @@ import type { InvestigationLink } from '../shared/investigation-link';
 import { FollowedLink } from '../shared/investigation-link';
 import { Prompts } from '../shared/prompts';
 import { RecordSummary } from '../shared/record-summary';
+import { ReferenceDetails } from '../shared/reference-details';
 import { messagesFor, rejectedFields } from './api-errors';
 import { CaseState } from './case-state';
 import { InputPicker } from './input-picker';
@@ -53,7 +54,7 @@ type Edit =
 /** Records of the female partner, the male partner and the couple. */
 @Component({
   selector: 'app-case-information',
-  imports: [IconButton, InputPicker, RecordEditor, RecordSummary],
+  imports: [IconButton, InputPicker, RecordEditor, RecordSummary, ReferenceDetails],
   templateUrl: './case-information.html',
 })
 export class CaseInformation implements OnInit {
@@ -82,6 +83,10 @@ export class CaseInformation implements OnInit {
     const failure = this.state.failure();
     return failure?.kind === 'validation' ? rejectedFields(this.current(), failure.errors) : [];
   });
+
+  protected readonly unknownErrors = computed(() =>
+    this.rejected().filter(({ unknownCode }) => unknownCode),
+  );
 
   ngOnInit(): void {
     const link = this.followed.take();
@@ -171,7 +176,7 @@ export class CaseInformation implements OnInit {
   }
 
   protected heading(edit: Exclude<Edit, { kind: 'pick' | 'choose' }>): string {
-    const action = { add: 'Add', correct: 'Correct' }[edit.kind];
+    const action = { add: 'Add', correct: 'Edit' }[edit.kind];
     return `${action}: ${edit.definition.name}`;
   }
 

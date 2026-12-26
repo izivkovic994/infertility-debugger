@@ -31,9 +31,9 @@ const SUBJECTS: Readonly<Record<string, string>> = {
   COUPLE: 'couple',
 };
 const REPORTED: Readonly<Record<string, readonly [positive: string, negative: string]>> = {
-  finding: ['Reported present', 'Reported absent'],
-  result: ['Result reported', ''],
-  information: ['Information reported', ''],
+  finding: ['Present', 'Absent'],
+  result: ['Recorded', ''],
+  information: ['Recorded', ''],
   pregnancy: ['Positive', 'Negative'],
 };
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -76,10 +76,10 @@ const STATUSES: Readonly<Record<string, string>> = {
   PERFORMED: 'Performed',
   NOT_APPLICABLE: 'Not applicable',
 };
-/** The label of the outcome, and its sentence on the card of a possible cause. */
-const CONDITIONS: Readonly<Record<string, readonly [label: string, sentence: string]>> = {
-  NOT_SATISFIED: ['Condition not met', 'does not meet the condition for supporting'],
-  INDETERMINATE: ['Could not be determined', 'It could not be determined whether'],
+/** M25 and M26. They replace the label of the outcome outside “Reference details” (FAR-030). */
+const CONDITIONS: Readonly<Record<string, string>> = {
+  NOT_SATISFIED: 'does not meet the condition for supporting',
+  INDETERMINATE: 'It could not be determined whether',
 };
 const CONTRADICTIONS: Readonly<Record<string, string>> = {
   PERFORMANCE: 'The records disagree about whether it was performed.',
@@ -138,7 +138,6 @@ export function lostInDetails(root: Element, response: AssessmentResponse): stri
     .filter((item) => !item.parentElement!.closest('details'))
     .map(textOf)
     .join(' ');
-  const all = textOf(root);
   const evidence = [...response.graphEdges, ...response.logicalGroups].flatMap((i) => i.evidence);
   const inDetails = [
     ...response.graphEdges.flatMap((edge) => [edge.id, edge.description]),
@@ -172,9 +171,12 @@ export function lostInDetails(root: Element, response: AssessmentResponse): stri
     ...new Set(
       inDetails.filter((item): item is string => !!item && !details.includes(normal(item))),
     ),
-    // FAR-097 moves the arrows and names. Until then every relationship is named in the results.
+    // Every relationship is named there, with its direction (FAR-097, FAR-098).
     ...response.graphEdges
-      .filter(({ source, target }) => !all.includes(source.name) || !all.includes(target.name))
+      .filter(
+        ({ source, type, target }) =>
+          !details.includes(`${source.name} → ${type.replaceAll('_', ' ')} → ${target.name}`),
+      )
       .map(({ id }) => `name of ${id}`),
   ];
 }
@@ -226,7 +228,7 @@ function recordItems(page: Element, response: AssessmentResponse): Item[] {
 }
 
 function facts(input: InputDto): string[] {
-  const { value, valueAsRecorded, unit, state } = input;
+  const { value, valueAsRecorded, unit, state, concept } = input;
   const content = (typeof value === 'object' && value !== null ? value : {}) as {
     reportedDetails?: string;
     classification?: string;
@@ -237,11 +239,20 @@ function facts(input: InputDto): string[] {
     (value === undefined || value === null || typeof value === 'object' ? '' : String(value));
   const [positive, negative] = REPORTED[inputDefinition(input.concept).wording];
   return [
-    state === 'POSITIVE' ? positive : state === 'NEGATIVE' ? negative : ANSWERS[state],
+    state === 'POSITIVE' ? positive : state === 'NEGATIVE' ? negative : answer(concept, state),
     ...(entry ? [entry] : []),
     ...(entry && unit ? [unit] : []),
     ...(content.classification ? [CLASSIFICATIONS[content.classification]] : []),
   ];
+}
+
+/** Section 19: a test is “Not tested”, and an investigation has “No result recorded”. */
+function answer(concept: string, state: string): string {
+  if (state === 'NOT_ASSESSED' && /^(lab\.|test\.pregnancy)/.test(concept)) return 'Not tested';
+  if (state === 'MISSING_NOT_RECORDED' && concept.startsWith('investigation.')) {
+    return 'No result recorded';
+  }
+  return ANSWERS[state];
 }
 
 function size(input: InputDto): number {
@@ -287,10 +298,9 @@ function questionItems(page: Element, response: AssessmentResponse): Item[] {
 function conditionItems(page: Element, response: AssessmentResponse): Item[] {
   const edges = new Map(response.graphEdges.map((edge) => [edge.id, edge]));
   return response.relationships.reached.flatMap(({ edgeId, outcome, subject, traceId }) => {
-    const condition = CONDITIONS[outcome];
+    const sentence = CONDITIONS[outcome];
     const edge = edges.get(edgeId);
-    if (!condition || !edge) return [];
-    const [label, sentence] = condition;
+    if (!sentence || !edge) return [];
     const here = section(page, subject);
     const what = `${SUBJECTS[subject]}, ${edge.source.name}, ${edge.target.name}`;
     const onCards = elements(here, 'app-candidate-card').flatMap((card) =>
@@ -302,7 +312,9 @@ function conditionItems(page: Element, response: AssessmentResponse): Item[] {
     );
     const elsewhere = elements(here, '.usage li, .record > p').filter((item) => {
       const text = textOf(item);
-      return has(text, edge.source.name) && has(text, edge.target.name) && has(text, label);
+      return (
+        startsWithNode(text, edge.source) && has(text, sentence) && namesNode(text, edge.target)
+      );
     });
     const kind = outcome === 'INDETERMINATE' ? 'unsettled condition' : 'unmet condition';
     const candidate = response.candidates.find(
@@ -498,4 +510,10 @@ function startsWith(text: string, name: string): boolean {
 function startsWithNode(text: string, { name }: NodeRef): boolean {
   const short = /\(([^()]+)\)$/.exec(name)?.[1];
   return startsWith(text, name) || (!!short && startsWith(text, short));
+}
+
+/** The same inside a sentence, where a name starts with a small letter. */
+function namesNode(text: string, { name }: NodeRef): boolean {
+  const short = /\(([^()]+)\)$/.exec(name)?.[1];
+  return has(text.toLowerCase(), name.toLowerCase()) || (!!short && has(text, short));
 }

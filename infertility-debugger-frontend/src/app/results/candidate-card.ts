@@ -2,7 +2,9 @@ import { Component, computed, input } from '@angular/core';
 
 import type { Candidate, Evidence } from '../api/contract';
 import type { CaseRecord, SubjectKey } from '../model/case';
+import { subjectLabel } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
+import { ReferenceDetails } from '../shared/reference-details';
 import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordConflicts } from './record-conflicts';
@@ -11,7 +13,20 @@ import { RelationshipDetail } from './relationship-detail';
 import type { BasisRecord, ResultView } from './result-view';
 import { isUnresolvedCoupleCandidate } from './result-view';
 import { SupportingRecord } from './supporting-record';
-import { M10, M18A, M18B, M5, M6, NOT_ASSESSED_HERE, OUTCOMES, SAME_RECORD } from './wording';
+import {
+  M10,
+  M18A,
+  M18B,
+  M23,
+  M24,
+  M5,
+  M6,
+  NOT_ASSESSED_HERE,
+  OPEN_QUESTIONS,
+  OTHER_PARTNER,
+  OUTCOMES,
+  SAME_RECORD,
+} from './wording';
 
 /** A concise explanation first, with the full reasoning available from it (FAR-004, FAR-020). */
 @Component({
@@ -21,6 +36,7 @@ import { M10, M18A, M18B, M5, M6, NOT_ASSESSED_HERE, OUTCOMES, SAME_RECORD } fro
     LimitationList,
     RecordConflicts,
     RecordList,
+    ReferenceDetails,
     RelationshipDetail,
     SupportingRecord,
   ],
@@ -38,6 +54,10 @@ export class CandidateCard {
   protected readonly m5 = M5;
   protected readonly m6 = M6;
   protected readonly m10 = M10;
+  protected readonly m23 = M23;
+  protected readonly m24 = M24;
+  protected readonly otherPartner = OTHER_PARTNER;
+  protected readonly openQuestions = OPEN_QUESTIONS;
   protected readonly notAssessed = NOT_ASSESSED_HERE;
   protected readonly outcomes = OUTCOMES;
   protected readonly policyListed = computed(() => isUnresolvedCoupleCandidate(this.candidate()));
@@ -64,6 +84,11 @@ export class CandidateCard {
   );
   protected readonly unsupported = computed(() =>
     this.relationships().some((item) => item.outcome === 'UNSUPPORTED'),
+  );
+
+  /** What the closed section belongs to. A cause can stand in the sections of both partners. */
+  protected readonly about = computed(
+    () => `${this.candidate().node.name} (${subjectLabel(this.subject())})`,
   );
 
   protected sameRecord({ concept }: CaseRecord): string {

@@ -25,9 +25,14 @@ import {
   subjectLabel,
 } from '../model/case';
 import type { InputDefinition } from '../model/input-catalog';
-import { isInvestigation, OTHER_INFORMATION_KEY } from '../model/input-catalog';
+import {
+  isInvestigation,
+  OTHER_INFORMATION_KEY,
+  TRYING_DURATION_KEY,
+} from '../model/input-catalog';
 import type { FieldMessages } from '../model/record-validation';
 import { confirmationProblems } from '../model/record-validation';
+import { W1, W2, W8 } from '../shared/unused-information';
 import { bringIntoView } from '../shared/bring-into-view';
 import { Prompts } from '../shared/prompts';
 
@@ -72,6 +77,12 @@ export class RecordEditor implements OnDestroy {
   protected readonly classes = computed(() => classificationOptions(this.definition()));
   protected readonly investigation = computed(() => isInvestigation(this.definition()));
   protected readonly other = computed(() => this.definition().key === OTHER_INFORMATION_KEY);
+  /** What this version does not do with the information (W1, W2, W8). */
+  protected readonly unused = computed(() => {
+    if (this.other()) return W8;
+    if (this.definition().key === TRYING_DURATION_KEY) return W2;
+    return this.definition().mapped ? '' : W1;
+  });
   protected readonly provider = computed(() =>
     this.definition().scope === 'SPECIMEN_PROVIDER'
       ? subjectLabel(this.subject()).toLowerCase()

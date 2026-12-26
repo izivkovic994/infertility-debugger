@@ -29,19 +29,25 @@ import {
   M18B,
   M19,
   M2,
+  M23,
+  M24,
   M4,
   M5,
   M6,
   M8,
   M9,
   NO_INVESTIGATION_RECORD,
+  NO_SUPPORT,
+  NOT_ASSESSED_HERE,
   NOTHING_RECORDED,
   OUTCOMES,
   PROVISIONAL,
   RESULT_IS_EVIDENCE,
   STALE,
   STATUSES,
+  UNMET,
 } from './wording';
+import { W1, W3, W4, W5, W6, W7, W8 } from '../shared/unused-information';
 
 interface Options {
   followed?: (link: InvestigationLink) => void;
@@ -84,7 +90,7 @@ class Rendered {
   below(label: string, heading: string): string[] {
     const names: string[] = [];
     let inside = false;
-    for (const item of this.part(label, 'Provisional candidates').querySelectorAll('h4, h5')) {
+    for (const item of this.part(label, 'Possible causes').querySelectorAll('h4, h5')) {
       const isCandidate = item.closest('.candidate') !== null;
       if (!isCandidate) inside = item.textContent === heading;
       else if (inside) names.push(item.textContent ?? '');
@@ -158,18 +164,18 @@ const STATED_BY_STATUS: Readonly<Record<string, string>> = {
 };
 
 const PARTS = [
-  'Provisional candidates',
-  'Findings derived by the application',
-  'Unresolved information',
+  'Possible causes',
+  'Findings the application concluded from the records',
+  'Questions still open',
   'Missing or uncertain information',
   'Investigations',
-  'Use of recorded information',
+  'Other recorded information',
 ];
-const WHOLE = ['Graph coverage', 'Limitations and evidence'];
+const WHOLE = ['Investigation options for the open questions', 'Limitations'];
 const [FEMALE, MALE_PARTNER, COUPLE] = ['Female partner', 'Male partner', 'Couple-level findings'];
 const SECTIONS = [FEMALE, MALE_PARTNER, COUPLE];
-const SUPPORTED = 'Graph-supported provisional candidates';
-const STRUCTURAL = 'Contextual: Structural or unsupported';
+const SUPPORTED = 'Possible causes supported by the recorded information';
+const STRUCTURAL = 'This version cannot evaluate these';
 const VIGNETTES = [1, 2, 3, 4, 5, 6, 7].map((number) => `vignette-${number}`);
 const PCOS = 'Polycystic ovary syndrome (PCOS)';
 const FHA = 'Functional hypothalamic amenorrhea (FHA)';
@@ -206,7 +212,7 @@ describe('results', () => {
     VIGNETTES.forEach((name, index) => {
       const page = render(name);
       expect(page.below(FEMALE, SUPPORTED)).toEqual(supported[index]);
-      expect(page.below(FEMALE, 'Candidates requiring clarification')).toEqual(
+      expect(page.below(FEMALE, 'Possible causes that need clarification')).toEqual(
         index === 1 ? [FHA] : [],
       );
       expect(page.below(FEMALE, STRUCTURAL)).toEqual(structural[index]);
@@ -216,12 +222,7 @@ describe('results', () => {
       expect(page.below(COUPLE, 'Listed for context, unresolved')).toEqual([UI]);
       expect(page.candidates(MALE)).toHaveLength(1);
     });
-    expect(
-      render('vignette-7').below(
-        FEMALE,
-        'Contextual: No current graph-supported support from evaluated findings',
-      ),
-    ).toEqual([DOR]);
+    expect(render('vignette-7').below(FEMALE, 'Evaluated, but not supported')).toEqual([DOR]);
   });
 
   it('places every returned item under the subject the backend named (RS-33)', () => {
@@ -238,7 +239,7 @@ describe('results', () => {
       for (const [subject, label] of Object.entries(labels)) {
         const of = (items: { subject: string }[]) =>
           items.filter((item) => item.subject === subject).length;
-        expect(count('Unresolved information', '.question', label)).toBe(
+        expect(count('Questions still open', '.question', label)).toBe(
           of(response.coverage.unresolvedTargets),
         );
         // One card for each investigation and status, and one entry for each question without a link.
@@ -252,14 +253,14 @@ describe('results', () => {
         expect(count('Investigations', '.not-evaluable', label)).toBe(
           of(response.coverage.unresolvedTargets.filter((target) => !target.discoverable)),
         );
-        expect(count('Use of recorded information', '.usage', label)).toBe(
+        expect(count('Other recorded information', '.usage', label)).toBe(
           of(response.inputs.map(({ input }) => input.attribution)),
         );
-        expect(count('Findings derived by the application', '.record', label)).toBe(
+        expect(count('Findings the application concluded from the records', '.record', label)).toBe(
           of(response.relationships.reached.filter((item) => item.derivedConceptId)),
         );
         const candidates = [
-          ...page.part(label, 'Provisional candidates').querySelectorAll('.candidate > h5'),
+          ...page.part(label, 'Possible causes').querySelectorAll('.candidate > h5'),
         ];
         expect(
           candidates
@@ -311,7 +312,7 @@ describe('results', () => {
       const usage = [...page.section(MALE_PARTNER).querySelectorAll('.usage')].find((item) =>
         text(item).includes(input),
       )!;
-      expect(concise(usage)).toContain('do not apply to this partner, so not used.');
+      expect(concise(usage)).toContain(W7);
       expect(usage.querySelector('ul')).toBeNull();
     }
   });
@@ -427,7 +428,7 @@ describe('results', () => {
     const card = render('vignette-1').candidate(MALE);
     expect(concise(card)).toContain(M6);
     expect(concise(card)).toContain(
-      'Semen analysis (Male partner): Result reported; as entered: “normal”',
+      'Semen analysis (Male partner): Recorded; as entered: “normal”',
     );
   });
 
@@ -445,6 +446,10 @@ describe('results', () => {
     const page = render('pain-absent');
     const all = text(page.root);
     expect(all).toContain(`Dysmenorrhea → supports → Endometriosis: ${OUTCOMES.NOT_SATISFIED}`);
+    const [usage] = page.root.querySelectorAll('.usage');
+    expect(concise(usage)).toContain(
+      'Dysmenorrhea: the recorded information does not meet the condition for supporting endometriosis.',
+    );
     expect(all).not.toMatch(/evidence against/i);
   });
 
@@ -458,21 +463,26 @@ describe('results', () => {
 
   it('labels a derived finding with its source record (RS-14)', () => {
     const part = text(
-      render('vignette-1-oligomenorrhea').part(FEMALE, 'Findings derived by the application'),
+      render('vignette-1-oligomenorrhea').part(
+        FEMALE,
+        'Findings the application concluded from the records',
+      ),
     );
-    expect(part).toContain('Ovulatory dysfunction – derived by the application');
+    expect(part).toContain(
+      'Ovulatory dysfunction – concluded by the application for Female partner.',
+    );
     expect(part).toContain('classification as recorded: Oligomenorrhea');
   });
 
   it('shows conflicting records together with the returned reason (RS-15)', () => {
-    const part = text(render('pain-conflicting').part(FEMALE, 'Unresolved information'));
+    const part = text(render('pain-conflicting').part(FEMALE, 'Questions still open'));
     expect(part).toContain(LIMITATIONS['DIFFERING_RECORDS_INDETERMINATE']);
-    expect(part).toContain('Reported present');
-    expect(part).toContain('Reported absent');
+    expect(part).toContain('Present');
+    expect(part).toContain('Absent');
   });
 
   it('shows an unclassified menstrual pattern as undetermined, without inventing a reason (RS-16)', () => {
-    const part = render('vignette-1').part(FEMALE, 'Unresolved information');
+    const part = render('vignette-1').part(FEMALE, 'Questions still open');
     const relationship = [...part.querySelectorAll('.relationship')].find((item) =>
       text(item).includes('E001'),
     )!;
@@ -500,9 +510,9 @@ describe('results', () => {
     expect(concise(question)).toContain(M12('Pelvic ultrasound', 'female partner'));
     expect(concise(question)).toContain(LIMITATIONS['APPLICABILITY_UNKNOWN']);
     expect(concise(unknown.part(FEMALE, 'Investigations'))).toContain(M1);
-    expect(text(unknown.part('Whole assessment', 'Graph coverage'))).toContain(
-      LIMITATIONS['NO_COMPLETE_COVERAGE_COMBINATION'],
-    );
+    expect(
+      text(unknown.part('Whole assessment', 'Investigation options for the open questions')),
+    ).toContain(LIMITATIONS['NO_COMPLETE_COVERAGE_COMBINATION']);
   });
 
   it('shows M1, M2 and the status of each linked investigation of Section 39.1 (RS-21)', () => {
@@ -520,7 +530,7 @@ describe('results', () => {
       for (const label of SECTIONS) {
         expect(concise(page.part(label, 'Investigations'))).toContain(M1);
       }
-      expect(concise(page.part(FEMALE, 'Unresolved information'))).toContain(M2);
+      expect(concise(page.part(FEMALE, 'Questions still open'))).toContain(M2);
       const names = (label: string) =>
         Object.fromEntries(
           Object.entries(groups(page, label)).map(([status, cards]) => [
@@ -550,7 +560,7 @@ describe('results', () => {
     }
   });
 
-  it('lists a question without an approved link as Not evaluable and names no test (FAR-047)', () => {
+  it('lists a question without an approved link under “Questions still open” and names no test (FAR-047)', () => {
     for (const name of Object.keys(SCENARIOS)) {
       const page = render(name);
       for (const { node } of RESPONSES[name].coverage.unresolvedTargets.filter(
@@ -569,7 +579,7 @@ describe('results', () => {
     }
     const part = concise(render('vignette-1').part(FEMALE, 'Investigations'));
     expect(part).toBe(
-      `Investigations ${M1} Not evaluable Ovulatory dysfunction ${M2} ${PCOS} ${M2}`,
+      `Investigations ${M1} Questions still open Ovulatory dysfunction ${M2} ${PCOS} ${M2}`,
     );
   });
 
@@ -639,7 +649,7 @@ describe('results', () => {
   it('marks contradictory records without an open question at both records (RS-42, FAR-095)', () => {
     const page = render('vignette-6-tubal-contradictory');
     const warning = `${M13} ${CONFLICT_KINDS.PERFORMANCE} ${RESULT_IS_EVIDENCE}`;
-    const used = page.part(FEMALE, 'Use of recorded information');
+    const used = page.part(FEMALE, 'Other recorded information');
     const marked = [...used.querySelectorAll('.usage')].filter((item) => text(item).includes(M13));
     expect(marked.map((item) => text(item.querySelector('strong')!))).toEqual([
       'Tubal patency assessment',
@@ -651,7 +661,7 @@ describe('results', () => {
     expect(text(page.part(FEMALE, 'Missing or uncertain information'))).toContain(warning);
     // No question, status or suggestion appears for it.
     const without = render('vignette-6');
-    for (const part of ['Investigations', 'Unresolved information']) {
+    for (const part of ['Investigations', 'Questions still open']) {
       expect(text(page.part(FEMALE, part))).toBe(text(without.part(FEMALE, part)));
     }
     expect(text(page.section(MALE_PARTNER))).not.toContain(M13);
@@ -687,7 +697,7 @@ describe('results', () => {
       ...new Set(
         [
           ...render(name)
-            .part(label, 'Use of recorded information')
+            .part(label, 'Other recorded information')
             .querySelectorAll('.record-conflict'),
         ].map(text),
       ),
@@ -870,7 +880,10 @@ describe('results', () => {
 
   it('shows every open question and what a combination does not cover (RS-22)', () => {
     const part = concise(
-      render('vignette-5-tubal-applicable').part('Whole assessment', 'Graph coverage'),
+      render('vignette-5-tubal-applicable').part(
+        'Whole assessment',
+        'Investigation options for the open questions',
+      ),
     );
     expect(part).toContain(
       'Tubal patency assessment (Female partner) for Tubal factor infertility',
@@ -879,7 +892,10 @@ describe('results', () => {
       'Open questions it does not cover: Ovulatory dysfunction (Female partner).',
     );
     const both = concise(
-      render('vignette-7-both-applicable').part('Whole assessment', 'Graph coverage'),
+      render('vignette-7-both-applicable').part(
+        'Whole assessment',
+        'Investigation options for the open questions',
+      ),
     );
     expect(both).toContain('Pelvic ultrasound (Female partner) for Endometriosis');
     expect(both).toContain('Semen analysis (Male partner) for Male-factor infertility');
@@ -898,14 +914,10 @@ describe('results', () => {
     expect(raised).toContain(OUTCOMES.SATISFIED);
     expect(raised).not.toContain(M9);
     expect(usage('vignette-1-testosterone-unclassified', 'Testosterone result')).toContain(M9);
-    expect(usage('vignette-1', 'Acne')).toContain(
-      'Recorded. No approved graph mapping, so not used.',
-    );
-    expect(usage('vignette-1', 'Other information')).toContain(
-      'Not an approved clinical input, so not used.',
-    );
+    expect(usage('vignette-1', 'Acne')).toContain(W1);
+    expect(usage('vignette-1', 'Other information')).toContain(W8);
     expect(usage('vignette-6', 'Uterine structural findings')).toMatch(
-      /a 3 cm fibroid[^]*Connected to the graph/,
+      new RegExp(`a 3 cm fibroid[^]*(${W5}|${W6})`),
     );
   });
 
@@ -918,17 +930,17 @@ describe('results', () => {
   });
 
   it('shows a value with its range and marks nothing (RS-25)', () => {
-    const part = text(render('prolactin-with-range').part(FEMALE, 'Use of recorded information'));
+    const part = text(render('prolactin-with-range').part(FEMALE, 'Other recorded information'));
     expect(part).toContain('As entered 5.20 ng/mL');
     expect(part).toContain('lower limit 1.0; upper limit 4.0; unit ng/mL');
     expect(part).not.toMatch(/outside|above|below|abnormal|high\b/i);
-    const age = text(render('vignette-1').part(FEMALE, 'Use of recorded information'));
+    const age = text(render('vignette-1').part(FEMALE, 'Other recorded information'));
     expect(age).toContain('No unit was entered. No reference range was entered.');
   });
 
   it('shows citations and opens only web addresses, separately (RS-26 to RS-28)', () => {
     const page = render('vignette-7');
-    expect(text(page.part('Whole assessment', 'Limitations and evidence'))).toContain(
+    expect(text(page.part('Whole assessment', 'Limitations'))).toContain(
       LIMITATIONS['EVIDENCE_SOURCES_NOT_OPENED'],
     );
     const links = [...page.root.querySelectorAll('a')];
@@ -953,12 +965,16 @@ describe('results', () => {
   it('has its own wording for all 25 codes and shows an unknown one (RS-29)', () => {
     expect(Object.keys(LIMITATIONS)).toHaveLength(25);
     expect(new Set(Object.values(LIMITATIONS)).size).toBe(25);
-    expect(limitationText('SOMETHING_NEW')).toContain('SOMETHING_NEW');
     const response = structuredClone(RESPONSES['vignette-1']);
     response.limitations.push({ code: 'SOMETHING_NEW', relatedIds: [] });
-    expect(concise(render('vignette-1', { response }).root)).toContain(
-      'Additional limitation (SOMETHING_NEW).',
-    );
+    response.inputs[0].limitations.push({ code: 'ANOTHER_ONE', relatedIds: [] });
+    const { root } = render('vignette-1', { response });
+    const sentence = 'An additional limitation was returned. Its code is in “Reference details”.';
+    expect(limitationText('SOMETHING_NEW')).toBe(sentence);
+    expect(concise(root)).toContain(sentence);
+    expect(concise(root)).not.toMatch(/SOMETHING_NEW|ANOTHER_ONE/);
+    const whole = root.querySelector('summary[aria-label="Reference details: Whole assessment"]')!;
+    expect(text(whole.parentElement!)).toMatch(/SOMETHING_NEW[^]*ANOTHER_ONE/);
   });
 
   it('shows every returned limitation code somewhere in the result (FAR-080)', () => {
@@ -968,12 +984,20 @@ describe('results', () => {
         ...JSON.stringify(RESPONSES[name]).matchAll(/"code":"([A-Z_]+)","relatedIds"/g),
       ].map((match) => match[1]);
       for (const code of new Set(codes)) {
+        if (code === 'INPUT_UNMAPPED') {
+          // Time trying to conceive has its own text (W3, W4).
+          for (const { input, limitations } of RESPONSES[name].inputs) {
+            if (!limitations.some((item) => item.code === code)) continue;
+            const texts = input.concept === 'couple.trying_duration' ? [W3, W4] : [W1];
+            expect(
+              texts.some((item) => all.includes(item)),
+              `${name} ${input.concept}`,
+            ).toBe(true);
+          }
+          continue;
+        }
         const shown =
-          code === 'INPUT_UNMAPPED'
-            ? 'Recorded. No approved graph mapping, so not used.'
-            : code === 'INPUT_OUT_OF_CONTRACT'
-              ? 'Not an approved clinical input, so not used.'
-              : (STATED_BY_STATUS[code] ?? limitationText(code));
+          code === 'INPUT_OUT_OF_CONTRACT' ? W8 : (STATED_BY_STATUS[code] ?? limitationText(code));
         expect(all, `${name} ${code}`).toContain(shown);
       }
     }
@@ -993,7 +1017,7 @@ describe('results', () => {
       expect(text(page.part(MALE_PARTNER, 'Missing or uncertain information'))).toContain(
         'Recorded as not performed for Male partner',
       );
-      expect(concise(page.part(MALE_PARTNER, 'Unresolved information'))).toContain(M10);
+      expect(concise(page.part(MALE_PARTNER, 'Questions still open'))).toContain(M10);
       expect(concise(page.candidate(MALE))).toContain(M10);
       const [question] = groups(page, MALE_PARTNER)['Applicability question'];
       expect(concise(question)).toContain(
@@ -1049,14 +1073,14 @@ describe('results', () => {
         M18B,
         'Based on',
         'Testosterone result: “raised” (Total testosterone) Recorded as Raised.',
-        `Result reported; ${FACTS}`,
+        `Recorded; ${FACTS}`,
         '“Adult pathway; assess with source-recommended methods and assay-specific reference ranges.”',
         'Menstrual pattern: “Periods every 35 to 60 days” Recorded as Oligomenorrhea.',
         `${NOTE} The support based on this record depends on this classification.`,
-        `Information reported; ${FACTS}`,
+        `Recorded; ${FACTS}`,
         '“One possible PCOS feature; it is not sufficient by itself.”',
         'Polycystic ovarian morphology: “polycystic ovarian morphology in both ovaries” (Transvaginal ultrasound)',
-        `Reported present; ${FACTS}`,
+        `Present; ${FACTS}`,
         '“PCOM is one criterion only; PCOM alone must not establish PCOS.”',
         'What the source says',
         '“Adult diagnosis requires two of clinical/biochemical hyperandrogenism, ovulatory dysfunction, and PCOM; other aetiologies require exclusion.”',
@@ -1074,13 +1098,13 @@ describe('results', () => {
         M18A,
         M18B,
         'Based on',
-        `LH result: “low” Recorded as Low. Result reported; ${FACTS}`,
+        `LH result: “low” Recorded as Low. Recorded; ${FACTS}`,
         'Menstrual pattern: “No period for 8 months” Recorded as Amenorrhea.',
         `${NOTE} The support based on this record depends on this classification.`,
-        `Information reported; ${FACTS}`,
+        `Recorded; ${FACTS}`,
         '“Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone.”',
-        `Estradiol result: “low” Recorded as Low. Result reported; ${FACTS}`,
-        `FSH result: “low” Recorded as Low. Result reported; ${FACTS}`,
+        `Estradiol result: “low” Recorded as Low. Recorded; ${FACTS}`,
+        `FSH result: “low” Recorded as Low. Recorded; ${FACTS}`,
         'The same Menstrual pattern record as above.',
         '“Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA.”',
         'What the source says',
@@ -1281,7 +1305,7 @@ describe('results', () => {
       expect(page.candidates(POI)).toHaveLength(1);
       expect(page.candidate(POI).closest('.context')).not.toBeNull();
       expect(page.candidate(POI).querySelector('.connected-cause')).toBeNull();
-      expect(concise(page.part(FEMALE, 'Unresolved information'))).not.toContain('POI');
+      expect(concise(page.part(FEMALE, 'Questions still open'))).not.toContain('POI');
       expect(concise(page.part(FEMALE, 'Investigations'))).not.toContain('POI');
       expect(concise(page.section(MALE_PARTNER))).not.toContain('POI');
     }
@@ -1523,9 +1547,11 @@ describe('results', () => {
       const page = render(name);
       const statements = [
         page.root.querySelector('app-result-part')!,
-        ...SECTIONS.slice(0, 3).map((label) => page.part(label, 'Provisional candidates')),
+        ...SECTIONS.slice(0, 3).map((label) => page.part(label, 'Possible causes')),
       ].map((part) =>
         [...part.querySelectorAll('p')]
+          // M24 on a card concerns one cause only.
+          .filter((line) => !line.closest('.candidate'))
           .map(text)
           .filter((line) => /^(The recorded information does|No patient information)/.test(line)),
       );
@@ -1577,7 +1603,89 @@ describe('results', () => {
     expect(card({})).not.toMatch(/origin/i);
     expect(card({ origin: 'LABORATORY_REPORTED' })).toContain('origin: Laboratory report');
     expect(card({ sourceDescription: 'letter of 3 May' })).toContain('origin: letter of 3 May');
-    expect(card({ state: 'NOT_ASSESSED' })).toContain('Not assessed; Female partner');
+    expect(card({ state: 'NOT_ASSESSED' })).toContain('Not tested; Female partner');
     expect(card({ state: 'UNKNOWN' })).toContain('Unknown; Female partner');
+  });
+
+  /** Visible text and accessible names, without quoted sources and entered text (FAR-097). */
+  const said = (root: Element) => {
+    const copy = root.cloneNode(true) as Element;
+    copy
+      .querySelectorAll('details > :not(summary), .graph-text, .citation, .entered')
+      .forEach((item) => item.remove());
+    const names = [...copy.querySelectorAll('[aria-label], [title]')].map(
+      (item) => `${item.getAttribute('aria-label')} ${item.getAttribute('title')}`,
+    );
+    return `${text(copy)} ${names.join(' ')}`;
+  };
+
+  it('uses no technical term outside “Reference details”, in every response (FAR-097)', () => {
+    const technical =
+      /\b(graphs?|nodes?|edges?|relationships?|mapp(ed|ings?)|traversal|E\d{3}|LG\d+|SRC-\d+)\b|→|\b[A-Z]+_[A-Z_]+\b/i;
+    const replaced =
+      /Reported (present|absent)|(Result|Information) reported|Contextual|derived|Unresolved information|Not evaluable|Use of recorded information|approved (clinical input|graph)/;
+    for (const name of Object.keys(SCENARIOS)) {
+      const all = said(render(name).root);
+      expect(all, name).not.toMatch(technical);
+      expect(all, name).not.toMatch(replaced);
+    }
+  });
+
+  it('gives each explanation one closed “Reference details” that says what it belongs to (FAR-098)', () => {
+    for (const name of Object.keys(SCENARIOS)) {
+      const { root } = render(name);
+      const outer = [...root.querySelectorAll('details')].filter(
+        (item) => !item.parentElement!.closest('details'),
+      );
+      const owners = outer.map((item) => item.closest('article, .record') ?? root);
+      expect(new Set(owners).size).toBe(outer.length);
+      for (const item of outer) {
+        const summary = item.querySelector('summary')!;
+        expect(item.open).toBe(false);
+        expect(text(summary)).toBe('Reference details');
+        expect(summary.getAttribute('aria-label')).toMatch(
+          /^Reference details: (Whole assessment|.+ \((Female partner|Male partner|Couple)\))$/,
+        );
+      }
+      expect(root.querySelectorAll('.candidate > details')).toHaveLength(
+        root.querySelectorAll('.candidate').length,
+      );
+    }
+  });
+
+  it('says whether time trying to conceive is behind a returned question (W3, W4)', () => {
+    const usage = (page: Rendered) =>
+      concise(
+        [...page.root.querySelectorAll('.usage')].find((item) =>
+          text(item).startsWith('Time trying to conceive'),
+        )!,
+      );
+    for (const name of ['vignette-4', 'vignette-7']) {
+      expect(usage(render(name))).toContain(W3);
+      const without = changed(name, ({ coverage }) =>
+        coverage.unresolvedTargets.forEach((item) => (item.upstreamInputIds = [])),
+      );
+      expect(usage(without)).toContain(W4);
+    }
+    expect(usage(render('vignette-1'))).toContain(W4);
+  });
+
+  it('gives each situation its own text (FAR-099)', () => {
+    const texts = [
+      ...[M1, M2, M4, M5, M6, M23, M24, W1, W3, W4, W5, W6, W7, W8],
+      ...['NOT_SATISFIED', 'INDETERMINATE', 'NOT_EVALUABLE'].map((outcome) =>
+        UNMET[outcome as keyof typeof UNMET]('Finding', 'cause'),
+      ),
+      NOT_ASSESSED_HERE,
+      NOTHING_RECORDED('couple'),
+      NO_SUPPORT('couple'),
+    ];
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(concise(render('vignette-7').candidate(DOR))).toContain(M24);
+    const assessed = changed('vignette-7', ({ candidates }) => {
+      candidates.find((item) => item.node.name === DOR)!.contextCategory = 'NOT_EVALUABLE';
+    });
+    expect(concise(assessed.candidate(DOR))).toContain(M23);
+    expect(assessed.below(FEMALE, 'Cannot currently be assessed')).toEqual([DOR]);
   });
 });

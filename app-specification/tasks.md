@@ -35,7 +35,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
-| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 and TASK-053 are **Complete**; TASK-054 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
+| 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-054 are **Complete**; TASK-055 to TASK-057 are **Not started**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
@@ -1935,7 +1935,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 
 ### UX tasks: TASK-052 to TASK-057
 
-**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 and TASK-053 are Complete; TASK-054 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
+**The Project Owner approved these tasks and their order on 2026-12-25 (H7). TASK-052 to TASK-054 are Complete; TASK-055 to TASK-057 are Not started.** Approval of this breakdown does not authorize implementation. The requirements are in the [frontend specification](specifications/04-frontend/frontend-workflows-input-and-results.md), and the criteria, field table and loss checks in the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). These tasks replace the phases UX 3a and UX 3b.
 
 **Merged first:** the accepted amendment is merged into the approved documents, so that no two conflicting texts apply. That change has its own commit, which the Project Owner authorizes separately.
 
@@ -1952,7 +1952,7 @@ Steps 3 to 6 are the tasks TASK-052 to TASK-057 below.
 | 1 | TASK-052 Case Information: partner labels and sticky headings | TASK-049 (Complete); merged amendment | Medium |
 | 2 | TASK-053 Record cards and their actions | TASK-052 (Complete) | Medium |
 | 3 | TASK-054 Wording and "Reference details" | TASK-053 (Complete) | Medium |
-| 4 | TASK-055 Visibility and structure of the results | TASK-054 | High |
+| 4 | TASK-055 Visibility and structure of the results | TASK-054 (Complete) | High |
 | 5 | TASK-056 Form for simple fields | TASK-055; review of the body-weight question | High |
 | 6 | TASK-057 Form for investigations | TASK-056 | High |
 | 7 | TASK-050 Vignette reports | TASK-046 (Complete), TASK-057 | Medium |
@@ -2051,7 +2051,7 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 
 ### TASK-054 — Wording and "Reference details"
 
-- **Readiness:** Not started.
+- **Readiness:** **Complete.** Implemented on the branch `feature/investigation-status` and accepted by the Project Owner on 2026-12-26; the acceptance criteria are met. See the completion record below.
 - **Objective:** Use language a doctor understands without knowing the application.
 - **Description:** Replace the texts and labels of amendment Sections 4.3, 9.1 and 11.3 everywhere at once, and collect technical content in closed "Reference details". No part is moved or hidden.
 - **Dependencies:** TASK-053.
@@ -2065,6 +2065,31 @@ Implemented and accepted on 2026-12-26. Only the frontend changed.
 - **Completion evidence:** A list of every changed text with its approval.
 - **Out of scope:** Hiding or moving a part; controls of the form.
 - **Complexity:** Medium.
+
+#### TASK-054 completion record
+
+Implemented and accepted on 2026-12-26. Only the frontend changed.
+
+**What changed** (in `infertility-debugger-frontend/src/app/`)
+
+- `model`, `results/wording.ts`, `shared/unused-information.ts` (new): the texts and labels of amendment Sections 4.3, 9.1 and 11.3. Their approval is recorded there.
+- `results`: unmet and unsettled conditions are stated with M25 to M27 outside "Reference details". W3 and W4 follow the returned `upstreamInputIds`.
+- `shared/reference-details.ts` (new): one closed "Reference details" for each explanation with technical content, and one for the whole assessment. Its accessible name says what it belongs to. Unknown limitation and error codes stand only there.
+- `case`: "Edit" instead of "Correct", W1, W2, W8 to W12, and the text for an unknown error code.
+- The tests and `testing/inventory.ts` follow the approved texts.
+
+**Verification**
+
+- Complete frontend suite: 330 tests pass, 8 of them new. The production build succeeds.
+- No technical term of FAR-097 remains in the results outside "Reference details" and quoted text, in all 47 stored responses, including accessible names.
+- The technical content of all 47 responses was compared before and after: nothing is missing, and the number and order of parts, causes, questions, investigations and records are unchanged.
+- The Project Owner accepted the task after targeted browser checks.
+
+**Left for later tasks**
+
+1. TASK-055: "Other recorded information" still lists every record, "Questions still open" is also a heading under Investigations, and the hint about an approved investigation link remains.
+2. TASK-056: W12 also appears when a value is entered without a state, because the present form asks for the state separately.
+3. The README still says "Correct" in three places.
 
 ### TASK-055 — Visibility and structure of the results
 

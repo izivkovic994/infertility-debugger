@@ -1,10 +1,11 @@
 import type { InvestigationRecordConflict, InvestigationStatus, Outcome } from '../api/contract';
+import { W1, W8 } from '../shared/unused-information';
 
 /** Approved messages M1-M20, without the withdrawn M3 (frontend specification, Section 38.2). */
 export const M1 =
   'No investigation was suggested. This does not mean that no investigation is needed.';
 export const M2 =
-  'This question remains unresolved. This version has no approved investigation link for it.';
+  'This question remains unresolved. This version cannot name an investigation for it.';
 export const M4 =
   'The recorded information does not support any of the causes this version evaluates. This does not exclude any cause.';
 /** M4 for one person or the couple, and the statement when nothing is recorded (FAR-012). */
@@ -23,9 +24,9 @@ export const M9 =
 export const M10 =
   'This question is open because both partners are being evaluated. No recorded finding points to it.';
 export const M11 =
-  'Recorded as applicable and not performed. Linked in the graph to this question. This is not an instruction to order it.';
+  'Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it.';
 export const M12 = (test: string, partner: string) =>
-  `${test} is linked in the graph to this question. Does it apply to the ${partner}? This is a question, not a recommendation.`;
+  `${test} is linked to this question. Does it apply to the ${partner}? This is a question, not a recommendation.`;
 export const M13 =
   'The records for this investigation contradict each other. All are shown, and none is preferred.';
 export const M14 = (result: string) =>
@@ -98,7 +99,14 @@ export const STATUSES: readonly (readonly [InvestigationStatus, string])[] = [
   ['PERFORMED', 'Performed'],
   ['NOT_APPLICABLE', 'Not applicable'],
 ];
-export const NOT_EVALUABLE = 'Not evaluable';
+export const OPEN_QUESTIONS = 'Questions still open';
+
+/** Causes that are not on a supported card (FAR-014, FAR-091). */
+export const M23 = 'This cause cannot currently be assessed by the application.';
+export const M24 =
+  'The recorded information does not support this cause in this assessment. This does not exclude it.';
+export const OTHER_PARTNER =
+  'This possible cause is shown here because of information recorded for the other partner, not this partner.';
 
 export const PROVISIONAL =
   'These results are provisional. They support your clinical decision and do not confirm a diagnosis.';
@@ -118,14 +126,17 @@ export const UNMET: Readonly<
 export const NOT_ASSESSED_HERE =
   'Some related information cannot be evaluated by this version. See the detail.';
 
-/** Approved labels of Section 33. */
+/** Approved labels of Section 33, for “Reference details” only (FAR-030). */
 export const OUTCOMES: Readonly<Record<Outcome, string>> = {
   SATISFIED: 'Condition met',
   NOT_SATISFIED: 'Condition not met',
   INDETERMINATE: 'Could not be determined',
-  NOT_EVALUABLE: 'Does not apply',
+  NOT_EVALUABLE: 'Cannot currently be assessed',
   UNSUPPORTED: 'Not evaluated: outside what this version supports',
 };
+
+/** The sixth label of Section 33, for a relationship without an outcome. */
+export const OUTCOME_NOT_REACHED = 'Not reached';
 
 /** Fixed wording for the 25 limitation codes of Section 38.1. */
 export const LIMITATIONS: Readonly<Record<string, string>> = {
@@ -134,14 +145,13 @@ export const LIMITATIONS: Readonly<Record<string, string>> = {
   EVIDENCE_SOURCES_NOT_OPENED: 'The application did not open or check the cited sources.',
   NO_APPROVED_EVIDENCE_CERTAINTY_CLASSIFICATION:
     'No approved classification of how certain the evidence is exists in this version.',
-  INPUT_UNMAPPED: 'This input has no approved graph mapping.',
-  INPUT_OUT_OF_CONTRACT: 'This is not an approved clinical input.',
+  INPUT_UNMAPPED: W1,
+  INPUT_OUT_OF_CONTRACT: W8,
   SUBJECT_UNRESOLVED: 'It is not established whom this record concerns, so it was not used.',
   INFORMATION_NOT_ESTABLISHED: 'This record establishes no finding.',
-  RELATIONSHIP_INDETERMINATE: 'This relationship could not be determined.',
-  RELATIONSHIP_UNSUPPORTED:
-    'This relationship is outside what this version of the application can evaluate.',
-  RELATIONSHIP_NOT_EVALUABLE: 'This relationship does not apply to the recorded information.',
+  RELATIONSHIP_INDETERMINATE: 'This could not be determined.',
+  RELATIONSHIP_UNSUPPORTED: 'This version cannot evaluate this.',
+  RELATIONSHIP_NOT_EVALUABLE: 'The application cannot currently assess this.',
   DIFFERING_RECORDS_INDETERMINATE:
     'The records differ from one another, so this could not be determined.',
   GROUP_MEMBER_NOT_REACHED: 'Part of this group of relationships was not reached.',
@@ -158,14 +168,20 @@ export const LIMITATIONS: Readonly<Record<string, string>> = {
     'No structured time is recorded. A date entered as context is kept as text and is not evaluated.',
   NOT_AN_INSTRUCTION_TO_ORDER: 'This is not an instruction to order the investigation.',
   GRAPH_COVERAGE_IS_NOT_CLINICAL_OPTIMALITY:
-    'Coverage describes links in the knowledge graph. It does not say which tests suit the patient.',
+    'These options reflect the investigations associated with the questions that remain open. They do not identify which tests are right for the patient.',
   TARGET_WITHOUT_APPROVED_INVESTIGATION: M2,
   NO_COMPLETE_COVERAGE_COMBINATION:
-    'No combination of the recorded investigations covers all open questions that have an approved link.',
+    'No combination of the recorded investigations covers all open questions for which this version can name an investigation.',
 };
 
 export function limitationText(code: string): string {
-  return Object.hasOwn(LIMITATIONS, code) ? LIMITATIONS[code] : `Additional limitation (${code}).`;
+  return isKnownLimitation(code)
+    ? LIMITATIONS[code]
+    : 'An additional limitation was returned. Its code is in “Reference details”.';
+}
+
+export function isKnownLimitation(code: string): boolean {
+  return Object.hasOwn(LIMITATIONS, code);
 }
 
 const ISSUES: Readonly<Record<string, string>> = {

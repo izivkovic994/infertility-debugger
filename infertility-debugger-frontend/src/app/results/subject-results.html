@@ -1,6 +1,6 @@
 @let result = items();
-<app-result-part heading="Provisional candidates" [stale]="stale()">
-  <h4>Graph-supported provisional candidates</h4>
+<app-result-part heading="Possible causes" [stale]="stale()">
+  <h4>Possible causes supported by the recorded information</h4>
   @if (result.supported.length) {
     <p class="hint">{{ text.M7 }}</p>
   } @else {
@@ -10,7 +10,7 @@
     <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
   }
 
-  <h4>Candidates requiring clarification</h4>
+  <h4>Possible causes that need clarification</h4>
   @if (result.clarification.length) {
     <p class="hint">{{ text.M7 }}</p>
   } @else {
@@ -33,14 +33,14 @@
   }
 
   <div class="context">
-    <h4>Contextual list</h4>
+    <h4>Related to the recorded information, but not supported</h4>
     @if (hasContext()) {
       <p class="hint">
-        These entries appear because recorded information is connected to them in the graph. This
-        says nothing about whether a recorded result was normal or abnormal. {{ text.M7 }}
+        These entries appear because recorded information is related to them. This says nothing
+        about whether a recorded result was normal or abnormal. {{ text.M7 }}
       </p>
     } @else {
-      <p>The contextual list has no entries.</p>
+      <p>This list has no entries.</p>
     }
     @for (group of contextGroups; track group[0]) {
       @if (result.context[group[0]]; as candidates) {
@@ -61,27 +61,27 @@
   </div>
 </app-result-part>
 
-<app-result-part heading="Findings derived by the application" [stale]="stale()">
+<app-result-part heading="Findings the application concluded from the records" [stale]="stale()">
   @for (item of result.derived; track item.traceId) {
     <div class="record">
       <p>
-        <strong>{{ view().name(item.derivedConceptId!) }}</strong> – derived by the application for
-        {{ view().subject(item.subject) }}. It is not a recorded finding and not a diagnosis.
+        <strong>{{ view().name(item.derivedConceptId!) }}</strong> – concluded by the application
+        for {{ view().subject(item.subject) }}. It is not a recorded finding and not a diagnosis.
       </p>
-      <p>Derived from:</p>
+      <p>Concluded from:</p>
       <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
-      <details>
-        <summary>Relationship and evidence</summary>
+      <details
+        [appReferenceDetails]="view().about(view().name(item.derivedConceptId!), item.subject)"
+      >
         <app-relationship-detail [view]="view()" [relationship]="item" />
       </details>
     </div>
   } @empty {
-    <p>No finding was derived from the recorded information.</p>
+    <p>No finding was concluded from the recorded information.</p>
   }
 </app-result-part>
 
-<app-result-part heading="Unresolved information" [stale]="stale()">
-  <h4>Open questions</h4>
+<app-result-part [heading]="text.OPEN_QUESTIONS" [stale]="stale()">
   @for (target of result.questions; track $index) {
     <div class="record question">
       <p>
@@ -110,27 +110,21 @@
         </button>
       }
     </div>
-  } @empty {
-    <p>
-      The assessment identified no open question. This does not mean that everything is settled.
-    </p>
   }
-  <h4>Relationships that could not be determined</h4>
   @for (item of result.undetermined; track item.traceId) {
     <div class="record">
-      <p>
-        {{ view().relationshipName(item.edgeId) }} ({{ view().subject(item.subject) }}):
-        <span class="outcome">{{ outcomes.INDETERMINATE }}</span>
-      </p>
+      <p>{{ view().conditionText(item) }}</p>
       <app-record-list [view]="view()" [records]="view().recordsOf(item.originalInputIds)" />
       <app-limitation-list [limitations]="item.limitations" />
-      <details>
-        <summary>Relationship and evidence</summary>
+      <details [appReferenceDetails]="view().aboutRelationship(item)">
         <app-relationship-detail [view]="view()" [relationship]="item" />
       </details>
     </div>
-  } @empty {
-    <p>No relationship has this outcome.</p>
+  }
+  @if (!result.questions.length && !result.undetermined.length) {
+    <p>
+      The assessment identified no open question. This does not mean that everything is settled.
+    </p>
   }
 </app-result-part>
 
@@ -167,9 +161,9 @@
       <app-investigation-card [view]="view()" [entry]="entry" (followed)="followed.emit($event)" />
     }
   }
-  @if (notEvaluable().length) {
-    <h4>{{ text.NOT_EVALUABLE }}</h4>
-    @for (target of notEvaluable(); track target.node.id) {
+  @if (withoutInvestigation().length) {
+    <h4>{{ text.OPEN_QUESTIONS }}</h4>
+    @for (target of withoutInvestigation(); track target.node.id) {
       <div class="record not-evaluable">
         <p>
           <strong>{{ target.node.name }}</strong>
@@ -182,21 +176,30 @@
   }
 </app-result-part>
 
-<app-result-part heading="Use of recorded information" [stale]="stale()">
+<app-result-part heading="Other recorded information" [stale]="stale()">
   @for (item of result.usage; track item.record.id) {
     <div class="record usage">
       <app-record-summary [record]="item.record" [subject]="view().recordSubject(item.record)" />
       <app-record-conflicts [view]="view()" [records]="[item.record]" />
       <p>{{ item.description }}</p>
-      @if (item.outcomes.length) {
+      @if (item.conditions.length) {
         <ul>
-          @for (outcome of item.outcomes; track $index) {
-            <li>{{ outcome }}</li>
+          @for (condition of item.conditions; track $index) {
+            <li>{{ condition }}</li>
           }
         </ul>
       }
       @for (note of item.notes; track note) {
         <p class="hint">{{ note }}</p>
+      }
+      @if (item.outcomes.length) {
+        <details [appReferenceDetails]="view().aboutRecord(item.record)">
+          <ul>
+            @for (outcome of item.outcomes; track $index) {
+              <li>{{ outcome }}</li>
+            }
+          </ul>
+        </details>
       }
     </div>
   } @empty {

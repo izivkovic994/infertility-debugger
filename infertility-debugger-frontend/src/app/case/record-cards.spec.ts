@@ -322,7 +322,7 @@ describe('record cards', () => {
       expect(
         await shown(female('symptom.acne', { state: 'NEGATIVE', origin: 'UNRESOLVED' })),
       ).toEqual({
-        State: 'Reported absent',
+        State: 'Absent',
       });
       expect(
         await shown(
@@ -352,7 +352,7 @@ describe('record cards', () => {
           }),
         ),
       ).toEqual({
-        State: 'Result reported',
+        State: 'Recorded',
         'As entered': '2.9 nmol/L',
         'Reference range as entered': 'lower limit 0.3; upper limit 1.9; unit nmol/L',
         'Classification as recorded': 'Raised (origin: Observed by a clinician)',
@@ -400,7 +400,7 @@ describe('record cards', () => {
             sourceDescription: 'letter of 3 May',
           }),
         ),
-      ).toEqual({ State: 'Information reported', 'As entered': '30', Source: 'letter of 3 May' });
+      ).toEqual({ State: 'Recorded', 'As entered': '30', Source: 'letter of 3 May' });
     });
 
     it.each([
