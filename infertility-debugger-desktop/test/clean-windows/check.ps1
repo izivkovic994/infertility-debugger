@@ -53,9 +53,9 @@ if ($run) {
   Report 'graph and policy files are identical to the source' (-not $different)
 
   Write-Host "`nIn the application, load and assess vignettes 1 to 7 and compare them with the expected results:"
-  Write-Host ' 1 Polycystic ovary syndrome (PCOS)      2 Functional hypothalamic amenorrhea (FHA), requiring clarification'
+  Write-Host ' 1 Polycystic ovary syndrome (PCOS)      2 no supported cause (FHA cannot be evaluated yet)'
   Write-Host ' 3 Hyperprolactinemia                    4 Diminished ovarian reserve'
-  Write-Host ' 5 Tubal factor infertility              6 no candidate              7 Endometriosis'
+  Write-Host ' 5 Tubal factor infertility              6 no supported cause              7 Endometriosis'
   Report 'the seven vignettes match (answered by the tester)' ((Read-Host 'Do all seven match? (y/n)') -eq 'y')
 
   [void](Get-Process -Id $run.App.Id).CloseMainWindow()

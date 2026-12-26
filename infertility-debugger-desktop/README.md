@@ -18,7 +18,16 @@ This runs the backend and frontend tests, builds everything from the current sou
 
 - **Verification:** after the application is assembled and before the installer is created, the packaged graph, policy files and backend are compared with the source. If one is missing or differs, the build stops without an installer.
 - **Folders:** everything is made in `build\`, which every build replaces. Only a finished, verified installer is moved to `dist\`. Neither folder is committed.
-- **Version:** an installer in `dist\` is never replaced. Raise `version` in `package.json` for a new release, or move the old file away to build the same version again. Users install a new version over the old one.
+- **Version:** an installer in `dist\` is never replaced. Raise `version` in `package.json` for a new release, together with the frontend `package.json`, the backend `pom.xml` and the jar name in `scripts/verify-package.mjs`, or move the old file away to build the same version again. Users install a new version over the old one.
+
+### Without repeating the tests
+
+If the tests have already passed for the same source, build the application and pack it with the same configuration. Then move the installer from `build\package\` to `dist\` yourself; do not replace an existing one.
+
+```powershell
+npm run build:unpacked
+npx electron-builder --win nsis --x64 --publish never --prepackaged build\package\win-unpacked
+```
 
 ## Test
 
@@ -32,7 +41,7 @@ The journeys are in `test\acceptance\`. The expected results come from the appro
 
 ### Clean Windows, without developer tools or network
 
-Automated tests on a development computer do not replace this test. Version 0.1.0 passed it on Windows 11 24H2; see the [report](../app-specification/windows-packaging-proposal.md#10-clean-windows-test). Repeat it for a new version.
+Automated tests on a development computer do not replace this test. Version 0.1.0 passed it on Windows 11 24H2; see the [report](../app-specification/windows-packaging-proposal.md#10-clean-windows-test). It is still open for version 2.0.0.
 
 1. Run `npm run dist`, then:
 

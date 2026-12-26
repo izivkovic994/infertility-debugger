@@ -10,28 +10,47 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 **How it is built:** a Java 21 and Spring Boot 4 backend, an Angular 22 frontend, and a fertility knowledge graph in a separate JSON file. The graph is the only source of clinical knowledge. The backend evaluates it with generic rules, and the frontend shows what the backend returns.
 
-**Version 1 is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open browser page.
+**Current application version: 2.0.0**, with knowledge graph 3.0.0 and investigation catalog 2.1.0. See the [release notes](RELEASE-NOTES-2.0.0.md). [Version 0.1.0](#version-010-legacy) is the earlier prototype.
 
-> **Two ways to run it.** Users install the Windows application: see [Quick start — Windows users](#quick-start--windows-users). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
+**The application is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open window or browser page.
 
-## Quick start — Windows users
+### What it does
 
-Windows users don't need Java or Node.js. After the download, the application works without an internet connection.
+- **Structured input:** the doctor answers with choices and numbers. A note, and the original wording of a loaded vignette, are shown but never evaluated. Missing, unknown, unclear and negative stay different.
+- **Laboratory results:** a number with its unit, the reference range of the laboratory, a classification, or any of these. A number is compared only with the entered range.
+- **Possible causes** of the Female partner, the Male partner and the Couple: supported, only to consider, or not yet possible to evaluate, each with its basis, criteria and sources.
+- **Investigations:** each relevant one is suggested, withheld or already answered, with the reason.
+- **Correction:** after the first assessment, every confirmed change evaluates the whole case again.
 
-1. **Open the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases)** of this project.
-2. **Download the installer**, `Infertility-Debugger-Setup-0.1.0.exe`. It is listed under **Assets** once the release is published.
-3. **Double-click the downloaded file** and let the installation finish. The application then opens by itself.
-4. **Next time, double-click the Infertility Debugger shortcut** on your desktop.
+> **Two ways to run it.** Users install the Windows application: see [Download](#download). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
+
+## Download
+
+| Version | State | Windows installer |
+|---|---|---|
+| **2.0.0** (current) | The installer is being prepared and awaits manual verification | **Not published yet.** Until then, [run it from source](#developer-setup--running-from-source) or [build the installer](#windows-installer) |
+| 0.1.0 (legacy) | Published on 2026-12-24 as a pre-release | [Infertility-Debugger-Setup-0.1.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v0.1.0/Infertility-Debugger-Setup-0.1.0.exe), 161 MB |
+
+Installers exist for 64-bit Windows only. Published versions are on the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases).
+
+### Install on Windows
+
+You don't need Java or Node.js. After the download, the application works without an internet connection.
+
+1. **Double-click the installer** and let the installation finish. The application then opens by itself.
+2. **Next time, double-click the Infertility Debugger shortcut** on your desktop.
 
 To try an example, choose **Vignette 1**, then **Assess this case**.
 
-> **Version 0.1.0 is older than this source code.** It was built on 2026-12-24 with knowledge graph 2.2.0, so it shows different results from those in this README. No installer of the current version has been made yet. To see the current behavior, [run it from source](#developer-setup--running-from-source) or [build it](#windows-installer).
+A newer version is installed over an older one; there is no need to remove the old one first. Windows may warn about an unknown publisher, because the installers are not signed. Use only files from the page above. More details are under [Windows installer](#windows-installer).
 
-Windows may warn about an unknown publisher, because the installer is not signed. Use only the file from the page above. More details are under [Windows installer](#windows-installer).
+### Version 0.1.0 (legacy)
+
+The first prototype, kept for reference. It uses knowledge graph 2.2.0 and text input, so its forms and results differ from everything else in this README. Its source is the tag [`v0.1.0`](https://github.com/izivkovic994/infertility-debugger/releases/tag/v0.1.0).
 
 ## Contents
 
-- [Quick start — Windows users](#quick-start--windows-users)
+- [Download](#download)
 - [Developer setup — running from source](#developer-setup--running-from-source)
 - [How the parts work together](#how-the-parts-work-together)
 - [Reproduce the seven vignettes](#reproduce-the-seven-vignettes)
@@ -39,12 +58,12 @@ Windows may warn about an unknown publisher, because the installer is not signed
 - [Project structure](#project-structure)
 - [Windows installer](#windows-installer)
 - [Troubleshooting](#troubleshooting)
-- [Version 1 limitations](#version-1-limitations)
+- [Limitations](#limitations)
 - [Assignment: state and deviations](#assignment-state-and-deviations)
 
 ## Developer setup — running from source
 
-For developers and technical reviewers. These steps need Java, Node.js and npm, and start the Spring Boot backend and the Angular frontend separately. To only use the application, see [Quick start — Windows users](#quick-start--windows-users).
+For developers and technical reviewers. These steps need Java, Node.js and npm, and start the Spring Boot backend and the Angular frontend separately. To only use the application, see [Download](#download).
 
 These steps were tested on Windows 11 with PowerShell, starting from a fresh clone, on 2026-12-24.
 
@@ -72,9 +91,11 @@ If `JAVA_HOME` is set, it must point to a JDK 21, because the Maven Wrapper uses
 ### 2. Get the source
 
 ```powershell
-git clone https://github.com/izivkovic994/infertility-debugger.git
+git clone --branch infertility-debugger-v2 https://github.com/izivkovic994/infertility-debugger.git
 cd infertility-debugger
 ```
+
+Version 2 is developed on the branch `infertility-debugger-v2`. The branch `main` holds the stable application, which is still the earlier version.
 
 Keep the folders together. The backend reads files from the folders next to it.
 
@@ -245,7 +266,7 @@ These commands do not need a running application.
 | Frontend formatting check | `infertility-debugger-frontend` | `npx prettier --check --end-of-line auto src tools` |
 
 - The backend log contains `Application run failed` and other errors on purpose, because some tests start the application with invalid settings. Trust the summary line: `Failures: 0, Errors: 0`.
-- The jar is `target\infertility-debugger-backend-0.0.1-SNAPSHOT.jar`. Run it with `java -jar` from `infertility-debugger-backend`; it does not contain the graph.
+- The jar is `target\infertility-debugger-backend-2.0.0.jar`. Run it with `java -jar` from `infertility-debugger-backend`; it does not contain the graph.
 - The frontend build is written to `dist\`. It is not needed for local use.
 
 **What the tests cover**
@@ -288,7 +309,7 @@ npm ci
 npm run dist
 ```
 
-The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-0.1.0.exe`, about 161 MB. An installer already in `dist` is never replaced; to build the same version again, move the old file away first.
+This runs the backend and frontend tests first. The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-2.0.0.exe`, about 161 MB. An installer already in `dist` is never replaced; to build the same version again, move the old file away first.
 
 **Use it:**
 
@@ -300,9 +321,9 @@ It works without an internet connection. Only opening a cited source needs one.
 
 **Before you pass it on:**
 
-- **The version number is still 0.1.0.** Raise `version` in `infertility-debugger-desktop/package.json` before you publish a new installer. Otherwise it has the same name as the older one with graph 2.2.0.
+- **Raise the version for each new installer,** in `infertility-debugger-desktop/package.json`. The frontend `package.json` and the backend `pom.xml` carry the same number, and `scripts/verify-package.mjs` names the jar.
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
-- **It was tested on Windows 11 only:** on the development computer, and on a clean Windows 11 24H2 computer without developer tools or a network. This was version 0.1.0; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. The current application was tested as a packaged build on the development computer, not as an installer on a clean computer. Windows 10 was not tested.
+- **It was tested on Windows 11 only.** Version 2.0.0 was installed over version 0.1.0 on the development computer, where it started and gave the expected results of the seven vignettes. Its manual test, and a test on a clean computer, are still open. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
 
@@ -324,7 +345,9 @@ Get-NetTCPConnection -LocalPort 8080 -State Listen | ForEach-Object { Get-Proces
 
 If it is an earlier `java` or `node` process of this application, end it with `Stop-Process -Id <Id>`.
 
-## Version 1 limitations
+## Limitations
+
+- **No clinical validation.** The tests show that the application follows the approved rules of this project. No independent clinical validation has been performed, and no doctor has reviewed the rules, the forms or the results.
 
 - **Nothing is saved.** Reloading or closing the page removes the case. There is no export or report function in the application; the vignette reports in the repository are produced by a script.
 - **No patient data.** Do not enter names or contact details.

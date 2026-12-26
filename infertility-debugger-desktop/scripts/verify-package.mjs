@@ -10,7 +10,7 @@ export const JAR = path.join(
   repository,
   'infertility-debugger-backend',
   'target',
-  'infertility-debugger-backend-0.0.1-SNAPSHOT.jar',
+  'infertility-debugger-backend-2.0.0.jar',
 );
 export const MANIFEST = path.join(desktop, 'build', 'app', 'data-manifest.json');
 
