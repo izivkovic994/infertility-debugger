@@ -185,12 +185,13 @@ class CandidateCardTests {
                     new EdgeEvaluationResult(result.edgeId(), subject, result.eligibilityDisposition(), outcome,
                             result.conditionOutcome(), result.contributingInputs(), result.excludedInputs(),
                             result.explanation(), result.graphEdge(), result.edgeDirection(),
-                            result.processingStatus(), result.inputTraces(), result.derivedConceptResult()));
+                            result.processingStatus(), result.inputTraces(), result.derivedConceptResult(),
+                            result.rangeComparisons()));
         }).toList();
         return new AssessmentResult(real.clinicalCase(), real.validation(), new TraversalResult(traversal.paths(),
                 traversal.evaluatedEdges(), traversal.cycleBoundaries(), traversal.processingStatusByEdge(),
                 traversal.workItems(), edges), real.groupResults(), real.differential(), real.unresolvedTargets(),
-                real.investigations(), real.recordConflicts());
+                real.investigations(), real.recordConflicts(), real.rangeComparisons());
     }
 
     @Test

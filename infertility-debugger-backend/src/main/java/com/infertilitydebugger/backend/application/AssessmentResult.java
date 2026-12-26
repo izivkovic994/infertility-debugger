@@ -11,12 +11,14 @@ import com.infertilitydebugger.backend.investigation.InvestigationDiscoveryServi
 import com.infertilitydebugger.backend.investigation.InvestigationStatusCalculator.RecordConflict;
 import com.infertilitydebugger.backend.reasoning.CandidateAggregator;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RangeComparison;
 import com.infertilitydebugger.backend.traversal.TraversalResult;
 
 /**
  * Unmodified results of each reasoning component for one case.
  *
  * @param recordConflicts contradictory investigation records, whether or not a question is open
+ * @param rangeComparisons one entry for each laboratory result, beside the record and never part of it
  */
 public record AssessmentResult(
         ClinicalCase clinicalCase,
@@ -26,7 +28,8 @@ public record AssessmentResult(
         CandidateAggregator.CandidateDifferential differential,
         List<UnresolvedTarget> unresolvedTargets,
         Discovery investigations,
-        List<RecordConflict> recordConflicts) {
+        List<RecordConflict> recordConflicts,
+        List<LaboratoryComparison> rangeComparisons) {
 
     public AssessmentResult {
         Objects.requireNonNull(clinicalCase);
@@ -37,6 +40,14 @@ public record AssessmentResult(
         unresolvedTargets = List.copyOf(unresolvedTargets);
         Objects.requireNonNull(investigations);
         recordConflicts = List.copyOf(recordConflicts);
+        rangeComparisons = List.copyOf(rangeComparisons);
+    }
+
+    /** @param usedInEvaluation whether a relationship used it because no classification was recorded */
+    public record LaboratoryComparison(RangeComparison comparison, boolean usedInEvaluation) {
+        public LaboratoryComparison {
+            Objects.requireNonNull(comparison);
+        }
     }
 
     /** A logical-group result evaluated only from this partner's edge results. */

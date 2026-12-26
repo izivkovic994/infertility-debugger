@@ -1,6 +1,7 @@
 package com.infertilitydebugger.backend.reasoning;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.HashSet;
@@ -46,8 +47,10 @@ public final class ConditionEvaluator {
                         }).isPresent());
     }
 
+    /** Adds the records it used to {@code contributing}, and the comparisons it used to {@code comparisons}. */
     public EvaluationOutcome evaluate(KnowledgeGraph.GraphEdge edge, Subject subject,
-            List<ClinicalInput> inputs, List<ClinicalInput> contributing, List<ClinicalInput> excluded) {
+            List<ClinicalInput> inputs, List<ClinicalInput> contributing, List<ClinicalInput> excluded,
+            List<RangeComparison> comparisons) {
         if (edge.conditions() == null || edge.conditions().isEmpty()) return EvaluationOutcome.UNSUPPORTED;
         List<EvaluationOutcome> outcomes = new ArrayList<>();
         for (KnowledgeGraph.Condition condition : edge.conditions()) {
@@ -68,7 +71,7 @@ public final class ConditionEvaluator {
             if (condition.operator() == KnowledgeGraph.ConditionOperator.PRESENT) {
                 current = evaluatePresent(matching);
             } else if (condition.operator() == KnowledgeGraph.ConditionOperator.ONE_OF) {
-                current = evaluateOneOf(matching, edge, condition);
+                current = evaluateOneOf(matching, edge, condition, comparisons);
             } else {
                 current = EvaluationOutcome.UNSUPPORTED;
             }
@@ -102,7 +105,8 @@ public final class ConditionEvaluator {
     }
 
     private EvaluationOutcome evaluateOneOf(List<ClinicalInput> matching,
-            KnowledgeGraph.GraphEdge edge, KnowledgeGraph.Condition condition) {
+            KnowledgeGraph.GraphEdge edge, KnowledgeGraph.Condition condition,
+            List<RangeComparison> comparisons) {
         if (edge.conditionOutcomePolicy() == null) return EvaluationOutcome.UNSUPPORTED;
         if (!completePolicy(edge.conditionOutcomePolicy())) return EvaluationOutcome.UNSUPPORTED;
         if (matching.isEmpty()) return EvaluationOutcome.INDETERMINATE;
@@ -124,13 +128,16 @@ public final class ConditionEvaluator {
         }
         if (!positive) return EvaluationOutcome.INDETERMINATE;
 
-        Set<String> classifications = new HashSet<>();
+        String valuePath = registry.lookupConditionField(edge.id(), condition.field())
+                .map(ConditionFieldMapping::valuePath).orElse(null);
+        var definition = valuePath == null || vocabulary == null
+                ? null : vocabulary.definition(matching.getFirst().concept(), valuePath);
+        // One entry per record: its classification, or every value its range comparison can stand for.
+        List<Set<String>> recorded = new ArrayList<>();
         boolean malformedType = false;
         boolean missingValue = false;
         for (ClinicalInput input : matching) {
             if (input.state() != InformationState.POSITIVE) continue;
-            String valuePath = registry.lookupConditionField(edge.id(), condition.field(), input.concept())
-                    .map(ConditionFieldMapping::valuePath).orElse(null);
             if (valuePath == null || vocabulary == null) {
                 malformedType = true;
                 continue;
@@ -138,42 +145,46 @@ public final class ConditionEvaluator {
             try {
                 JsonNode selected = resolvePointer(input.value(), valuePath);
                 if (selected == null || selected.isMissingNode()) {
-                    missingValue = true;
+                    RangeComparison comparison = RangeComparison.of(input);
+                    if (definition != null && definition.recognizedValues().equals(RangeComparison.CLASSIFICATIONS)
+                            && comparison.position() != RangeComparison.Position.NOT_COMPARED) {
+                        recorded.add(comparison.position().possibleClassifications());
+                        if (!comparisons.contains(comparison)) comparisons.add(comparison);
+                    } else {
+                        missingValue = true;
+                    }
                 } else if (!selected.isString()) {
                     malformedType = true;
                 } else {
-                    String value = selected.asString();
-                    var definition = vocabulary.definition(input.concept(), valuePath);
-                    if (definition == null || !definition.recognizedValues().contains(value)) {
-                        classifications.add(value);
-                    } else {
-                        classifications.add(value);
-                    }
+                    recorded.add(Set.of(selected.asString()));
                 }
             } catch (IllegalArgumentException exception) {
                 malformedType = true;
             }
         }
-        if (classifications.size() > 1) {
-            return EvaluationOutcome.INDETERMINATE;
-        }
+        if (contradictory(recorded)) return EvaluationOutcome.INDETERMINATE;
         if (malformedType) return EvaluationOutcome.UNSUPPORTED;
-        if (missingValue || classifications.isEmpty()) {
-            return EvaluationOutcome.INDETERMINATE;
-        }
-        String classification = classifications.iterator().next();
-        String valuePath = registry.lookupConditionField(edge.id(), condition.field(), matching.getFirst().concept())
-                .map(ConditionFieldMapping::valuePath).orElse(null);
-        var definition = valuePath == null || vocabulary == null
-                ? null : vocabulary.definition(matching.getFirst().concept(), valuePath);
-        if (definition == null || !definition.recognizedValues().contains(classification)) {
+        if (missingValue || recorded.isEmpty()) return EvaluationOutcome.INDETERMINATE;
+
+        Set<String> possible = new HashSet<>();
+        recorded.forEach(possible::addAll);
+        if (definition == null || !definition.recognizedValues().containsAll(possible)) {
             return EvaluationOutcome.UNSUPPORTED;
         }
-        boolean isQualifying = false;
+        Set<String> qualifying = new HashSet<>();
         for (JsonNode value : condition.value()) {
-            if (value.isString() && value.asString().equals(classification)) isQualifying = true;
+            if (value.isString()) qualifying.add(value.asString());
         }
-        return isQualifying ? EvaluationOutcome.SATISFIED : EvaluationOutcome.NOT_SATISFIED;
+        if (qualifying.containsAll(possible)) return EvaluationOutcome.SATISFIED;
+        boolean open = possible.stream().anyMatch(value -> qualifying.contains(value)
+                || definition.inconclusiveValues().contains(value));
+        return open ? EvaluationOutcome.INDETERMINATE : EvaluationOutcome.NOT_SATISFIED;
+    }
+
+    /** Two records contradict each other if no value can be true for both. */
+    private static boolean contradictory(List<Set<String>> recorded) {
+        return recorded.stream().anyMatch(one -> recorded.stream().anyMatch(other ->
+                Collections.disjoint(one, other)));
     }
 
     private static boolean carriesClassification(ClinicalInput input) {

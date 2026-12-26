@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 is **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26) and TASK-059 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -2430,7 +2430,7 @@ The Group 1 causes of the seven prepared vignettes are the same as before. The c
 
 ### TASK-059 — Classifications, conditions and range comparison
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-059-completion-record).
 - **Objective:** Evaluate the new classifications and compare a number with its entered range.
 - **Description:** Extend the condition evaluation to the new classifications, inconclusive values and the conditions of `assesses` relationships. Add the comparison as a separate result beside the record.
 - **Dependencies:** TASK-058.
@@ -2449,6 +2449,66 @@ The Group 1 causes of the seven prepared vignettes are the same as before. The c
 - **Completion evidence:** The matrix with the actual results.
 - **Out of scope:** Showing the comparison in the API or frontend; ranking.
 - **Complexity:** Medium.
+
+#### TASK-059 completion record
+
+Implemented on 2026-12-26. Only the backend and its tests changed. The graph, the data files, the seven cases, the stored regression cases and the frontend are unchanged.
+
+**What changed** (in `infertility-debugger-backend/src/main/java/.../backend/`)
+
+- `reasoning/RangeComparison` (new): compares a recorded number with the range entered with it and gives a position or the reason why nothing was compared. It is separate from the record. No text is read and no unit is converted.
+- `reasoning/ConditionEvaluator`: uses the comparison only if the result has no classification, only for results classified as Low, Normal or Raised, and only as far as the position settles the condition. A value listed as inconclusive leaves a condition open unless the condition accepts it.
+- `reasoning/EdgeEvaluationResult`: names the comparisons a condition used.
+- `reasoning/RelationshipEvaluator.evaluateCondition`: evaluates the condition of an `assesses` relationship without a record of the investigation. TASK-061 will use it. A record of an investigation still counts as context only.
+- `application/AssessmentResult`: holds one comparison for each laboratory result, with `usedInEvaluation`. The API does not return it until TASK-063.
+
+**Verification:** the complete backend suite passes: 721 tests, none skipped. All 35 stored regression cases are answered as before, so the baseline has no difference.
+
+Matrix of amendment Section 8.3, with the actual results. The data are in `src/test/resources/range-comparison/oxford-synthetic-results.json`, which names the laboratory and states that the results are synthetic.
+
+| # | Input | Result |
+|---|---|---|
+| 1 | FSH 2.0 | `BELOW` |
+| 2 | 5.5 | `WITHIN` |
+| 3 | 12.0 | `ABOVE` |
+| 4 | 3.0; 8.1; 8.10 | `WITHIN` each |
+| 5 | 2.99; 8.11 | `BELOW`; `ABOVE` |
+| 6 | No range | `NOT_COMPARED`, `NO_RANGE` |
+| 7 | No unit | `NOT_COMPARED`, `NO_UNIT` |
+| 8 | Prolactin in mU/L, range in mIU/L | `NOT_COMPARED`, `UNITS_DIFFER` |
+| 9 | Progesterone 1.0; 5.0, upper limit 2 | `NOT_ABOVE_UPPER`; `ABOVE` |
+| 10 | Limits 8.1 to 3.0 | `NOT_COMPARED`, `LIMITS_REVERSED` |
+| 11 | "<0.1"; "low" | `NOT_COMPARED`, `NOT_A_SINGLE_NUMBER` |
+| 12 | 12.0, classified Normal | `ABOVE`, differs. The record keeps Normal. Checked in an assessment with prolactin 700: Normal is used and E068 is Not satisfied |
+| 13 | 12.0, classified Raised | `ABOVE`, no difference |
+| 14 | 9.0, upper limit 8.1, then 10.0 | `ABOVE`, then `WITHIN` |
+| 15 | 12.0, limits deleted | `NOT_COMPARED`, `NO_RANGE` |
+| 16 | Prolactin 700, not classified | `ABOVE`. E068 is Satisfied, hyperprolactinemia is supported, and the comparison is named as used |
+| 17 | TSH 7.5, not classified | `ABOVE`. E064 is Satisfied and the comparison is named as used. "To consider" follows with TASK-060 |
+| 18 | Unknown, with a range | `NOT_COMPARED`, `NOT_POSITIVE`; nothing negative |
+
+| Criterion | Tests |
+|---|---|
+| 1 | `RangeComparisonTests` |
+| 2 | `ClassificationConditionTests`: prolactin number, unrecognized word |
+| 3 | `ClassificationConditionTests`: every possible value must agree; a value within its range |
+| 4, 5 | `ClassificationConditionTests`: every value of the four new classifications, every information state, contradictions, correction and removal |
+| 6 | `ClassificationConditionTests.reportTextIsNeverInterpreted`, `RangeComparisonTests.onlyANumberIsComparedNotTheReportedText` |
+| 7 | Search of the backend code and its configuration: no range, default or conversion. The graph has "FSH above 25 IU/L" only in descriptions and evidence texts, which are not executed |
+
+**Changed expectation:** `AssessmentApiTests.missingUnitsAndDifferingUnitTextsAreReportedWithoutInterpretation` expected the same evaluation for equal and different units. Equal units now allow the comparison (RRC-002, RRC-004, RRC-012). Different units give the same result as no range.
+
+**Details not stated by a specification**
+
+1. If several reasons apply, one is given, in this order: not positive, not a number, no range, limits reversed, no unit, different units.
+2. With one limit only, "differs from the classification" is stated only if the position rules the classification out. "Not above the upper limit" does not differ from Low, because the result may be low.
+3. Several results of the same test: two of them contradict each other if no value can be true for both. If one of them cannot be compared and has no classification, the condition stays open.
+
+**For later tasks**
+
+1. For TASK-062: a tubal or semen result that is Unclear or has no classification does not reach E065 or E066, because the approved mapping gives it no finding. Evaluated directly, the condition is Indeterminate, as required. The assessment therefore lists no open relationship for it, and the note about a missing classification must be read from the condition and the mapping.
+2. Until TASK-063 the API uses the comparison but does not show it. This interim state must not be released.
+3. Still open from TASK-058, and not touched here: the sentence in Clinical Input Model 13.2, and the missing hirsutism in the example of Explainability 3.9 (before or with TASK-062).
 
 ### TASK-060 — Counted groups, the PCOS age rule and "to consider"
 

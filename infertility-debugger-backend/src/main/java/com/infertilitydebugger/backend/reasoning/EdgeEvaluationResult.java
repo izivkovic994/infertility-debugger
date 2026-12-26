@@ -9,14 +9,18 @@ import com.infertilitydebugger.backend.graph.KnowledgeGraph;
 import com.infertilitydebugger.backend.mapping.GraphNodeLookupResult;
 import com.infertilitydebugger.backend.mapping.MappingStatus;
 
-/** One edge/subject result with graph, mapping, attribution and outcome information retained. */
+/**
+ * One edge/subject result with graph, mapping, attribution and outcome information retained.
+ *
+ * @param rangeComparisons the comparisons a condition used because no classification was recorded
+ */
 public record EdgeEvaluationResult(String edgeId, Subject evaluatedSubject,
         EdgeEligibilityDisposition eligibilityDisposition, EvaluationOutcome outcome,
         EvaluationOutcome conditionOutcome, List<ClinicalInput> contributingInputs,
         List<ClinicalInput> excludedInputs, String explanation,
         KnowledgeGraph.GraphEdge graphEdge, EdgeDirection edgeDirection,
         ProcessingStatus processingStatus, List<InputEvaluationTrace> inputTraces,
-        DerivedConceptResult derivedConceptResult) {
+        DerivedConceptResult derivedConceptResult, List<RangeComparison> rangeComparisons) {
     public EdgeEvaluationResult {
         Objects.requireNonNull(edgeId);
         Objects.requireNonNull(evaluatedSubject);
@@ -29,6 +33,7 @@ public record EdgeEvaluationResult(String edgeId, Subject evaluatedSubject,
         Objects.requireNonNull(edgeDirection);
         Objects.requireNonNull(processingStatus);
         inputTraces = List.copyOf(inputTraces);
+        rangeComparisons = List.copyOf(rangeComparisons);
     }
 
     public EdgeEvaluationResult(String edgeId, Subject evaluatedSubject,
@@ -39,7 +44,7 @@ public record EdgeEvaluationResult(String edgeId, Subject evaluatedSubject,
             ProcessingStatus processingStatus, List<InputEvaluationTrace> inputTraces) {
         this(edgeId, evaluatedSubject, eligibilityDisposition, outcome, conditionOutcome,
                 contributingInputs, excludedInputs, explanation, graphEdge, edgeDirection,
-                processingStatus, inputTraces, null);
+                processingStatus, inputTraces, null, List.of());
     }
 
     public enum EdgeDirection {

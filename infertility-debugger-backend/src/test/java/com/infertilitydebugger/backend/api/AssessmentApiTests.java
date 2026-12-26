@@ -179,7 +179,10 @@ class AssessmentApiTests {
         assertEquals("[{\"inputId\":\"a\",\"field\":\"referenceRange.unit\",\"code\":\"REFERENCE_RANGE_UNIT_DIFFERS\","
                 + "\"message\":\"The unit texts of the value and the reference range differ; "
                 + "their equivalence was not determined.\"}]", different.get("validationIssues").toString());
-        assertEquals(evaluation(same), evaluation(different));
+        // The same unit allows the comparison of 5 with 1 to 2. Different units give the result of no range.
+        assertEquals("SATISFIED", outcome(same, "E064"));
+        assertEquals("INDETERMINATE", outcome(different, "E064"));
+        assertEquals(evaluation(api.assess(caseOf(lab("a", "5", "\"unit\":\"mIU/L\"")))), evaluation(different));
     }
 
     @Test
@@ -457,6 +460,12 @@ class AssessmentApiTests {
     }
 
     /** Everything the reasoning produced, without the echoed records and their validation issues. */
+    private static String outcome(JsonNode response, String edgeId) {
+        return response.at("/relationships/reached").valueStream()
+                .filter(edge -> edge.path("edgeId").asString().equals(edgeId)).findFirst().orElseThrow()
+                .path("outcome").asString();
+    }
+
     private static String evaluation(JsonNode response) {
         var copy = (tools.jackson.databind.node.ObjectNode) response.deepCopy();
         copy.remove(List.of("inputs", "validationIssues"));

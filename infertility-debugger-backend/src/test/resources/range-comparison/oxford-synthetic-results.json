@@ -1,0 +1,32 @@
+{
+  "notice": "Test data only. Every result is a synthetic result, not a patient. The ranges are never defaults, graph content or medical evidence.",
+  "laboratory": "Department of Clinical Biochemistry, Oxford University Hospitals NHS Foundation Trust",
+  "source": "Reference Ranges for common analytes, BIO-JCH-LD-RefRangesDoc v2.11, November 2026, and the page of each test; accessed 2026-12-26",
+  "matrix": "Section 8.3 of app-specification/specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md",
+  "results": [
+    {"row": 1, "case": "Below", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 2.0, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "BELOW", "differsFromClassification": false},
+    {"row": 2, "case": "Within", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 5.5, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "WITHIN", "differsFromClassification": false},
+    {"row": 3, "case": "Above", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 12.0, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 4, "case": "On the lower limit", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 3.0, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "WITHIN", "differsFromClassification": false},
+    {"row": 4, "case": "On the upper limit", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 8.1, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "WITHIN", "differsFromClassification": false},
+    {"row": 4, "case": "On the upper limit, written with two decimals", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 8.10, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "WITHIN", "differsFromClassification": false},
+    {"row": 5, "case": "Just below", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 2.99, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "BELOW", "differsFromClassification": false},
+    {"row": 5, "case": "Just above", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 8.11, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 6, "case": "No range", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 5.5, "unit": "IU/L", "position": "NOT_COMPARED", "reason": "NO_RANGE", "differsFromClassification": false},
+    {"row": 7, "case": "No unit", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 5.5, "range": {"low": 3.0, "high": 8.1}, "position": "NOT_COMPARED", "reason": "NO_UNIT", "differsFromClassification": false},
+    {"row": 8, "case": "Different units", "concept": "lab.prolactin_result", "state": "POSITIVE", "value": 300, "unit": "mU/L", "range": {"low": 110, "high": 560, "unit": "mIU/L"}, "position": "NOT_COMPARED", "reason": "UNITS_DIFFER", "differsFromClassification": false},
+    {"row": 9, "case": "One limit, not above", "concept": "lab.progesterone_result", "state": "POSITIVE", "value": 1.0, "unit": "nmol/L", "range": {"high": 2}, "position": "NOT_ABOVE_UPPER", "differsFromClassification": false},
+    {"row": 9, "case": "One limit, above", "concept": "lab.progesterone_result", "state": "POSITIVE", "value": 5.0, "unit": "nmol/L", "range": {"high": 2}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 10, "case": "Limits reversed", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 5.5, "unit": "IU/L", "range": {"low": 8.1, "high": 3.0}, "position": "NOT_COMPARED", "reason": "LIMITS_REVERSED", "differsFromClassification": false},
+    {"row": 11, "case": "Not a number", "concept": "lab.fsh_result", "state": "POSITIVE", "value": "<0.1", "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "NOT_COMPARED", "reason": "NOT_A_SINGLE_NUMBER", "differsFromClassification": false},
+    {"row": 11, "case": "A word", "concept": "lab.fsh_result", "state": "POSITIVE", "value": "low", "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "NOT_COMPARED", "reason": "NOT_A_SINGLE_NUMBER", "differsFromClassification": false},
+    {"row": 12, "case": "Doctor differs", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 12.0, "classification": "NORMAL", "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "ABOVE", "differsFromClassification": true},
+    {"row": 13, "case": "Doctor agrees", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 12.0, "classification": "RAISED", "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 14, "case": "Range before the edit", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 9.0, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 14, "case": "Range after the edit", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 9.0, "unit": "IU/L", "range": {"low": 3.0, "high": 10.0}, "position": "WITHIN", "differsFromClassification": false},
+    {"row": 15, "case": "Range removed", "concept": "lab.fsh_result", "state": "POSITIVE", "value": 12.0, "unit": "IU/L", "position": "NOT_COMPARED", "reason": "NO_RANGE", "differsFromClassification": false},
+    {"row": 16, "case": "No classification", "concept": "lab.prolactin_result", "state": "POSITIVE", "value": 700, "unit": "mIU/L", "range": {"low": 110, "high": 560}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 17, "case": "TSH, not classified", "concept": "lab.tsh_result", "state": "POSITIVE", "value": 7.5, "unit": "mIU/L", "range": {"low": 0.35, "high": 4.94}, "position": "ABOVE", "differsFromClassification": false},
+    {"row": 18, "case": "Unknown result", "concept": "lab.fsh_result", "state": "UNKNOWN", "value": null, "unit": "IU/L", "range": {"low": 3.0, "high": 8.1}, "position": "NOT_COMPARED", "reason": "NOT_POSITIVE", "differsFromClassification": false}
+  ]
+}

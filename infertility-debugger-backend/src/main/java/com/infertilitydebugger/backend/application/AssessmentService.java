@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import com.infertilitydebugger.backend.application.AssessmentResult.LaboratoryComparison;
 import com.infertilitydebugger.backend.application.AssessmentResult.PartnerGroupResult;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget;
 import com.infertilitydebugger.backend.application.AssessmentResult.UnresolvedTarget.Basis;
@@ -33,6 +34,7 @@ import com.infertilitydebugger.backend.reasoning.CandidateAggregator.CandidatePr
 import com.infertilitydebugger.backend.reasoning.EdgeEvaluationResult;
 import com.infertilitydebugger.backend.reasoning.EvaluationOutcome;
 import com.infertilitydebugger.backend.reasoning.LogicalGroupEvaluator;
+import com.infertilitydebugger.backend.reasoning.RangeComparison;
 import com.infertilitydebugger.backend.reasoning.RelationshipEligibilityPolicy;
 import com.infertilitydebugger.backend.traversal.GraphTraversalEngine;
 import com.infertilitydebugger.backend.traversal.TraversalResult;
@@ -98,7 +100,18 @@ public final class AssessmentService {
                         List.copyOf(entry.getValue().inputIds()), List.copyOf(entry.getValue().edgeIds())))
                 .toList();
         return new AssessmentResult(clinicalCase, inputValidator.validate(clinicalCase), traversal,
-                groups, differential, targets, discovery, statusCalculator.conflicts(clinicalCase.allInputs()));
+                groups, differential, targets, discovery, statusCalculator.conflicts(clinicalCase.allInputs()),
+                rangeComparisons(clinicalCase, traversal));
+    }
+
+    /** Laboratory results are the records whose input key belongs to the {@code lab.} area of the input model. */
+    private static List<LaboratoryComparison> rangeComparisons(ClinicalCase clinicalCase,
+            TraversalResult traversal) {
+        return clinicalCase.allInputs().stream().filter(input -> input.concept().startsWith("lab."))
+                .map(RangeComparison::of)
+                .map(comparison -> new LaboratoryComparison(comparison, traversal.evaluatedEdges().stream()
+                        .anyMatch(edge -> edge.rangeComparisons().contains(comparison))))
+                .toList();
     }
 
     /**

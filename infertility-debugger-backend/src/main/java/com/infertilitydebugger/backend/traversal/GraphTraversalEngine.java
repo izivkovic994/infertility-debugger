@@ -186,7 +186,7 @@ public final class GraphTraversalEngine {
                 result.contributingInputs(), result.excludedInputs(), result.explanation(),
                 result.graphEdge(), result.edgeDirection(),
                 EdgeEvaluationResult.ProcessingStatus.RELEVANT_BUT_UNRESOLVED,
-                result.inputTraces(), result.derivedConceptResult());
+                result.inputTraces(), result.derivedConceptResult(), result.rangeComparisons());
     }
 
     private List<TraversalWorkItem> createDirectSeeds(ClinicalCase clinicalCase) {

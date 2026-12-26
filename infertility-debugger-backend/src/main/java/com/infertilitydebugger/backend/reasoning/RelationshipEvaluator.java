@@ -102,10 +102,12 @@ public final class RelationshipEvaluator {
         }
 
         if (edge.conditions() != null && !edge.conditions().isEmpty()) {
-            EvaluationOutcome conditionOutcome = conditions.evaluate(edge, subject, all, contributing, excluded);
+            List<RangeComparison> comparisons = new ArrayList<>();
+            EvaluationOutcome conditionOutcome = conditions.evaluate(edge, subject, all, contributing, excluded,
+                    comparisons);
             EvaluationOutcome edgeOutcome = mapConditionOutcome(edge, conditionOutcome);
             return result(edgeId, subject, edgePolicy.disposition(), edgeOutcome, conditionOutcome,
-                    contributing, excluded, "Outcome reflects only the approved structured edge condition; it does not establish the target diagnosis.", all);
+                    contributing, excluded, "Outcome reflects only the approved structured edge condition; it does not establish the target diagnosis.", all, comparisons);
         }
         if (!contributing.isEmpty()
                 && contributing.stream().allMatch(input -> input.state() == InformationState.NOT_APPLICABLE)) {
@@ -114,6 +116,34 @@ public final class RelationshipEvaluator {
         }
         return result(edgeId, subject, edgePolicy.disposition(), EvaluationOutcome.UNSUPPORTED, null,
                 contributing, excluded, "No approved patient-state interpretation is defined for this unconditioned relationship.", all);
+    }
+
+    /**
+     * The outcome of the edge's own condition for one partner, without a record of the edge's source. An
+     * `assesses` relationship needs this: its source is an investigation, whose record is not a result.
+     */
+    public ConditionResult evaluateCondition(String edgeId, Subject subject, ClinicalCase clinicalCase) {
+        KnowledgeGraph.GraphEdge edge = graph.edges().stream().filter(candidate -> candidate.id().equals(edgeId))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("unknown relationship " + edgeId));
+        if (!policy.appliesTo(edgeId, subject)) {
+            return new ConditionResult(EvaluationOutcome.NOT_EVALUABLE, List.of(), List.of());
+        }
+        List<ClinicalInput> contributing = new ArrayList<>();
+        List<RangeComparison> comparisons = new ArrayList<>();
+        EvaluationOutcome outcome = conditions.evaluate(edge, subject,
+                withConditionInputs(edge, subject, clinicalCase, List.of()), contributing, new ArrayList<>(),
+                comparisons);
+        return new ConditionResult(outcome, contributing, comparisons);
+    }
+
+    /** @param rangeComparisons the comparisons used because no classification was recorded */
+    public record ConditionResult(EvaluationOutcome outcome, List<ClinicalInput> contributingInputs,
+            List<RangeComparison> rangeComparisons) {
+        public ConditionResult {
+            Objects.requireNonNull(outcome);
+            contributingInputs = List.copyOf(contributingInputs);
+            rangeComparisons = List.copyOf(rangeComparisons);
+        }
     }
 
     /** Adds this partner's records for the edge's other condition fields to the records on the path. */
@@ -153,6 +183,14 @@ public final class RelationshipEvaluator {
             EdgeEligibilityDisposition disposition, EvaluationOutcome outcome, EvaluationOutcome conditionOutcome,
             List<ClinicalInput> contributing, List<ClinicalInput> excluded, String explanation,
             List<ClinicalInput> tracedInputs) {
+        return result(edgeId, subject, disposition, outcome, conditionOutcome, contributing, excluded, explanation,
+                tracedInputs, List.of());
+    }
+
+    private EdgeEvaluationResult result(String edgeId, Subject subject,
+            EdgeEligibilityDisposition disposition, EvaluationOutcome outcome, EvaluationOutcome conditionOutcome,
+            List<ClinicalInput> contributing, List<ClinicalInput> excluded, String explanation,
+            List<ClinicalInput> tracedInputs, List<RangeComparison> comparisons) {
         KnowledgeGraph.GraphEdge graphEdge = graph.edges().stream()
                 .filter(candidate -> candidate.id().equals(edgeId)).findFirst().orElse(null);
         EdgeEvaluationResult.ProcessingStatus processingStatus =
@@ -165,14 +203,14 @@ public final class RelationshipEvaluator {
         EdgeEvaluationResult base = new EdgeEvaluationResult(edgeId, subject, disposition, outcome, conditionOutcome,
                 contributing, excluded, explanation, graphEdge,
                 EdgeEvaluationResult.EdgeDirection.SOURCE_TO_TARGET, processingStatus,
-                inputTraces(tracedInputs, edgeId, subject));
+                inputTraces(tracedInputs, edgeId, subject), null, comparisons);
         DerivedConceptResult derived = derive(graphEdge, base);
         if (derived == null) return base;
         return new EdgeEvaluationResult(base.edgeId(), base.evaluatedSubject(),
                 base.eligibilityDisposition(), base.outcome(), base.conditionOutcome(),
                 base.contributingInputs(), base.excludedInputs(), base.explanation(),
                 base.graphEdge(), base.edgeDirection(), base.processingStatus(),
-                base.inputTraces(), derived);
+                base.inputTraces(), derived, base.rangeComparisons());
     }
 
     private EvaluationOutcome mapConditionOutcome(KnowledgeGraph.GraphEdge edge,
