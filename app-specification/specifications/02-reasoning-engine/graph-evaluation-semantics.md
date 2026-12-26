@@ -2,7 +2,7 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-26** by the Project Owner: inconclusive values (Section 6.2), range comparison in a condition (Section 6.7), and counted and nested groups (Section 7.2). Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: inconclusive values (Section 6.2), range comparison in a condition (Section 6.7), and counted and nested groups (Section 7.2). Implemented with TASK-058 to TASK-068; see the [amendment record](reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and evaluation model
 

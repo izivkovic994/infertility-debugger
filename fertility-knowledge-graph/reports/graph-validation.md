@@ -101,4 +101,4 @@ Version 3.0.0 contains D-034. The statements above describe earlier versions.
 - **Conditions:** 22 edges have conditions. Each condition field has exactly one input mapping, and each accepted value is in the vocabulary.
 - **Evidence:** the passages behind the new and changed records were read in the local PDFs. No external source was used.
 
-The checks were run once with a temporary script outside the repository. The application was not started with this version: its code still requires version 2.2.0. These checks establish structure and traceability, not clinical validity.
+The checks were run once with a temporary script outside the repository. At that time the application could not start with this version. Since TASK-058 it requires it and checks it at every start. These checks establish structure and traceability, not clinical validity.

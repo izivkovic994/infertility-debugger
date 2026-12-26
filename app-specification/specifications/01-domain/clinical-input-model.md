@@ -2,9 +2,9 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-24** by the Project Owner: Section 13.2 (own records and related results) and Section 13.3 (question scope). Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+**Amended on 2026-12-24** by the Project Owner: Section 13.2 (own records and related results) and Section 13.3 (question scope). Implemented with TASK-041 to TASK-049, except the question scope, which still needs a decision; see the [amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
-**Amended on 2026-12-26** by the Project Owner: recorded classifications, range comparison, related results and the mapping of hirsutism (Sections 3.2, 6.1, 6.2, 6.5, 13.1 and 13.2). Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: recorded classifications, range comparison, related results and the mapping of hirsutism (Sections 3.2, 6.1, 6.2, 6.5, 13.1 and 13.2). Implemented with TASK-058 to TASK-068; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and scope
 

@@ -34,10 +34,10 @@ This document translates the approved [implementation plan](implementation-plan.
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
 | 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
-| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-050 are **Complete**; TASK-051 is **Not started**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
+| 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-051 are **Complete**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068 and TASK-050 are **Complete**; TASK-051 is **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -709,7 +709,7 @@ Coordinated changes: Sections 16, 20.1, 26, 27 and 28.1 of the frontend specific
 
 #### TASK-020 amendment: user experience
 
-Accepted by the Project Owner on 2026-12-25 with the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). The decisions above stay as the record of 2026-12-23. These changes govern now; they are not implemented. TASK-020 stays Complete.
+Accepted by the Project Owner on 2026-12-25 with the [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md). The decisions above stay as the record of 2026-12-23. These changes govern now; TASK-052 to TASK-057 implemented them. TASK-020 stays Complete.
 
 | Earlier decision | Now |
 |---|---|
@@ -1160,7 +1160,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
-The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-050 are Complete; TASK-051 is Not started.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
+The Project Owner approved these tasks and decisions D1 to D5 on 2026-12-24. **TASK-041 to TASK-051 are Complete.** Approval of this breakdown does not authorize implementation; each task needs its own authorization.
 
 **Governing amendment:** [Next-Step Prioritization Section 16](specifications/02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation), including the clarifications in Section 16.5. **Implementation-plan references for all tasks:** Sections 5.9 to 5.11, 8 and 11. Where the plan still names the earlier investigation classes, the approved specifications govern.
 
@@ -2285,7 +2285,7 @@ Completed on 2026-12-26. Only the reports, their script, their README and this f
 
 ### TASK-051 — Verifying the complete change and closing the documentation
 
-- **Readiness:** Not started. **Revised and approved on 2026-12-26.** The earlier text is in the Git history.
+- **Readiness:** Complete (2026-12-26), with a reduced test scope set by the Project Owner. See the [completion record](#task-051-completion-record). **Revised and approved on 2026-12-26.** The earlier text is in the Git history.
 - **Objective:** Confirm the whole change and make the documents describe what exists.
 - **Description:** Run everything from a clean state. Replace "specified, not implemented" notes with the actual state in the specifications, implementation plan, README, `CLAUDE.md`, vignette README and this file. Also add the approved display decisions still missing in the frontend specification: from TASK-047 the message for an investigation without a record and the format of `{result}` in M14 and M17, and the texts of TASK-048 and TASK-049, as far as they still apply.
 - **Dependencies:** TASK-050 and TASK-058 to TASK-068.
@@ -2305,6 +2305,82 @@ Completed on 2026-12-26. Only the reports, their script, their README and this f
 - **Completion evidence:** The final criterion table, test totals, checksums and remaining limitations.
 - **Out of scope:** New behavior or requirements, publishing an installer and a release.
 - **Complexity:** Medium.
+
+#### TASK-051 completion record
+
+**Scope set by the Project Owner (2026-12-26):** no repetition of complete test suites that had passed, and no production build for documentation. The frontend suite was run once. This replaces "Run everything from a clean state" and the clean checkout in criterion 2.
+
+**Result:** the documents describe the application as it is. No code, clinical rule, graph, mapping or prepared case was changed.
+
+**Changed documents:** root README; `CLAUDE.md`; status notes in the specifications, the specification index and the implementation plan; this file; dated notes in the Stage 1 proposal, the graph change review, graph decision D-034 and the graph validation report. The frontend specification received the missing display decisions of TASK-047 to TASK-049 (Section 38.2, `{result}`, and Section 38.4). The texts for an investigation without a record are the reasons of M31 since 2026-12-26.
+
+**Acceptance criteria**
+
+| # | State | Evidence |
+|---|---|---|
+| 1 | Met | Table below. Criteria of the amendment of 2026-12-24 and the UX amendment: completion records of TASK-041 to TASK-049 and TASK-052 to TASK-057 |
+| 2 | Met in the reduced scope | Not run from a clean checkout. See the test table |
+| 3 | Met by earlier evidence | TASK-068: the packaged application with all vignettes and three scenarios, through its forms. In this task only the backend was started, and the README example for the API gave the results of the README. The browser was not used again |
+| 4 | Met | `VignetteValidationTests` and the difference tables of TASK-058 to TASK-064 |
+| 5 | Met, with one approved exception | Since `f8c4e4a` only the investigation catalog and its schema changed: 2.0.0 to 2.1.0, commit `aa2d510`, approved by the Project Owner. The guideline notes are a new file of TASK-062. The checksums of the seven case files are unchanged |
+| 6 | Met | Search for outdated status notes; README, "Version 1 limitations" and "Assignment: state and deviations" |
+| 7 | Met | See "Search of the code" |
+| 8 | Met | Only documents are changed |
+
+**Criteria of the amendment record, Section 9**
+
+There are 21; number 21 was added with the correction after TASK-064. The names are automated tests. States in quotation marks belong to `VignetteValidationTests`.
+
+| # | Evidence |
+|---|---|
+| 1 | `RangeComparisonTests`, `CompleteResponseTests.everyPositionIsReturnedBesideTheUnchangedRecord`; frontend `results.spec.ts` |
+| 2 | Search in this task: code and data files hold only the range that is entered |
+| 3 | `ClassificationConditionTests.aConditionIsDecidedOnlyIfEveryPossibleValueAgrees` |
+| 4 | `InvestigationStatusCalculatorTests.all288ValidRecordsMatchTheApprovedTable` |
+| 5 | "Vignette 4, 5 and 7, as loaded"; `everySuggestionNamesItsReasonAndAPassage` |
+| 6 | "C12"; prepared cases, compared with the vignettes as loaded |
+| 7 | `InvestigationRelevanceTests.aSuggestionEndsWithARecordAndReturnsWithoutIt` |
+| 8 | `InvestigationRelevanceTests.fshAloneLeavesTheMeasurementSuggestedAndNamesLh` |
+| 9 | `InvestigationRelevanceTests.lowFshWithholdsOnlyTheTwoTestsOfItsRule` |
+| 10 | `CountedCriterionTests`, `CountedGroupTests` |
+| 11 | `CountedGroupTests.anotherGroupIsEvaluatedByTheSameCode` |
+| 12 | "Vignette 2, as loaded" and "Vignette 2, Amenorrhea" |
+| 13 | Frontend `results.spec.ts`, FAR-114 and RS-47 |
+| 14 | `StructuredConditionReasoningTests`, uterine report without a recorded effect; "C14" |
+| 15 | Scenarios "Tubes", "Semen" and "TSH" |
+| 16 | "Tubes: corrected to open" |
+| 17 | Frontend `results.spec.ts`, wording of the investigation cards |
+| 18 | `CountedCriterionTests.tshOnlyRaisesConsiderationAndNeverCountsForPcos` |
+| 19 | `AssessmentRequestValidationTests.partnerOneNeedsExactlyOneUsableAge`; `CountedGroupTests`, age that is not usable |
+| 20 | `CountedGroupTests.theAgeLimitIsExactAndNeverRounded`, `CompleteResponseTests.theAgeOfPartnerOneDecidesWhichFeaturesCount` |
+| 21 | "C6" and the states "Prolactin" |
+
+**Tests**
+
+| Suite | Result | Run |
+|---|---|---|
+| Frontend | 723 passed, none failed | Once in this task |
+| Backend, the README command for the vignettes | 80 passed, none failed | In this task |
+| Backend, complete | 904 passed | Follow-up to TASK-064. The backend has not changed since (`aa2d510`) |
+| Desktop, packaged application, production build | 11 passed; 2,723 checks passed; build succeeded | TASK-068. The application has not changed since (`79d95de`) |
+
+**Frontend test that failed once:** in TASK-068, one of four runs had one failed test. Its name was not recorded, and the cause is unknown. Three later runs and the run in this task passed. A time limit on a busy computer is likely, but not proven, and nothing was changed for it.
+
+**Other checks:** the seven reports were generated again and are identical to the committed ones; the README tables agree with the expected results of `VignetteValidationTests`; all relative links and anchors in the Markdown files outside the archive resolve; the commands named in the README exist.
+
+**Search of the code:** no rule of the reasoning, investigation or API code names an edge, a group, a disease or a vignette. Such names remain in these places:
+
+- `GraphValidator` compares the loaded file with the approved snapshot (E001, E052, E053, LG001, LG006).
+- `CandidateAggregator` names E045 to E049 in a text.
+- The frontend chooses approved texts and form links by name, for example for LG001, male factor and thyroid dysfunction. It decides no result with them.
+
+**Remaining limitations**
+
+- No clinical validation, and no review by a doctor.
+- The clinical limitations and the deviation of 59 instead of 25 to 50 relationships are in the README.
+- The installer 0.1.0 contains graph 2.2.0. No installer of the current version exists, and the version number is still 0.1.0.
+- The current version was not tested on a clean computer, on macOS, Linux or Windows 10, or in Firefox or Safari.
+- **Missing for the hand-in:** design document with diagram, graph figure, write-up, list of tools with the AI note, and one start command (TASK-040, Proposed). They were not part of this task. Reports and export inside the application are deferred.
 
 ## Implementation of graph 3.0.0: TASK-058 to TASK-068, TASK-050 and TASK-051
 

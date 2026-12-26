@@ -1,6 +1,6 @@
 # Stage 1 Proposal: Final Graph Inventory
 
-**Status: Approved by the Project Owner on 2026-12-26, with all 12 decisions of Section 5.10.** Stage 2 applied it to the graph, mappings and specifications (graph decision D-034, [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md)). **Not implemented.** The text below is the approved proposal, unchanged; "today" means the state before Stage 2.
+**Status: Approved by the Project Owner on 2026-12-26, with all 12 decisions of Section 5.10.** Stage 2 applied it to the graph, mappings and specifications (graph decision D-034, [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md)). It is implemented with TASK-058 to TASK-068. The text below is the approved proposal, unchanged; "today" means the state before Stage 2.
 
 This document replaces the inventory in the [graph audit](knowledge-graph-audit.md) and the counts in the knowledge additions draft (superseded, not kept in the repository). The [amendment](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md) describes range comparison and texts in more detail.
 

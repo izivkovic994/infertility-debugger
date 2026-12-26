@@ -1,10 +1,10 @@
 # Amendment: Reference Ranges, Next Steps, PCOS Criteria and Classifications
 
-**Status: Approved by the Project Owner on 2026-12-26 as a specification. Not implemented.** Implementation needs its own approved tasks.
+**Status: Approved by the Project Owner on 2026-12-26. Implemented with TASK-058 to TASK-068.** The evidence for each criterion of Section 9 is in the [completion record of TASK-051](../../tasks.md#task-051-completion-record).
 
 This is the common record of the changes that follow from the [Stage 1 proposal](../../graph-inventory-stage-1-proposal.md) and graph decision D-034. The approved documents in Section 7 are updated and refer to it. If they differ, the difference shall be reported.
 
-**Correction approved by the Project Owner on 2026-12-26,** after the check of the vignettes (TASK-064): galactorrhea without a prolactin result makes the prolactin measurement relevant (Section 3.1, indication; NSR-011). It resolves the conflict with row C6 of the Stage 1 proposal, Section 5.3. It is implemented.
+**Correction approved by the Project Owner on 2026-12-26,** after the check of the vignettes (TASK-064): galactorrhea without a prolactin result makes the prolactin measurement relevant (Section 3.1, indication; NSR-011). It resolves the conflict with row C6 of the Stage 1 proposal, Section 5.3. It is implemented as well.
 
 ## 1. Purpose
 
@@ -402,12 +402,11 @@ Approved by the Project Owner on 2026-12-26: D1 to D12 of the Stage 1 proposal, 
 | T6. Is the status "Applicability question" withdrawn? | Yes |
 | T7. May a listed cause lead to its test? | Yes, one step |
 
-The earlier task order is withdrawn. New tasks are written only after a separate approval.
+The earlier task order is withdrawn. The approved tasks are TASK-058 to TASK-068.
 
 ## 11. Limits
 
-- **Not tested.** No behavior in this document has been implemented. A doctor has not reviewed it.
-- **The current code does not accept the new artifacts.** It requires graph 2.2.0 and the earlier artifact versions, so the backend does not start with them until it is changed.
+- **No clinical validation.** The tests show that the application follows these rules. They do not show that the rules are clinically right. A doctor has not reviewed them.
 - **17-hydroxyprogesterone** is suggested only with raised testosterone. SRC-003 PDF p. 4 names "clinical signs of androgen excess"; hirsutism alone does not lead to the test, because the conditions of one relationship are combined with "and". Its result has no finding.
 - **Raised FSH with absent periods** does not lead to premature ovarian insufficiency.
 - **Endometriosis on ultrasound** has no finding.

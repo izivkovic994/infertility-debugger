@@ -440,7 +440,7 @@ Affected documents: `AGENTS.md`, `graph-specification.md`, `node-inventory.md`, 
 
 ### D-034 — Vignette-driven correction of the graph
 
-**Status:** APPROVED by the Project Owner on 2026-12-26 (Stage 2 authorization). The application code does not implement it yet.
+**Status:** APPROVED by the Project Owner on 2026-12-26 (Stage 2 authorization). The application implements it since TASK-058.
 
 Graph content version 3.0.0. The schema stays at 2.0.0, the source pack is unchanged, and the size limits of D-033 still apply. The graph has 54 nodes, 59 edges and two logical groups.
 

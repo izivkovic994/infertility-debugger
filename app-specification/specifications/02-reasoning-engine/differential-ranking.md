@@ -2,9 +2,9 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-24** by the Project Owner: Section 14 and DR-038, presentation only. Groups, order and support rules are unchanged. Not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+**Amended on 2026-12-24** by the Project Owner: Section 14 and DR-038, presentation only. Groups, order and support rules are unchanged. Implemented with TASK-041 to TASK-049; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
-**Amended on 2026-12-26** by the Project Owner: criteria that need a number of features (Sections 4, 7 and 11; DR-017, DR-018, DR-039 to DR-041). Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: criteria that need a number of features (Sections 4, 7 and 11; DR-017, DR-018, DR-039 to DR-041). Implemented with TASK-058 to TASK-068; see the [amendment record](reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and scope
 

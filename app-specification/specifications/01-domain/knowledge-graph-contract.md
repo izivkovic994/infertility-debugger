@@ -2,7 +2,7 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-26** by the Project Owner: graph version 3.0.0 (graph decision D-034), its counts, conditions and logical groups, and the new artifact versions. Approved as a specification, not implemented; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md). The current application code still requires graph 2.2.0.
+**Amended on 2026-12-26** by the Project Owner: graph version 3.0.0 (graph decision D-034), its counts, conditions and logical groups, and the new artifact versions. Implemented with TASK-058 to TASK-068; see the [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and authority
 

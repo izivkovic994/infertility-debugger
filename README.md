@@ -2,11 +2,11 @@
 
 Infertility Debugger helps a doctor work out why a couple has not conceived. The doctor records what is known about the Female partner, the Male partner and the Couple. The application then shows:
 
-- provisional possible causes, each with the findings, relationships and sources behind it
+- provisional possible causes, each with the findings, relationships and sources behind it, and causes that are only to consider
 - information that is still missing or unresolved
-- investigations that could help next
+- investigations that could help next, each with a reason and a source, and why others are not suggested
 
-It supports the doctor's decision. It does not confirm a diagnosis, and its results have not been clinically validated.
+**It supports the doctor's decision and does not confirm a diagnosis.** It is a prototype and not intended for clinical use. Its tests show that it follows the approved rules of this project. They do not show that those rules or the results are clinically right. No doctor has reviewed them.
 
 **How it is built:** a Java 21 and Spring Boot 4 backend, an Angular 22 frontend, and a fertility knowledge graph in a separate JSON file. The graph is the only source of clinical knowledge. The backend evaluates it with generic rules, and the frontend shows what the backend returns.
 
@@ -25,6 +25,8 @@ Windows users don't need Java or Node.js. After the download, the application wo
 
 To try an example, choose **Vignette 1**, then **Assess this case**.
 
+> **Version 0.1.0 is older than this source code.** It was built on 2026-12-24 with knowledge graph 2.2.0, so it shows different results from those in this README. No installer of the current version has been made yet. To see the current behavior, [run it from source](#developer-setup--running-from-source) or [build it](#windows-installer).
+
 Windows may warn about an unknown publisher, because the installer is not signed. Use only the file from the page above. More details are under [Windows installer](#windows-installer).
 
 ## Contents
@@ -38,12 +40,13 @@ Windows may warn about an unknown publisher, because the installer is not signed
 - [Windows installer](#windows-installer)
 - [Troubleshooting](#troubleshooting)
 - [Version 1 limitations](#version-1-limitations)
+- [Assignment: state and deviations](#assignment-state-and-deviations)
 
 ## Developer setup — running from source
 
 For developers and technical reviewers. These steps need Java, Node.js and npm, and start the Spring Boot backend and the Angular frontend separately. To only use the application, see [Quick start — Windows users](#quick-start--windows-users).
 
-These steps were tested on Windows 11 with PowerShell, starting from a fresh clone.
+These steps were tested on Windows 11 with PowerShell, starting from a fresh clone, on 2026-12-24.
 
 ### 1. Install the prerequisites
 
@@ -104,7 +107,7 @@ npm start
 
 Open **<http://localhost:4200>** in a browser. Use exactly this address; `http://127.0.0.1:4200` does not work.
 
-Choose **Vignette 1**, then **Assess this case**. The results show *Polycystic ovary syndrome (PCOS)* as a graph-supported provisional candidate for the Female partner.
+Choose **Vignette 1**, then **Assess this case**. Under **Possible causes** of the Female partner, the results show *Polycystic ovary syndrome (PCOS)* as provisionally supported.
 
 ### 6. Stop the application
 
@@ -125,7 +128,7 @@ The authoritative graph is [`fertility-knowledge-graph/fertility-knowledge-graph
 
 **Deviation from the assignment.** The assignment asks for 25 to 50 typed edges. The graph has 59 and does not meet this limit. Duplicates and relationships without clinical content were removed. Each remaining one cites a passage of an approved source, and removing more would delete such knowledge only to reach the number. The reasons are in [graph decision D-034](fertility-knowledge-graph/specs/decisions.md).
 
-> **Specified, not implemented:** the code still requires graph 2.2.0. With graph 3.0.0 and its new mapping files the backend does not start until the approved changes are implemented. The instructions and results in this README describe the application with graph 2.2.0, as in commit `077c30c`.
+**Sources.** Every relationship cites a passage of 11 approved documents: guidelines of WHO, NICE, ASRM, AUA/ASRM, ESHRE and the Endocrine Society, the international PCOS guideline, and the WHO semen manual. The [source registry](fertility-knowledge-graph/data/sources.json) lists them. No other source supplies medical knowledge.
 
 1. The backend reads the file once, at startup. The path is `app.graph.path` in [`application.properties`](infertility-debugger-backend/src/main/resources/application.properties), relative to `infertility-debugger-backend`. The environment variable `INFERTILITY_DEBUGGER_GRAPH_PATH` overrides it.
 2. It checks the graph against its [schema](fertility-knowledge-graph/data/graph.schema.json) and [source registry](fertility-knowledge-graph/data/sources.json), and against the approved version and counts.
@@ -133,7 +136,7 @@ The authoritative graph is [`fertility-knowledge-graph/fertility-knowledge-graph
 
 After a change to the graph, restart the backend. A new graph version also needs matching changes in the code and policies, because the approved version is checked.
 
-The backend also reads two approved policy files from `app-specification/` at startup, so that folder is needed to run the application.
+The backend also reads two approved files, the relationship policy and the investigation links, from `app-specification/` at startup, so that folder is needed to run the application.
 
 ## Reproduce the seven vignettes
 
@@ -146,46 +149,32 @@ The seven assignment vignettes are built into the application. There are three w
 3. The recorded findings appear under **Female partner**, **Male partner** and **Couple**. Nothing else has to be entered.
 4. Choose **Assess this case**.
 
-| # | Expected result for the Female partner, as loaded | Group |
+| # | Causes, as loaded | Suggested investigations, as loaded |
 |---|---|---|
-| 1 | Polycystic ovary syndrome (PCOS) | Graph-supported |
-| 2 | Functional hypothalamic amenorrhea (FHA) | Requiring clarification |
-| 3 | Hyperprolactinemia | Graph-supported |
-| 4 | Diminished ovarian reserve | Graph-supported |
-| 5 | Tubal factor infertility | Graph-supported |
-| 6 | No supported candidate | Unresolved |
-| 7 | Endometriosis | Graph-supported |
+| 1 | Polycystic ovary syndrome (PCOS), 2 of 3 features | 17-hydroxyprogesterone |
+| 2 | None. Functional hypothalamic amenorrhea (FHA) cannot be evaluated yet | None |
+| 3 | Hyperprolactinemia | Thyroid function |
+| 4 | Diminished ovarian reserve | Semen analysis for the Male partner |
+| 5 | Tubal factor infertility, on risk history only | Tubal patency assessment |
+| 6 | None. Uterine factor infertility cannot be evaluated yet | None |
+| 7 | Endometriosis | Pelvic ultrasound; semen analysis for the Male partner |
 
-This applies to every vignette:
+All causes are provisional and concern the Female partner. This applies to every vignette:
 
 - **Couple:** *Unexplained infertility* is listed as unresolved. The application never presents it as supported.
-- **Male partner:** *Male-factor infertility* appears only in the contextual list, because a semen analysis is recorded. It is not a supported cause.
-- **Contextual list:** other conditions can appear there because a record is connected to them in the graph. That is not support.
-- **Suggestions:** none appears as loaded, because the vignettes do not say whether a missing investigation applies. The next table shows what to answer.
-
-#### Relevant findings and how to read each result
-
-| # | Findings that decide the result | Qualification |
-|---|---|---|
-| 1 | Testosterone recorded as raised; polycystic ovarian morphology | "Periods every 35 to 60 days" is not classified automatically. Acne and excess hair growth are recorded but not used. |
-| 2 | LH, FSH and estradiol recorded as low; no period for 8 months | FHA needs a menstrual classification, which only the doctor may give. |
-| 3 | Prolactin recorded as raised | The source says "mildly raised". The cause of the raised prolactin is not evaluated. |
-| 4 | AMH recorded as low | Raised FSH and the follicle count are recorded but do not establish premature ovarian insufficiency. |
-| 5 | Previous chlamydia treatment; previous ectopic pregnancy | Risk history only. It does not show that a tube is blocked. |
-| 6 | Fibroid bulging into the uterine cavity; open tubes | The fibroid is shown as an imaging finding. No approved relationship makes it a cause, so the case stays open. |
-| 7 | Painful periods; deep pain during intercourse | Symptoms raise the possibility of endometriosis. They do not confirm it. |
+- **Male partner:** no cause is supported. The semen analysis is suggested in vignettes 4 and 7 only because both partners are being evaluated.
+- **Entries that need a classification:** the vignettes describe some results in words, such as "normal" or "tubes open". The application does not interpret these words. It names the entry, and the cause that cannot be evaluated without it.
 
 #### Answers that change a result
 
-After assessing the vignette, go to **Case information**, make the change and choose **Confirm**. The case is reassessed, and **Results** shows the new outcome.
+In the results, choose **Go to this record** at the entry, or open the record under **Case information** with **Edit**. Choose the classification, then **Confirm**. The case is reassessed at once.
 
-| # | Change | Expected result |
+| # | Entry and classification | Expected result |
 |---|---|---|
-| 1 | *Menstrual pattern* → **Correct** → classification **Oligomenorrhea** | PCOS stays supported, with the menstrual pattern as further support |
-| 2 | *Menstrual pattern* → **Correct** → classification **Amenorrhea** | FHA and PCOS are both supported. They are tied; their order has no meaning |
-| 4, 7 | *Semen analysis* → **Correct** → Does it apply? **Applicable** | Suggestion for the Male partner: semen analysis |
-| 5 | Female partner → **Add information** → *Tubal patency assessment*: state **Not assessed**, **Applicable**, **Not performed**, any origin | Suggestion: tubal patency assessment |
-| 7 | Female partner → **Add information** → *Pelvic ultrasound*: the same answers | Suggestion: pelvic ultrasound |
+| 1 | *Menstrual pattern*: **Oligomenorrhea** | PCOS with 3 of 3 features. Also suggested: thyroid function, prolactin, FSH and LH |
+| 2 | *Menstrual pattern*: **Amenorrhea** | FHA is supported. PCOS is only to consider, with 1 of 3 features. Nothing is suggested; androgen assessment and pelvic ultrasound are withheld with a reason |
+| 3 | *Menstrual pattern*: **Irregular** | Also suggested: FSH and LH, ovulation assessment |
+| 6 | *Uterine structural findings*: **Affects the cavity** | Uterine factor infertility is supported as a possible cause. Nothing is suggested |
 
 These classifications are a doctor's judgment. The assignment text does not state them.
 
@@ -200,20 +189,22 @@ With the backend running, from the repository root:
   $case = Get-Content -Raw -Encoding UTF8 "app-specification\vignette-assessments\cases\vignette-$_.json"
   $result = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/assessments/evaluate -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($case))
   $supported = ($result.candidates | Where-Object category -like 'GROUP_1*').node.name -join ', '
-  $suggested = $result.investigations.node.name -join ', '
+  $suggested = ($result.investigations | Where-Object { $_.targets.status -contains 'OUTSTANDING' }).node.name -join ', '
   "Vignette $_ | supported: $supported | suggested: $suggested"
 }
 ```
 
-| # | Supported | Suggested, once the doctor confirms that it applies |
+| # | Supported | Suggested |
 |---|---|---|
-| 1 | PCOS | None |
-| 2 | FHA and PCOS, tied | None |
-| 3 | Hyperprolactinemia | None |
+| 1 | PCOS | 17-hydroxyprogesterone, thyroid function, prolactin, FSH and LH |
+| 2 | FHA (PCOS is only to consider) | None |
+| 3 | Hyperprolactinemia | Thyroid function |
 | 4 | Diminished ovarian reserve | Semen analysis |
 | 5 | Tubal factor infertility | Tubal patency assessment |
 | 6 | None | None |
 | 7 | Endometriosis | Pelvic ultrasound; semen analysis |
+
+The seven reports show the same results with their evidence, reasons and limits: [1](app-specification/vignette-assessments/vignette-1.md), [2](app-specification/vignette-assessments/vignette-2.md), [3](app-specification/vignette-assessments/vignette-3.md), [4](app-specification/vignette-assessments/vignette-4.md), [5](app-specification/vignette-assessments/vignette-5.md), [6](app-specification/vignette-assessments/vignette-6.md), [7](app-specification/vignette-assessments/vignette-7.md).
 
 With Python 3 installed, you can also regenerate the reports. From the repository root, with the backend running:
 
@@ -227,10 +218,10 @@ No listed files means the reports are reproduced exactly. Git may print warnings
 
 ### With automated tests
 
-From `infertility-debugger-backend`. This checks the supported candidates and suggestions of the second table through the real API, and does not need a running backend:
+From `infertility-debugger-backend`. This checks both forms of the seven vignettes and three changing results through the real API, and does not need a running backend:
 
 ```powershell
-.\mvnw.cmd test '-Dtest=VignetteAssessmentTests'
+.\mvnw.cmd test '-Dtest=VignetteAssessmentTests,VignetteValidationTests'
 ```
 
 From `infertility-debugger-frontend`. This checks how the results are shown, using stored backend responses for the vignettes as loaded and after the answers above:
@@ -259,12 +250,14 @@ These commands do not need a running application.
 
 | Tests | Coverage |
 |---|---|
-| `VignetteAssessmentTests` | The seven vignettes through the API, and again with the partners exchanged |
+| `VignetteValidationTests` | The seven vignettes and three changing results through the API, compared with results written from the specification |
+| `VignetteAssessmentTests` | The seven prepared cases through the API, and again with the partners exchanged |
 | `results.spec.ts` | Presentation of the seven vignettes and further cases |
 | `PartnerEligibilityTests` | Conditions of one partner never appear for the other |
 | `GraphLoaderTests`, `GraphValidatorTests`, `GraphSnapshotTests` | Loading, validation and exact content counts of the graph |
 | Other backend tests | Case model, mappings, traversal, reasoning, investigations and API errors |
 | Other frontend tests | Case entry, input placement, requests and case state |
+| `npm run test:packaged` in `infertility-debugger-desktop` | The built Windows application, used through its forms. It needs a build first |
 
 `npm run fixtures` refreshes the stored responses used by the frontend tests. It needs a running backend and is needed only after an approved change to the graph, mappings or API.
 
@@ -275,7 +268,7 @@ These commands do not need a running application.
 | `infertility-debugger-backend/` | Spring Boot application. Code in `src/main/java`, input mappings and vocabularies in `src/main/resources`, tests in `src/test` |
 | `infertility-debugger-frontend/` | Angular application. Code and `*.spec.ts` tests in `src/app`, stored test responses in `src/testing`. See its [README](infertility-debugger-frontend/README.md) |
 | `infertility-debugger-desktop/` | Windows packaging with Electron. Not needed to run from source. See its [README](infertility-debugger-desktop/README.md) |
-| `fertility-knowledge-graph/` | The graph, its schema, the source registry and the source documents |
+| `fertility-knowledge-graph/` | The graph, its schema, the source registry, the source documents and the [decisions](fertility-knowledge-graph/specs/decisions.md) behind it |
 | `app-specification/` | [Constitution](app-specification/constitution.md), [specifications](app-specification/specifications/specification-index.md), [implementation plan](app-specification/implementation-plan.md), [tasks](app-specification/tasks.md), the policy files the backend reads, and the vignette reports |
 | `infertility-debugger-task.html` | The assignment |
 
@@ -305,8 +298,9 @@ It works without an internet connection. Only opening a cited source needs one.
 
 **Before you pass it on:**
 
+- **The version number is still 0.1.0.** Raise `version` in `infertility-debugger-desktop/package.json` before you publish a new installer. Otherwise it has the same name as the older one with graph 2.2.0.
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
-- **It was tested on Windows 11 only:** on the development computer, and on a clean Windows 11 24H2 computer without developer tools or a network. The [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
+- **It was tested on Windows 11 only:** on the development computer, and on a clean Windows 11 24H2 computer without developer tools or a network. This was version 0.1.0; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. The current application was tested as a packaged build on the development computer, not as an installer on a clean computer. Windows 10 was not tested.
 
 ## Troubleshooting
 
@@ -332,10 +326,37 @@ If it is an earlier `java` or `node` process of this application, end it with `S
 
 - **Nothing is saved.** Reloading or closing the page removes the case. There is no export or report function in the application; the vignette reports in the repository are produced by a script.
 - **No patient data.** Do not enter names or contact details.
-- **Values are not compared with reference ranges.** The doctor records whether a result was low, normal or raised.
-- **No ranking inside a group.** Candidates in one group are tied, and no probabilities are shown.
-- **No evidence against a cause** is shown, beyond conditions that were not met.
-- **Few conditions for the Male partner:** only hyperprolactinemia and male-factor infertility can be listed.
+- **The age of the Female partner is required,** because it decides which PCOS criteria apply. The limit of 18 years is a convention of this project, not of a source.
+- **Reference ranges:** a number is compared only with the range the doctor enters, in the same unit. The application has no ranges of its own and converts no units. The classification of the doctor always counts first.
+- **No ranking inside a group.** Supported causes come before causes to consider. Inside a group they are tied, and there are no scores or probabilities.
+- **No evidence against a cause.** A result that does not fit is named, but does not count against the cause.
+- **Few causes for the Male partner:** only hyperprolactinemia and male-factor infertility can be supported.
+- **Known gaps:**
+  - Excess hair growth alone does not lead to 17-hydroxyprogesterone testing, and a raised result of that test gives no finding.
+  - Raised FSH with absent periods does not lead to premature ovarian insufficiency.
+  - Endometriosis seen on ultrasound gives no finding.
+  - Free T4 is not covered. TSH can only raise thyroid dysfunction for consideration.
+  - Unexplained infertility always stays unresolved.
+- **Cost, invasiveness and timing of tests** are not used to order suggestions.
 - **Cited web pages were not verified.** The application shows their addresses but does not check them.
-- **Starting from source takes two terminals.** A single start command, which the assignment asks for, does not exist yet (TASK-040 in [`tasks.md`](app-specification/tasks.md)).
 - **Tested on Windows 11 with Chrome only.** macOS and Linux are expected to work with `sh mvnw spring-boot:run` in place of `.\mvnw.cmd spring-boot:run`, but this has not been verified.
+
+## Assignment: state and deviations
+
+State on 2026-12-26 of what the [assignment](infertility-debugger-task.html) asks for.
+
+| Asked for | State |
+|---|---|
+| Application, graph as a data file, code and README | Done |
+| A result for each of the seven vignettes, readable without the application | Done: the [seven reports](app-specification/vignette-assessments/README.md) |
+| Design document, at most 1,800 words, with a diagram of the graph's structure | **Missing** |
+| Figure of the graph or its hormonal part | **Missing** |
+| Write-up, at most 900 words | **Missing** |
+| Tools used, AI assistants included, and a note of at most 250 words on what the AI got wrong | **Missing** |
+| One command that starts the application, also on macOS and Linux | **Missing** (TASK-040 in [`tasks.md`](app-specification/tasks.md)). Starting from source takes two terminals |
+
+**Deviations**
+
+- **59 relationships instead of 25 to 50.** The reason is [above](#the-knowledge-graph).
+- **No structured vignette file.** The assignment names a file with values, units and reference ranges. It is not in this repository, so the vignettes use the words of the assignment, and no number was invented.
+- **Clinical judgment stays with the doctor.** Without a classification, some vignettes give a smaller result than a clinician might expect. The application names the missing answer.

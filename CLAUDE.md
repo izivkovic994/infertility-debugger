@@ -46,7 +46,7 @@ npm run test:packaged                                # drives the built applicat
 ## Current state
 
 - `app-specification/tasks.md` holds the status of every task, the open blockers and the boundaries between tasks. Check it before assuming something is missing by accident.
-- The backend reasoning core, the stateless assessment API and an Angular 22 prototype in `infertility-debugger-frontend/` exist.
+- The backend, the stateless assessment API, the Angular 22 frontend in `infertility-debugger-frontend/` and the Windows package exist and use graph 3.0.0. The hand-in documents of the assignment (design document, figure, write-up, AI note) and TASK-040 are open.
 - `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The Project Owner approved `infertility-debugger-frontend/` for the Angular application, so do not rename the folder or create a duplicate.
 
 ## Architecture
@@ -63,6 +63,7 @@ The backend is a generic interpreter. Medical knowledge and the authority to act
 | Clinical input to graph mappings | backend `resources/mappings/` (v2 is loaded; v1 is preserved and used only by tests) | Input concepts to nodes, input fields to edge conditions |
 | Value vocabularies | backend `resources/clinical-inputs/` | Recognized categorical values |
 | Traversal propagation policy | backend `resources/traversal/` | Which derived concepts may feed downstream edges |
+| Source passages and guideline notes | backend `resources/explanations/` | Which evidence a cause card shows, and when a guideline note applies |
 
 The JSON files in `app-specification/` are therefore runtime dependencies, not just documentation.
 
@@ -73,10 +74,10 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 1. **`casemodel`**: a `ClinicalCase` holds inputs attributed to partner one, partner two, the couple, or left unresolved. Each input carries an information state and provenance.
 2. **`mapping`**: `MappingRegistry` resolves input concepts to graph nodes. Being unmapped is its own status, never a negative finding.
 3. **`traversal`**: `GraphTraversalEngine` runs a deterministic worklist seeded from directly mapped inputs. It calls `RelationshipEvaluator` per edge and continues to a derived node only when the edge is satisfied and the propagation policy authorizes it. Cycles end as recorded `CycleBoundary` entries.
-4. **`reasoning`**: `RelationshipEvaluator` evaluates one edge for one subject (eligibility policy first, then `ConditionEvaluator`). `LogicalGroupEvaluator` combines edge results; only `OR` is supported. `CandidateAggregator` places candidates into two provisional groups plus a contextual list, with no scores.
-5. **`investigation`**: `InvestigationDiscoveryCoverageService` suggests investigations for unresolved targets and enumerates the smallest covering combinations, preserving ties.
+4. **`reasoning`**: `RelationshipEvaluator` evaluates one edge for one subject (eligibility policy first, then `ConditionEvaluator`). `LogicalGroupEvaluator` combines edge results; `OR` and the counted operator `AT_LEAST` are supported, and a group may contain a group. The eligibility policy holds the age rule of a counted group and marks relationships that only raise consideration. `RangeComparison` compares a number with the entered range only. `CandidateAggregator` places candidates into two provisional groups plus a contextual list, with no scores.
+5. **`investigation`**: `InvestigationStatusCalculator` gives each relevant investigation one status per open question (only `OUTSTANDING` is a suggestion). `InvestigationDiscoveryService` enumerates the smallest covering combinations, preserving ties. The catalog states when an investigation is relevant or withheld.
 
-6. **`application`**: `AssessmentService` runs the whole pipeline (logical groups per partner, unresolved targets, discovery), and `ExplanationBuilder` wraps the unchanged results in an `AssessmentExplanation` with limitation codes. The builder never evaluates or changes an outcome.
+6. **`application`**: `AssessmentService` runs the whole pipeline (logical groups per partner, unresolved targets, `InvestigationRelevance`, discovery), and `ExplanationBuilder` wraps the unchanged results in an `AssessmentExplanation` with limitation codes. The builder never evaluates or changes an outcome.
 7. **`api`**: `POST /api/assessments/evaluate`, the only application operation, defined by `app-specification/specifications/03-backend/rest-api-contract.md`. `AssessmentRequestReader` checks structure and `AssessmentRequestValidator` contradictions, each reporting all its errors together; `AssessmentResponseMapper` only rearranges the explanation.
 
 ### Frontend

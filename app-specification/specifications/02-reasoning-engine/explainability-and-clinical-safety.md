@@ -2,11 +2,11 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-24** by the Project Owner: candidate cards, connected causes and the coverage notice (Sections 3.6 to 3.8), and investigation statuses (Sections 4, 7, 9 and 14). Approved as a specification, not implemented; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+**Amended on 2026-12-24** by the Project Owner: candidate cards, connected causes and the coverage notice (Sections 3.6 to 3.8), and investigation statuses (Sections 4, 7, 9 and 14). Implemented with TASK-041 to TASK-049; see the [amendment record](next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
-**Amended on 2026-12-25** by the Project Owner: doctor-facing wording in Sections 3.6, 3.8 and 3.9, in use since TASK-049, and the place of technical content in Section 10, not implemented. The meaning of the texts is unchanged. See the [UX amendment](../04-frontend/clinical-input-forms-amendment.md).
+**Amended on 2026-12-25** by the Project Owner: doctor-facing wording in Sections 3.6, 3.8 and 3.9, in use since TASK-049, and the place of technical content in Section 10, implemented with TASK-052 to TASK-057. The meaning of the texts is unchanged. See the [UX amendment](../04-frontend/clinical-input-forms-amendment.md).
 
-**Amended on 2026-12-26** by the Project Owner: the lists that follow from graph 3.0.0 (Sections 3.6 to 3.9), Section 3.10, and the withdrawn Applicability question (Sections 4, 9 and 14). Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: the lists that follow from graph 3.0.0 (Sections 3.6 to 3.9), Section 3.10, and the withdrawn Applicability question (Sections 4, 9 and 14). Implemented with TASK-058 to TASK-068; see the [amendment record](reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and scope
 

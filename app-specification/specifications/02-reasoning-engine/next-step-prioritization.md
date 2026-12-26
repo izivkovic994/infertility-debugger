@@ -2,9 +2,9 @@
 
 **Status: Approved**
 
-**Amended on 2026-12-24** by the Project Owner: one investigation status per open question (Sections 3 to 5, 7 and 8). The amendment is approved as a specification and is not implemented. Version 0.1.0 still behaves as described before it. Section 16 holds the amendment record.
+**Amended on 2026-12-24** by the Project Owner: one investigation status per open question (Sections 3 to 5, 7 and 8). Implemented with TASK-041 to TASK-049. Release 0.1.0 still behaves as described before it. Section 16 holds the amendment record.
 
-**Amended on 2026-12-26** by the Project Owner: when an investigation is relevant, and which records allow a suggestion (Sections 2, 3, 4.1, 8, 14 and 16.6). A missing or unknown record no longer hides a suggestion. Approved as a specification, not implemented; see the [amendment record](reference-range-and-next-step-amendment.md).
+**Amended on 2026-12-26** by the Project Owner: when an investigation is relevant, and which records allow a suggestion (Sections 2, 3, 4.1, 8, 14 and 16.6). A missing or unknown record no longer hides a suggestion. Implemented with TASK-058 to TASK-068; see the [amendment record](reference-range-and-next-step-amendment.md).
 
 ## 1. Purpose and scope
 
@@ -649,8 +649,8 @@ The knowledge graph, its schema and sources, relationship evaluation, partner el
 
 | Part | State |
 |---|---|
-| Six statuses, precedence, reasons, related results, semen analysis rule, contradiction warning | Approved specification. Implementation not authorized. |
-| Candidate card, connected-cause line, coverage notice, short relationship descriptions | Approved specification. Implementation not authorized. |
+| Six statuses, precedence, reasons, related results, semen analysis rule, contradiction warning | Approved. Implemented with TASK-041 to TASK-049 |
+| Candidate card, connected-cause line, coverage notice, short relationship descriptions | Approved. Implemented with TASK-041 to TASK-049 |
 | Question scope: meaning and rules (Section 5.1) | Approved specification |
 | Question scope: input field, validation and form question | **Separate input-model decision needed** |
 | Repeat suggestion after an investigation that did not address a question | **Separate clinical decision needed** |
@@ -658,6 +658,8 @@ The knowledge graph, its schema and sources, relationship evaluation, partner el
 | Numeric comparisons, premature ovarian insufficiency, further clinical pathways, simplified input model | **Not part of this amendment.** Each needs its own decision. |
 
 ### 16.3 Versions and compatibility
+
+This section records the versions at the time of this amendment. Section 16.6 names the current ones.
 
 | Artifact | Actual version now | Required target for the implementation |
 |---|---|---|
@@ -690,9 +692,9 @@ The meaning of `POSITIVE` and `NEGATIVE` for reported results stays unresolved. 
 
 ### 16.6 Amendment of 2026-12-26
 
-Sections 16.1 to 16.5 record the amendment of 2026-12-24 and keep its versions and wording. The Project Owner approved the next change on 2026-12-26 as a specification. It is **not implemented** and has no task yet. The [amendment record](reference-range-and-next-step-amendment.md) holds its rules, criteria, decisions and limits.
+Sections 16.1 to 16.5 record the amendment of 2026-12-24 and keep its versions and wording. The Project Owner approved the next change on 2026-12-26 as a specification. It was implemented with TASK-058 to TASK-068 on the same date. The [amendment record](reference-range-and-next-step-amendment.md) holds its rules, criteria, decisions and limits.
 
-| Artifact | Before | Approved now |
+| Artifact | Before | Current |
 |---|---|---|
 | Knowledge graph | 2.2.0 | 3.0.0 |
 | Eligibility policy | 1.1.0 | 1.2.0 |
@@ -702,4 +704,4 @@ Sections 16.1 to 16.5 record the amendment of 2026-12-24 and keep its versions a
 | Passage selection | 1.0.0 | 1.1.0 |
 | Propagation policy | 1.1.0 | Unchanged |
 
-The current code requires the versions in the middle column. Until it is changed, the backend does not start with the new artifacts.
+The code requires exactly the current versions. With others, the backend does not start.

@@ -7,7 +7,7 @@
 > **Which text applies**
 >
 > - **Current contract (normative):** Sections 1 to 14 and 16, with the examples of Section 11. The backend returns it since TASK-063.
-> - **Earlier formats (not normative):** release 0.1.0 returns the response as it was before 2026-12-24. The frontend reads the format of 2026-12-24 until TASK-066, and until then it cannot be used with this backend.
+> - **Earlier formats (not normative):** release 0.1.0 returns the response as it was before 2026-12-24. An interim format of 2026-12-24 was never released. The frontend reads the current contract since TASK-066.
 >
 > If they differ, the current contract governs. Sections 15 and 16.3 list every difference.
 

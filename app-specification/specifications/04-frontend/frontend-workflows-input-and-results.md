@@ -2,11 +2,11 @@
 
 **Status: Approved by the Project Owner on 2026-12-23 — TASK-019 (Sections 1–14), TASK-020 (Sections 15–28) and TASK-021 (Sections 29–41). Amended the same day by the Project Owner's fixed partner representation.**
 
-> **Amended on 2026-12-24** by the Project Owner: investigation statuses, candidate cards and the coverage notice. The amendment is approved as a specification and **is not implemented**; the current application and release 0.1.0 still behave as described before it. Section 42 lists the changed requirements, and the approval state of each part is in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+> **Amended on 2026-12-24** by the Project Owner: investigation statuses, candidate cards and the coverage notice. Implemented with TASK-041 to TASK-049. Release 0.1.0 still behaves as described before it. Section 42 lists the changed requirements, and the approval state of each part is in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
-> **Amended on 2026-12-25** by the Project Owner: the doctor-facing user experience, UX-001 to UX-009. Approved and **not implemented**, except the texts in use since TASK-049. Section 43 lists every changed item. The complete text, field table, traceability and criteria are in the [UX amendment](clinical-input-forms-amendment.md).
+> **Amended on 2026-12-25** by the Project Owner: the doctor-facing user experience, UX-001 to UX-009. Implemented with TASK-052 to TASK-057. Section 43 lists every changed item. The complete text, field table, traceability and criteria are in the [UX amendment](clinical-input-forms-amendment.md).
 
-> **Amended on 2026-12-26** by the Project Owner: classifications, range comparison, suggestions, counted criteria and further texts. Approved as a specification, **not implemented**. Section 44 lists every changed item and governs where an older sentence differs.
+> **Amended on 2026-12-26** by the Project Owner: classifications, range comparison, suggestions, counted criteria and further texts. Implemented with TASK-058 to TASK-068. Section 44 lists every changed item and governs where an older sentence differs.
 
 ## 1. Purpose and ownership
 
@@ -1334,7 +1334,7 @@ Approved on 2026-12-24. `{…}` is replaced by returned names or the recorded re
 
 | ID | Shown for | Text |
 |---|---|---|
-| M11 | Outstanding, until the amendment of 2026-12-26 is implemented | Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it. *Then replaced by M31.* |
+| M11 | Withdrawn on 2026-12-26; replaced by M31 | Recorded as applicable and not performed. It is linked to this question. This is not an instruction to order it. |
 | M12 | Withdrawn on 2026-12-26 with its status | {Test} is linked to this question. Does it apply to the {partner}? This is a question, not a recommendation. |
 | M13 | Record unclear: contradiction; data-consistency warning | The records for this investigation contradict each other. All are shown, and none is preferred. |
 | M14 | Result recorded | A related result is recorded: {result}. It does not show that the complete investigation was performed. |
@@ -1361,7 +1361,7 @@ Approved on 2026-12-25.
 | M29 | An open question whose record says Unknown | You can edit this record when you have more information. |
 | M30 | Records that differ, except contradictory investigation records (M13) | These records differ. You can review them under Case information. The application has not chosen between them. |
 
-Approved on 2026-12-26, not implemented.
+Approved on 2026-12-26.
 
 | ID | Shown for | Text |
 |---|---|---|
@@ -1379,6 +1379,8 @@ The reasons of M31, the range comparison texts, the PCOS texts and the guideline
 In M19, `{Cause}` is the abbreviation at the end of the graph name, or the complete name if there is none. For POI the text is: "POI is connected to findings in this case but cannot be evaluated by this version. This does not indicate that POI is present or suspected, and it has not been excluded."
 
 If a related result has no text to show, M14 and M17 name the input instead. The last sentence of M16 is shown only when a result is recorded with the investigation, as defined in Clinical Input Model Section 13.2. A related result never causes it.
+
+In M14 and M17, `{result}` is the input name with the recorded entry and its classification, for example "AMH result: “low for her age”, recorded as Low".
 
 M4 applies to FAR-012, M5 to FAR-016, M6 to causes this version cannot evaluate (FAR-014), M7 to FAR-011 and FAR-043, and M8 to FAR-062. M9 applies to FAR-060, for each result of Section 20.1 that has no classification, and M10 to FAR-048. M21 and M22 apply to FAR-103, M23 and M24 to FAR-014, M25 to M27 to FAR-021, FAR-022 and FAR-101, and M28 to M30 to FAR-105. M28 proposes no classification and does not say that one would lead to support.
 
@@ -1401,9 +1403,23 @@ M4 applies to FAR-012, M5 to FAR-016, M6 to causes this version cannot evaluate 
 | Choice between several records; link to a record | Choose the one to edit. / Edit this record |
 | Finding concluded by the application | {Finding} – concluded by the application for {subject}. It is not a recorded finding and not a diagnosis. |
 
+### 38.4 Display decisions of TASK-047 to TASK-049 (added 2026-12-26)
+
+The Project Owner approved these decisions on 2026-12-25. They are in use and are recorded here as far as no later amendment replaced them.
+
+- **Notice.** A cause name inside the notice begins with a small letter, except an abbreviation. "Only" is used for a partner with fewer than three causes.
+- **Suggestions.** The note above them ends with: "The suggestions are parallel. The order within this group has no clinical meaning."
+- **Basis of a card.** The relationships follow graph order. A record shows its entry, context and classification first; state, partner and origin follow in a smaller line.
+- **Classification with a note.** A returned note (`classificationProvenance.methodOrContext`) is always shown. After it stands: "The support based on this record depends on this classification." For a cause that is only to consider: "What this record points to depends on this classification." The form has no field for this note.
+- **The same record again** on a card: "The same {input} record as above." If a card has several records of one input, each is shown in full.
+- **Sources.** A card cites title, year and location. Identifier and link are in "Reference details", and a missing part is left out.
+- **Connected cause (M19).** Its relationships are in "Reference details" under "Connection to {cause}, which this version cannot evaluate".
+- **Contradictory records.** After M13, the text says what they disagree about: "The records disagree about whether it was performed.", "The records disagree about whether it applies." or "The records show it both as performed and as not applicable." If a result matters to the contradiction, this follows: "A result recorded with the investigation counts as evidence that it was performed."
+- **Link to an investigation.** "Go to the investigation questions" names the investigation and the partner in its accessible name. With exactly one record, that record opens with its answers unchanged. With several, none is selected.
+
 ## 39. Results of the seven vignettes
 
-These tables record what the backend returned on 2026-12-23 with graph 2.2.0. They do not describe the amendment of 2026-12-26; its expected results are in Section 44.4. They are the basis for checking the presentation, not a clinical validation. Unexplained infertility appears among the candidates requiring clarification in every vignette, by policy, and is left out of the tables. The column names were updated on 2026-12-25; the results were not.
+These tables record what the backend returned on 2026-12-23 with graph 2.2.0. **They are kept as a record and do not describe the current application.** Its results are in Section 44.4. They are the basis for checking the presentation, not a clinical validation. Unexplained infertility appears among the candidates requiring clarification in every vignette, by policy, and is left out of the tables. The column names were updated on 2026-12-25; the results were not.
 
 ### 39.1 As loaded under Section 26
 
@@ -1506,10 +1522,10 @@ These criteria are numbered separately from Sections 11 and 27. Criteria 21 and 
 ### 41.1 Limitations
 
 - **Findings against a candidate.** The assignment asks for findings for and against each cause. V1 has no approved rule for contradiction, so the interface can show only conditions that were not met.
-- **Laboratory values and reference ranges.** The assignment says that laboratory results are judged against the reference range. In V1 the doctor records that judgment as Low, Normal or Raised. The comparison with the entered range is specified (2026-12-26), but not implemented.
+- **Laboratory values and reference ranges.** The assignment says that laboratory results are judged against the reference range. In V1 the doctor records that judgment as Low, Normal or Raised. The application compares a single number with the range the doctor entered, if both have the same unit. It has no range of its own and converts no unit.
 - **Ovulatory dysfunction after a Regular pattern.** A menstrual pattern classified as Regular leaves the relationship to ovulatory dysfunction undetermined under the approved rule, so the question stays open. A progesterone result has no approved mapping and does not settle it. The interface says so.
 - **Few conditions for the Male partner.** The approved graph and sources hold little about men. For him, V1 can only list hyperprolactinemia and male-factor infertility. The absence of other conditions does not exclude them.
-- **Next actions.** Until the amendment of 2026-12-26 is implemented, no vignette leads to a suggestion as loaded.
+- **Next actions.** As loaded, vignettes 2 and 6 lead to no suggestion. The results name the entries that need a classification first.
 - **Earlier investigations.** The application cannot tell which question an earlier investigation addressed, and it does not suggest a repeat.
 - **Ranking.** The ranking consists of the two ordered groups. Candidates inside a group are tied.
 
@@ -1578,7 +1594,7 @@ RS-1 to RS-36 cover every requirement, and none is unresolved. The Project Owner
 
 ## 42. Amendment of 2026-12-24
 
-**State: approved as a specification. Implementation is not authorized.** The approval state of each part, required versions and compatibility are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
+**State: implemented with TASK-041 to TASK-049.** Section 44 changed parts of it later. The approval state of each part, required versions and compatibility are in the [common amendment record](../02-reasoning-engine/next-step-prioritization.md#16-amendment-of-2026-12-24-investigation-status-and-result-presentation).
 
 | Kind | Items |
 |---|---|
@@ -1597,7 +1613,7 @@ The seven vignettes and their 62 records are unchanged. No applicability, perfor
 
 ## 43. Amendment of 2026-12-25: user experience
 
-**State: accepted by the Project Owner on 2026-12-25 and merged into this document. Implementation is not authorized.** Only the texts in use since TASK-049 are implemented: M4, M18b, M20 to M22, M25 to M27, and hiding an origin that is not established in the results. The complete amendment, with the reconciliation of conflicts, traceability, criteria and acceptance record, is the [UX amendment](clinical-input-forms-amendment.md).
+**State: accepted by the Project Owner on 2026-12-25 and merged into this document. Implemented with TASK-052 to TASK-057.** The complete amendment, with the reconciliation of conflicts, traceability, criteria and acceptance record, is the [UX amendment](clinical-input-forms-amendment.md).
 
 | Kind | Items |
 |---|---|
@@ -1616,7 +1632,7 @@ The seven vignettes and their 62 records are unchanged. No applicability, perfor
 
 ## 44. Amendment of 2026-12-26: classifications, ranges, suggestions and criteria
 
-**Approved as a specification by the Project Owner. Not implemented, and without an implementation task.** The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) holds the rules. The current application still behaves as described before this amendment.
+**Approved by the Project Owner. Implemented with TASK-058 to TASK-068.** The [amendment record](../02-reasoning-engine/reference-range-and-next-step-amendment.md) holds the rules.
 
 ### 44.1 Changed items
 
@@ -1654,7 +1670,7 @@ The two new inputs are offered for the Female partner only (Section 18). They ne
 
 ### 44.4 Expected results of the seven vignettes
 
-**Worked out by hand from the approved rules. Not output of the application and not tested.**
+Worked out by hand from the approved rules before the implementation. TASK-064 compared them with the backend and TASK-068 with the packaged application, and both gave these results. This is no clinical validation.
 
 | # | As loaded | After the doctor's classification |
 |---|---|---|

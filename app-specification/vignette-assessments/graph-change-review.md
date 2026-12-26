@@ -1,5 +1,7 @@
 # Graph change review: 2.0.0 to 2.2.0
 
+> **Historical.** The current graph is 3.0.0; see [graph decision D-034](../../fertility-knowledge-graph/specs/decisions.md). "Current" below means graph 2.2.0.
+
 This separates three layers: the previously committed graph, the earlier D-032 change, and the TASK-036 change authorized on 2026-12-23. The exact text of every condition is in `fertility-knowledge-graph/data/edges.json`.
 
 | Layer | Graph version | Nodes | Edges | Evidence records | State |

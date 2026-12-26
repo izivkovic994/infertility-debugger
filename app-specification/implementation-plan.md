@@ -2,7 +2,7 @@
 
 **Status: Approved.** Amended on 2026-12-26 for graph 3.0.0 on the instruction of the Project Owner ([Section 19](#19-amendment-of-2026-12-26-graph-300)).
 
-> **Specified, not implemented.** The code still implements graph 2.2.0. Sections 1 to 17 describe the target design. Where they and Section 19 differ, Section 19 governs. Section 18 is the historical record of the first milestone. Implementation needs tasks with their own approval.
+> **State on 2026-12-26:** Section 19 is implemented with TASK-058 to TASK-068. Where Sections 1 to 17 and Section 19 differ, Section 19 governs. Parts of the design that belong to open tasks, such as reports and export in the application, do not exist. `tasks.md` holds the state of every task. Section 18 is the historical record of the first milestone.
 
 ## 1. Purpose and scope
 
@@ -439,7 +439,7 @@ The frontend shall be an Angular application created in the existing `infertilit
 - `AssessmentSubmitComponent`: validates and submits the current case.
 - `DifferentialResultsComponent`: renders Groups 1 and 2 and contextual categories.
 - `EvidenceTraceComponent`: displays graph node, edge, condition, logical-group and source details.
-- `InvestigationSuggestionsComponent`: presents investigations by status (Next-Step Prioritization Section 3.1, as amended 2026-12-24; not implemented).
+- `InvestigationSuggestionsComponent`: presents investigations by status (Next-Step Prioritization Section 3.1, as amended).
 - `GraphCoverageComponent`: renders tied graph-defined coverage alternatives.
 - `ReportViewComponent`: displays or downloads an approved report format.
 - `AssessmentApiService`: calls the backend.
@@ -834,11 +834,11 @@ This amendment is accepted by the Project Owner; the base specification approval
 
 ### 19.1 Basis and state
 
-Governing documents: graph decision D-034, the [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md), and the specifications it names in Section 7. This section says how to build them. It adds no clinical rule and creates no task.
+Governing documents: graph decision D-034, the [amendment record](specifications/02-reasoning-engine/reference-range-and-next-step-amendment.md), and the specifications it names in Section 7. This section says how to build them. It adds no clinical rule. It was written before the implementation, and TASK-058 to TASK-068 carried it out.
 
-The approved artifacts are already in the repository. The code pins the earlier versions, so **the backend does not start until 19.7, step 1 is done**.
+The code requires exactly the approved versions. The middle column shows the versions before the change.
 
-| Artifact | Code requires | Approved |
+| Artifact | Before | Approved and current |
 |---|---|---|
 | Knowledge graph (schema 2.0.0 unchanged) | 2.2.0 | 3.0.0 |
 | Eligibility policy | 1.1.0 | 1.2.0 |

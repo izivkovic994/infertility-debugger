@@ -1,6 +1,6 @@
 # Amendment: Doctor-Facing User Experience (UX-001 to UX-009)
 
-**Status: Accepted by the Project Owner on 2026-12-25, with decisions H1 to H7, and merged into the approved documents (Section 20). Not implemented, except the texts already in use since TASK-049.** Each implementation task needs its own authorization.
+**Status: Accepted by the Project Owner on 2026-12-25, with decisions H1 to H7, and merged into the approved documents (Section 20). Implemented with TASK-052 to TASK-057.**
 
 > **Changed on 2026-12-26:** the [frontend specification, Section 44](frontend-workflows-input-and-results.md#44-amendment-of-2026-12-26-classifications-ranges-suggestions-and-criteria) adds classifications, including "Irregular", the range comparison and two inputs. It withdraws the status Applicability question and M12. The tables below keep the wording of 2026-12-25; where they differ, Section 44 governs.
 
@@ -457,7 +457,7 @@ The vignette reports may keep technical terms, because they serve traceability.
 
 ### 11.3 Wording
 
-**State:** *In use* was approved and implemented with TASK-049. *Approved* is approved and not implemented. *Refined* texts have the exact wording the Project Owner gave on acceptance.
+**State:** *In use* was approved and implemented with TASK-049. *Approved* was approved with this amendment and implemented with TASK-052 to TASK-057, unless Section 44 of the frontend specification replaced it. *Refined* texts have the exact wording the Project Owner gave on acceptance.
 
 **Messages**
 
