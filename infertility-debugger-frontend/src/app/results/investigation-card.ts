@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
 import { subjectKey } from '../model/case';
@@ -8,12 +9,19 @@ import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordConflicts } from './record-conflicts';
 import type { InvestigationEntry, ResultView } from './result-view';
-import { GO_TO_QUESTIONS, M13, REASONS } from './wording';
+import { GO_TO_QUESTIONS, M13, MORE_ABOUT_INVESTIGATION, REASONS } from './wording';
 
 /** One investigation for one person and one status, with the questions that have it (FAR-040). */
 @Component({
   selector: 'app-investigation-card',
-  imports: [EvidenceList, LimitationList, RecordConflicts, RecordSummary, ReferenceDetails],
+  imports: [
+    EvidenceList,
+    LimitationList,
+    NgTemplateOutlet,
+    RecordConflicts,
+    RecordSummary,
+    ReferenceDetails,
+  ],
   template: `
     @let item = entry().investigation;
     @let result = view();
@@ -41,6 +49,18 @@ import { GO_TO_QUESTIONS, M13, REASONS } from './wording';
           </li>
         }
       </ul>
+      @if (collapsed()) {
+        <details class="more">
+          <summary [attr.aria-label]="more + ': ' + result.about(item.node.name, item.subject)">
+            {{ more }}
+          </summary>
+          <ng-container [ngTemplateOutlet]="rest" />
+        </details>
+      } @else {
+        <ng-container [ngTemplateOutlet]="rest" />
+      }
+    </article>
+    <ng-template #rest>
       <app-limitation-list [limitations]="limitations()" />
       @if (suggested()) {
         <p class="hint">Sources, which apply in general and not to this patient:</p>
@@ -111,13 +131,16 @@ import { GO_TO_QUESTIONS, M13, REASONS } from './wording';
           </div>
         }
       </details>
-    </article>
+    </ng-template>
   `,
 })
 export class InvestigationCard {
   readonly view = input.required<ResultView>();
   readonly entry = input.required<InvestigationEntry>();
+  /** Starts closed below the name, the questions and the reason, which stay visible (FAR-117). */
+  readonly collapsed = input(false);
   readonly followed = output<InvestigationLink>();
+  protected readonly more = MORE_ABOUT_INVESTIGATION;
   protected readonly goToQuestions = GO_TO_QUESTIONS;
   protected readonly noRecord = REASONS.NO_RECORD;
   /** Only an Outstanding investigation is a suggestion (FAR-041). */

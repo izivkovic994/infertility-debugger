@@ -352,10 +352,13 @@ export class ResultView extends ResultSource {
       ...result.derived.flatMap((item) => this.recordsOf(item.originalInputIds)),
       ...result.questions.flatMap((question) => question.records),
       ...result.missing,
-      ...result.investigations.flatMap(({ investigation }) => [
-        ...this.recordsOf(investigation.records.map(({ inputId }) => inputId)),
-        ...this.related(investigation),
-      ]),
+      // A record that only a closed investigation shows still needs a visible place (FAR-100).
+      ...result.investigations
+        .filter((entry) => !this.startsClosed(entry, result.investigations))
+        .flatMap(({ investigation }) => [
+          ...this.recordsOf(investigation.records.map(({ inputId }) => inputId)),
+          ...this.related(investigation),
+        ]),
     ]);
     const onCards = new Set(
       candidates
@@ -985,6 +988,11 @@ export class ResultView extends ResultSource {
     return this.recordsOf([
       ...new Set(investigation.relatedResults.map((result) => result.inputId)),
     ]);
+  }
+
+  /** Whether an investigation starts closed: it is not suggested, and there are several (FAR-117). */
+  startsClosed({ status }: InvestigationEntry, all: readonly InvestigationEntry[]): boolean {
+    return status !== 'OUTSTANDING' && all.filter((e) => e.status !== 'OUTSTANDING').length > 1;
   }
 
   /** Performed, but without a result, so the doctor can still add it (amendment, Section 3.2). */

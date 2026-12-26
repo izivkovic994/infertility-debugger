@@ -173,6 +173,8 @@ export const STATUSES: readonly (readonly [InvestigationStatus, string])[] = [
   ['NOT_APPLICABLE', 'Not applicable'],
 ];
 export const OPEN_QUESTIONS = 'Questions still open';
+/** The closed part of an investigation that is not suggested, if there are several (FAR-117). */
+export const MORE_ABOUT_INVESTIGATION = 'More about this investigation';
 
 /** Causes that are not on a supported card (FAR-014, FAR-091). */
 export const M23 = 'This cause cannot currently be assessed by the application.';

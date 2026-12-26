@@ -54,6 +54,7 @@ import {
   M6,
   M8,
   M9,
+  MORE_ABOUT_INVESTIGATION,
   NOTHING_RECORDED,
   NOTHING_RELEVANT,
   NOT_ASSESSED_HERE,
@@ -794,6 +795,100 @@ describe('results', () => {
     expect(edit(['lab.fsh_result', 'lab.estradiol_result'])).toContain(
       M32('FSH and estradiol are below the entered reference range'),
     );
+  });
+
+  describe('several investigations that are not suggested (FAR-117)', () => {
+    const closedParts = (page: Rendered) => [
+      ...page.root.querySelectorAll<HTMLDetailsElement>('details.more'),
+    ];
+
+    it('start closed for each person with several, and never for a suggestion or a single one', () => {
+      let closed = 0;
+      for (const name of Object.keys(SCENARIOS)) {
+        const page = render(name);
+        for (const label of SECTIONS) {
+          const shown = Object.entries(groups(page, label));
+          const others = shown.filter(([status]) => status !== 'Outstanding');
+          const several = others.flatMap(([, cards]) => cards).length > 1;
+          for (const [status, cards] of shown) {
+            for (const card of cards) {
+              const part = card.querySelector<HTMLDetailsElement>('details.more');
+              expect(part !== null, `${name}, ${cardName(card)}`).toBe(
+                several && status !== 'Outstanding',
+              );
+              if (!part) continue;
+              expect(part.open).toBe(false);
+              closed++;
+            }
+          }
+        }
+      }
+      expect(closed).toBeGreaterThan(0);
+    });
+
+    it('keep their status, question, reason and source visible while closed', () => {
+      const shown = groups(render('vignette-2-amenorrhea'), FEMALE);
+      expect(Object.keys(shown)).toEqual(['Result recorded', 'Withheld']);
+      for (const card of shown['Withheld']) {
+        expect(concise(card)).toContain(
+          'Not suggested while FSH and estradiol are recorded as low.',
+        );
+        expect(concise(card)).toContain('Source: ');
+      }
+      const withheld = shown['Withheld'].find((card) => cardName(card) === 'Pelvic ultrasound')!;
+      expect(concise(withheld)).toContain('Polycystic ovarian morphology (PCOM)');
+      expect(concise(withheld)).not.toContain(REASONS.NO_RECORD);
+      for (const card of shown['Result recorded']) {
+        expect(concise(card)).toContain('A related result is recorded: ');
+      }
+    });
+
+    it('open and close one at a time, with everything inside', () => {
+      const page = render('vignette-2-amenorrhea');
+      const [first, second] = closedParts(page);
+      const summary = first.querySelector('summary')!;
+      expect(text(summary)).toBe(MORE_ABOUT_INVESTIGATION);
+      expect(summary.getAttribute('aria-label')).toMatch(
+        /^More about this investigation: .+ \(Female partner\)$/,
+      );
+      summary.click();
+      expect([first.open, second.open]).toEqual([true, false]);
+      expect(text(first)).toContain(
+        'Related results, recorded separately from this investigation:',
+      );
+      const reference = first.querySelector('details')!;
+      expect(text(reference)).toMatch(/^Reference details .*\bE\d{3}\b.*SRC-\d+/);
+      expect(reference.open).toBe(false);
+      summary.click();
+      expect(first.open).toBe(false);
+    });
+
+    it('keep the link to the questions, and their records visible elsewhere (FAR-100)', () => {
+      const links: ResultLink[] = [];
+      const page = render('two-performed', { followed: (link) => links.push(link) });
+      const parts = closedParts(page);
+      expect(parts).toHaveLength(2);
+      for (const part of parts) {
+        part.querySelector('summary')!.click();
+        part.querySelector('button')!.click();
+      }
+      expect(links).toEqual(
+        ['PROLACTIN_MEASUREMENT', 'THYROID_FUNCTION_ASSESSMENT'].map((investigation) => ({
+          partner: 'PARTNER_ONE',
+          investigation,
+        })),
+      );
+      const other = page.visible(FEMALE, 'Other recorded information');
+      expect(other).toContain('Prolactin measurement: ');
+      expect(other).toContain('Thyroid function assessment: ');
+      // Without a cause and a question that show it, a result does not stay in the closed part only.
+      const alone = changed('vignette-2-amenorrhea', (response) => {
+        response.candidates = [];
+        response.coverage.unresolvedTargets = [];
+      });
+      expect(closedParts(alone).length).toBeGreaterThan(1);
+      expect(alone.visible(FEMALE, 'Other recorded information')).toContain('LH result: ');
+    });
   });
 
   it('shows the work-up overview and the guideline notes apart from the suggestions (FAR-116, RS-49)', () => {
@@ -2061,7 +2156,8 @@ describe('results', () => {
     for (const name of Object.keys(SCENARIOS)) {
       const { root } = render(name);
       const outer = [...root.querySelectorAll('details')].filter(
-        (item) => !item.parentElement!.closest('details'),
+        // An investigation that starts closed (FAR-117) holds its own “Reference details”.
+        (item) => !item.matches('.more') && !item.parentElement!.closest('details:not(.more)'),
       );
       const owners = outer.map((item) => item.closest('article, .record') ?? root);
       expect(new Set(owners).size).toBe(outer.length);
@@ -2073,9 +2169,9 @@ describe('results', () => {
           /^Reference details: (Whole assessment|.+ \((Female partner|Male partner|Couple)\))$/,
         );
       }
-      expect(root.querySelectorAll('.candidate > details')).toHaveLength(
-        root.querySelectorAll('.candidate').length,
-      );
+      expect(
+        root.querySelectorAll('.candidate > details:not(.more), .candidate > .more > details'),
+      ).toHaveLength(root.querySelectorAll('.candidate').length);
     }
   });
 

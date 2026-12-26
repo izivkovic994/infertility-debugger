@@ -319,6 +319,18 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   ],
   'vignette-5-tubal-blocked': [...vignetteRecords(5), tubes('BOTH_SIDES_BLOCKED')],
   'vignette-5-tubal-open': [...vignetteRecords(5), tubes('OPEN')],
+  // Two investigations that are not suggested, and nothing else shows their records.
+  'two-performed': [
+    galactorrhea(),
+    ...['investigation.prolactin_measurement', 'investigation.thyroid_function_assessment'].map(
+      (concept) =>
+        record(concept, concept, 'female', {
+          state: 'NOT_ASSESSED',
+          applicability: 'APPLICABLE',
+          performance: 'PERFORMED',
+        }),
+    ),
+  ],
   // Unclear is a choice too, so the entry no longer needs a classification.
   'vignette-7-tubal-unclear': change(7, 'investigation.tubal_patency_assessment', {
     classification: 'UNCLEAR',

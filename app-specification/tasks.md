@@ -3268,7 +3268,15 @@ Completed on 2026-12-26. Only the frontend and this file changed. The backend, g
 
 **Wording without an approved text:** the headings and introductions of the new group and part, the labels of the features, "Androgen excess (…)" as the name of LG001, the sentence for an entry that concerns findings only, the sentence after M34, and the text for a record that completes another condition. They are kept neutral and stand in `wording.ts`.
 
-**For TASK-068:** `NOT_ESTABLISHED` is tested only with a changed response, because the application requires the age of the Female partner. The heading of the notice "Evaluated causes" follows the page title without a level between them; this was so before. FAR-117 asks for several investigations that are not suggested to be closed by default; they are still shown open (TASK-066).
+**For TASK-068:** `NOT_ESTABLISHED` is tested only with a changed response, because the application requires the age of the Female partner. The heading of the notice "Evaluated causes" follows the page title without a level between them; this was so before.
+
+**Follow-up (2026-12-26): investigations that are not suggested (FAR-117).** TASK-066 had left this open.
+
+- If a person has several investigations that are not suggested, each starts closed. Its status, name, questions, reason and source stay visible, as FAR-117 and NSR-009 require. "More about this investigation" opens the rest: the answers, related results, contradictions, the link to the questions and "Reference details". It works with mouse and keyboard, for one card at a time.
+- Suggested investigations, and a single one that is not suggested, are shown as before.
+- A record that only a closed card would show is also listed under "Other recorded information" (FAR-100).
+- **Tests:** four new tests in `results.spec.ts`, "several investigations that are not suggested (FAR-117)", and one new response from the real backend. The test of FAR-098 now allows for the new closed part; it still requires one "Reference details" for each explanation. The inventory test is unchanged and passes. 723 frontend tests passed, and the production build succeeded. Vignette 2 classified as Amenorrhea was checked in the browser with the real backend: all five cards start closed and open one at a time, without horizontal scrolling at 420 pixels.
+- "More about this investigation" has no approved text.
 
 ### TASK-068 — Automated validation of the complete application
 

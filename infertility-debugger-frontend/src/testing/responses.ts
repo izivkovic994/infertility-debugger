@@ -70,6 +70,7 @@ import vignette7SemenOutside from './responses/vignette-7-semen-outside.json';
 import fshBesideEstradiol from './responses/fsh-beside-estradiol.json';
 import pcosTestosteroneWithinRange from './responses/pcos-testosterone-within-range.json';
 import vignette7TubalUnclear from './responses/vignette-7-tubal-unclear.json';
+import twoPerformed from './responses/two-performed.json';
 
 /** Real backend responses, by scenario name. */
 export const RESPONSES = {
@@ -145,4 +146,5 @@ export const RESPONSES = {
   'fsh-beside-estradiol': fshBesideEstradiol,
   'pcos-testosterone-within-range': pcosTestosteroneWithinRange,
   'vignette-7-tubal-unclear': vignette7TubalUnclear,
+  'two-performed': twoPerformed,
 } as unknown as Readonly<Record<string, AssessmentResponse>>;
