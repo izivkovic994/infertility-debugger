@@ -3,6 +3,7 @@ import type {
   InvestigationRecordConflict,
   InvestigationStatus,
   Outcome,
+  RangeComparison,
 } from '../api/contract';
 import { W1, W8 } from '../shared/unused-information';
 
@@ -67,7 +68,10 @@ export const M19 = (cause: string) =>
 export const M20 = {
   first: 'This version evaluates only some possible causes.',
   support: (causes: string) => `it can find support for ${causes}.`,
-  supportOnly: (cause: string) => `it can find support only for ${cause}.`,
+  supportOnly: (causes: string) => `it can find support only for ${causes}.`,
+  /** For a cause whose only relationships are marked in the eligibility policy (DR-042). */
+  consider: (causes: string) => `Recorded information can only raise consideration of ${causes}.`,
+  considerThyroid: 'A TSH result can only raise consideration of thyroid dysfunction.',
   maleFactor: 'Male-factor infertility is not evaluated, even when a semen analysis is recorded.',
   notEvaluated: 'Known to the application, but not evaluated:',
   last: 'A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.',
@@ -143,6 +147,8 @@ export const AGE_USE = 'Recorded. The age decides which PCOS criteria apply.';
 /** Approved with TASK-049. */
 export const CONDITIONAL_SUPPORT =
   'The support based on this record depends on this classification.';
+export const CONDITIONAL_CONSIDERATION =
+  'What this record points to depends on this classification.';
 export const SAME_RECORD = (input: string) => `The same ${input} record as above.`;
 
 /** What contradictory records disagree about, after M13 (FAR-095). Approved with TASK-048. */
@@ -186,6 +192,122 @@ export const PROVISIONAL =
   'These results are provisional. They support your clinical decision and do not confirm a diagnosis.';
 export const STALE = 'Does not reflect the current case';
 
+/** M33 (FAR-114). “Cannot be evaluated yet” is only said of a cause that nothing points to yet. */
+export const M33 = {
+  heading: 'Entries that need a classification',
+  hint: 'Only you classify an entry. No choice is preselected or suggested.',
+  open: (name: string) => `${name} cannot be evaluated yet.`,
+  supported: (name: string) =>
+    `${name}: already supported by other recorded information. One or more related findings still need classification.`,
+  considered: (name: string) =>
+    `${name}: already to consider because of other recorded information. One or more related findings still need classification.`,
+  classify: (record: string, entry: string) =>
+    `Classify ${record}${entry && `: “${entry}”`}. This assessment can be completed.`,
+  findings: (names: string, count: number) =>
+    `${count === 1 ? 'Finding' : 'Findings'} concerned: ${names}.`,
+  /** Without a cause. The response does not say which of the two it is, so both are named. */
+  findingsOnly:
+    'The classification can change how this is evaluated, or whether an investigation is suggested for it.',
+  choices: (labels: string) => `Choices in the form: ${labels}.`,
+  link: 'Go to this record',
+  onCard: 'One or more related findings still need classification.',
+} as const;
+/** A recorded result that does not meet a condition of the cause (FAR-115). */
+export const M34 = (result: string) => `${result} is recorded. It does not support this cause.`;
+export const M34_NOTE = 'This does not count as evidence against the cause.';
+
+/** Causes that are only to consider (FAR-113, DR-042). */
+export const TO_CONSIDER = {
+  heading: 'Possible causes to consider',
+  hint: 'Recorded information points to these causes, but does not establish them.',
+  card: 'To consider only. Recorded information points to this cause, but does not establish it.',
+  only: 'This version can only raise this cause for consideration.',
+  basis: 'What points to it',
+  others: 'Other connected records:',
+} as const;
+
+/** M36 to M38: which criteria were used. The limit of 18 years is never attributed to a source. */
+export const M36 = (partner: string) =>
+  `The age decides which PCOS criteria apply. No usable age is recorded for the ${partner}, so PCOS is at most to consider.`;
+export const M37 = (age: string, ovariesRecorded: boolean) =>
+  `The criteria for adolescents are used, because the recorded age is ${age}: androgen excess and ovulatory dysfunction must both be present. ${ovariesRecorded ? 'Polycystic ovaries are recorded, but do not count. ' : ''}The limit of 18 years is a convention of this application, not of the cited source. This does not exclude PCOS.`;
+export const M38 = (age: string) =>
+  `The criteria for adults are used, because the recorded age is ${age}: two of three features. The limit of 18 years is a convention of this application, not of the cited source.`;
+const NUMBERS = ['none', 'one', 'two', 'three'];
+const inWords = (count: number) => NUMBERS[count] ?? String(count);
+const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** The state of a counted criterion. The number describes the criterion and is no score (DR-040). */
+export const CRITERION = {
+  heading: 'Features of this cause',
+  /** In words, as in the approved example (Explainability Section 3.9). */
+  count: (present: number, all: number, required: number | null) =>
+    `${upperFirst(inWords(present))} of ${inWords(all)} features${required === null ? '' : `; ${inWords(required)} are required`}.`,
+  notExcluded: 'Other causes are not excluded.',
+  /** M24 on the same card says that this does not exclude the cause (CCR-005). */
+  notMet: 'Criteria not met on the recorded findings.',
+  present: 'Present',
+  absent: 'Absent',
+  open: 'Open',
+  cannotCount: 'Cannot be counted with this information',
+  notCounted: 'Does not count at the recorded age',
+  openNote:
+    'Open means that the recorded information does not settle the feature. It is not an absent feature.',
+  unsettled: 'no recorded information settles it',
+} as const;
+/** A group of findings that counts as one feature. The graph describes it, but gives it no name. */
+export const FEATURE_GROUPS: Readonly<Record<string, string>> = {
+  LG001: 'Androgen excess (excess hair growth or raised testosterone, counted as one feature)',
+};
+export const FEATURE_GROUP = 'A group of findings, counted as one feature';
+
+/** The returned comparison with the entered range (amendment, Section 2.3). Never Normal or Raised. */
+export const POSITIONS: Readonly<
+  Record<Exclude<RangeComparison['position'], 'NOT_COMPARED'>, string>
+> = {
+  BELOW: 'Below reference range',
+  WITHIN: 'Within reference range',
+  ABOVE: 'Above reference range',
+  NOT_ABOVE_UPPER: 'Not above the entered upper limit',
+  NOT_BELOW_LOWER: 'Not below the entered lower limit',
+};
+const NUMBER_IS: Readonly<Record<Exclude<RangeComparison['position'], 'NOT_COMPARED'>, string>> = {
+  BELOW: 'below the entered range',
+  WITHIN: 'within the entered range',
+  ABOVE: 'above the entered range',
+  NOT_ABOVE_UPPER: 'not above the entered upper limit',
+  NOT_BELOW_LOWER: 'not below the entered lower limit',
+};
+export const RANGE_USED =
+  'The comparison with the entered range was used, because no classification is recorded.';
+export const RANGE_DIFFERS = (
+  label: string,
+  position: Exclude<RangeComparison['position'], 'NOT_COMPARED'>,
+) =>
+  `You classified this as ${label}. The number is ${NUMBER_IS[position]}. Your classification is used.`;
+export const RANGE_LIMITS =
+  'A comparison is not a diagnosis. The entered range may not fit the cycle day or the age.';
+/** `NOT_POSITIVE` has no text, because the state of the record already says it. */
+export const NOT_COMPARED: Readonly<Record<string, string>> = {
+  NO_RANGE: 'Not compared: no reference range is entered.',
+  NO_UNIT: 'Not compared: no unit is entered for the result.',
+  UNITS_DIFFER: 'Not compared: the result and the range have different units.',
+  NOT_A_SINGLE_NUMBER: 'Not compared: the result is not a single number.',
+  LIMITS_REVERSED: 'Not compared: the lower limit is above the upper limit.',
+};
+/** The remark about a number that the reason above already states. */
+export const SAME_AS_REASON: Readonly<Record<string, string>> = {
+  NO_RANGE: 'NUMERIC_REFERENCE_RANGE_NOT_SUPPLIED',
+  NO_UNIT: 'NUMERIC_UNIT_NOT_SUPPLIED',
+  UNITS_DIFFER: 'REFERENCE_RANGE_UNIT_DIFFERS',
+};
+
+/**
+ * A record that completes the condition of another one, such as FSH beside estradiol. This is also
+ * true if the record is not classified yet, so that M9 can stand beside it.
+ */
+export const JOINT_USE = (causes: string) =>
+  `Recorded. The evaluation of ${causes} also depends on this record, together with other records.`;
+
 /** A condition of a possible cause that was not met or not settled (FAR-021, FAR-022). */
 export const UNMET: Readonly<
   Record<Exclude<Outcome, 'SATISFIED' | 'UNSUPPORTED'>, (finding: string, cause: string) => string>
@@ -196,6 +318,15 @@ export const UNMET: Readonly<
     `${finding}: It could not be determined whether the recorded information supports ${cause}.`,
   NOT_EVALUABLE: (finding, cause) =>
     `${finding}: The application cannot currently assess whether this information supports ${cause}.`,
+};
+/** The same for a cause that this version can only raise for consideration (DR-042). */
+export const UNMET_CONSIDERATION: typeof UNMET = {
+  NOT_SATISFIED: (finding, cause) =>
+    `${finding}: the recorded information does not meet the condition for considering ${cause}.`,
+  INDETERMINATE: (finding, cause) =>
+    `${finding}: It could not be determined whether the recorded information points to ${cause}.`,
+  NOT_EVALUABLE: (finding, cause) =>
+    `${finding}: The application cannot currently assess whether this information points to ${cause}.`,
 };
 export const NOT_ASSESSED_HERE =
   'Some related information cannot be evaluated by this version. See the detail.';

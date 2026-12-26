@@ -3,6 +3,7 @@ import type {
   Candidate,
   CauseCoverage,
   CoverageAlternative,
+  Criterion,
   Evidence,
   GraphEdge,
   GuidelineNote,
@@ -13,8 +14,10 @@ import type {
   InvestigationTarget,
   Limitation,
   LogicalGroup,
+  MissingClassification,
   NodeRef,
   ProvenanceDto,
+  RangeComparison,
   Relationship,
   Relevance,
   UnresolvedTarget,
@@ -36,10 +39,13 @@ import {
 } from '../model/case';
 import { inputDefinition, TRYING_DURATION_KEY } from '../model/input-catalog';
 import { isRequired } from '../model/required-age';
-import type { InvestigationLink } from '../shared/investigation-link';
+import type { InvestigationLink, RecordLink } from '../shared/investigation-link';
 import { W1, W3, W4, W5, W6, W7, W8 } from '../shared/unused-information';
 import {
   CONFLICT_KINDS,
+  CRITERION,
+  FEATURE_GROUP,
+  FEATURE_GROUPS,
   GO_TO_QUESTIONS,
   isKnownLimitation,
   isNumberNote,
@@ -61,9 +67,21 @@ import {
   M28,
   M29,
   M30,
+  JOINT_USE,
   M32,
+  M33,
+  M34,
   M35,
+  M36,
+  M37,
+  M38,
   M9,
+  NOT_COMPARED,
+  POSITIONS,
+  RANGE_DIFFERS,
+  RANGE_LIMITS,
+  RANGE_USED,
+  SAME_AS_REASON,
   FAMILIAR_ABBREVIATIONS,
   M4,
   NO_SUPPORT,
@@ -78,6 +96,7 @@ import {
   SECONDARY_COVERAGE_LIMITATIONS,
   STATUSES,
   UNKNOWN_NOTE,
+  UNMET_CONSIDERATION,
 } from './wording';
 
 /** Support that rests on the same records of the same person, shown as one basis (FAR-015). */
@@ -97,6 +116,25 @@ export interface ConnectedCause {
   readonly node: NodeRef;
   readonly text: string;
   readonly relationships: readonly Relationship[];
+}
+
+/** A returned entry without a classification that could change a result (FAR-114). */
+export interface NeededClassification {
+  readonly record: CaseRecord;
+  /** One line for each cause: what is already established, or that it cannot be evaluated yet. */
+  readonly causes: readonly string[];
+  readonly findings: string;
+  readonly classify: string;
+  readonly choices: string;
+  readonly link: RecordLink;
+}
+
+/** The returned state of a criterion that needs a number of features (FAR-113). */
+export interface CriterionText {
+  readonly rule: string;
+  readonly count: string;
+  readonly features: readonly { readonly label: string; readonly items: readonly string[] }[];
+  readonly hasOpen: boolean;
 }
 
 /** The returned `causeCoverage` as the variable parts of the notice (FAR-094). */
@@ -119,7 +157,10 @@ export interface InvestigationEntry {
 
 /** What the backend returned for the female partner, the male partner or the couple. */
 export interface SubjectResult {
+  readonly classify: readonly NeededClassification[];
   readonly supported: readonly Candidate[];
+  /** Something points to them, and nothing establishes them (`toConsider`). */
+  readonly toConsider: readonly Candidate[];
   readonly clarification: readonly Candidate[];
   /** Candidates whose returned group rests on the other person's records only. */
   readonly groupedElsewhere: readonly Candidate[];
@@ -254,6 +295,8 @@ export class ResultView extends ResultSource {
       concerned,
     );
     const isSupported = (candidate: Candidate) => candidate.support.some(here);
+    const isConsidered = (candidate: Candidate) =>
+      candidate.toConsider && this.considered(candidate, subject).length > 0;
     const isOpen = (candidate: Candidate) =>
       [...this.relationships(candidate, subject), ...this.groups(candidate, subject)].some(
         (item) => item.outcome === 'INDETERMINATE',
@@ -264,11 +307,15 @@ export class ResultView extends ResultSource {
       );
     const reached = this.response.relationships.reached.filter(here);
     const result = {
+      classify: this.response.missingClassifications
+        .filter(here)
+        .map((item) => this.neededClassification(item)),
       supported: supported.filter(isSupported),
-      clarification: clarification.filter(isOpen),
+      toConsider: clarification.filter(isConsidered),
+      clarification: clarification.filter((item) => !isConsidered(item) && isOpen(item)),
       groupedElsewhere: [
         ...supported.filter((candidate) => !isSupported(candidate)),
-        ...clarification.filter((candidate) => !isOpen(candidate)),
+        ...clarification.filter((item) => !isConsidered(item) && !isOpen(item)),
       ],
       context: {
         STRUCTURAL_OR_UNSUPPORTED: context('STRUCTURAL_OR_UNSUPPORTED'),
@@ -294,6 +341,7 @@ export class ResultView extends ResultSource {
   private otherRecords(subject: SubjectKey, result: Omit<SubjectResult, 'other'>): RecordUsage[] {
     const candidates = [
       ...result.supported,
+      ...result.toConsider,
       ...result.clarification,
       ...result.groupedElsewhere,
       ...Object.values(result.context).flat(),
@@ -338,9 +386,57 @@ export class ResultView extends ResultSource {
   /** The records a card shows: those behind the support, or all connected ones without support. */
   private recordsOnCard(candidate: Candidate, subject: SubjectKey): CaseRecord[] {
     const bases = this.bases(candidate, subject);
-    return bases.length
-      ? bases.flatMap(({ records }) => records.map(({ record }) => record))
-      : this.connected(candidate, subject);
+    return bases.length ? recordsIn(bases) : this.connected(candidate, subject);
+  }
+
+  /** What is needed, for which cause and finding, and what is already established (MCR-001). */
+  private neededClassification({
+    inputId,
+    subject,
+    causes,
+    findings,
+    recognizedValues,
+  }: MissingClassification): NeededClassification {
+    const record = this.record(inputId);
+    const definition = inputDefinition(record.concept);
+    const own = (items: Candidate['support']) => items.some((item) => item.subject === subject);
+    return {
+      record,
+      causes: causes.map((node) => {
+        const candidate = this.response.candidates.find((item) => item.node.id === node.id);
+        if (candidate && own(candidate.support)) return M33.supported(node.name);
+        return candidate?.toConsider && this.considered(candidate, subjectKey(subject)).length > 0
+          ? M33.considered(node.name)
+          : M33.open(node.name);
+      }),
+      findings: [
+        ...(findings.length ? [M33.findings(inSentence(findings), findings.length)] : []),
+        ...(causes.length ? [] : [M33.findingsOnly]),
+      ].join(' '),
+      classify: M33.classify(definition.name, record.entry),
+      choices: M33.choices(
+        classificationOptions(definition)
+          .filter(([value]) => recognizedValues.includes(value))
+          .map(([, label]) => label)
+          .join('; '),
+      ),
+      link: { record: inputId },
+    };
+  }
+
+  /** A related record of this cause still needs a classification, as the response says. */
+  needsClassification(candidate: Candidate, subject: SubjectKey): boolean {
+    return this.response.missingClassifications.some(
+      (item) =>
+        subjectKey(item.subject) === subject &&
+        item.causes.some(({ id }) => id === candidate.node.id),
+    );
+  }
+
+  /** The name of a record for a link, so that several of them can be told apart. */
+  recordLinkName(record: CaseRecord): string {
+    const entry = record.entry && `, “${record.entry}”`;
+    return `${M33.link}: ${this.aboutRecord(record)}${entry}`;
   }
 
   /** One entry for each returned question, and for a target that only an outcome leaves open. */
@@ -379,10 +475,7 @@ export class ResultView extends ResultSource {
     target?: UnresolvedTarget,
   ): OpenQuestion {
     const records = this.recordsOf([
-      ...new Set([
-        ...(target?.upstreamInputIds ?? []),
-        ...undetermined.flatMap(({ originalInputIds }) => originalInputIds),
-      ]),
+      ...new Set([...(target?.upstreamInputIds ?? []), ...undetermined.flatMap(recordsRead)]),
     ]);
     const linked = this.response.investigations
       .filter((item) => target && item.subject === target.subject)
@@ -438,24 +531,41 @@ export class ResultView extends ResultSource {
   }
 
   /**
-   * Notes that belong to one record wherever it is shown: M9, and a missing unit or range of a
-   * laboratory number (FAR-111). M9 says that a result was not evaluated, so it does not stand at
-   * one that the backend evaluated by its range.
+   * Notes that belong to one record wherever it is shown: M9, what the returned range comparison
+   * means (FAR-112), and a missing unit or range of a laboratory number (FAR-111). M9 says that a
+   * result was not evaluated, so it does not stand at one that the backend evaluated by its range.
    */
   recordNotes(record: CaseRecord): string[] {
+    const comparison = this.returned(record)?.rangeComparison;
     return [
       ...(inputDefinition(record.concept).classifiable &&
       isNotClassified(record) &&
-      !this.returned(record)?.rangeComparison?.usedInEvaluation
+      !comparison?.usedInEvaluation
         ? [M9]
         : []),
+      ...(comparison ? comparisonNotes(record, comparison) : []),
       ...this.response.validationIssues
         .filter(
           ({ inputId, code }) =>
-            inputId === record.id && (record.concept.startsWith('lab.') || !isNumberNote(code)),
+            inputId === record.id &&
+            (record.concept.startsWith('lab.') || !isNumberNote(code)) &&
+            code !== SAME_AS_REASON[comparison?.reason ?? ''],
         )
         .map(({ code }) => issueText(code)),
     ];
+  }
+
+  /** The returned position beside the entered range, in the words of Section 44.2. */
+  comparison(record: CaseRecord): string {
+    const position = this.returned(record)?.rangeComparison?.position;
+    return position && position !== 'NOT_COMPARED' ? POSITIONS[position] : '';
+  }
+
+  /** The same inside a sentence, only if the backend evaluated the record by its range. */
+  private usedComparison(record: CaseRecord): string {
+    return this.returned(record)?.rangeComparison?.usedInEvaluation
+      ? lowerFirst(this.comparison(record))
+      : '';
   }
 
   /** The returned limitations of a record. W1 and W8 state the two that are left out here. */
@@ -565,6 +675,7 @@ export class ResultView extends ResultSource {
       record.entry && `as entered: “${record.entry}”${record.unit && ` ${record.unit}`}`,
       !record.entry && record.unit && `unit: ${record.unit}`,
       range && `reference range as entered: ${range}`,
+      this.comparison(record) && `comparison with this range: ${this.comparison(record)}`,
       classified && `classification as recorded: ${classificationLabel(record)}`,
       ...answers.map(([question, answer]) => answer && `${question}: ${answer}`),
       originText('origin', record.origin, record.sourceDescription),
@@ -588,9 +699,158 @@ export class ResultView extends ResultSource {
   /** The support of one person in graph order, which is the order of the returned relationships. */
   bases(candidate: Candidate, subject: SubjectKey): Basis[] {
     if (isUnresolvedCoupleCandidate(candidate)) return [];
-    const supporting = candidate.support
-      .filter((item) => subjectKey(item.subject) === subject)
-      .flatMap((item) => this.supporting(candidate, item));
+    return this.basesOf(
+      candidate.support
+        .filter((item) => subjectKey(item.subject) === subject)
+        .flatMap((item) => this.supporting(candidate, item)),
+    );
+  }
+
+  /**
+   * What points to a cause that is only to consider: the results returned for that purpose, and the
+   * present features of its criterion. None of it is support (FAR-113).
+   */
+  considered(candidate: Candidate, subject: SubjectKey): Basis[] {
+    if (!candidate.toConsider || isUnresolvedCoupleCandidate(candidate)) return [];
+    return this.basesOf([
+      ...candidate.consideration
+        .filter((item) => subjectKey(item.subject) === subject)
+        .flatMap((item) => this.supporting(candidate, item)),
+      ...this.groups(candidate, subject)
+        .filter(({ groupId }) => groupId === candidate.criterion?.groupId)
+        .flatMap((group) => this.present(group)),
+    ]);
+  }
+
+  /** The connected records that do not already stand among those that point to the cause. */
+  otherConnected(candidate: Candidate, subject: SubjectKey): CaseRecord[] {
+    const shown = recordsIn(this.considered(candidate, subject));
+    return this.connected(candidate, subject).filter((record) => !shown.includes(record));
+  }
+
+  /** The causes that can never be supported in this version, as returned. */
+  onlyConsidered(cause: NodeRef): boolean {
+    return this.response.causeCoverage.considerOnly.some(({ causes }) =>
+      causes.some(({ id }) => id === cause.id),
+    );
+  }
+
+  /** The returned state of the criterion. Which feature counts is never decided here (API-076). */
+  criterion(candidate: Candidate, subject: SubjectKey): CriterionText | null {
+    const { criterion } = candidate;
+    const group = this.groups(candidate, subject).find(
+      ({ groupId }) => groupId === criterion?.groupId,
+    );
+    if (!criterion || !group) return null;
+    const { present, absent, open, cannotCount, notCounted } = criterion;
+    const listed = (label: string, ids: readonly string[], withRecords = true) => ({
+      label,
+      items: ids.map((id) => {
+        const name = this.featureName(id);
+        if (!withRecords) return name;
+        const records = this.featureRecords(id, group.subject);
+        const states = records.map((record) => stateText(record, this.usedComparison(record)));
+        return `${name}: ${states.join('; ') || CRITERION.unsettled}`;
+      }),
+    });
+    const counted = present.length + absent.length + open.length + cannotCount.length;
+    return {
+      rule: this.criterionRule(criterion, group),
+      count: [
+        ...(group.outcome === 'NOT_SATISFIED' ? [CRITERION.notMet] : []),
+        CRITERION.count(present.length, counted, criterion.requiredCount),
+        ...(group.outcome === 'NOT_SATISFIED' ? [] : [CRITERION.notExcluded]),
+      ].join(' '),
+      features: [
+        listed(CRITERION.present, present, candidate.category === 'CONTEXTUAL'),
+        listed(CRITERION.absent, absent),
+        listed(CRITERION.open, open),
+        listed(CRITERION.cannotCount, cannotCount),
+        listed(CRITERION.notCounted, notCounted),
+      ].filter(({ items }) => items.length > 0),
+      hasOpen: open.length > 0,
+    };
+  }
+
+  private criterionRule(criterion: Criterion, { subject }: LogicalGroup): string {
+    const age = this.recordsOf(criterion.ageInputIds)
+      .map(({ entry }) => entry)
+      .join(', ');
+    switch (criterion.ageGroup) {
+      case 'ADULT':
+        return M38(age);
+      case 'ADOLESCENT':
+        return M37(
+          age,
+          criterion.notCounted.some((id) =>
+            this.featureRecords(id, subject).some(({ state }) => state === 'POSITIVE'),
+          ),
+        );
+      case 'NOT_ESTABLISHED':
+        return M36(this.subject(subject));
+      case null:
+        return '';
+    }
+  }
+
+  /** The finding behind a counted member. A group of findings is one feature. */
+  featureName(id: string): string {
+    if (this.edge(id)) return this.edge(id)!.source.name;
+    return FEATURE_GROUPS[id] ?? FEATURE_GROUP;
+  }
+
+  /**
+   * The records behind a feature: those of its own relationships, and those its finding was, or
+   * could have been, concluded from.
+   */
+  private featureRecords(id: string, subject: InternalSubject): CaseRecord[] {
+    const group = this.response.logicalGroups.find(
+      (item) => item.groupId === id && item.subject === subject,
+    );
+    const members = group ? group.members.map(({ memberId }) => memberId) : [id];
+    const reached = this.response.relationships.reached.filter((item) => {
+      const edge = this.edge(item.edgeId);
+      return (
+        item.subject === subject &&
+        item.outcome !== 'UNSUPPORTED' &&
+        members.some(
+          (member) =>
+            item.edgeId === member ||
+            (edge &&
+              ['supports', 'indicates'].includes(edge.type) &&
+              edge.target.id === this.edge(member)?.source.id),
+        )
+      );
+    });
+    return this.recordsOf([
+      ...new Set(reached.flatMap(({ originalInputIds }) => originalInputIds)),
+    ]);
+  }
+
+  /** M34 for each returned result that does not fit, in the section of its own person (FAR-115). */
+  notFitting(candidate: Candidate, subject: SubjectKey): string[] {
+    const records = this.recordsOf([
+      ...new Set(candidate.notFitting.flatMap(({ inputIds }) => inputIds)),
+    ]);
+    return records
+      .filter((record) => record.subject === subject)
+      .map((record) => {
+        const compared = this.usedComparison(record);
+        const facts = [
+          record.entry && `“${record.entry}”${record.unit && ` ${record.unit}`}`,
+          compared,
+          record.classification && `classified as ${classificationLabel(record)}`,
+          record.state === 'NEGATIVE' && stateLabel(inputDefinition(record.concept), record.state),
+        ].filter(Boolean);
+        const { name } = inputDefinition(record.concept);
+        return M34(facts.length ? `${name} (${facts.join(', ')})` : name);
+      });
+  }
+
+  /** One basis for the relationships that rest on the same records, in graph order. */
+  private basesOf(
+    supporting: readonly Pick<Relationship, 'edgeId' | 'originalInputIds'>[],
+  ): Basis[] {
     const bases = new Map<string, { records: CaseRecord[]; edges: GraphEdge[] }>();
     for (const edge of this.response.graphEdges) {
       for (const { originalInputIds } of supporting.filter((item) => item.edgeId === edge.id)) {
@@ -628,20 +888,25 @@ export class ResultView extends ResultSource {
 
   /** The conditions of a candidate that were not met or could not be settled, in words (FAR-021). */
   unmetConditions(candidate: Candidate, subject: SubjectKey): string[] {
-    return this.relationships(candidate, subject).flatMap((item) => this.conditionText(item) || []);
+    // M34 already says it for a result that does not fit.
+    const notFitting = candidate.notFitting.map(({ edgeId }) => edgeId);
+    return this.relationships(candidate, subject)
+      .filter(({ edgeId }) => !notFitting.includes(edgeId))
+      .flatMap((item) => this.conditionText(item) || []);
   }
 
   /** M25, M26 or M27 for one relationship. Empty if it was met or is outside this version. */
   conditionText({ edgeId, outcome }: Relationship): string {
     const edge = this.edge(edgeId);
     if (!edge || outcome === 'SATISFIED' || outcome === 'UNSUPPORTED') return '';
-    return UNMET[outcome](shortName(edge.source), causeInSentence(edge.target));
+    const texts = this.onlyConsidered(edge.target) ? UNMET_CONSIDERATION : UNMET;
+    return texts[outcome](shortName(edge.source), causeInSentence(edge.target));
   }
 
   /** Records through which a candidate is connected, without repeating one. */
   connected(candidate: Candidate, subject: SubjectKey): CaseRecord[] {
     return this.recordsOf([
-      ...new Set(this.relationships(candidate, subject).flatMap((item) => item.originalInputIds)),
+      ...new Set(this.relationships(candidate, subject).flatMap(recordsRead)),
     ]);
   }
 
@@ -793,13 +1058,7 @@ export class ResultView extends ResultSource {
         .flatMap(({ edgeIds }) => edgeIds.map((id) => this.edge(id)))
         .filter((edge) => edge?.target.id === target.targetNodeId),
     ]);
-    const evidence = edges.flatMap((edge) => edge?.evidence ?? []);
-    // Each document once, with every place in it.
-    return [...new Set(evidence.map(({ sourceId }) => sourceId))].map((id) => {
-      const own = evidence.filter(({ sourceId }) => sourceId === id);
-      const places = [...new Set(own.flatMap(({ locator }) => locator ?? []))];
-      return citation({ ...own[0], locator: places.join('; also ') });
-    });
+    return citations(edges.flatMap((edge) => edge ?? []));
   }
 
   /** The source and page of M32. The identifier is in “Reference details” (FAR-077). */
@@ -854,6 +1113,12 @@ export class ResultView extends ResultSource {
           (item) => item.excludedInputIds.includes(input.id) && item.outcome === 'NOT_EVALUABLE',
         );
       const record = this.record(input.id);
+      const joint = this.response.relationships.reached.filter(
+        (item) =>
+          item.outcome !== 'UNSUPPORTED' &&
+          item.contributingInputIds.includes(input.id) &&
+          !item.excludedInputIds.includes(input.id),
+      );
       const description =
         mapping.status === 'OUT_OF_CONTRACT'
           ? W8
@@ -863,13 +1128,19 @@ export class ResultView extends ResultSource {
               ? W7
               : evaluated.length
                 ? ''
-                : reached.length
-                  ? W5
-                  : W6;
+                : joint.length
+                  ? JOINT_USE(this.causesOf(joint))
+                  : reached.length
+                    ? W5
+                    : W6;
       const used = inapplicable ? [] : evaluated;
       return {
         record,
-        used: !description || description === W3 || description === AGE_USE,
+        used:
+          !description ||
+          description === W3 ||
+          description === AGE_USE ||
+          (!evaluated.length && joint.length > 0),
         description,
         conditions: used.flatMap((item) => this.conditionText(item) || []),
         outcomes: used.map(
@@ -880,6 +1151,13 @@ export class ResultView extends ResultSource {
       };
     },
   );
+
+  private causesOf(relationships: readonly Relationship[]): string {
+    const targets = relationships.flatMap(({ edgeId }) => this.edge(edgeId)?.target ?? []);
+    return [...new Map(targets.map((node) => [node.id, causeInSentence(node)])).values()].join(
+      ' and ',
+    );
+  }
 
   /**
    * W1. Time trying to conceive can lead to a question, which then names the record (W3, W4). The
@@ -1020,6 +1298,39 @@ export class ResultView extends ResultSource {
   }
 }
 
+/**
+ * The records behind a result. A condition can need a further record, such as FSH beside estradiol.
+ * A relationship that was not evaluated read none of them (FAR-060).
+ */
+export function recordsRead({
+  outcome,
+  originalInputIds,
+  contributingInputIds,
+  excludedInputIds,
+}: Relationship): string[] {
+  if (outcome === 'UNSUPPORTED') return originalInputIds;
+  const further = contributingInputIds.filter((id) => !excludedInputIds.includes(id));
+  return [...new Set([...originalInputIds, ...further])];
+}
+
+function recordsIn(bases: readonly Basis[]): CaseRecord[] {
+  return bases.flatMap(({ records }) => records.map(({ record }) => record));
+}
+
+/** What a comparison means, or why there is none (amendment, Section 2.3). */
+function comparisonNotes(
+  record: CaseRecord,
+  { position, reason, differsFromClassification, usedInEvaluation }: RangeComparison,
+): string[] {
+  if (position === 'NOT_COMPARED')
+    return reason && NOT_COMPARED[reason] ? [NOT_COMPARED[reason]] : [];
+  return [
+    ...(usedInEvaluation ? [RANGE_USED] : []),
+    ...(differsFromClassification ? [RANGE_DIFFERS(classificationLabel(record), position)] : []),
+    RANGE_LIMITS,
+  ];
+}
+
 /** Every limitation in the response, at any depth. */
 function limitationsIn(value: unknown): Limitation[] {
   if (typeof value !== 'object' || value === null) return [];
@@ -1058,6 +1369,16 @@ const STATUS_LABELS: ReadonlyMap<InvestigationStatus, string> = new Map(STATUSES
 /** Only the returned parts. The identifier and the address stay in the detail (FAR-077). */
 export function citation({ document, year, locator }: Evidence): string {
   return [document, year, locator].filter(Boolean).join(', ');
+}
+
+/** Each document once, with every place in it. */
+export function citations(edges: readonly GraphEdge[]): string[] {
+  const evidence = edges.flatMap((edge) => edge.evidence);
+  return [...new Set(evidence.map(({ sourceId }) => sourceId))].map((id) => {
+    const own = evidence.filter(({ sourceId }) => sourceId === id);
+    const places = [...new Set(own.flatMap(({ locator }) => locator ?? []))];
+    return citation({ ...own[0], locator: places.join('; also ') });
+  });
 }
 
 /** An established abbreviation, or the complete name with a small first letter. */
@@ -1103,6 +1424,21 @@ function classifiedText(record: CaseRecord): string {
     : resultText(record);
 }
 
+/** The same for a feature that is not present, where an unknown or negative answer matters. */
+function stateText(record: CaseRecord, compared: string): string {
+  const definition = inputDefinition(record.concept);
+  if (record.state && (record.state !== 'POSITIVE' || !(record.entry || record.classification))) {
+    return `${definition.name}, ${stateLabel(definition, record.state)}`;
+  }
+  return isNotClassified(record)
+    ? `${resultText(record)}, ${compared || 'not classified'}`
+    : classifiedText(record);
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 /**
  * Marks a record that already stands further up on the card. If the card has several records of
  * the same input, each is shown in full, because the reference would not say which one is meant.
@@ -1130,17 +1466,29 @@ function shortName({ name }: NodeRef): string {
   return short && FAMILIAR_ABBREVIATIONS.includes(short) ? short : name;
 }
 
-function coverageText({ supportable, notEvaluated }: CauseCoverage): CoverageText {
+function coverageText({ supportable, considerOnly, notEvaluated }: CauseCoverage): CoverageText {
   return {
     supportable: supportable
       .filter(({ causes }) => causes.length > 0)
       .map(({ subject, causes }) => ({
         subject: subjectLabel(subjectKey(subject)),
-        text: (causes.length === 1 ? M20.supportOnly : M20.support)(inSentence(causes)),
+        // “Only” as in the approved notice for the Male partner, who has two of these causes.
+        text: [
+          (causes.length < 3 ? M20.supportOnly : M20.support)(inSentence(causes)),
+          ...considerOnly.filter((item) => item.subject === subject).map(considerText),
+        ].join(' '),
       })),
     maleFactorNotEvaluated: notEvaluated.some(({ id }) => id === MALE_FACTOR),
     notEvaluated: inSentence(notEvaluated.filter(({ id }) => id !== MALE_FACTOR)),
   };
+}
+
+/** The approved sentence names the TSH result. Another cause has a general one. */
+function considerText({ causes }: CauseCoverage['considerOnly'][number]): string {
+  if (!causes.length) return '';
+  return causes.every(({ id }) => id === 'THYROID_DYSFUNCTION')
+    ? M20.considerThyroid
+    : M20.consider(inSentence(causes));
 }
 
 /**

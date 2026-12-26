@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
 import type { SubjectKey } from '../model/case';
-import type { InvestigationLink } from '../shared/investigation-link';
+import type { ResultLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
 import { ReferenceDetails } from '../shared/reference-details';
 import { CandidateCard } from './candidate-card';
@@ -17,10 +17,12 @@ import {
   GUIDELINE_NOTES,
   GUIDELINE_TOPICS,
   M31_DECISION,
+  M33,
   M7,
   OPEN_QUESTIONS,
   STALE,
   STATUSES,
+  TO_CONSIDER,
 } from './wording';
 
 /** The result parts of the female partner, the male partner or the couple. */
@@ -43,16 +45,18 @@ export class SubjectResults {
   readonly view = input.required<ResultView>();
   readonly subject = input.required<SubjectKey>();
   readonly stale = input.required<boolean>();
-  readonly followed = output<InvestigationLink>();
+  readonly followed = output<ResultLink>();
 
   protected readonly text = {
     GO_TO_QUESTIONS,
     GUIDELINE_NOTES,
     GUIDELINE_TOPICS,
     M31_DECISION,
+    M33,
     M7,
     OPEN_QUESTIONS,
     STALE,
+    TO_CONSIDER,
   };
   protected readonly items = computed(() => this.view().of(this.subject()));
   /** Each status that was returned, in the order of Section 34. */
@@ -71,10 +75,13 @@ export class SubjectResults {
   );
   /** A part without content is left out with its heading (FAR-102). */
   protected readonly hasCauses = computed(() => {
-    const { supported, clarification, groupedElsewhere, unresolvedCouple } = this.items();
+    const { supported, toConsider, clarification, groupedElsewhere, unresolvedCouple } =
+      this.items();
     return (
       this.hasContext() ||
-      [supported, clarification, groupedElsewhere, unresolvedCouple].some((list) => list.length)
+      [supported, toConsider, clarification, groupedElsewhere, unresolvedCouple].some(
+        (list) => list.length,
+      )
     );
   });
   protected readonly contextGroups = [

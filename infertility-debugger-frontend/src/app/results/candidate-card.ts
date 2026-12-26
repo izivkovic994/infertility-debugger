@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-import type { Candidate } from '../api/contract';
+import type { Candidate, LogicalGroup } from '../api/contract';
 import type { CaseRecord, SubjectKey } from '../model/case';
 import { subjectLabel } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
@@ -11,14 +11,17 @@ import { RecordConflicts } from './record-conflicts';
 import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import type { BasisRecord, ResultView } from './result-view';
-import { citation, isUnresolvedCoupleCandidate } from './result-view';
+import { citation, citations, isUnresolvedCoupleCandidate } from './result-view';
 import { SupportingRecord } from './supporting-record';
 import {
+  CRITERION,
   M10,
   M18A,
   M18B,
   M23,
   M24,
+  M33,
+  M34_NOTE,
   M5,
   M6,
   NOT_ASSESSED_HERE,
@@ -26,7 +29,15 @@ import {
   OTHER_PARTNER,
   OUTCOMES,
   SAME_RECORD,
+  TO_CONSIDER,
 } from './wording';
+
+const COUNTS_AS = {
+  PRESENT: CRITERION.present,
+  ABSENT: CRITERION.absent,
+  OPEN: CRITERION.open,
+  CANNOT_COUNT: CRITERION.cannotCount,
+} as const;
 
 /** A concise explanation first, with the full reasoning available from it (FAR-004, FAR-020). */
 @Component({
@@ -63,6 +74,32 @@ export class CandidateCard {
   protected readonly policyListed = computed(() => isUnresolvedCoupleCandidate(this.candidate()));
   protected readonly contextual = computed(() => this.candidate().category === 'CONTEXTUAL');
   protected readonly bases = computed(() => this.view().bases(this.candidate(), this.subject()));
+  protected readonly considered = computed(() =>
+    this.view().considered(this.candidate(), this.subject()),
+  );
+  protected readonly otherConnected = computed(() =>
+    this.view().otherConnected(this.candidate(), this.subject()),
+  );
+  /** Where the evidence of what points to the cause stands. The passages are in the detail. */
+  protected readonly considerationSources = computed(() =>
+    citations(this.considered().flatMap(({ edges }) => edges)),
+  );
+  protected readonly onlyConsidered = computed(() =>
+    this.view().onlyConsidered(this.candidate().node),
+  );
+  protected readonly criterion = computed(() =>
+    this.view().criterion(this.candidate(), this.subject()),
+  );
+  protected readonly notFitting = computed(() =>
+    this.view().notFitting(this.candidate(), this.subject()),
+  );
+  protected readonly needsClassification = computed(() =>
+    this.view().needsClassification(this.candidate(), this.subject()),
+  );
+  protected readonly toConsider = TO_CONSIDER;
+  protected readonly criterionText = CRITERION;
+  protected readonly unclassified = M33.onCard;
+  protected readonly notAgainst = M34_NOTE;
   protected readonly passages = computed(() =>
     this.view().passages(this.candidate(), this.subject()),
   );
@@ -85,6 +122,12 @@ export class CandidateCard {
   protected readonly unsupported = computed(() =>
     this.relationships().some((item) => item.outcome === 'UNSUPPORTED'),
   );
+
+  /** How a member of a counted criterion counts, or its plain outcome in any other group. */
+  protected memberState({ countsAs, outcome }: LogicalGroup['members'][number]): string {
+    const state = countsAs && COUNTS_AS[countsAs];
+    return state || (outcome ? OUTCOMES[outcome] : 'Not reached');
+  }
 
   /** What the closed section belongs to. A cause can stand in the sections of both partners. */
   protected readonly about = computed(

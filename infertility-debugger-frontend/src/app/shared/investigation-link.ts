@@ -12,16 +12,23 @@ export interface InvestigationLink {
   readonly investigation: string;
 }
 
+/** Leads from a result to the classification of one record (FAR-114). It proposes no choice. */
+export interface RecordLink {
+  readonly record: string;
+}
+
+export type ResultLink = InvestigationLink | RecordLink;
+
 /** Hands a followed link to the case information once, so that returning there opens nothing. */
 @Injectable({ providedIn: 'root' })
 export class FollowedLink {
-  private link: InvestigationLink | null = null;
+  private link: ResultLink | null = null;
 
-  follow(link: InvestigationLink): void {
+  follow(link: ResultLink): void {
     this.link = link;
   }
 
-  take(): InvestigationLink | null {
+  take(): ResultLink | null {
     const link = this.link;
     this.link = null;
     return link;

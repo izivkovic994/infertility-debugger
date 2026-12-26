@@ -6,6 +6,7 @@ import { EvidenceList } from './evidence-list';
 import { LimitationList } from './limitation-list';
 import { RecordList } from './record-list';
 import type { ResultView } from './result-view';
+import { recordsRead } from './result-view';
 import { OUTCOMES } from './wording';
 
 /** One evaluated relationship: record, path, description, outcome, limitations and evidence. */
@@ -27,7 +28,7 @@ import { OUTCOMES } from './wording';
       <p class="hint">From:</p>
       <app-record-list
         [view]="result"
-        [records]="result.recordsOf(item.originalInputIds)"
+        [records]="result.recordsOf(read())"
         [section]="section()"
         [notes]="false"
       />
@@ -52,6 +53,7 @@ export class RelationshipDetail {
   readonly relationship = input.required<Relationship>();
 
   protected readonly outcomes = OUTCOMES;
+  protected readonly read = computed(() => recordsRead(this.relationship()));
   protected readonly section = computed(() => subjectKey(this.relationship().subject));
   protected readonly edge = computed(() => this.view().edge(this.relationship().edgeId));
   protected readonly path = computed(() => {

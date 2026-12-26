@@ -55,6 +55,21 @@ import vignette7UltrasoundPerformanceUnanswered from './responses/vignette-7-ult
 import vignette7UltrasoundPerformanceUnknown from './responses/vignette-7-ultrasound-performance-unknown.json';
 import vignette7UltrasoundPerformed from './responses/vignette-7-ultrasound-performed.json';
 import vignette7UltrasoundUnknown from './responses/vignette-7-ultrasound-unknown.json';
+import pcos17AndrogenOvaries from './responses/pcos-17-androgen-ovaries.json';
+import pcos17AndrogenOvulatory from './responses/pcos-17-androgen-ovulatory.json';
+import pcos18AndrogenOvaries from './responses/pcos-18-androgen-ovaries.json';
+import pcosNotMet from './responses/pcos-not-met.json';
+import pcosUnknownFeatures from './responses/pcos-unknown-features.json';
+import rangeDiffers from './responses/range-differs.json';
+import rangeOneLimit from './responses/range-one-limit.json';
+import rangeUsed from './responses/range-used.json';
+import vignette3TshRaised from './responses/vignette-3-tsh-raised.json';
+import vignette5TubalBlocked from './responses/vignette-5-tubal-blocked.json';
+import vignette5TubalOpen from './responses/vignette-5-tubal-open.json';
+import vignette7SemenOutside from './responses/vignette-7-semen-outside.json';
+import fshBesideEstradiol from './responses/fsh-beside-estradiol.json';
+import pcosTestosteroneWithinRange from './responses/pcos-testosterone-within-range.json';
+import vignette7TubalUnclear from './responses/vignette-7-tubal-unclear.json';
 
 /** Real backend responses, by scenario name. */
 export const RESPONSES = {
@@ -115,4 +130,19 @@ export const RESPONSES = {
   'vignette-7-ultrasound-performance-unknown': vignette7UltrasoundPerformanceUnknown,
   'vignette-7-ultrasound-performed': vignette7UltrasoundPerformed,
   'vignette-7-ultrasound-unknown': vignette7UltrasoundUnknown,
+  'pcos-17-androgen-ovaries': pcos17AndrogenOvaries,
+  'pcos-17-androgen-ovulatory': pcos17AndrogenOvulatory,
+  'pcos-18-androgen-ovaries': pcos18AndrogenOvaries,
+  'pcos-not-met': pcosNotMet,
+  'pcos-unknown-features': pcosUnknownFeatures,
+  'range-differs': rangeDiffers,
+  'range-one-limit': rangeOneLimit,
+  'range-used': rangeUsed,
+  'vignette-3-tsh-raised': vignette3TshRaised,
+  'vignette-5-tubal-blocked': vignette5TubalBlocked,
+  'vignette-5-tubal-open': vignette5TubalOpen,
+  'vignette-7-semen-outside': vignette7SemenOutside,
+  'fsh-beside-estradiol': fshBesideEstradiol,
+  'pcos-testosterone-within-range': pcosTestosteroneWithinRange,
+  'vignette-7-tubal-unclear': vignette7TubalUnclear,
 } as unknown as Readonly<Record<string, AssessmentResponse>>;

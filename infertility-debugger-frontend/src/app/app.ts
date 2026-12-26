@@ -13,7 +13,7 @@ import { CaseState } from './case/case-state';
 import { StartCase } from './case/start-case';
 import { W15 } from './model/required-age';
 import { Results } from './results/results';
-import type { InvestigationLink } from './shared/investigation-link';
+import type { ResultLink } from './shared/investigation-link';
 import { FollowedLink } from './shared/investigation-link';
 import { Prompt, Prompts } from './shared/prompts';
 
@@ -53,7 +53,7 @@ export class App {
   }
 
   /** Results have no unfinished edit, so nothing can be lost here. */
-  protected openQuestion(link: InvestigationLink): void {
+  protected openQuestion(link: ResultLink): void {
     this.followed.follow(link);
     this.screen.set('case');
   }

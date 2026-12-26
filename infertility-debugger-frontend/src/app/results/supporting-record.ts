@@ -10,7 +10,7 @@ import {
 import { inputDefinition } from '../model/input-catalog';
 import type { ResultView } from './result-view';
 import { originText } from './result-view';
-import { CONDITIONAL_SUPPORT } from './wording';
+import { CONDITIONAL_CONSIDERATION, CONDITIONAL_SUPPORT } from './wording';
 
 /**
  * A record behind the support of a candidate (FAR-023, FAR-092). What was reported, how it was
@@ -36,7 +36,7 @@ import { CONDITIONAL_SUPPORT } from './wording';
     }
     @if (note()) {
       <p class="classification-note">{{ note() }}</p>
-      <p class="conditional">{{ conditional }}</p>
+      <p class="conditional">{{ conditional() }}</p>
     }
     <p class="hint">{{ facts() }}</p>
     @for (text of view().recordNotes(item); track text) {
@@ -50,7 +50,12 @@ export class SupportingRecord {
   /** The section of the card. The person is named only where it differs (FAR-110). */
   readonly section = input.required<SubjectKey>();
 
-  protected readonly conditional = CONDITIONAL_SUPPORT;
+  /** The card is only to consider, so nothing on it is called support. */
+  readonly considered = input(false);
+
+  protected readonly conditional = computed(() =>
+    this.considered() ? CONDITIONAL_CONSIDERATION : CONDITIONAL_SUPPORT,
+  );
   protected readonly definition = computed(() => inputDefinition(this.record().concept));
   protected readonly classification = computed(() => {
     if (!classificationOptions(this.definition()).length) return '';
@@ -64,9 +69,11 @@ export class SupportingRecord {
     const { state, subject, origin, sourceDescription } = this.record();
     const separate = this.provenance();
     const range = rangeSummary(this.record());
+    const compared = this.view().comparison(this.record());
     return [
       state && stateLabel(this.definition(), state),
       range && `reference range as entered: ${range}`,
+      compared && `comparison with this range: ${compared}`,
       subject !== this.section() && this.view().recordSubject({ subject }),
       originText('origin', origin, sourceDescription),
       separate &&

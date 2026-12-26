@@ -51,6 +51,10 @@ const CLASSIFICATIONS: Readonly<Record<string, string>> = {
   IRREGULAR: 'Irregular',
   REGULAR: 'Regular',
   OTHER_OR_AMBIGUOUS: 'Other or ambiguous',
+  BOTH_SIDES_BLOCKED: 'Both sides blocked',
+  OPEN: 'Open',
+  UNCLEAR: 'Unclear',
+  OUTSIDE_WHO_REFERENCE: 'Outside the WHO reference',
 };
 const LIFECYCLE = {
   applicability: {
@@ -96,9 +100,25 @@ const NOTES: Readonly<Record<string, string>> = {
   G3: 'ASRM does not require this test when the history is clearly abnormal',
   G4: 'NICE offers thyroid tests only with symptoms of thyroid disease',
 };
+/** The position beside the entered range (amendment, Section 2.3). */
+const POSITIONS: Readonly<Record<string, string>> = {
+  BELOW: 'Below reference range',
+  WITHIN: 'Within reference range',
+  ABOVE: 'Above reference range',
+  NOT_ABOVE_UPPER: 'Not above the entered upper limit',
+  NOT_BELOW_LOWER: 'Not below the entered lower limit',
+};
+const NOT_COMPARED: Readonly<Record<string, string>> = {
+  NO_RANGE: 'Not compared: no reference range is entered.',
+  NO_UNIT: 'Not compared: no unit is entered for the result.',
+  UNITS_DIFFER: 'Not compared: the result and the range have different units.',
+  NOT_A_SINGLE_NUMBER: 'Not compared: the result is not a single number.',
+  LIMITS_REVERSED: 'Not compared: the lower limit is above the upper limit.',
+};
 /** M25 and M26. They replace the label of the outcome outside “Reference details” (FAR-030). */
 const CONDITIONS: Readonly<Record<string, string>> = {
-  NOT_SATISFIED: 'does not meet the condition for supporting',
+  // “Supporting”, or “considering” for a cause that can only be considered (DR-042).
+  NOT_SATISFIED: 'does not meet the condition for',
   INDETERMINATE: 'It could not be determined whether',
 };
 const CONTRADICTIONS: Readonly<Record<string, string>> = {
@@ -141,6 +161,9 @@ export function visibleItems(page: Element, response: AssessmentResponse): Item[
     ...investigationItems(page, response),
     ...reasonItems(page, response),
     ...overviewItems(page, response),
+    ...causeItems(page, response),
+    ...classificationItems(page, response),
+    ...comparisonItems(page, response),
     ...safetyItems(page, response),
   ];
 }
@@ -337,7 +360,14 @@ function conditionItems(page: Element, response: AssessmentResponse): Item[] {
     const onCards = elements(here, 'app-candidate-card').flatMap((card) =>
       startsWith(textOf(card), edge.target.name)
         ? elements(card, 'p').filter(
-            (item) => has(textOf(item), sentence) && startsWithNode(textOf(item), edge.source),
+            (item) =>
+              (has(textOf(item), sentence) && startsWithNode(textOf(item), edge.source)) ||
+              // M34 says it instead for a result that does not fit (FAR-115).
+              (outcome === 'NOT_SATISFIED' &&
+                item.classList.contains('not-fitting') &&
+                response.candidates.some(({ notFitting }) =>
+                  notFitting.some((result) => result.edgeId === edgeId),
+                )),
           )
         : [],
     );
@@ -476,6 +506,141 @@ function overviewItems(page: Element, response: AssessmentResponse): Item[] {
   ];
 }
 
+/** The group, the counted features and what does not fit, on the card of each cause. */
+function causeItems(page: Element, response: AssessmentResponse): Item[] {
+  const sources = new Map(response.graphEdges.map((edge) => [edge.id, edge.source]));
+  const concepts = new Map(response.inputs.map(({ input }) => [input.id, input]));
+  return response.candidates.flatMap((candidate) => {
+    const { node, toConsider, criterion, notFitting, reasoning, support } = candidate;
+    if (candidate.presentation !== 'ORDINARY') return [];
+    const cards = (subject: Subject) => {
+      let heading = '';
+      return elements(section(page, subject), 'h4, app-candidate-card').flatMap((item) => {
+        if (item.tagName === 'H4') heading = textOf(item);
+        return item.tagName !== 'H4' && startsWith(textOf(item), node.name)
+          ? [{ item, heading }]
+          : [];
+      });
+    };
+    const within = (subject: Subject, selector: string, fits: (text: string) => boolean) =>
+      cards(subject)
+        .flatMap(({ item }) => elements(item, selector))
+        .filter((item) => fits(textOf(item)));
+    const subjects = reasoning.map(({ subject }) => subject);
+    return [
+      ...[...new Set(support.map(({ subject }) => subject))].flatMap((subject) =>
+        single(
+          'supported cause',
+          `${SUBJECTS[subject]}, ${node.name}`,
+          cards(subject)
+            .filter(
+              ({ heading }) => heading === 'Possible causes supported by the recorded information',
+            )
+            .map(({ item }) => item),
+        ),
+      ),
+      ...(toConsider ? subjects : []).flatMap((subject) =>
+        single(
+          'cause to consider',
+          `${SUBJECTS[subject]}, ${node.name}`,
+          cards(subject)
+            .filter(
+              ({ item, heading }) =>
+                heading === 'Possible causes to consider' &&
+                has(textOf(item), 'does not establish it.'),
+            )
+            .map(({ item }) => item),
+        ),
+      ),
+      ...(criterion
+        ? (
+            [
+              ['present', 'Present'],
+              ['absent', 'Absent'],
+              ['open', 'Open'],
+              ['cannotCount', 'Cannot be counted'],
+              ['notCounted', 'Does not count'],
+            ] as const
+          ).flatMap(([list, label]) =>
+            criterion[list].flatMap((id) => {
+              const name = sources.get(id)?.name ?? 'Androgen excess';
+              return subjects.flatMap((subject) =>
+                single(
+                  'counted feature',
+                  `${SUBJECTS[subject]}, ${node.name}, ${label}, ${name}`,
+                  within(subject, '.features > div', (text) => text.startsWith(label)).flatMap(
+                    (group) =>
+                      elements(group, 'dd').filter((item) => startsWith(textOf(item), name)),
+                  ),
+                ),
+              );
+            }),
+          )
+        : []),
+      ...notFitting.flatMap(({ inputIds }) =>
+        inputIds.flatMap((id) => {
+          const { concept, attribution } = concepts.get(id)!;
+          const { name } = inputDefinition(concept);
+          return single(
+            'result that does not fit',
+            `${SUBJECTS[attribution.subject]}, ${node.name}, ${name}`,
+            within(
+              attribution.subject,
+              'p',
+              (text) => startsWith(text, name) && has(text, 'It does not support this cause.'),
+            ),
+          );
+        }),
+      ),
+    ];
+  });
+}
+
+/** Each entry without a classification, with its causes and its findings (FAR-114). */
+function classificationItems(page: Element, response: AssessmentResponse): Item[] {
+  return response.missingClassifications.flatMap(({ inputId, subject, causes, findings }) => {
+    const { concept } = response.inputs.find(({ input }) => input.id === inputId)!.input;
+    const { name } = inputDefinition(concept);
+    const entries = elements(section(page, subject), '.classify').filter((item) =>
+      startsWith(textOf(item), `Classify ${name}`),
+    );
+    return [...causes, ...findings].flatMap((node) =>
+      single(
+        'missing classification',
+        `${SUBJECTS[subject]}, ${name}, ${node.name}`,
+        entries
+          .flatMap((entry) => elements(entry, 'p'))
+          .filter((item) => namesNode(textOf(item), node)),
+      ),
+    );
+  });
+}
+
+/** The comparison beside the record, or the reason why there is none (FAR-112, RRC-005). */
+function comparisonItems(page: Element, response: AssessmentResponse): Item[] {
+  return response.inputs.flatMap(({ input, rangeComparison }) => {
+    if (!rangeComparison) return [];
+    const { position, reason, usedInEvaluation, differsFromClassification } = rangeComparison;
+    const { subject } = input.attribution;
+    const { name } = inputDefinition(input.concept);
+    const places = elements(section(page, subject), `${RECORD}, .usage`).filter((item) =>
+      startsWith(textOf(item), name),
+    );
+    const said = [
+      position === 'NOT_COMPARED' ? NOT_COMPARED[reason!] : POSITIONS[position],
+      usedInEvaluation ? 'The comparison with the entered range was used' : '',
+      differsFromClassification ? 'Your classification is used.' : '',
+    ].filter(Boolean);
+    return said.flatMap((text) =>
+      single(
+        'range comparison',
+        `${SUBJECTS[subject]}, ${name}, ${text}`,
+        places.filter((item) => has(textOf(item), text)),
+      ),
+    );
+  });
+}
+
 function safetyItems(page: Element, response: AssessmentResponse): Item[] {
   const statement = (what: string, within = page) =>
     single(
@@ -507,7 +672,10 @@ function safetyItems(page: Element, response: AssessmentResponse): Item[] {
             section(page, subject),
           );
     }),
-    ...response.causeCoverage.notEvaluated.flatMap(({ name }) =>
+    ...[
+      ...response.causeCoverage.notEvaluated,
+      ...response.causeCoverage.considerOnly.flatMap(({ causes }) => causes),
+    ].flatMap(({ name }) =>
       single(
         'cause named as not evaluated',
         name,

@@ -8,12 +8,46 @@
   </section>
 }
 
+@if (result.classify.length) {
+  <app-result-part [heading]="text.M33.heading" [stale]="stale()">
+    <p class="hint">{{ text.M33.hint }}</p>
+    @for (item of result.classify; track item.record.id) {
+      <div class="record classify">
+        <p>
+          <strong>{{ item.classify }}</strong>
+        </p>
+        @for (cause of item.causes; track cause) {
+          <p>{{ cause }}</p>
+        }
+        @if (item.findings) {
+          <p>{{ item.findings }}</p>
+        }
+        <p class="hint">{{ item.choices }}</p>
+        <button
+          type="button"
+          [attr.aria-label]="view().recordLinkName(item.record)"
+          (click)="followed.emit(item.link)"
+        >
+          {{ text.M33.link }}
+        </button>
+      </div>
+    }
+  </app-result-part>
+}
+
 @if (hasCauses()) {
   <app-result-part heading="Possible causes" [stale]="stale()">
     @if (result.supported.length) {
       <h4>Possible causes supported by the recorded information</h4>
       <p class="hint">{{ text.M7 }}</p>
       @for (candidate of result.supported; track candidate.node.id) {
+        <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
+      }
+    }
+    @if (result.toConsider.length) {
+      <h4>{{ text.TO_CONSIDER.heading }}</h4>
+      <p class="hint">{{ text.TO_CONSIDER.hint }} {{ text.M7 }}</p>
+      @for (candidate of result.toConsider; track candidate.node.id) {
         <app-candidate-card [view]="view()" [candidate]="candidate" [subject]="subject()" />
       }
     }

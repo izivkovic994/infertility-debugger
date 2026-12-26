@@ -20,7 +20,7 @@ import { AGE_KEY } from '../model/input-form';
 import { isRequired } from '../model/required-age';
 import { bringIntoView } from '../shared/bring-into-view';
 import { IconButton } from '../shared/icon-button';
-import type { InvestigationLink } from '../shared/investigation-link';
+import type { InvestigationLink, ResultLink } from '../shared/investigation-link';
 import { FollowedLink } from '../shared/investigation-link';
 import { Prompts } from '../shared/prompts';
 import { RecordSummary } from '../shared/record-summary';
@@ -43,7 +43,7 @@ type Edit =
       readonly subject: SubjectKey;
       readonly definition: InputDefinition;
       readonly record: CaseRecord;
-      readonly linked?: boolean;
+      readonly linked?: boolean | 'classification';
     }
   | {
       /** A link led to an investigation with several records. The doctor chooses one. */
@@ -95,8 +95,23 @@ export class CaseInformation implements OnInit {
     if (link) this.follow(link);
   }
 
+  private follow(link: ResultLink): void {
+    if ('investigation' in link) return this.followInvestigation(link);
+    const record = this.current().records.find(({ id }) => id === link.record);
+    // A record that was removed since the assessment has nothing left to classify.
+    if (!record) return;
+    const definition = inputDefinition(record.concept);
+    this.show({
+      kind: 'correct',
+      subject: record.subject,
+      definition,
+      record,
+      linked: 'classification',
+    });
+  }
+
   /** Opens the only record or a new form. With several records, none is preferred. */
-  private follow({ partner, investigation }: InvestigationLink): void {
+  private followInvestigation({ partner, investigation }: InvestigationLink): void {
     const subject = subjectKey(partner);
     const definition = investigationInput(investigation);
     const records = this.recorded(subject, definition.key);

@@ -64,18 +64,24 @@ describe('nothing returned disappears from the results', () => {
       'answer',
       'answer about the investigation',
       'cause named as not evaluated',
+      'cause to consider',
       'conclusion',
       'connected cause',
       'contradiction',
+      'counted feature',
       'differing records',
       'guideline note',
       'investigation status',
+      'missing classification',
       'negative finding',
       'open question',
+      'range comparison',
       'reason and source of a withheld test',
       'reason of a suggestion',
       'record',
+      'result that does not fit',
       'safety statement',
+      'supported cause',
       'unmet condition',
       'unmet condition on the card',
       'unsettled condition',
@@ -84,7 +90,8 @@ describe('nothing returned disappears from the results', () => {
     ]);
   });
 
-  it.each(NAMES)('notices each single item that disappears: %s', (name) => {
+  // One complete search per item, so a large case takes longer than the default limit.
+  it.each(NAMES)('notices each single item that disappears: %s', { timeout: 30_000 }, (name) => {
     const page = withDetailsClosed(render(name));
     const count = items(page, name).length;
     for (let index = 0; index < count; index++) {

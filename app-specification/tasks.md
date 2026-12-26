@@ -37,7 +37,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-049 are **Complete**; TASK-050 and TASK-051 are **Not started** and follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. The single body-weight field stays for now. To be reviewed before TASK-056. |
-| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065 and TASK-066 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
+| 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066 and TASK-067 are **Complete**; the others are **Not started**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3211,7 +3211,7 @@ The prolactin measurement after recorded galactorrhea has tests for no record, U
 
 ### TASK-067 — Frontend results: causes, criteria and ranges
 
-- **Readiness:** Not started.
+- **Readiness:** Complete (2026-12-26). See the [completion record](#task-067-completion-record).
 - **Objective:** Show why a cause is supported or only to consider, and what is missing.
 - **Description:** Extend the cards, the open questions and the record display. The frontend shows what the backend returned, and decides nothing itself.
 - **Dependencies:** TASK-066.
@@ -3233,6 +3233,42 @@ The prolactin measurement after recorded galactorrhea has tests for no record, U
 - **Completion evidence:** Pictures of a supported cause, a cause to consider and a differing classification.
 - **Out of scope:** A new visual design.
 - **Complexity:** High.
+
+#### TASK-067 completion record
+
+Completed on 2026-12-26. Only the frontend and this file changed. The backend, graph, policies, mappings, vocabulary and vignette records are unchanged. The frontend shows what the response says and evaluates nothing itself.
+
+**What changed**
+
+- **Groups:** "Possible causes to consider" stands between the supported causes and those that need clarification. It follows the returned `toConsider`. A card there names what points to the cause and its sources, and never speaks of support.
+- **Thyroid dysfunction:** Its card says that this version can only raise it for consideration. The notice now says the same (`considerOnly`).
+- **PCOS:** The card names the criteria used with the age (M36 to M38), how many features are present and required, and each feature as present, absent, open, not countable or not counted at this age. Hirsutism and raised testosterone are one feature. An open feature names its record as Unknown, not classified, or without any record.
+- **Missing classifications:** "Entries that need a classification" is the first part of a partner's results. Each entry names the causes and findings concerned, what is already established, and the choices. Its link opens the record at the classification, with nothing chosen.
+- **Results that do not fit:** M34 stands on the card, with the sentence that this does not count as evidence against the cause.
+- **Ranges:** The comparison stands beside the entered range of a laboratory result, with the reason if there is none, whether it was used, and whether it differs from the classification.
+- **FSH:** A record that completes the condition of another one is shown with the cause. "This version cannot evaluate it" no longer stands at it.
+
+**Criteria**
+
+| # | Test (`results.spec.ts`, "cause results (TASK-067)", unless named) |
+|---|---|
+| 1 | "names every returned cause to consider so"; "raises thyroid dysfunction only for consideration" (RS-50) |
+| 2 | "uses the criteria of the recorded age on both sides of 18 years"; "never bases PCOS on polycystic ovaries under 18 years"; "counts hirsutism and raised testosterone as one feature"; "keeps absent, unknown and missing features apart"; "shows PCOS at most to consider without an established age" (RS-51) |
+| 3 | "lists each missing classification without proposing a choice"; "drops the entry after any choice" (RS-47, with Unclear); `app.spec.ts`, "opens the unclassified record at its classification" |
+| 4, 5 | "names the comparison that was used, the one that differs, and its limits" (RS-46); "has a text for each comparison and reason, and none beside other values" |
+| 6 | "keeps the risk history and shows M34 after a correction to Open" (RS-48) |
+| 7 | "shows every supported card in the approved order" and `inventory.spec.ts`, all stored responses |
+| 8 | "never says that a supported or considered cause cannot be evaluated"; RS-3; FAR-097 |
+| 9 | Browser check at 420 pixels; every state is written as text |
+| 10 | "never says that a supported or considered cause cannot be evaluated" |
+
+**Checks:** 715 frontend tests passed (before: 638). The production build succeeded. 15 new responses were captured from the real backend; the existing ones came back unchanged. The built application was checked in a browser with the real backend: all seven vignettes; PCOS at 17 and 18 years; vignette 3 with a TSH result above its range; vignette 2 classified as Amenorrhea through the new link, with both withheld tests, their reason and source; galactorrhea, for which the prolactin measurement is suggested until a result is recorded; and a prolactin result whose classification differs from its range. No console error, and no horizontal scrolling at 420 pixels. No backend test was run, because no backend file changed.
+
+**Changed tests:** Expectations changed where the approved text did: the new part and group, the notice, the range texts and the PCOS card. The inventory test covers six further kinds of information. Its slowest test has a longer time limit. No test was disabled.
+
+**Wording without an approved text:** the headings and introductions of the new group and part, the labels of the features, "Androgen excess (…)" as the name of LG001, the sentence for an entry that concerns findings only, the sentence after M34, and the text for a record that completes another condition. They are kept neutral and stand in `wording.ts`.
+
+**For TASK-068:** `NOT_ESTABLISHED` is tested only with a changed response, because the application requires the age of the Female partner. The heading of the notice "Evaluated causes" follows the page title without a level between them; this was so before. FAR-117 asks for several investigations that are not suggested to be closed by default; they are still shown open (TASK-066).
 
 ### TASK-068 — Automated validation of the complete application
 

@@ -297,6 +297,74 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
       classification: 'NORMAL',
     }),
   ],
+  // PCOS on both sides of the age limit, and with features that are present, absent or unknown.
+  'pcos-17-androgen-ovaries': [requiredAt('17'), hirsutism(), testosterone('RAISED'), ovaries()],
+  'pcos-18-androgen-ovaries': [requiredAt('18'), hirsutism(), testosterone('RAISED'), ovaries()],
+  'pcos-17-androgen-ovulatory': [
+    requiredAt('17'),
+    hirsutism(),
+    periods('OLIGOMENORRHEA'),
+    ovaries(),
+  ],
+  'pcos-not-met': [
+    hirsutism('NEGATIVE'),
+    testosterone('NORMAL'),
+    ovaries('NEGATIVE'),
+    periods('AMENORRHEA'),
+  ],
+  'pcos-unknown-features': [hirsutism('UNKNOWN'), ovaries('UNKNOWN'), periods('AMENORRHEA')],
+  'vignette-3-tsh-raised': [
+    ...vignetteRecords(3),
+    result('lab.tsh_result', { entry: 'raised', classification: 'RAISED' }),
+  ],
+  'vignette-5-tubal-blocked': [...vignetteRecords(5), tubes('BOTH_SIDES_BLOCKED')],
+  'vignette-5-tubal-open': [...vignetteRecords(5), tubes('OPEN')],
+  // Unclear is a choice too, so the entry no longer needs a classification.
+  'vignette-7-tubal-unclear': change(7, 'investigation.tubal_patency_assessment', {
+    classification: 'UNCLEAR',
+  }),
+  'vignette-7-semen-outside': change(7, 'investigation.semen_analysis', {
+    state: 'POSITIVE',
+    entry: 'reported below the WHO values',
+    performance: 'PERFORMED',
+    classification: 'OUTSIDE_WHO_REFERENCE',
+  }),
+  // FSH completes the condition of estradiol, which is not met here. LH supports the cause.
+  'fsh-beside-estradiol': [
+    periods('AMENORRHEA'),
+    result('lab.lh_result', { entry: 'low', classification: 'LOW' }),
+    result('lab.estradiol_result', { entry: 'as reported', classification: 'NORMAL' }),
+    result('lab.fsh_result', { entry: 'as reported' }),
+  ],
+  // A feature that only the comparison with the entered range settles.
+  'pcos-testosterone-within-range': [
+    hirsutism('NEGATIVE'),
+    result('lab.testosterone_result', {
+      entry: '1.0',
+      unit: 'nmol/L',
+      rangeLow: '0.4',
+      rangeHigh: '2.0',
+    }),
+    periods('AMENORRHEA'),
+  ],
+  // A range comparison that is used, one that differs from the classification, and a single limit.
+  'range-used': [
+    result('lab.tsh_result', { entry: '5.20', unit: 'mIU/L', rangeLow: '0.4', rangeHigh: '4.0' }),
+    galactorrhea(),
+  ],
+  'range-differs': [
+    galactorrhea(),
+    result('lab.prolactin_result', {
+      entry: '31',
+      unit: 'ng/mL',
+      rangeLow: '5',
+      rangeHigh: '25',
+      classification: 'NORMAL',
+    }),
+  ],
+  'range-one-limit': [
+    result('lab.prolactin_result', { entry: '20', unit: 'ng/mL', rangeHigh: '25' }),
+  ],
   // The same ultrasound is withheld for the ovaries and suggested for endometriosis.
   'vignette-2-amenorrhea-dysmenorrhea': [
     ...change(2, 'history.menstrual_pattern', { classification: 'AMENORRHEA' }),
@@ -357,6 +425,39 @@ function notPerformed(concept: string, applicability: CaseRecord['applicability'
 
 function galactorrhea(): CaseRecord {
   return record('a', 'symptom.galactorrhea', 'female', { state: 'POSITIVE' });
+}
+
+function result(concept: string, content: Partial<RecordContent>): CaseRecord {
+  return record(concept, concept, 'female', { state: 'POSITIVE', ...content });
+}
+
+function testosterone(classification: string): CaseRecord {
+  return result('lab.testosterone_result', { entry: 'as reported', classification });
+}
+
+function periods(classification: string): CaseRecord {
+  return result('history.menstrual_pattern', { entry: 'as reported', classification });
+}
+
+function hirsutism(state: CaseRecord['state'] = 'POSITIVE'): CaseRecord {
+  return result('symptom.hirsutism', { state });
+}
+
+function ovaries(state: CaseRecord['state'] = 'POSITIVE'): CaseRecord {
+  return result('imaging.pcom_report', { state });
+}
+
+function requiredAt(age: string): CaseRecord {
+  return { ...requiredAge(age), id: 'age' };
+}
+
+function tubes(classification: string): CaseRecord {
+  return record('added', 'investigation.tubal_patency_assessment', 'female', {
+    state: 'POSITIVE',
+    entry: 'as reported',
+    performance: 'PERFORMED',
+    classification,
+  });
 }
 
 function prolactin(content: Partial<RecordContent>): CaseRecord {

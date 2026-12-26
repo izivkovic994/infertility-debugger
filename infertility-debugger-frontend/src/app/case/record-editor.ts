@@ -80,7 +80,7 @@ export class RecordEditor implements OnDestroy {
    * Opened by a link that leads to one field: “Does it apply?” of an investigation (FWF-076), or
    * the required age (W15).
    */
-  readonly linked = input(false);
+  readonly linked = input<boolean | 'classification'>(false);
   /** The field already has a record for this person or the couple (FCI-128). */
   readonly furtherRecord = input(false);
   readonly confirmed = output<RecordContent>();
@@ -89,6 +89,7 @@ export class RecordEditor implements OnDestroy {
   private readonly prompts = inject(Prompts);
   private readonly applies = viewChild<ElementRef<HTMLSelectElement>>('applies');
   private readonly number = viewChild<ElementRef<HTMLInputElement>>('number');
+  private readonly unclassified = viewChild<ElementRef<HTMLInputElement>>('unclassified');
   private readonly form = viewChild.required<ElementRef<HTMLFormElement>>('form');
   protected readonly origins = ORIGINS;
   protected readonly applicability = APPLICABILITY;
@@ -257,7 +258,10 @@ export class RecordEditor implements OnDestroy {
 
   /** Brings the form into view with the focus, or the field a link leads to. */
   reveal(): void {
-    const field = this.applies() ?? this.number();
+    const field =
+      (this.linked() === 'classification' ? this.unclassified() : undefined) ??
+      this.applies() ??
+      this.number();
     const question = this.linked() ? field?.nativeElement : undefined;
     if (question) bringIntoView(question, 'center');
     else bringIntoView(this.form().nativeElement);

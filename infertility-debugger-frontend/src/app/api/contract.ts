@@ -85,7 +85,8 @@ export interface Support {
 }
 export interface Criterion {
   groupId: string;
-  requiredCount: number;
+  /** `null` if the age that decides it is not established. */
+  requiredCount: number | null;
   present: string[];
   absent: string[];
   open: string[];
@@ -213,6 +214,8 @@ export interface Relationship {
   subject: InternalSubject;
   outcome: Outcome;
   originalInputIds: string[];
+  /** Every record its condition reads, also those that do not lead to it on their own. */
+  contributingInputIds: string[];
   excludedInputIds: string[];
   nodePath: string[];
   edgePath: string[];

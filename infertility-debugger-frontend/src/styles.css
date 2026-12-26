@@ -295,6 +295,19 @@ button.icon svg {
   border: solid var(--line);
   border-width: 1px 0;
 }
+.criterion {
+  margin: 0.6rem 0;
+}
+.features > div {
+  margin-bottom: 0.4rem;
+}
+.features dt {
+  font-weight: 600;
+}
+.features dd {
+  margin: 0 0 0.15rem 1rem;
+  overflow-wrap: anywhere;
+}
 .outcome {
   font-weight: 600;
 }

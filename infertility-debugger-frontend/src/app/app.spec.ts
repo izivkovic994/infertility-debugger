@@ -504,6 +504,36 @@ describe('App', () => {
       }
     });
 
+    it('opens the unclassified record at its classification, and chooses nothing (FAR-114)', async () => {
+      await assessed(2);
+      const before = state.current()!;
+      const tsh = before.records.find(({ concept }) => concept === 'lab.tsh_result')!;
+      const link = 'button[aria-label^="Go to this record: TSH result"]';
+      root.querySelector<HTMLButtonElement>(link)!.click();
+      await fixture.whenStable();
+
+      expect(root.querySelectorAll('form')).toHaveLength(1);
+      expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
+        'Edit: TSH result',
+      );
+      const focused = document.activeElement as HTMLInputElement;
+      expect([focused.name, focused.value, focused.checked]).toEqual(['classification', '', true]);
+      expect(tsh.classification).toBeNull();
+      await click('Cancel', root.querySelector('form')!);
+      expect(state.current()).toBe(before);
+
+      // A record that was removed in the meantime opens nothing.
+      await click('Results');
+      state.remove(tsh.id);
+      await fixture.whenStable();
+      root.querySelector<HTMLButtonElement>(link)!.click();
+      await fixture.whenStable();
+      expect(root.querySelector('form')).toBeNull();
+      // Removing a record assesses the case again.
+      http.expectOne(() => true).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+    });
+
     it('changes nothing and assesses nothing when cancelled or discarded (criterion 2)', async () => {
       await assessed(5);
       const before = state.current();
@@ -556,7 +586,7 @@ describe('App', () => {
       expect(shown).not.toContain('No record of this investigation.');
       expect(
         new Set(buttons(section('Female partner')).map((item) => item.textContent!.trim())),
-      ).toEqual(new Set([LINK]));
+      ).toEqual(new Set([LINK, 'Go to this record']));
     });
 
     it('shows only the result of the current case after an answer, a correction and a removal', async () => {

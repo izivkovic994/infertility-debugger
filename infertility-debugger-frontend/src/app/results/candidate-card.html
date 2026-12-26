@@ -23,11 +23,41 @@
   } @else {
     <p class="hint">{{ m18a }}</p>
   }
+  @if (considered().length) {
+    <p>{{ toConsider.card }}</p>
+  }
+  @if (onlyConsidered() && !contextual()) {
+    <p>{{ toConsider.only }}</p>
+  }
+  @if (criterion(); as counted) {
+    <div class="criterion">
+      <h6>{{ criterionText.heading }}</h6>
+      <p>{{ counted.count }}</p>
+      @if (counted.rule) {
+        <p>{{ counted.rule }}</p>
+      }
+      <dl class="features">
+        @for (group of counted.features; track group.label) {
+          <div>
+            <dt>{{ group.label }}</dt>
+            @for (feature of group.items; track feature) {
+              <dd>{{ feature }}</dd>
+            }
+          </div>
+        }
+      </dl>
+      @if (counted.hasOpen) {
+        <p class="hint">{{ criterionText.openNote }}</p>
+      }
+    </div>
+  }
 
-  @if (bases().length) {
-    <p>{{ m18b }}</p>
-    <h6>Based on</h6>
-    @for (basis of bases(); track $index) {
+  @if (bases().length || considered().length) {
+    @if (bases().length) {
+      <p>{{ m18b }}</p>
+    }
+    <h6>{{ bases().length ? 'Based on' : toConsider.basis }}</h6>
+    @for (basis of bases().length ? bases() : considered(); track $index) {
       <div class="basis">
         <ul>
           @for (entry of basis.records; track entry.record.id) {
@@ -39,6 +69,7 @@
                   [view]="result"
                   [record]="entry.record"
                   [section]="subject()"
+                  [considered]="!bases().length"
                 />
               }
             </li>
@@ -49,6 +80,18 @@
           <p class="graph-text">“{{ edge.shortDescription ?? edge.description }}”</p>
         }
       </div>
+    }
+    @if (!bases().length) {
+      <p class="hint">Sources, which apply in general and not to this patient:</p>
+      <ul class="sources">
+        @for (source of considerationSources(); track source) {
+          <li class="hint citation">{{ source }}</li>
+        }
+      </ul>
+      @if (otherConnected().length) {
+        <p>{{ toConsider.others }}</p>
+        <app-record-list [view]="result" [records]="otherConnected()" [section]="subject()" />
+      }
     }
   } @else if (connected().length) {
     <p>Connected records:</p>
@@ -65,6 +108,12 @@
       }
     </ul>
   }
+  @if (notFitting().length) {
+    @for (text of notFitting(); track $index) {
+      <p class="not-fitting">{{ text }}</p>
+    }
+    <p class="hint">{{ notAgainst }}</p>
+  }
   @for (cause of connectedCauses(); track cause.node.id) {
     <p class="connected-cause">{{ cause.text }}</p>
   }
@@ -73,6 +122,9 @@
     @for (condition of unmet(); track $index) {
       <p>{{ condition }}</p>
     }
+  }
+  @if (needsClassification() && !policyListed()) {
+    <p>{{ unclassified }}</p>
   }
   @for (target of open(); track target.subject) {
     <p>
@@ -106,8 +158,11 @@
         <ul>
           @for (member of group.members; track member.memberId) {
             <li>
-              {{ result.relationshipName(member.memberId) }}:
-              {{ member.outcome ? outcomes[member.outcome] : 'Not reached' }}
+              {{
+                member.refType === 'EDGE'
+                  ? result.relationshipName(member.memberId)
+                  : result.featureName(member.memberId)
+              }}: {{ memberState(member) }}
               <span class="ids">{{ member.memberId }}</span>
             </li>
           }
