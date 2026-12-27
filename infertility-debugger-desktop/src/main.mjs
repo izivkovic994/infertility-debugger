@@ -5,6 +5,7 @@ import { app, BrowserWindow, dialog, Menu, protocol, session, shell } from 'elec
 
 import { createHandler, ORIGIN, SCHEME } from './app-protocol.mjs';
 import { startBackend } from './backend.mjs';
+import { allowOnlyCases } from './case-download.mjs';
 import { changedFiles } from './data-files.mjs';
 
 const resources = process.resourcesPath;
@@ -38,7 +39,7 @@ async function open() {
     answer(false),
   );
   session.defaultSession.setPermissionCheckHandler(() => false);
-  session.defaultSession.on('will-download', (event) => event.preventDefault());
+  session.defaultSession.on('will-download', allowOnlyCases);
   protocol.handle(SCHEME, createHandler({ webRoot, backendPort: () => port }));
   Menu.setApplicationMenu(menu());
 

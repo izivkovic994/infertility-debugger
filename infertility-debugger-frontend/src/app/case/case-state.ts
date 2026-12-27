@@ -7,7 +7,9 @@ import type { AssessmentResponse } from '../api/contract';
 import { toRequest } from '../api/request';
 import type { CaseRecord, CurrentCase } from '../model/case';
 import { hasRequiredAge } from '../model/required-age';
-import { vignetteRecords, VIGNETTES } from '../model/vignettes';
+import type { CaseFile } from '../model/case-file';
+import { caseRecords } from '../model/case-file';
+import { VIGNETTES } from '../model/vignettes';
 import { OpenSections } from '../shared/open-sections';
 import { rejectedFields } from './api-errors';
 
@@ -28,6 +30,7 @@ export class CaseState {
   private readonly failureSignal = signal<Failure | null>(null);
   private readonly inProgressSignal = signal(false);
   private readonly revision = signal(0);
+  private readonly savedRevision = signal(0);
   private assessmentRequested = false;
   private nextRecord = 1;
   private pending: Subscription | null = null;
@@ -41,6 +44,11 @@ export class CaseState {
     return result !== null && result.revision !== this.revision();
   });
 
+  /** Something changed since the case was started, opened or last saved (CFC-055). */
+  readonly unsaved = computed(
+    () => this.caseSignal() !== null && this.revision() !== this.savedRevision(),
+  );
+
   /** The Female partner has no usable age yet, so nothing can be assessed (FWF-092). */
   readonly ageMissing = computed(() => {
     const current = this.caseSignal();
@@ -49,11 +57,27 @@ export class CaseState {
 
   /** Starts an empty case, or loads a vignette under the fixed subjects. */
   start(vignette: number | null): void {
+    if (vignette !== null) return this.open(VIGNETTES[vignette - 1]);
     this.clear();
-    const records = vignette === null ? [] : vignetteRecords(vignette);
-    const { title, description } = vignette === null ? {} : VIGNETTES[vignette - 1];
+    this.nextRecord = 1;
+    this.caseSignal.set({ caseId: `case-${crypto.randomUUID()}`, records: [] });
+  }
+
+  /** Opens a checked case file, or a vignette. Nothing is assessed yet (CFC-052). */
+  open(file: CaseFile): void {
+    this.clear();
+    const { title, description } = file;
+    const records = caseRecords(file);
     this.nextRecord = records.length + 1;
     this.caseSignal.set({ caseId: `case-${crypto.randomUUID()}`, title, description, records });
+  }
+
+  /** The current case was written as a file with this title and text. */
+  saved(title: string, description: string): void {
+    const current = this.caseSignal();
+    if (!current) return;
+    this.caseSignal.set({ ...current, title, description: description || undefined });
+    this.savedRevision.set(this.revision());
   }
 
   clear(): void {
@@ -66,6 +90,7 @@ export class CaseState {
     this.inProgressSignal.set(false);
     this.sections.reset();
     this.revision.update((value) => value + 1);
+    this.savedRevision.set(this.revision());
   }
 
   add(record: Omit<CaseRecord, 'id'>): void {

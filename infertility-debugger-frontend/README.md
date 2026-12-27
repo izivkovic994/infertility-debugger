@@ -33,6 +33,6 @@ Open `http://localhost:4200` exactly. The backend accepts browser calls from no 
 | `src/app/shared` | Parts of both pages, such as the sections of the partners and the couple |
 | `src/testing` | Test scenarios and their real backend responses |
 
-- The case and result live in memory only. Nothing is written to browser storage, the address or a file.
+- The case and result live in memory only. Nothing is written to browser storage or the address. Only "Save case" writes a file, with the entered records and no result; `src/app/model/case-file-reader.ts` checks a file completely before it is opened.
 - The frontend contains no medical reasoning. It shows what the backend returns.
 - `input-catalog.spec.ts` fails when the inputs, choices, limits or units differ from the backend files.

@@ -70,6 +70,7 @@ Version 2.0.0 passed a fresh installation on a clean Windows 11 Pro virtual mach
 - **Port:** the backend chooses a free port on `127.0.0.1` and reports it on its standard output. Electron then waits for the health address.
 - **End of the backend:** Electron holds the backend's standard input open. When that pipe closes, the backend shuts down. Electron closes it on a normal exit, and Windows closes it when Electron crashes or is ended. The backend watches the pipe only with `--app.desktop.managed=true`, which only this package passes. No process is searched for or ended by name.
 - **Data files:** at startup, the packaged graph and policies are compared with hashes recorded in the build. A missing or changed file stops the start with a message.
+- **Saving a case:** the only permitted download is a case file from the page itself, started by the doctor. Electron asks with the save dialog of Windows. All other downloads are blocked.
 - **Log:** `%APPDATA%\Infertility Debugger\logs\backend.log`. It contains no submitted values, is replaced at each start, and is removed on uninstall.
 
 ## Limitations

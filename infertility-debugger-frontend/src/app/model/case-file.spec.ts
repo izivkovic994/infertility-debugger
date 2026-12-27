@@ -7,10 +7,12 @@ import { record } from '../../testing/scenarios';
 import type { CaseRecord, InformationState, RecordContent } from './case';
 import { classificationOptions, emptyContent, permitsSubject, SUBJECTS } from './case';
 import type { CaseFile } from './case-file';
-import { caseRecords, toCaseFile } from './case-file';
+import { caseFileText, caseRecords, toCaseFile } from './case-file';
+import { readCase } from './case-file-reader';
 import schema from './case-file.schema.json';
 import { INPUTS, inputDefinition, isInvestigation, OTHER_INFORMATION } from './input-catalog';
 import { inputForm, stateFromAnswers } from './input-form';
+import { confirmationProblems } from './record-validation';
 import { VIGNETTES, vignetteRecords } from './vignettes';
 
 const ALL_INPUTS = [...INPUTS, OTHER_INFORMATION];
@@ -24,6 +26,12 @@ describe('case structure', () => {
   function reopened(records: readonly CaseRecord[]): CaseRecord[] {
     const file = toCaseFile('Case', '', records);
     expect(problems(file)).toEqual([]);
+    // What the form can confirm is opened again. What it refuses is refused in a file as well.
+    const refused = records.some(
+      (item) => Object.keys(confirmationProblems(inputDefinition(item.concept), item)).length > 0,
+    );
+    const read = readCase(caseFileText(file));
+    expect('problems' in read).toBe(refused);
     return caseRecords(JSON.parse(JSON.stringify(file)) as CaseFile);
   }
   const withoutId = ({ id: _, ...item }: CaseRecord) => item;
@@ -73,7 +81,13 @@ describe('case structure', () => {
           'UNKNOWN',
         ] as const)
           for (const performance of [null, 'PERFORMED', 'NOT_PERFORMED', 'UNKNOWN'] as const)
-            for (const availability of [null, 'NO_RESULT_RECORD', 'UNKNOWN'] as const)
+            for (const availability of [
+              null,
+              'AVAILABLE',
+              'REPORT_UNAVAILABLE',
+              'NO_RESULT_RECORD',
+              'UNKNOWN',
+            ] as const)
               for (const classification of [
                 null,
                 ...classificationOptions(definition).map(([value]) => value),

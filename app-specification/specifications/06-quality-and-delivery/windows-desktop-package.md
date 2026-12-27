@@ -28,6 +28,7 @@ A non-technical Windows user installs and starts the application without develop
 | WDP-014 | Starting from source and the normal frontend and backend builds shall not depend on the desktop package. |
 | WDP-015 | The package shall contain no source PDF, patient data, secret or developer path. Logs shall contain no submitted clinical value. |
 | WDP-016 | Automatic updates are not included. The unsigned installer is for prototype and controlled evaluation use and shall not be described as ready for public distribution. |
+| WDP-017 | The only permitted download shall be a case that the doctor saves, with the save dialog of Windows. Every other download shall stay blocked (added on 2026-12-27, [CFC-057](../04-frontend/case-files-and-cards-amendment.md)). |
 
 ## 3. Acceptance criteria
 

@@ -2,7 +2,7 @@
 // The journeys through the forms are in acceptance\. JOURNEY="Scenario" runs only those named so.
 // Uses only processes it started itself, and its own temporary user folder.
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
@@ -124,7 +124,7 @@ async function connect({ debugPort }) {
     run,
     listen: (method, use) => listeners.push([method, use]),
   });
-  return { run, page, problems, close: () => socket.close() };
+  return { run, send, page, problems, close: () => socket.close() };
 }
 
 /** The graph, the policies and the backend in the package are those of the repository. */
@@ -137,13 +137,102 @@ function approvedFiles() {
   }
 }
 
+const selected = (name) => !process.env.JOURNEY || name.includes(process.env.JOURNEY);
+
+/** What the window of Windows for saving a file is called, or nothing if there is none. */
+const saveDialog = (pid, steps = '$dialog.Current.Name') =>
+  powershell(`
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $A = [System.Windows.Automation.AutomationElement]
+    $by = { param($p, $v) New-Object System.Windows.Automation.PropertyCondition($p, $v) }
+    $window = $A::RootElement.FindFirst('Children', (& $by $A::ProcessIdProperty ${pid}))
+    if ($window) { $dialog = $window.FindFirst('Descendants', (& $by $A::ClassNameProperty '#32770')) }
+    if ($dialog) { ${steps} }`);
+
+/** A case is saved with the dialog of Windows and opened again. No other download works (CFC-057). */
+async function savedCase({ run, send, page, application }) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'desktop-case-'));
+  const { pid } = application.child;
+  const target = path.join(folder, 'Saved.case.json');
+  const choose = async (file) => {
+    if (!(await run(`!!document.querySelector('app-start-case')`)))
+      await page.press('Start or load another case');
+    const { result } = await send('Runtime.evaluate', {
+      expression: `document.querySelector('input[type=file]')`,
+    });
+    const { objectId } = result.result;
+    await send('DOM.setFileInputFiles', { files: [file], objectId });
+  };
+
+  await page.start('Vignette 4');
+  const cards = () =>
+    run(`[...document.querySelectorAll('article')].map((e) => acceptance.clean(e.textContent))`);
+  const before = await cards();
+  await page.press('Save case');
+  await page.press('Save as file');
+  const title = await until(() => saveDialog(pid));
+  check('saving a case opens the dialog of Windows', title === 'Save case', title);
+  saveDialog(
+    pid,
+    `$find = { param($class, $id) $dialog.FindFirst('Descendants', (New-Object System.Windows.Automation.AndCondition((& $by $A::ClassNameProperty $class), (& $by $A::AutomationIdProperty $id)))) }
+     Add-Type -Namespace Test -Name User -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, string text); [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);'
+     $name = [IntPtr](& $find 'Edit' '1001').Current.NativeWindowHandle
+     $save = [IntPtr](& $find 'Button' '1').Current.NativeWindowHandle
+     [void][Test.User]::SendMessage($name, 0x000C, [IntPtr]::Zero, '${target}')
+     [void][Test.User]::PostMessage($save, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)`,
+  );
+  check('the case is written where the doctor chose', await until(() => existsSync(target)));
+  await sleep(500);
+  const file = JSON.parse(readFileSync(target, 'utf8'));
+  const source = path.join(
+    import.meta.dirname,
+    '../../infertility-debugger-frontend/src/app/model/vignettes/vignette-4.json',
+  );
+  check(
+    'the file holds the unchanged case',
+    JSON.stringify(file) === JSON.stringify(JSON.parse(readFileSync(source, 'utf8'))),
+    file,
+  );
+
+  await page.start('Start an empty case');
+  await choose(target);
+  await page.wait(`document.querySelectorAll('article').length === ${before.length}`);
+  check('the saved case opens with the same records', `${await cards()}` === `${before}`);
+
+  const wrong = path.join(folder, 'Wrong.case.json');
+  writeFileSync(wrong, JSON.stringify({ ...file, formatVersion: 2 }));
+  await choose(wrong);
+  await page.wait(`!!document.querySelector('app-start-case .failure')`);
+  check(
+    'a file of another version is refused with the reason',
+    await run(
+      `/format version "2"/.test(document.querySelector('app-start-case .failure').textContent)`,
+    ),
+  );
+  await page.press('Back to the current case');
+  check('the current case is unchanged after it', `${await cards()}` === `${before}`);
+
+  for (const [what, name, userGesture] of [
+    ['another file', 'other.exe', true],
+    ['a case without an action of the doctor', 'silent.case.json', false],
+  ]) {
+    await sleep(6000);
+    await run(
+      `(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['{}'], { type: 'application/json' })); a.download = '${name}'; a.click(); })()`,
+      { userGesture },
+    );
+    await sleep(1500);
+    check(`no download of ${what}`, saveDialog(pid) === '');
+  }
+}
+
 async function ordinaryUse() {
   // Another program on port 8080 must not matter.
   const blocker = net.createServer().listen(8080, '127.0.0.1');
   blocker.on('error', () => {});
   const start = Date.now();
   const application = await launch(9341);
-  const { run, page, problems, close } = await connect(application);
+  const { run, send, page, problems, close } = await connect(application);
   console.log(`     ready after ${((Date.now() - start) / 1000).toFixed(1)} s`);
   const java = application.java();
   check(
@@ -166,8 +255,10 @@ async function ordinaryUse() {
     check: checkQuietly,
     port,
     resources: path.join(path.dirname(executable), 'resources'),
-    only: (name) => !process.env.JOURNEY || name.includes(process.env.JOURNEY),
+    only: selected,
   })();
+
+  if (selected('Save and open a case')) await savedCase({ run, send, page, application });
 
   check('one private origin', (await run('location.origin')) === 'app://infertility-debugger');
   check('no error or policy violation in the page', problems.length === 0, problems);

@@ -5,8 +5,8 @@
 
 <main>
   <p class="notice">
-    This case is not saved. It is lost when the page is reloaded or closed. Do not enter patient
-    names or contact details.
+    A case is kept only if you save it as a file. Otherwise it is lost when the page is reloaded or
+    closed. Do not enter patient names or contact details.
   </p>
 
   @if (!state.current() || starting()) {
@@ -20,11 +20,17 @@
         Results
       </button>
       <span class="spacer"></span>
+      <button #save type="button" (click)="saving.set(true)">Save case</button>
       <button type="button" (click)="startAnother()">Start or load another case</button>
       <button type="button" (click)="clear()">Clear case</button>
     </nav>
 
     <div class="status" role="status">
+      @if (savedAs(); as name) {
+        <p class="notice">
+          The case was written to the file “{{ name }}”. If you cancelled the saving, save it again.
+        </p>
+      }
       @if (state.inProgress()) {
         <p>An assessment is in progress. You can continue working on the case.</p>
       }
@@ -61,4 +67,7 @@
     }
   }
 </main>
+@if (saving() && state.current(); as current) {
+  <app-save-case [current]="current" (closed)="saveClosed($event)" />
+}
 <app-prompt />

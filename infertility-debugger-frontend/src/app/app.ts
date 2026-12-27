@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  ElementRef,
   inject,
   Injector,
   signal,
@@ -10,18 +11,20 @@ import {
 
 import { CaseInformation } from './case/case-information';
 import { CaseState } from './case/case-state';
+import { SaveCase } from './case/save-case';
 import { StartCase } from './case/start-case';
 import { W15 } from './model/required-age';
 import { Results } from './results/results';
 import type { ResultLink } from './shared/investigation-link';
 import { FollowedLink } from './shared/investigation-link';
+import { removalText } from './shared/prompt-texts';
 import { Prompt, Prompts } from './shared/prompts';
 
 type Screen = 'case' | 'results';
 
 @Component({
   selector: 'app-root',
-  imports: [CaseInformation, Prompt, Results, StartCase],
+  imports: [CaseInformation, Prompt, Results, SaveCase, StartCase],
   templateUrl: './app.html',
 })
 export class App {
@@ -33,6 +36,11 @@ export class App {
   protected readonly ageRequired = W15;
   protected readonly screen = signal<Screen>('case');
   protected readonly starting = signal(false);
+  protected readonly saving = signal(false);
+  private readonly savedFile = signal<string | null>(null);
+  private readonly saveButton = viewChild<ElementRef<HTMLButtonElement>>('save');
+  /** The file with the case as it is now. */
+  protected readonly savedAs = computed(() => (this.state.unsaved() ? null : this.savedFile()));
   protected readonly failureText = computed(() => {
     switch (this.state.failure()?.kind) {
       case 'validation':
@@ -62,7 +70,14 @@ export class App {
     if (await this.prompts.mayLeaveEdit()) this.starting.set(true);
   }
 
+  protected saveClosed(name: string | null): void {
+    this.saving.set(false);
+    if (name) this.savedFile.set(name);
+    this.saveButton()?.nativeElement.focus();
+  }
+
   protected started(): void {
+    this.savedFile.set(null);
     this.starting.set(false);
     this.screen.set('case');
   }
@@ -70,11 +85,8 @@ export class App {
   protected async clear(): Promise<void> {
     if (!(await this.prompts.mayLeaveEdit())) return;
     if (
-      this.state.current()?.records.length &&
-      !(await this.prompts.ask(
-        'Remove this case and its result? They cannot be restored.',
-        'Clear the case',
-      ))
+      (this.state.current()?.records.length || this.state.unsaved()) &&
+      !(await this.prompts.ask(removalText(this.state.unsaved()), 'Clear the case'))
     ) {
       return;
     }

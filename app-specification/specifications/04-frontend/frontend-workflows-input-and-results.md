@@ -45,7 +45,7 @@ In the **Source** columns, "P1" to "P6" are items 1 to 6 of the Project Owner di
 |---|---|---|
 | FWF-001 | The doctor shall remain responsible for clinical interpretation. No workflow step shall present a candidate as a confirmed diagnosis or a suggestion as an instruction. | Constitution Article I; REQ-009, REQ-017; ECS-006, ECS-027 |
 | FWF-002 | The frontend shall not perform medical reasoning. It shall not derive, rank, score or filter candidates or suggestions, interpret a laboratory value, or infer a finding. | REQ-008, REQ-015; plan Section 8 |
-| FWF-003 | The frontend shall hold the current case and the latest assessment result in application state only. It shall not write case or result data to browser storage, URLs, files, or any service other than the assessment API. | API-003; REQ-028; plan Section 10; D1 |
+| FWF-003 | The frontend shall hold the current case and the latest assessment result in application state only. It shall not write case or result data to browser storage, URLs, or any service other than the assessment API. It shall write a case to a file only when the doctor saves it (changed on 2026-12-27, CFC-050 and CFC-056). | API-003; REQ-028; plan Section 10; D1 |
 | FWF-004 | No workflow step shall convert one information state into another. Unknown, missing or not recorded, not assessed and not applicable shall remain distinguishable. | Constitution Article IV; REQ-004, REQ-005; CIN-004 to CIN-006 |
 | FWF-005 | Apart from the required age of the Female partner (FWF-092), incomplete, unmapped or unsupported information shall not prevent an assessment and shall not be silently discarded. | API-023, API-025; CIN-009, CIN-014 |
 
@@ -72,7 +72,7 @@ In the **Source** columns, "P1" to "P6" are items 1 to 6 of the Project Owner di
 | FWF-010 | The doctor shall be able to start an empty case and enter information manually. | REQ-002; D1 |
 | FWF-011 | The doctor shall be able to load any of the seven built-in assignment vignettes as the current case and then edit it like any other case. | REQ-002; D1 |
 | FWF-012 | Editing a loaded vignette shall change only the current case. Loading the same vignette again shall provide its original content. | Owner |
-| FWF-013 | V1 shall not offer file import, saving a case, a list of earlier cases, or restoring a case. | D1; API-003 |
+| FWF-013 | The application shall not offer a list of earlier cases or restore a case by itself. The doctor may save the current case as a file and open such a file (changed on 2026-12-27, CFC-050 to CFC-057). | D1; API-003 |
 | FWF-014 | Each started or loaded case shall receive a new `caseId`. Every record in it shall have an identifier that is unique within the case. These identifiers shall not identify a person and shall not be used to retrieve anything. | API-012; REST API contract Sections 5.1 and 5.2 |
 
 ### 4.2 Vignette content
@@ -92,7 +92,7 @@ REQ-004 calls unstated information "unknown". Clinical Input Model Section 5 def
 |---|---|---|
 | FWF-019 | Starting, loading or clearing shall require confirmation when the current case contains any record. Cancelling shall leave the case and its result unchanged. | Owner |
 | FWF-020 | Replacing or clearing a case shall remove its records and result together. Nothing from it shall appear in the next case. | PCC-016 |
-| FWF-021 | The application shall tell the doctor that the case is not saved and is lost when the page is reloaded or closed. This shall be shown before the doctor first records information in a case. | Plan Section 10; Owner (timing) |
+| FWF-021 | The application shall tell the doctor that a case is kept only if it is saved as a file, and is otherwise lost when the page is reloaded or closed (changed on 2026-12-27, CFC-055). This shall be shown before the doctor first records information in a case. | Plan Section 10; Owner (timing) |
 
 ## 5. Fixed subjects
 
@@ -118,7 +118,7 @@ The Project Owner replaced the earlier partner-identification step with fixed ro
 | FWF-040 | Subjects in an assessment response or error shall be translated through the same mapping, and never from the order of entries. | P3, P4; PCC-015 |
 | FWF-041 | Doctor-facing labels shall not be sent to the backend. The frontend shall not create a `reportedPartnerLabel` from them, because that field preserves wording from a source record. | REST API contract Section 5.4; API-014 |
 | FWF-042 | A section shall offer the inputs of Section 18. Being offered shall not be presented as relevance or applicability, and a section shall not preselect or interpret clinical information. | P2; PCC-017 |
-| FWF-046 | No section shall be prepopulated with clinical inputs, and an input that was not recorded shall not be shown as expected or outstanding, except the required age of the Female partner. Facts stated in a loaded vignette are records of that vignette, not prepopulated inputs. | Availability; D1; CIN-004 |
+| FWF-046 | No section shall be prepopulated with clinical inputs, and an input that was not recorded shall not be shown as expected or outstanding, except the required age of the Female partner. Facts stated in a loaded vignette or an opened case are records of that case, not prepopulated inputs. | Availability; D1; CIN-004 |
 
 The backend uses the same fixed roles (PCC-005, API-014) and decides which relationships apply to each partner (GES-048). The interface does not check or repeat that decision.
 
@@ -238,7 +238,7 @@ The exact wording is not approved (Section 13).
 2. Editing a loaded vignette and loading it again shows its original content. **FWF-012**
 3. A loaded vignette contains only stated facts. Unstated facts have no record, and no applicability is recorded. **FWF-015 to FWF-018**
 4. Replacing or clearing a case with records asks for confirmation. Cancelling changes nothing; confirming leaves no record, association or result from the previous case. **FWF-019, FWF-020**
-5. The notice that the case is not saved appears before the first record is entered. After a reload, no case or result is present, and browser storage and the URL contain no case or result data. **FWF-003, FWF-021**
+5. The notice that a case is kept only if it is saved appears before the first record is entered. After a reload, no case or result is present, and browser storage and the URL contain no case or result data. **FWF-003, FWF-021**
 6. Starting an empty case or loading any vignette opens the case directly. No page or dialog asks for a partner or a label, and Female partner, Male partner and Couple are present. **FWF-030, FWF-032, FWF-033**
 7. In every vignette and in an empty case, records of the Female partner, Male partner and Couple are sent as `PARTNER_ONE`, `PARTNER_TWO` and `COUPLE` in the matching container, and shown under the same label in input, results and errors. **FWF-034, FWF-040**
 8. Recording or correcting a finding never asks the doctor to choose a person. "Partner 1", "Partner 2" and the internal identifiers do not appear. **FWF-030, FWF-038**
@@ -257,7 +257,7 @@ The exact wording is not approved (Section 13).
 21. The six information states of a record are unchanged after loading, editing another record, assessing, navigating and a failed assessment. **FWF-004**
 22. The candidates and suggestions shown are those returned by the backend, and the frontend adds no interpretation of its own. **FWF-002**
 23. Moving between case information and results changes no record and sends no request. Leaving an unfinished edit asks for confirmation. While an assessment is in progress, this is visible and the doctor can confirm further changes. **FWF-006, FWF-068**
-24. No function exists to import, save, list or restore a case. Two cases started in succession have different `caseId` values, and neither contains personal information. **FWF-013, FWF-014**
+24. A case is saved and opened only by the doctor, as a file. No function exists to list earlier cases or to restore one. Two cases started in succession have different `caseId` values, and neither contains personal information. **FWF-013, FWF-014**
 25. The subject is clear wherever a record is entered, edited or shown. **FWF-031**
 26. Semen analysis can be recorded under the Male partner only. **FWF-074**
 27. Contradictory applicability answers produce the returned validation errors, and the answers stay as the doctor gave them. Correcting them triggers a reassessment. **FWF-077, FWF-086**

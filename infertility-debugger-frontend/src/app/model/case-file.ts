@@ -12,7 +12,7 @@ import type {
 import { emptyContent, SUBJECTS } from './case';
 import type { InputDefinition, Wording } from './input-catalog';
 import { inputDefinition, isInvestigation } from './input-catalog';
-import { stateFromAnswers } from './input-form';
+import { inputForm, stateFromAnswers } from './input-form';
 
 /**
  * One record of a case file, as `case-file.schema.json` defines it. A property that is not there
@@ -183,6 +183,30 @@ function toContent(record: CaseFileRecord): RecordContent {
   return state
     ? { ...content, state, classification: record.classification ?? null }
     : { ...content, state: 'POSITIVE', classification: answer };
+}
+
+/** Whether the form offers this answer in place of a result, or as the state of the input. */
+export function offersAnswer(definition: InputDefinition, answer: string): boolean {
+  const state = decoded(stateAnswers(definition), answer);
+  return state !== null && inputForm(definition).answers.includes(state);
+}
+
+/** The text of a file, readable for a person as well. */
+export function caseFileText(file: CaseFile): string {
+  return `${JSON.stringify(file, null, 2)}\n`;
+}
+
+const RESERVED_NAME = /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i;
+
+/** The title without what Windows does not allow in the name of a file. */
+export function caseFileName(title: string): string {
+  const name = [...title]
+    .slice(0, 100)
+    .join('')
+    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[. ]+|[. ]+$/g, '');
+  return `${!name || RESERVED_NAME.test(name) ? `Case ${name}`.trim() : name}.case.json`;
 }
 
 function stateAnswers(definition: InputDefinition): Codes<InformationState> {

@@ -82,7 +82,7 @@ describe('App', () => {
     'Vignette 6',
     'Vignette 7',
   ])('opens "%s" directly with the three fixed sections (criteria 5, 6, 8)', async (choice) => {
-    expect(page()).toContain('This case is not saved.');
+    expect(page()).toContain('A case is kept only if you save it as a file.');
     await click(choice);
     expect(state.current()).not.toBeNull();
     expect(root.querySelector('input[type="radio"], select, .dialog')).toBeNull();

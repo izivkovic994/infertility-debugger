@@ -348,7 +348,7 @@ If it is an earlier `java` or `node` process of this application, end it with `S
 
 - **No clinical validation.** The tests show that the application follows the approved rules of this project. No independent clinical validation has been performed, and no doctor has reviewed the rules, the forms or the results.
 
-- **Nothing is saved.** Reloading or closing the page removes the case. There is no export or report function in the application; the vignette reports in the repository are produced by a script.
+- **A case is kept only as a file you save.** Reloading or closing the page removes the case. "Save case" writes it to a file and "Open case" on the start page reads it again. The file is not encrypted and contains no results. There is no report function in the application; the vignette reports in the repository are produced by a script.
 - **No patient data.** Do not enter names or contact details.
 - **The age of the Female partner is required,** because it decides which PCOS criteria apply. The limit of 18 years is a convention of this project, not of a source.
 - **Reference ranges:** a number is compared only with the range the doctor enters, in the same unit. The application has no ranges of its own and converts no units. The classification of the doctor always counts first.

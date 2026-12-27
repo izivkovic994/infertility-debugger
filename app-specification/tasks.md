@@ -39,7 +39,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 | 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
-| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-075 was added on the same day. TASK-070 to TASK-072 and TASK-075 are **Complete**. Since 2026-12-27, a task runs only the tests of what it changes; TASK-074 runs all suites, the packaged test and the comparison with 2.0.0. |
+| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-075 was added on the same day. TASK-070 to TASK-073 and TASK-075 are **Complete**. Since 2026-12-27, a task runs only the tests of what it changes; TASK-074 runs all suites, the packaged test and the comparison with 2.0.0. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3749,13 +3749,24 @@ Order: 070, 071, 072, 075, 073, 074. After each task: its tests, a local commit,
 
 ### TASK-073 — Save case and open case
 
-- **Readiness:** Approved, not started.
+- **Readiness:** Complete (2026-12-27).
 - **Outcome:** A case can be saved as a file and opened again, in the browser and in the Windows application.
 - **Dependencies:** TASK-071.
 - **Specification references:** Section 7; criteria 8 to 10.
 - **Components:** Frontend `case/` and `model/`; desktop `main.mjs` (one permitted download) and tests.
 - **Verification:** Frontend and desktop tests, packaged test with a saved and reopened case.
 - **Complexity:** Medium.
+- **Completion record:** Criteria 8 to 10 are met.
+  - `case-file.spec.ts` saves and opens every input in every way the form offers, also with a report that is available or unavailable.
+  - `case-file-reader.spec.ts` tests each reason of CFC-053. It also changes every place of a vignette and requires that each file the schema refuses is refused, with `ajv` as the comparison.
+  - `save-and-open.spec.ts` tests the pages: the notices, the questions before unsaved changes are lost, and that the current case stays after a refused file.
+  - The part of the packaged test for saving and opening ran in the Windows application: the dialog of Windows opens, the file equals the file of the vignette, it opens again, and two other downloads are blocked. The vignette file is the one the browser build uses, so a file of either opens in the other.
+- **Details decided during implementation:** At most ten reasons are shown for a refused file, and the number of the others. A file name has at most 100 characters of the title. A case larger than 1 MB is not saved, because it could not be opened again. After saving, the page names the file; it cannot know whether the doctor cancelled the dialog of Windows, so the message says so.
+- **Changed expectations (criterion 13):**
+
+| Tests | Change | Rule |
+|---|---|---|
+| App | The notice at the top says that a case is kept only if it is saved | CFC-055 |
 
 ### TASK-074 — Release 2.1.0
 
