@@ -1033,6 +1033,8 @@ In the **Source** column, "B1" to "B3" are Project Owner directions of 2026-12-2
 
 > **Changed on 2026-12-27 (TASK-072):** the sections have a color and an icon, they open and close, and the third one is named "Couple" as in Case information. CFC-040 to CFC-047 govern.
 
+> **Changed on 2026-12-27 (TASK-075):** each of the three sections begins with four groups that start closed: supported causes, causes to consider, entries to classify and suggested investigations. The other causes and investigations follow under "Other causes" and "Other investigations". CFC-060 to CFC-064 govern, also for FAR-080, FAR-102 and the headings of M33 and of the causes to consider.
+
 A result begins with the statements that concern everyone. Three sections follow, for the Female partner, the Male partner and the couple, and then the part for the whole assessment. This is the order:
 
 1. The provisional statement; "Evaluated causes", with M4 or M22 if no cause is supported, and always the notice (M20); M8; M1 if no investigation is Outstanding.
@@ -1754,5 +1756,6 @@ There are 36 inputs instead of 34: 34 for the Female partner, 18 for the Male pa
 | Changed requirements, input and cards | FWF-071, FCI-093, FCI-129; M33 names the number or the cycle lengths | TASK-071 |
 | Changed sections | 18, 25.4, 26, 44.4, 45 | TASK-071 |
 | Sections of the partners and the couple | FCI-110, FAR-080, FAR-110 | TASK-072 |
+| Groups inside the results | FAR-080, FAR-102; headings of Sections 30, 31 and 34 | TASK-075 |
 | Saving and opening a case | FWF-003, FWF-013, FWF-021, FWF-031, FWF-046; criterion 24 of Section 11 | TASK-073 |
-| New requirements | CFC-001 to CFC-057 | TASK-070 to TASK-073 |
+| New requirements | CFC-001 to CFC-064 | TASK-070 to TASK-073, TASK-075 |

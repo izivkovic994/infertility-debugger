@@ -80,6 +80,14 @@ function pageHelpers() {
     }
     return groups;
   };
+  /** The cards of one of the four groups that start closed, if it has any. */
+  const group = (section, title, card, read, key = title) => {
+    const element = all(section, 'app-result-group').find(
+      (e) => clean(e.querySelector('.group-title').textContent) === title,
+    );
+    const cards = all(element, card).map(read);
+    return cards.length ? { [key]: cards } : {};
+  };
   const cause = (card) => ({
     name: clean(card.querySelector('h5').textContent),
     records: [
@@ -115,12 +123,21 @@ function pageHelpers() {
   const section = (label) => {
     const element = document.querySelector(`main section.subject-section[aria-label="${label}"]`);
     return {
-      causes: grouped(part(element, 'Possible causes'), 'app-candidate-card', cause),
-      investigations: grouped(
-        part(element, 'Investigations'),
-        'app-investigation-card',
-        investigation,
-      ),
+      causes: {
+        ...group(element, 'Supported causes', 'app-candidate-card', cause),
+        ...group(element, 'Causes to consider', 'app-candidate-card', cause),
+        ...grouped(part(element, 'Other causes'), 'app-candidate-card', cause),
+      },
+      investigations: {
+        ...group(
+          element,
+          'Suggested investigations',
+          'app-investigation-card',
+          investigation,
+          'Outstanding',
+        ),
+        ...grouped(part(element, 'Other investigations'), 'app-investigation-card', investigation),
+      },
       classify: all(element, '.classify').map((e) => ({
         text: clean(e.textContent),
         link: name(e.querySelector('button')),
@@ -327,8 +344,11 @@ export async function openPage({ send, listen, run }) {
       await page.press('Assess this case');
       await page.answered(before);
     },
+    /** Opens the groups of the results as well, because they start closed (CFC-061). */
     async show(screen) {
       await page.press(screen);
+      if (screen === 'Results' && (await run(`!!document.querySelector('app-result-group')`)))
+        await page.press('Expand all');
     },
     async results() {
       await page.show('Results');

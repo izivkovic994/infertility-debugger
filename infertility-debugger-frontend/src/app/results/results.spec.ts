@@ -91,6 +91,13 @@ class Rendered {
     return this.root.querySelector<HTMLElement>(`section[aria-label="${label}"]`)!;
   }
 
+  /** One of the four groups that start closed (CFC-060). */
+  group(label: string, heading: string): HTMLElement {
+    return [...this.section(label).querySelectorAll<HTMLElement>('app-result-group')].find(
+      (item) => item.querySelector('.group-title')!.textContent === heading,
+    )!;
+  }
+
   /** Every part with this heading, one for each section that has it. */
   parts(heading: string): HTMLElement[] {
     return [...this.root.querySelectorAll<HTMLElement>('app-result-part')].filter(
@@ -99,6 +106,7 @@ class Rendered {
   }
 
   part(label: string, heading: string): HTMLElement {
+    if (GROUP_HEADINGS.includes(heading)) return this.group(label, heading);
     return this.parts(heading).find((item) => this.section(label).contains(item))!;
   }
 
@@ -106,6 +114,16 @@ class Rendered {
   visible(label: string, heading: string): string {
     const part = this.part(label, heading);
     return part ? concise(part) : '';
+  }
+
+  /** All investigations of a section, suggested or not. */
+  investigations(label: string): string {
+    return `${this.visible(label, SUGGESTED)} ${this.visible(label, 'Other investigations')}`;
+  }
+
+  /** All causes of a section. */
+  causes(label: string): string {
+    return [SUPPORTED, CONSIDER, 'Other causes'].map((part) => this.visible(label, part)).join(' ');
   }
 
   candidate(name: string): HTMLElement {
@@ -119,11 +137,16 @@ class Rendered {
     );
   }
 
-  /** Candidate names below a heading of one section, up to the next heading of the same kind. */
+  /** Candidate names in a group, or below a heading of the other causes, up to the next heading. */
   below(label: string, heading: string): string[] {
+    if (heading === SUPPORTED || heading === CONSIDER) {
+      return [...this.group(label, heading).querySelectorAll('.candidate > h5')]
+        .map((item) => item.textContent ?? '')
+        .sort();
+    }
     const names: string[] = [];
     let inside = false;
-    const part = this.part(label, 'Possible causes');
+    const part = this.part(label, 'Other causes');
     for (const item of part?.querySelectorAll('h4, h5') ?? []) {
       const isCandidate = item.closest('.candidate') !== null;
       if (!isCandidate) inside = item.textContent === heading;
@@ -207,8 +230,10 @@ function members(response: AssessmentResponse, groupId: string, subject: string)
 /** The investigation cards of a section below the label of their status. */
 function groups(page: Rendered, label: string): Record<string, HTMLElement[]> {
   const found: Record<string, HTMLElement[]> = {};
+  const suggested = page.group(label, SUGGESTED).querySelectorAll('app-investigation-card');
+  if (suggested.length) found['Outstanding'] = [...suggested] as HTMLElement[];
   let status = '';
-  const part = page.part(label, 'Investigations');
+  const part = page.part(label, 'Other investigations');
   for (const item of part?.querySelectorAll<HTMLElement>('h4, app-investigation-card') ?? []) {
     if (item.tagName === 'H4') status = text(item);
     else (found[status] ??= []).push(item);
@@ -227,12 +252,11 @@ const STATED_BY_STATUS: Readonly<Record<string, string>> = {
 };
 
 const PARTS = [
-  'Entries that need a classification',
-  'Possible causes',
+  'Other causes',
   'Findings the application concluded from the records',
   'Questions still open',
   'Missing or uncertain information',
-  'Investigations',
+  'Other investigations',
   'Basic work-up without a record',
   'Where guidelines differ',
   'Other recorded information',
@@ -240,8 +264,11 @@ const PARTS = [
 const WHOLE = ['Investigation options for the open questions', 'Limitations'];
 const [FEMALE, MALE_PARTNER, COUPLE] = ['Female partner', 'Male partner', 'Couple'];
 const SECTIONS = [FEMALE, MALE_PARTNER, COUPLE];
-const SUPPORTED = 'Possible causes supported by the recorded information';
-const CONSIDER = 'Possible causes to consider';
+const SUPPORTED = 'Supported causes';
+const CONSIDER = 'Causes to consider';
+const CLASSIFY = 'Entries to classify';
+const SUGGESTED = 'Suggested investigations';
+const GROUP_HEADINGS = [SUPPORTED, CONSIDER, CLASSIFY, SUGGESTED];
 const CLARIFY = 'Possible causes that need clarification';
 const STRUCTURAL = 'This version cannot evaluate these';
 const VIGNETTES = [1, 2, 3, 4, 5, 6, 7].map((number) => `vignette-${number}`);
@@ -263,9 +290,16 @@ describe('results', () => {
         ...SECTIONS,
         'Whole assessment',
       ]);
-      const headings = (label: string) => [...page.section(label).querySelectorAll('h3')].map(text);
+      const headings = (label: string) =>
+        [...page.section(label).querySelectorAll('h3')].map((item) =>
+          text(item.querySelector('.group-title') ?? item),
+        );
       for (const label of SECTIONS) {
-        expect(headings(label)).toEqual(PARTS.filter((part) => headings(label).includes(part)));
+        // The four groups stand first and always, also without content (CFC-060).
+        expect(headings(label)).toEqual([
+          ...GROUP_HEADINGS,
+          ...PARTS.filter((part) => headings(label).includes(part)),
+        ]);
       }
       const options = RESPONSES[name].coverage.alternatives.length > 0;
       expect(headings('Whole assessment')).toEqual(options ? WHOLE : ['Limitations']);
@@ -292,18 +326,21 @@ describe('results', () => {
   it('shows the statements, the age and the overview for a case with only the age (Section 30)', () => {
     const page = render('empty');
     const heading = 'Basic work-up without a record';
+    const empty = GROUP_HEADINGS.map((group) => `${group} 0`).join(' ');
     expect(text(page.section(FEMALE))).toBe(
       [
-        `${FEMALE} ${NO_SUPPORT(FEMALE)} ${heading}`,
+        `${FEMALE} ${NO_SUPPORT(FEMALE)}`,
+        empty,
+        heading,
         M35('Ovulation assessment, Tubal patency assessment, Pelvic ultrasound'),
         'Other recorded information',
         `Age: 30; origin: Reported by the patient ${AGE_USE}`,
       ].join(' '),
     );
     expect(text(page.section(MALE_PARTNER))).toBe(
-      `${MALE_PARTNER} ${NOTHING_RECORDED(MALE_PARTNER)} ${heading} ${M35('Semen analysis')}`,
+      `${MALE_PARTNER} ${NOTHING_RECORDED(MALE_PARTNER)} ${empty} ${heading} ${M35('Semen analysis')}`,
     );
-    expect(text(page.section(COUPLE))).toBe(`${COUPLE} ${NO_SUPPORT('couple')}`);
+    expect(text(page.section(COUPLE))).toBe(`${COUPLE} ${NO_SUPPORT('couple')} ${empty}`);
   });
 
   it('shows the candidates of Sections 39.1 and 44.4 under their subject (RS-1, RS-6, RS-33)', () => {
@@ -352,7 +389,7 @@ describe('results', () => {
           of(response.coverage.unresolvedTargets),
         );
         // One card for each investigation and status.
-        expect(count('Investigations', 'app-investigation-card', label)).toBe(
+        expect(Object.values(groups(page, label)).flat()).toHaveLength(
           of(
             response.investigations.flatMap(({ subject, targets }) =>
               [...new Set(targets.map((target) => target.status))].map(() => ({ subject })),
@@ -363,7 +400,7 @@ describe('results', () => {
           of(response.relationships.reached.filter((item) => item.derivedConceptId)),
         );
         const candidates = [
-          ...(page.part(label, 'Possible causes')?.querySelectorAll('.candidate > h5') ?? []),
+          ...page.section(label).querySelectorAll('app-candidate-card > .candidate > h5'),
         ];
         expect(
           candidates
@@ -396,7 +433,7 @@ describe('results', () => {
     expect(text(female)).not.toContain('(Male partner)');
     expect(text(male)).toContain('Prolactin result');
     expect(text(male)).not.toContain('(Female partner)');
-    const investigations = (label: string) => page.visible(label, 'Investigations');
+    const investigations = (label: string) => page.investigations(label);
     expect(investigations(MALE_PARTNER)).toContain('Semen analysis Concerns: Male partner');
     // The prolactin result of one partner does not answer the question of the other.
     expect(Object.keys(groups(page, MALE_PARTNER))).toEqual(['Outstanding']);
@@ -527,7 +564,7 @@ describe('results', () => {
 
   it('marks every part of a stale result and keeps the provisional statement (RS-5)', () => {
     const page = render('vignette-1', { stale: true });
-    const parts = [...page.root.querySelectorAll('app-result-part, .statement')];
+    const parts = [...page.root.querySelectorAll('app-result-part, app-result-group, .statement')];
     expect(parts.length).toBeGreaterThan(8);
     for (const part of parts) expect(text(part)).toContain(STALE);
     expect(concise(page.root)).toContain(PROVISIONAL);
@@ -609,7 +646,7 @@ describe('results', () => {
 
   it('calls only an Outstanding investigation a suggestion (RS-18, RS-19)', () => {
     const page = render('vignette-7-ultrasound-applicable');
-    const applicable = page.part(FEMALE, 'Investigations');
+    const applicable = page.group(FEMALE, SUGGESTED);
     expect(applicable.querySelectorAll('app-investigation-card')).toHaveLength(1);
     expect(concise(applicable).split(M31_DECISION)).toHaveLength(2);
     const [card] = groups(page, FEMALE)['Outstanding'];
@@ -1063,8 +1100,8 @@ describe('results', () => {
       ]);
       expect(found.map(text)).toEqual([GO_TO_QUESTIONS, GO_TO_QUESTIONS]);
       expect(found.map((button) => button.closest('app-investigation-card') !== null)).toEqual([
-        false,
         true,
+        false,
       ]);
       found.forEach((button) => button.click());
     }
@@ -1103,9 +1140,10 @@ describe('results', () => {
     expect(text(page.part(FEMALE, 'Missing or uncertain information'))).toContain(warning);
     // No question, status or suggestion appears for it.
     const without = render('vignette-6');
-    for (const part of ['Investigations', 'Questions still open']) {
-      expect(page.visible(FEMALE, part)).toBe(without.visible(FEMALE, part));
-    }
+    expect(page.investigations(FEMALE)).toBe(without.investigations(FEMALE));
+    expect(page.visible(FEMALE, 'Questions still open')).toBe(
+      without.visible(FEMALE, 'Questions still open'),
+    );
     expect(text(page.section(MALE_PARTNER))).not.toContain(M13);
     const said = [...page.root.querySelectorAll('.record-conflict')].map(text).join(' ');
     expect(said).not.toMatch(/\berror\b|\bmust\b|correct record|resolved in favou?r/i);
@@ -1310,7 +1348,7 @@ describe('results', () => {
   it('suggests no repeat, claims no assessed question and offers nothing else (RS-20, FAR-044)', () => {
     for (const name of Object.keys(SCENARIOS)) {
       const page = render(name);
-      for (const part of page.parts('Investigations')) {
+      for (const part of page.parts('Other investigations')) {
         // What the interface says, without graph text and without what the doctor entered.
         const copy = part.cloneNode(true) as HTMLElement;
         copy
@@ -1325,15 +1363,12 @@ describe('results', () => {
           .replaceAll('This does not establish that this question was assessed.', '')
           .replaceAll(/It does not show that [^.]* this question was assessed\./g, '');
         expect(claims).not.toMatch(/was assessed|addressed/i);
-        const suggested = [...part.querySelectorAll('h4')].some(
-          (item) => text(item) === 'Outstanding',
-        );
         // M32 says that a withheld test is not suggested.
         const own = said.replaceAll(/Not suggested while|recorded as low/g, '');
-        if (!suggested) expect(own).not.toMatch(/suggest/i);
+        expect(own).not.toMatch(/suggest/i);
       }
     }
-    const parallel = concise(render('vignette-7-both-applicable').part(FEMALE, 'Investigations'));
+    const parallel = concise(render('vignette-7-both-applicable').group(FEMALE, SUGGESTED));
     expect(parallel).toContain('The suggestions are parallel.');
   });
 
@@ -1541,7 +1576,7 @@ describe('results', () => {
         `${MALE} ${M10} ${REASONS.NOT_PERFORMED} ${REASONS.APPLICABILITY_NOT_RECORDED}`,
       );
     }
-    const suggestion = render('vignette-4-semen-applicable').part(MALE_PARTNER, 'Investigations');
+    const suggestion = render('vignette-4-semen-applicable').group(MALE_PARTNER, SUGGESTED);
     expect(suggestion.querySelectorAll('app-investigation-card')).toHaveLength(1);
     expect(concise(suggestion)).toContain(`${M10} ${REASONS.NOT_PERFORMED} Sources`);
     expect(concise(suggestion)).toContain('Semen analysis Concerns: Male partner');
@@ -1835,7 +1870,7 @@ describe('results', () => {
       expect(page.candidate(POI).closest('.context')).not.toBeNull();
       expect(page.candidate(POI).querySelector('.connected-cause')).toBeNull();
       expect(page.visible(FEMALE, 'Questions still open')).not.toContain('POI');
-      expect(page.visible(FEMALE, 'Investigations')).not.toContain('POI');
+      expect(page.investigations(FEMALE)).not.toContain('POI');
       expect(concise(page.section(MALE_PARTNER))).not.toContain('POI');
     }
   });
@@ -2283,7 +2318,7 @@ describe('results', () => {
     expect(render('vignette-7').visible(MALE_PARTNER, 'Questions still open')).toContain(
       'Time trying to conceive (Couple): 16 months',
     );
-    expect(render('vignette-1').visible(COUPLE, 'Possible causes')).toContain(
+    expect(render('vignette-1').visible(COUPLE, 'Other causes')).toContain(
       'Semen analysis (Male partner): Within the WHO reference',
     );
   });
@@ -2442,7 +2477,7 @@ describe('results', () => {
       const page = render('vignette-3-tsh-raised');
       expect(female(page, SUPPORTED)).toEqual(['Hyperprolactinemia']);
       expect(female(page, CONSIDER)).toEqual([THYROID]);
-      const names = [...page.part(FEMALE, 'Possible causes').querySelectorAll('h5')].map(text);
+      const names = [...page.section(FEMALE).querySelectorAll('h5')].map(text);
       expect(names.indexOf(THYROID)).toBeGreaterThan(names.indexOf('Hyperprolactinemia'));
       const card = concise(page.candidate(THYROID));
       expect(card).toContain(TO_CONSIDER.only);
@@ -2544,8 +2579,8 @@ describe('results', () => {
     it('lists each missing classification without proposing a choice (FAR-114, MCR-001)', () => {
       const links: ResultLink[] = [];
       const page = render('unclassified-entries', { followed: (link) => links.push(link) });
-      const part = page.part(FEMALE, M33.heading);
-      expect(page.section(FEMALE).querySelector('h3')!.textContent).toBe(M33.heading);
+      const part = page.part(FEMALE, CLASSIFY);
+      expect(part.querySelector('.count')!.textContent).toBe('2');
       const [menstrual, tsh] = [...part.querySelectorAll<HTMLElement>('.classify')];
       expect(text(menstrual)).toContain('Classify Menstrual pattern: cycles of 35 to 60 days.');
       expect(text(menstrual)).toContain(M33.open(PCOS));
@@ -2570,7 +2605,7 @@ describe('results', () => {
         const page = render(name);
         for (const { subject, causes } of RESPONSES[name].missingClassifications) {
           const label = subject === 'PARTNER_ONE' ? FEMALE : MALE_PARTNER;
-          const shown = page.visible(label, M33.heading);
+          const shown = page.visible(label, CLASSIFY);
           for (const { name: cause } of causes) {
             const isSupported = page.below(label, SUPPORTED).includes(cause);
             const isConsidered = page.below(label, CONSIDER).includes(cause);
@@ -2587,7 +2622,7 @@ describe('results', () => {
     });
 
     it('does not say that a finding is evaluated by an entry that only concerns its test', () => {
-      const shown = render('fsh-beside-estradiol').visible(FEMALE, M33.heading);
+      const shown = render('fsh-beside-estradiol').visible(FEMALE, CLASSIFY);
       expect(shown).toContain('Classify FSH result');
       expect(shown).toContain(
         `Findings concerned: biochemical hyperandrogenism and polycystic ovarian morphology (PCOM). ${M33.findingsOnly}`,
@@ -2596,16 +2631,16 @@ describe('results', () => {
     });
 
     it('drops the entry after any choice (RS-47)', () => {
-      expect(render('vignette-1-unclassified').visible(FEMALE, M33.heading)).toContain(
+      expect(render('vignette-1-unclassified').visible(FEMALE, CLASSIFY)).toContain(
         'Menstrual pattern',
       );
-      expect(render('vignette-1').visible(FEMALE, M33.heading)).not.toContain('Menstrual pattern');
+      expect(render('vignette-1').visible(FEMALE, CLASSIFY)).not.toContain('Menstrual pattern');
       const tubal = 'Classify Tubal patency assessment';
       for (const name of ['vignette-7', 'vignette-7-tubal-unclear']) {
-        expect(render(name).visible(FEMALE, M33.heading)).not.toContain(tubal);
+        expect(render(name).visible(FEMALE, CLASSIFY)).not.toContain(tubal);
       }
       // No vignette is left with an entry to classify (case files amendment, Section 5).
-      for (const name of VIGNETTES) expect(render(name).parts(M33.heading)).toEqual([]);
+      for (const name of VIGNETTES) expect(render(name).parts(CLASSIFY)).toEqual([]);
     });
 
     it('keeps the risk history and shows M34 after a correction to Open (RS-48)', () => {
@@ -2637,10 +2672,9 @@ describe('results', () => {
       expect(single).toContain(RANGE_USED);
       // RS-46: only the classification uses these words, never the comparison.
       for (const name of ['range-used', 'range-one-limit']) {
-        const own = concise(render(name).part(FEMALE, 'Possible causes')).replaceAll(
-          /“[^”]*”/g,
-          '',
-        );
+        const own = render(name)
+          .causes(FEMALE)
+          .replaceAll(/“[^”]*”/g, '');
         expect(own).not.toMatch(/\b(Normal|Low|Raised)\b/);
       }
     });

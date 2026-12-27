@@ -15,8 +15,8 @@ const PEOPLE = {
   [MALE]: 'PARTNER_TWO',
   Couple: 'COUPLE',
 };
-const SUPPORTED = 'Possible causes supported by the recorded information';
-const CONSIDER = 'Possible causes to consider';
+const SUPPORTED = 'Supported causes';
+const CONSIDER = 'Causes to consider';
 const STATUSES = {
   OUTSTANDING: 'Outstanding',
   RECORD_UNCLEAR: 'Record unclear',

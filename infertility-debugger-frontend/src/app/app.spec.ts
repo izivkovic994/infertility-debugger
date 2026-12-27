@@ -618,9 +618,11 @@ describe('App', () => {
       expect(shown).not.toContain('No record of this investigation.');
       expect(
         new Set(
-          buttons(section('Female partner').querySelector('.section-content')!).map((item) =>
-            item.textContent!.trim(),
-          ),
+          [
+            ...section('Female partner').querySelectorAll(
+              '.section-content button:not(.group-toggle)',
+            ),
+          ].map((item) => item.textContent!.trim()),
         ),
       ).toEqual(new Set([LINK]));
     });

@@ -97,16 +97,21 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
         .map((at) => parseInt(color.slice(at, at + 2), 16) / 255)
         .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
         .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
-    for (const [key, color] of [
-      ['female', '#6b3fa0'],
-      ['male', '#00687a'],
-      ['couple', '#4a5563'],
+    for (const [key, color, tint] of [
+      ['female', '#6b3fa0', '#f3eef9'],
+      ['male', '#00687a', '#e6f2f4'],
+      ['couple', '#4a5563', '#eef0f3'],
     ]) {
       expect(css.replace(/\s+/g, ' ')).toContain(
-        `.subject-section[data-section='${key}'] { --section: ${color}; }`,
+        `.subject-section[data-section='${key}'] { --section: ${color}; --tint: ${tint}; }`,
       );
       // White text and icons on the color of the section.
       expect(1.05 / (luminance(color) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      // The icon of a group, and the gray name of an empty group, on the light color.
+      for (const ink of [color, '#55606d']) {
+        const contrast = (luminance(tint) + 0.05) / (luminance(ink) + 0.05);
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 
@@ -146,23 +151,13 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
     'counts what a closed section of the results shows: %s (CFC-043, CFC-047)',
     async (name) => {
       await assessed(Number(name.at(-1)));
-      // Counted on the open page, below the headings.
-      const below = (label: string, title: string) => {
-        let inside = false;
-        let count = 0;
-        for (const item of section(label).querySelectorAll(
-          'h4, app-candidate-card, app-investigation-card',
-        )) {
-          if (item.tagName === 'H4') inside = item.textContent!.trim() === title;
-          else if (inside) count++;
-        }
-        return count;
-      };
+      const inside = (label: string, group: string, selector: string) =>
+        section(label).querySelectorAll(`[data-group="${group}"] ${selector}`).length;
       const expected = PERSONS.map((label) => [
-        below(label, 'Possible causes supported by the recorded information'),
-        below(label, 'Possible causes to consider'),
-        section(label).querySelectorAll('.classify').length,
-        below(label, 'Outstanding'),
+        inside(label, 'supported', 'app-candidate-card'),
+        inside(label, 'consider', 'app-candidate-card'),
+        inside(label, 'classify', '.classify'),
+        inside(label, 'suggested', 'app-investigation-card'),
       ]);
       const limited = PERSONS.map((label) =>
         [...section(label).querySelectorAll('.limitations li')].some(
@@ -282,5 +277,109 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
       expect(outside.textContent).toContain(text);
     }
     await answer('vignette-1');
+  });
+
+  describe('the four groups inside the results (CFC-060 to CFC-063)', () => {
+    const NAMES = [
+      'Supported causes',
+      'Causes to consider',
+      'Entries to classify',
+      'Suggested investigations',
+    ];
+    const group = (label: string, name: string) =>
+      [...section(label).querySelectorAll<HTMLElement>('app-result-group')].find(
+        (item) => item.querySelector('.group-title')!.textContent === name,
+      )!;
+    const toggle = (label: string, name: string) =>
+      group(label, name).querySelector<HTMLButtonElement>('.group-toggle')!;
+    const isOpen = (label: string, name: string) => {
+      const content = group(label, name).querySelector<HTMLElement>('.group-content');
+      const expanded = toggle(label, name).getAttribute('aria-expanded');
+      const shown = content !== null && !content.hidden;
+      expect(expanded === 'true').toBe(shown);
+      return shown;
+    };
+    const openGroups = () =>
+      PERSONS.flatMap((label) =>
+        NAMES.filter((name) => isOpen(label, name)).map((name) => `${label}, ${name}`),
+      );
+    const names = (label: string, name: string) =>
+      group(label, name).querySelector('.group-names')?.textContent ?? '';
+
+    it.each([1, 2, 3, 4, 5, 6, 7])(
+      'start closed, and name and count everything they hold: vignette %s (CFC-060, CFC-061)',
+      async (vignette) => {
+        await assessed(vignette);
+        expect(openGroups()).toEqual([]);
+        for (const label of PERSONS) {
+          expect(
+            [...section(label).querySelectorAll('.group-title')].map((item) => item.textContent),
+          ).toEqual(NAMES);
+          for (const name of NAMES) {
+            const shown = [
+              ...group(label, name).querySelectorAll('.candidate > h5, app-investigation-card h5'),
+            ].map((item) => item.textContent!.trim());
+            const count = group(label, name).querySelector('.count')!.textContent;
+            expect(count).toBe(String(shown.length));
+            expect(names(label, name)).toBe(shown.join(', '));
+            // Without content there is nothing to open.
+            expect(toggle(label, name).disabled).toBe(!shown.length);
+            expect(toggle(label, name).hasAttribute('aria-expanded')).toBe(shown.length > 0);
+          }
+        }
+      },
+    );
+
+    it('say what they are for, and that a closed one contains limitations (CFC-060, CFC-062)', async () => {
+      await assessed(1);
+      const about = (name: string) =>
+        document.getElementById(toggle('Female partner', name).getAttribute('aria-describedby')!)!
+          .textContent;
+      expect(about('Supported causes')).toContain('provisional and not a diagnosis');
+      expect(about('Suggested investigations')).toContain('not instructions to order a test');
+      for (const name of NAMES) {
+        const limited = [...group('Female partner', name).querySelectorAll('.limitations li')].some(
+          (item) => !item.closest('details'),
+        );
+        if (limited) expect(about(name)).toContain('Contains limitations.');
+      }
+      const icons = NAMES.map(
+        (name) => toggle('Female partner', name).querySelector('svg')!.innerHTML,
+      );
+      expect(new Set(icons).size).toBe(4);
+    });
+
+    it('stay as they are after a reassessment, until the case is replaced (CFC-063)', async () => {
+      await assessed(1);
+      await press(toggle('Female partner', 'Suggested investigations'));
+      const opened = ['Female partner, Suggested investigations'];
+      expect(openGroups()).toEqual(opened);
+      expect(names('Female partner', 'Suggested investigations')).toBe('');
+      await click('Case information');
+      state.correct({ ...state.current()!.records.at(-1)!, description: 'Changed' });
+      await fixture.whenStable();
+      await click('Results');
+      // An outdated result is marked on a closed group as well (FAR-007).
+      expect(group('Female partner', 'Supported causes').textContent).toContain(STALE);
+      await answer('vignette-1');
+      expect(openGroups()).toEqual(opened);
+      await press(toggle('Female partner', 'Suggested investigations'));
+      expect(openGroups()).toEqual([]);
+      await press(toggle('Female partner', 'Supported causes'));
+      await assessed(1);
+      expect(openGroups()).toEqual([]);
+    });
+
+    it('open and close with all sections (CFC-063)', async () => {
+      await assessed(1);
+      await click('Expand all');
+      expect(openGroups()).toEqual([
+        'Female partner, Supported causes',
+        'Female partner, Suggested investigations',
+      ]);
+      await click('Collapse all');
+      await press(heading('Female partner'));
+      expect(openGroups()).toEqual([]);
+    });
   });
 });

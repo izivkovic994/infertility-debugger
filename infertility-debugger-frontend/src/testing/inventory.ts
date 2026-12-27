@@ -174,7 +174,7 @@ export function visibleItems(page: Element, response: AssessmentResponse): Item[
 
 export function isLost({ shown, needed }: Item): boolean {
   if (needed === 1) return shown.length === 0;
-  const parts = grouped(shown, (element) => element.closest('app-result-part'));
+  const parts = grouped(shown, (element) => element.closest('app-result-part, app-result-group'));
   return ![...parts.values()].some((elements) => elements.length >= needed);
 }
 
@@ -506,9 +506,15 @@ function investigationItems(page: Element, response: AssessmentResponse): Item[]
       const target = names.get(targetNodeId)!;
       const cards: Element[] = [];
       let heading = '';
-      for (const item of elements(section(page, subject), 'h4, app-investigation-card')) {
-        if (item.tagName === 'H4') heading = textOf(item);
-        else if (heading === STATUSES[status] && startsWith(textOf(item), node.name)) {
+      for (const item of elements(
+        section(page, subject),
+        '.group-title, h4, app-investigation-card',
+      )) {
+        if (item.matches('.group-title, h4')) heading = textOf(item);
+        else if (
+          heading === (status === 'OUTSTANDING' ? 'Suggested investigations' : STATUSES[status]) &&
+          startsWith(textOf(item), node.name)
+        ) {
           cards.push(...elements(item, 'li').filter((line) => startsWith(textOf(line), target)));
         }
       }
@@ -589,12 +595,13 @@ function causeItems(page: Element, response: AssessmentResponse): Item[] {
     if (candidate.presentation !== 'ORDINARY') return [];
     const cards = (subject: Subject) => {
       let heading = '';
-      return elements(section(page, subject), 'h4, app-candidate-card').flatMap((item) => {
-        if (item.tagName === 'H4') heading = textOf(item);
-        return item.tagName !== 'H4' && startsWith(textOf(item), node.name)
-          ? [{ item, heading }]
-          : [];
-      });
+      return elements(section(page, subject), '.group-title, h4, app-candidate-card').flatMap(
+        (item) => {
+          const isHeading = item.matches('.group-title, h4');
+          if (isHeading) heading = textOf(item);
+          return !isHeading && startsWith(textOf(item), node.name) ? [{ item, heading }] : [];
+        },
+      );
     };
     const within = (subject: Subject, selector: string, fits: (text: string) => boolean) =>
       cards(subject)
@@ -607,9 +614,7 @@ function causeItems(page: Element, response: AssessmentResponse): Item[] {
           'supported cause',
           `${SUBJECTS[subject]}, ${node.name}`,
           cards(subject)
-            .filter(
-              ({ heading }) => heading === 'Possible causes supported by the recorded information',
-            )
+            .filter(({ heading }) => heading === 'Supported causes')
             .map(({ item }) => item),
         ),
       ),
@@ -620,8 +625,7 @@ function causeItems(page: Element, response: AssessmentResponse): Item[] {
           cards(subject)
             .filter(
               ({ item, heading }) =>
-                heading === 'Possible causes to consider' &&
-                has(textOf(item), 'does not establish it.'),
+                heading === 'Causes to consider' && has(textOf(item), 'does not establish it.'),
             )
             .map(({ item }) => item),
         ),

@@ -150,6 +150,18 @@ Bold: new compared with the vignettes as loaded today. Unexplained infertility s
 
 Colors: Female partner violet `#6b3fa0`, Male partner blue-green `#00687a`, Couple slate `#4a5563`.
 
+### 6.1 Groups inside the results
+
+**Approved by the Project Owner on 2026-12-27.** These rules govern where Section 6, FAR-080 or FAR-102 differ.
+
+| ID | Rule |
+|---|---|
+| CFC-060 | The results of the Female partner, the Male partner and the Couple shall begin with four groups: "Supported causes", "Causes to consider", "Entries to classify" and "Suggested investigations". Each has one icon, the number of its entries, and one sentence that says what it is for. The groups use the color of their section in a light form, and no color of their own. A group without entries stays visible with 0 and cannot be opened. |
+| CFC-061 | The groups shall start closed. A closed group shall name every entry it holds. |
+| CFC-062 | A closed group with a limitation that needs attention shall say so. The mark of an outdated result shall stand on every group, open or closed. |
+| CFC-063 | The state of the groups shall be kept like that of the sections (CFC-044). "Collapse all" and "Expand all" include them. |
+| CFC-064 | Everything else in a section shall stay open below the groups. The remaining causes stand under "Other causes", the remaining investigations under "Other investigations". |
+
 ## 7. Save and open
 
 | ID | Rule |
@@ -180,6 +192,7 @@ File name: the title, without characters that Windows forbids, and the ending `.
 11. Sections, summaries and automatic opening work as in Section 6, by mouse and keyboard, at a width of 420 pixels and at 200 percent zoom.
 12. The provisional statement, the outdated mark and the coverage notice are visible with all sections closed.
 13. No existing test is weakened. A changed expectation is listed with its rule.
+14. The four groups work as in Section 6.1, for all seven vignettes, by mouse and keyboard and at a width of 420 pixels.
 
 ## 9. Affected items
 
@@ -202,3 +215,4 @@ File name: the title, without characters that Windows forbids, and the ending `.
 | S4 | Case files on the computer of the doctor, readable and not encrypted, with the notice of CFC-051 |
 | S5 | The sections and colors of Section 6, all open at the start |
 | S6 | The prepared requests lose their additional "unknown" entries |
+| S7 | The four groups of Section 6.1 start closed, each with an icon, a number and its purpose |

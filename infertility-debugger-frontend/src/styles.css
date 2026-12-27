@@ -372,14 +372,18 @@ button.icon svg {
   /* The border and the heading are one surface, without a line between them. */
   background: var(--section);
 }
+/* The light form of the color belongs to the groups inside a section. */
 .subject-section[data-section='female'] {
   --section: #6b3fa0;
+  --tint: #f3eef9;
 }
 .subject-section[data-section='male'] {
   --section: #00687a;
+  --tint: #e6f2f4;
 }
 .subject-section[data-section='couple'] {
   --section: #4a5563;
+  --tint: #eef0f3;
 }
 .subject-section:not([data-section='whole']) {
   --on-section: #fff;
@@ -400,7 +404,9 @@ button.icon svg {
   color: var(--ink);
 }
 .section-toggle,
-.section-toggle:disabled {
+.group-toggle,
+.section-toggle:disabled,
+.group-toggle:disabled {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -411,10 +417,12 @@ button.icon svg {
   font-weight: 600;
   text-align: left;
 }
-.section-toggle:hover:not(:disabled) span {
+.section-toggle:hover:not(:disabled) span,
+.group-toggle:hover:not(:disabled) .group-title {
   text-decoration: underline;
 }
-.section-toggle svg {
+.section-toggle svg,
+.group-toggle svg {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
@@ -424,10 +432,12 @@ button.icon svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.section-toggle .arrow {
+.section-toggle .arrow,
+.group-toggle .arrow {
   width: 1.1rem;
 }
-.section-toggle[aria-expanded='true'] .arrow {
+.section-toggle[aria-expanded='true'] .arrow,
+.group-toggle[aria-expanded='true'] .arrow {
   transform: rotate(90deg);
 }
 .subject-section > .panel-heading :focus-visible {
@@ -448,6 +458,62 @@ button.icon svg {
   border-radius: 7px;
 }
 .section-content[hidden] {
+  display: none;
+}
+/* The four groups a doctor looks for first (CFC-060). */
+.result-group {
+  padding: 0;
+  border-left: 5px solid var(--section);
+}
+.result-group > .panel-heading {
+  margin: 0;
+  padding: 0.35rem 1rem 0.35rem 0.75rem;
+  background: var(--tint);
+  border-radius: 0 7px 7px 0;
+}
+.result-group > .panel-heading h3 {
+  flex: 1;
+  margin: 0;
+}
+.group-toggle {
+  width: 100%;
+}
+.group-toggle svg {
+  color: var(--section);
+}
+.count {
+  min-width: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--section);
+  font-size: 1rem;
+  text-align: center;
+}
+.result-group.empty {
+  border-left-color: var(--line);
+}
+.result-group.empty .group-toggle {
+  color: var(--muted);
+  cursor: default;
+}
+.result-group.empty svg {
+  color: var(--muted);
+}
+.result-group.empty .count {
+  color: var(--muted);
+  background: none;
+}
+.group-about {
+  padding: 0.6rem 1rem 0.1rem;
+}
+.group-names {
+  font-weight: 600;
+}
+.group-content {
+  padding: 0 1rem 0.1rem;
+}
+.group-content[hidden] {
   display: none;
 }
 /* In a narrow window, the name and the action share one line, and the note stands below them. */
@@ -477,7 +543,8 @@ button.icon svg {
     z-index: 1;
   }
   /* Whatever is scrolled to or focused in a section stays below its heading. */
-  .section-content :is(article, form, .editor, button, input, select, textarea, summary) {
+  .section-content
+    :is(app-result-group, article, form, .editor, button, input, select, textarea, summary) {
     scroll-margin-top: 6.5rem;
   }
 }

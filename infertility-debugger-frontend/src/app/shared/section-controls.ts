@@ -3,13 +3,16 @@ import { Component, inject, input } from '@angular/core';
 import type { SectionKey, SectionPage } from './open-sections';
 import { OpenSections } from './open-sections';
 
-/** Opens or closes all sections of a page (CFC-042). A section with an open form stays open. */
+/**
+ * Opens or closes all sections of a page, and the groups inside the results (CFC-042, CFC-063). A
+ * section with an open form stays open.
+ */
 @Component({
   selector: 'app-section-controls',
   template: `
     <div class="toolbar" role="group" aria-label="Sections">
-      <button type="button" (click)="sections.close(page(), ...closable())">Collapse all</button>
-      <button type="button" (click)="sections.open(page(), ...keys())">Expand all</button>
+      <button type="button" (click)="collapse()">Collapse all</button>
+      <button type="button" (click)="expand()">Expand all</button>
     </div>
   `,
 })
@@ -17,9 +20,15 @@ export class SectionControls {
   readonly page = input.required<SectionPage>();
   readonly keys = input.required<readonly SectionKey[]>();
   readonly locked = input<SectionKey | null>(null);
-  protected readonly sections = inject(OpenSections);
+  private readonly sections = inject(OpenSections);
 
-  protected closable(): readonly SectionKey[] {
-    return this.keys().filter((key) => key !== this.locked());
+  protected collapse(): void {
+    this.sections.close(this.page(), ...this.keys().filter((key) => key !== this.locked()));
+    if (this.page() === 'results') this.sections.closeAllGroups();
+  }
+
+  protected expand(): void {
+    this.sections.open(this.page(), ...this.keys());
+    if (this.page() === 'results') this.sections.openAllGroups();
   }
 }

@@ -103,7 +103,9 @@ describe('nothing returned disappears from the results', () => {
       const copy = page.cloneNode(true) as Element;
       const item = items(copy, name)[index];
       // Of identical records, one disappears from each part and the others stay.
-      const parts = grouped(item.shown, (element) => element.closest('app-result-part'));
+      const parts = grouped(item.shown, (element) =>
+        element.closest('app-result-part, app-result-group'),
+      );
       const gone = item.needed > 1 ? [...parts.values()].map(([first]) => first) : item.shown;
       gone.forEach((element) => element.remove());
       expect(lost(items(copy, name))).toContain(label(item));

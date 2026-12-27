@@ -196,7 +196,6 @@ export const STALE = 'Does not reflect the current case';
 
 /** M33 (FAR-114). “Cannot be evaluated yet” is only said of a cause that nothing points to yet. */
 export const M33 = {
-  heading: 'Entries that need a classification',
   hint: 'Only you classify an entry. No choice is preselected or suggested.',
   open: (name: string) => `${name} cannot be evaluated yet.`,
   supported: (name: string) =>
@@ -220,8 +219,6 @@ export const M34_NOTE = 'This does not count as evidence against the cause.';
 
 /** Causes that are only to consider (FAR-113, DR-042). */
 export const TO_CONSIDER = {
-  heading: 'Possible causes to consider',
-  hint: 'Recorded information points to these causes, but does not establish them.',
   card: 'To consider only. Recorded information points to this cause, but does not establish it.',
   only: 'This version can only raise this cause for consideration.',
   basis: 'What points to it',
@@ -429,6 +426,27 @@ export const SECTION_SUMMARY = (
     counted(toClassify, 'entry to classify', 'entries to classify'),
     counted(suggested, 'suggested investigation', 'suggested investigations'),
   ].join(', ') + '.';
+
+/** The name and the purpose of the four groups that start closed (CFC-060). */
+export const GROUPS = {
+  supported: {
+    heading: 'Supported causes',
+    purpose:
+      'Possible causes supported by the recorded information. They are provisional and not a diagnosis.',
+  },
+  consider: {
+    heading: 'Causes to consider',
+    purpose: 'Recorded information points to these causes, but does not establish them.',
+  },
+  classify: {
+    heading: 'Entries to classify',
+    purpose: 'These entries need a classification before they can be evaluated.',
+  },
+  suggested: {
+    heading: 'Suggested investigations',
+    purpose: M31_DECISION,
+  },
+} as const;
 
 /** A closed section with a limitation that needs attention says so (CFC-047). */
 export const CONTAINS_LIMITATIONS = 'Contains limitations.';
