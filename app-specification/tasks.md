@@ -39,6 +39,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 | 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
+| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3668,6 +3669,61 @@ A corrected and a removed answer re-evaluate the whole case: after a removal, th
 - Units are not converted, and a number with "less than" or "more than" is not compared with a range.
 - The existing installer was not replaced and does not contain this change.
 - No doctor has reviewed the forms or the results.
+
+## Case files and clearer sections: TASK-070 to TASK-074
+
+**Approved by the Project Owner on 2026-12-27.** Requirements: [case files and cards amendment](specifications/04-frontend/case-files-and-cards-amendment.md).
+
+Order: 070, 071, 072, 073, 074. After each task: its tests, a local commit, no push, and a stop for review. Each task updates the documents of Section 9 that it affects.
+
+### TASK-070 — Start values and hints
+
+- **Readiness:** Approved, not started.
+- **Outcome:** The first step of the age field gives 18, of BMI 20 and of weight 60 or 130. Hints that repeat the name are gone.
+- **Dependencies:** None.
+- **Specification references:** Section 2; criteria 1 and 2.
+- **Components:** Frontend `model/numbers.ts`, `model/value-rules.ts`, `model/input-catalog.ts`, `case/`.
+- **Verification:** Frontend tests and production build.
+- **Complexity:** Small.
+
+### TASK-071 — Case structure, complete vignettes and clean cards
+
+- **Readiness:** Approved, not started.
+- **Outcome:** One case structure with a schema; seven vignette files as the only source; Description in place of original wording and note; cards without needless lines.
+- **Dependencies:** TASK-070.
+- **Specification references:** Sections 3 to 5; criteria 3 to 8 (criterion 7 for the Windows application with the packaged test, criterion 8 for reading and writing the structure).
+- **Components:** Backend `api`, `casemodel` and tests; frontend `model/`, `api/`, `case/`, `shared/`, `results/`, `testing/`; prepared requests, report script and reports; desktop acceptance tests.
+- **Verification:** Backend and frontend suites, packaged test, comparison of the vignette results with Section 5, links.
+- **Complexity:** High.
+
+### TASK-072 — Partner sections
+
+- **Readiness:** Approved, not started.
+- **Outcome:** Three clearly different sections that open and close, on both pages.
+- **Dependencies:** TASK-071.
+- **Specification references:** Section 6; criteria 11 and 12.
+- **Components:** Frontend `case/`, `results/`, `shared/`, `styles.css`; desktop acceptance tests.
+- **Verification:** Frontend tests, packaged test, a look at both pages at 420 pixels and at 200 percent.
+- **Complexity:** Medium.
+
+### TASK-073 — Save case and open case
+
+- **Readiness:** Approved, not started.
+- **Outcome:** A case can be saved as a file and opened again, in the browser and in the Windows application.
+- **Dependencies:** TASK-071.
+- **Specification references:** Section 7; criteria 8 to 10.
+- **Components:** Frontend `case/` and `model/`; desktop `main.mjs` (one permitted download) and tests.
+- **Verification:** Frontend and desktop tests, packaged test with a saved and reopened case.
+- **Complexity:** Medium.
+
+### TASK-074 — Release 2.1.0
+
+- **Readiness:** Approved, not started.
+- **Outcome:** Version 2.1.0 with README, release notes and installer, ready for the manual test of the Project Owner.
+- **Dependencies:** TASK-070 to TASK-073 accepted.
+- **Specification references:** All 13 criteria.
+- **Verification:** All suites in one run, packaged test, installer check. Publishing needs a separate approval.
+- **Complexity:** Small.
 
 ## Unresolved dependencies and decisions
 

@@ -45,6 +45,7 @@ This Draft index temporarily records the Stage 2 specification map and individua
 | Document | Purpose and scope | Area | Important dependencies | Status |
 |---|---|---|---|---|
 | [`04-frontend/frontend-workflows-input-and-results.md`](04-frontend/frontend-workflows-input-and-results.md) | Define V1 user workflows, approved concept search/input, subject and state handling, and provisional assessment results. | Frontend interaction | Project requirements; API contract; case/input models; safety specification; approved mappings | Approved 2026-12-23 (TASK-019, TASK-020 as amended, TASK-021 with FAR-049); amended 2026-12-23 for fixed Female partner, Male partner and Couple sections and for partner eligibility (TASK-037); UX amendment (UX-001 to UX-009) accepted 2026-12-25; amendment of 2026-12-26; both implemented |
+| [`04-frontend/case-files-and-cards-amendment.md`](04-frontend/case-files-and-cards-amendment.md) | Specify one case structure, complete vignettes, saving and opening a case, simpler cards and collapsible partner sections. | Frontend; API; vignettes | Guided-input amendment; REST API contract; frontend specification | Approved |
 
 ## Reporting
 
