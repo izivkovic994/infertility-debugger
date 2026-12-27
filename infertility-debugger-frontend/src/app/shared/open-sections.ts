@@ -5,8 +5,12 @@ import { SUBJECTS } from '../model/case';
 
 export type SectionPage = 'case' | 'results';
 export type SectionKey = SubjectKey | 'whole';
-/** The groups inside a section of the results, in their order (CFC-060). */
-export const RESULT_GROUPS = ['supported', 'consider', 'classify', 'suggested'] as const;
+/** The groups inside a section of the results, in their order (CFC-060, CFC-064). */
+export const RESULT_GROUPS = [
+  ...(['supported', 'consider', 'classify', 'suggested'] as const),
+  ...(['causes', 'derived', 'questions', 'missing'] as const),
+  ...(['investigations', 'workup', 'guidelines', 'other'] as const),
+] as const;
 export type ResultGroupKey = (typeof RESULT_GROUPS)[number];
 
 /**

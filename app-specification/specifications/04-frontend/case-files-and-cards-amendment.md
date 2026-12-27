@@ -160,7 +160,8 @@ Colors: Female partner violet `#6b3fa0`, Male partner blue-green `#00687a`, Coup
 | CFC-061 | The groups shall start closed. A closed group shall name every entry it holds. |
 | CFC-062 | A closed group with a limitation that needs attention shall say so. The mark of an outdated result shall stand on every group, open or closed. |
 | CFC-063 | The state of the groups shall be kept like that of the sections (CFC-044). "Collapse all" and "Expand all" include them. |
-| CFC-064 | Everything else in a section shall stay open below the groups. The remaining causes stand under "Other causes", the remaining investigations under "Other investigations". |
+| CFC-064 | Everything else in a section shall stand below the four groups, in groups that open and close in the same way and also start closed: "Other causes", "Findings the application concluded from the records", "Questions still open", "Missing or uncertain information", "Other investigations", "Basic work-up without a record", "Where guidelines differ" and "Other recorded information". They have a number but no icon, and are left out when they have no entries. Where the names alone could be misunderstood, a closed group shall say in one sentence what they are, and "Other investigations" shall name the status of each. (Changed by the Project Owner on 2026-12-27, C9. Before, these parts were always open.) |
+| CFC-065 | The results shall not begin with the part "Evaluated causes". At the top shall stand: "This version evaluates only some possible causes. A cause that is not shown has not been excluded." The complete text (M20) shall stand under "Limitations" in "Whole assessment". The statement that no cause is supported (M4 or M22) shall stay at the top. (Added by the Project Owner on 2026-12-27, C8.) |
 
 ## 7. Save and open
 
@@ -192,7 +193,7 @@ File name: the title, without characters that Windows forbids, and the ending `.
 11. Sections, summaries and automatic opening work as in Section 6, by mouse and keyboard, at a width of 420 pixels and at 200 percent zoom.
 12. The provisional statement, the outdated mark and the coverage notice are visible with all sections closed.
 13. No existing test is weakened. A changed expectation is listed with its rule.
-14. The four groups work as in Section 6.1, for all seven vignettes, by mouse and keyboard and at a width of 420 pixels.
+14. All groups work as in Section 6.1, for all seven vignettes, by mouse and keyboard and at a width of 420 pixels.
 
 ## 9. Affected items
 

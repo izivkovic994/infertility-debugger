@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
-import type { SubjectKey } from '../model/case';
+import type { CaseRecord, SubjectKey } from '../model/case';
 import { inputDefinition } from '../model/input-catalog';
 import type { ResultLink } from '../shared/investigation-link';
 import { RecordSummary } from '../shared/record-summary';
@@ -12,7 +12,6 @@ import { RecordConflicts } from './record-conflicts';
 import { RecordList } from './record-list';
 import { RelationshipDetail } from './relationship-detail';
 import { ResultGroup } from './result-group';
-import { ResultPart } from './result-part';
 import type { Candidate } from '../api/contract';
 import type { ResultView } from './result-view';
 import {
@@ -22,7 +21,6 @@ import {
   M31_DECISION,
   M33,
   M7,
-  OPEN_QUESTIONS,
   STALE,
   STATUSES,
 } from './wording';
@@ -40,7 +38,6 @@ import {
     ReferenceDetails,
     RelationshipDetail,
     ResultGroup,
-    ResultPart,
   ],
   templateUrl: './subject-results.html',
 })
@@ -57,7 +54,6 @@ export class SubjectResults {
     M31_DECISION,
     M33,
     M7,
-    OPEN_QUESTIONS,
     STALE,
   };
   protected readonly items = computed(() => this.view().of(this.subject()));
@@ -98,6 +94,39 @@ export class SubjectResults {
       [clarification, groupedElsewhere, unresolvedCouple].some((list) => list.length)
     );
   });
+  /** In the order in which the group shows them. */
+  protected readonly otherCauseNames = computed(() => {
+    const { clarification, groupedElsewhere, unresolvedCouple, context } = this.items();
+    return this.causeNames([
+      ...clarification,
+      ...groupedElsewhere,
+      ...this.contextGroups.flatMap(([key]) => context[key] ?? []),
+      ...unresolvedCouple,
+    ]);
+  });
+  protected readonly derivedNames = computed(() =>
+    this.items().derived.map((item) => this.view().name(item.derivedConceptId!)),
+  );
+  protected readonly questionNames = computed(() => this.items().questions.map(({ name }) => name));
+  /** With the status, because a name alone could be read as a suggestion (CFC-064). */
+  protected readonly otherInvestigationNames = computed(() =>
+    this.statusGroups().flatMap(({ label, entries }) =>
+      entries.map(({ investigation }) => `${investigation.node.name} (${label.toLowerCase()})`),
+    ),
+  );
+  protected readonly guidelineNames = computed(() =>
+    this.items().notes.map(({ id }) => GUIDELINE_TOPICS[id] ?? 'Guideline note'),
+  );
+  protected readonly otherRecordNames = computed(() =>
+    this.recordNames(this.items().other.map(({ record }) => record)),
+  );
+  /** Which groups contain a limitation that needs attention (CFC-062). */
+  protected readonly limits = computed(() => this.view().visibleLimitations(this.items()));
+
+  protected recordNames(records: readonly CaseRecord[]): string[] {
+    return records.map(({ concept }) => inputDefinition(concept).name);
+  }
+
   protected causeNames(candidates: readonly Candidate[]): string[] {
     return candidates.map(({ node }) => node.name);
   }

@@ -67,8 +67,8 @@ function pageHelpers() {
     return clean(copy.textContent);
   };
   const part = (section, heading) =>
-    all(section, 'app-result-part').find(
-      (e) => clean(e.querySelector('h3').textContent) === heading,
+    all(section, 'app-result-group').find(
+      (e) => clean(e.querySelector('.group-title').textContent) === heading,
     );
   /** The cards of one kind below the subheadings of a part. */
   const grouped = (element, card, read) => {
@@ -82,10 +82,7 @@ function pageHelpers() {
   };
   /** The cards of one of the four groups that start closed, if it has any. */
   const group = (section, title, card, read, key = title) => {
-    const element = all(section, 'app-result-group').find(
-      (e) => clean(e.querySelector('.group-title').textContent) === title,
-    );
-    const cards = all(element, card).map(read);
+    const cards = all(part(section, title), card).map(read);
     return cards.length ? { [key]: cards } : {};
   };
   const cause = (card) => ({
@@ -143,7 +140,7 @@ function pageHelpers() {
         link: name(e.querySelector('button')),
       })),
       workup: part(element, 'Basic work-up without a record')
-        ? readable(part(element, 'Basic work-up without a record'))
+        ? readable(part(element, 'Basic work-up without a record').querySelector('.group-content'))
         : '',
       notes: all(element, '.guideline-note').map((e) =>
         clean(e.querySelector('.note-text').textContent),

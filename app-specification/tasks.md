@@ -3747,6 +3747,17 @@ Order: 070, 071, 072, 075, 073, 074. After each task: its tests, a local commit,
 | Results | The remaining parts are named "Other causes" and "Other investigations" | CFC-064 |
 | Results | The link on the card of a suggestion now stands before the link in the open question | CFC-060 |
 
+**Observations of the Project Owner before TASK-074 (2026-12-27):**
+
+- **C8:** The part "Evaluated causes" is removed from the top of the results. A short sentence stays there, and the complete text stands under "Limitations" (CFC-065).
+- **C9:** Every part below the four groups opens and closes in the same way, for both partners and the couple (CFC-064).
+
+| Tests | Change | Rule |
+|---|---|---|
+| Results, sections | The short sentence is expected at the top, and the complete text under "Limitations" | CFC-065 |
+| Results, inventory, packaged test | The other parts are looked up as groups. Their number, names and sentence are part of the text | CFC-064 |
+| Results | "No vignette is left with an entry to classify" looked for a part that no longer existed, so it could not fail. It now checks that the group has 0 entries | Section 5 |
+
 ### TASK-073 — Save case and open case
 
 - **Readiness:** Complete (2026-12-27).

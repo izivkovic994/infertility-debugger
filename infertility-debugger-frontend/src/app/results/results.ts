@@ -18,6 +18,7 @@ import { SubjectResults } from './subject-results';
 import {
   CONTAINS_LIMITATIONS,
   M1,
+  M20,
   M8,
   OUTCOME_NOT_REACHED,
   PROVISIONAL,
@@ -45,6 +46,7 @@ export class Results {
   protected readonly state = inject(CaseState);
   protected readonly text = {
     CONTAINS_LIMITATIONS,
+    COVERAGE: M20.short,
     M1,
     M8,
     OUTCOME_NOT_REACHED,

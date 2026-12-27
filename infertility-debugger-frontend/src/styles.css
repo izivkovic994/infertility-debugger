@@ -504,6 +504,25 @@ button.icon svg {
   color: var(--muted);
   background: none;
 }
+.overview p {
+  margin: 0.35rem 0;
+}
+/* The groups below the first four are quieter. */
+.result-group.further {
+  border-left-width: 1px;
+  border-left-color: var(--line);
+}
+.result-group.further > .panel-heading {
+  padding-left: 1rem;
+  background: none;
+}
+.result-group.further .group-toggle {
+  font-size: 1.05rem;
+}
+.result-group.further .count {
+  color: var(--section);
+  background: var(--tint);
+}
 .group-about {
   padding: 0.6rem 1rem 0.1rem;
 }

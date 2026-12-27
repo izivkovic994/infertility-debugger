@@ -6,16 +6,16 @@
       <span class="stale">{{ text.STALE }}</span>
     }
   </p>
-  <app-result-part heading="Evaluated causes" [stale]="stale">
+  <div class="overview">
     @if (!result.hasSupport) {
       <p>{{ result.withoutSupport }}</p>
     }
-    <app-coverage-notice [view]="result" />
-  </app-result-part>
-  <p class="hint">{{ text.M8 }}</p>
-  @if (!result.hasSuggestion) {
-    <p class="hint">{{ text.M1 }}</p>
-  }
+    <p class="hint">{{ text.COVERAGE }}</p>
+    <p class="hint">{{ text.M8 }}</p>
+    @if (!result.hasSuggestion) {
+      <p class="hint">{{ text.M1 }}</p>
+    }
+  </div>
 
   <app-section-controls page="results" [keys]="keys" />
 
@@ -77,6 +77,7 @@
           evaluate possible causes.
         </li>
       </ul>
+      <app-coverage-notice [view]="result" />
     </app-result-part>
 
     <section class="panel">

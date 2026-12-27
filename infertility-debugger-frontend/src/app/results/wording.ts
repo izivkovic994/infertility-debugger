@@ -5,6 +5,7 @@ import type {
   Outcome,
   RangeComparison,
 } from '../api/contract';
+import type { ResultGroupKey } from '../shared/open-sections';
 import { I1, W8 } from '../shared/unused-information';
 
 /** Approved messages of the frontend specification, Section 38.2. M3, M11, M12 and M15 are withdrawn. */
@@ -74,6 +75,9 @@ export const M20 = {
   considerThyroid: 'A TSH result can only raise consideration of thyroid dysfunction.',
   maleFactor: 'Male-factor infertility is not evaluated, even when a semen analysis is recorded.',
   notEvaluated: 'Known to the application, but not evaluated:',
+  /** The short form at the top of the results. The complete text stands in the limitations. */
+  short:
+    'This version evaluates only some possible causes. A cause that is not shown has not been excluded.',
   last: 'A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.',
 } as const;
 
@@ -104,8 +108,8 @@ export const PARTIAL_RESULT = (recorded: string, missing: string) =>
 
 export const M32 = (low: string) =>
   `Not suggested while ${low}. The cited source describes the evaluation of PCOS with normal FSH and estradiol. This does not exclude PCOS, and it does not mean that the test was done or can never be useful. The decision is yours.`;
-export const M35 = (parts: string) =>
-  `No record: ${parts}. This is an overview, not a suggestion to order a test.`;
+export const WORKUP_OVERVIEW = 'This is an overview, not a suggestion to order a test.';
+export const M35 = (parts: string) => `No record: ${parts}. ${WORKUP_OVERVIEW}`;
 
 /** Why an investigation is relevant, for each returned rule. M10 stands for the fourth rule. */
 export const RELEVANCE = {
@@ -427,8 +431,16 @@ export const SECTION_SUMMARY = (
     counted(suggested, 'suggested investigation', 'suggested investigations'),
   ].join(', ') + '.';
 
-/** The name and the purpose of the four groups that start closed (CFC-060). */
-export const GROUPS = {
+/**
+ * The name and the purpose of each group (CFC-060). `closed` is said only while the group is
+ * closed, so that its names alone are not misunderstood (CFC-064). Open, its entries say it.
+ */
+export const GROUPS: Readonly<
+  Record<
+    ResultGroupKey,
+    { readonly heading: string; readonly purpose?: string; readonly closed?: string }
+  >
+> = {
   supported: {
     heading: 'Supported causes',
     purpose:
@@ -446,7 +458,38 @@ export const GROUPS = {
     heading: 'Suggested investigations',
     purpose: M31_DECISION,
   },
-} as const;
+  causes: {
+    heading: 'Other causes',
+    closed:
+      'Related to the recorded information, but not supported by it in this section. This does not exclude them.',
+  },
+  derived: {
+    heading: 'Findings the application concluded from the records',
+    closed: 'These are not recorded findings and not diagnoses.',
+  },
+  questions: {
+    heading: OPEN_QUESTIONS,
+    closed: 'These questions are not settled by the recorded information. They are not findings.',
+  },
+  missing: {
+    heading: 'Missing or uncertain information',
+    closed: 'These records establish no finding. They are not treated as normal or negative.',
+  },
+  investigations: {
+    heading: 'Other investigations',
+    closed: 'Each is linked to a question of this assessment. None of them is outstanding.',
+  },
+  workup: {
+    heading: 'Basic work-up without a record',
+    closed: WORKUP_OVERVIEW,
+  },
+  guidelines: {
+    heading: 'Where guidelines differ',
+    purpose:
+      'These notes are information. They change no result and are not suggestions to order a test.',
+  },
+  other: { heading: 'Other recorded information' },
+};
 
 /** A closed section with a limitation that needs attention says so (CFC-047). */
 export const CONTAINS_LIMITATIONS = 'Contains limitations.';

@@ -563,7 +563,7 @@ function reasonItems(page: Element, response: AssessmentResponse): Item[] {
 /** The work-up overview and the guideline notes, apart from the suggestions (FAR-116). */
 function overviewItems(page: Element, response: AssessmentResponse): Item[] {
   const outside = (subject: Subject) =>
-    elements(section(page, subject), 'app-result-part p').filter(
+    elements(section(page, subject), 'app-result-group p').filter(
       (item) => !item.closest('app-investigation-card, .question'),
     );
   return [

@@ -76,7 +76,12 @@
 </app-result-group>
 
 @if (hasCauses()) {
-  <app-result-part heading="Other causes" [stale]="stale()">
+  <app-result-group
+    group="causes"
+    [subject]="subject()"
+    [names]="otherCauseNames()"
+    [stale]="stale()"
+  >
     @if (result.clarification.length) {
       <h4>Possible causes that need clarification</h4>
       <p class="hint">{{ text.M7 }}</p>
@@ -124,11 +129,16 @@
         }
       </div>
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.derived.length) {
-  <app-result-part heading="Findings the application concluded from the records" [stale]="stale()">
+  <app-result-group
+    group="derived"
+    [subject]="subject()"
+    [names]="derivedNames()"
+    [stale]="stale()"
+  >
     @for (item of result.derived; track item.traceId) {
       <div class="record">
         <p>
@@ -148,11 +158,17 @@
         </details>
       </div>
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.questions.length) {
-  <app-result-part [heading]="text.OPEN_QUESTIONS" [stale]="stale()">
+  <app-result-group
+    group="questions"
+    [subject]="subject()"
+    [names]="questionNames()"
+    [stale]="stale()"
+    [limited]="limits().questions"
+  >
     @for (question of result.questions; track $index) {
       <div class="record question">
         <p>
@@ -191,11 +207,17 @@
     @if (suggests()) {
       <p class="hint">{{ text.M31_DECISION }}</p>
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.missing.length) {
-  <app-result-part heading="Missing or uncertain information" [stale]="stale()">
+  <app-result-group
+    group="missing"
+    [subject]="subject()"
+    [names]="recordNames(result.missing)"
+    [stale]="stale()"
+    [limited]="limits().missing"
+  >
     @for (record of result.missing; track record.id) {
       <div class="record">
         @if (record.performance === 'NOT_PERFORMED') {
@@ -214,11 +236,17 @@
         }
       </div>
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (statusGroups().length) {
-  <app-result-part heading="Other investigations" [stale]="stale()">
+  <app-result-group
+    group="investigations"
+    [subject]="subject()"
+    [names]="otherInvestigationNames()"
+    [stale]="stale()"
+    [limited]="limits().investigations"
+  >
     @for (group of statusGroups(); track group.status) {
       <h4>{{ group.label }}</h4>
       @for (entry of group.entries; track entry.investigation.node.id) {
@@ -230,20 +258,27 @@
         />
       }
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.workup) {
-  <app-result-part heading="Basic work-up without a record" [stale]="stale()">
+  <app-result-group
+    group="workup"
+    [subject]="subject()"
+    [names]="result.workupNames"
+    [stale]="stale()"
+  >
     <p>{{ result.workup }}</p>
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.notes.length) {
-  <app-result-part heading="Where guidelines differ" [stale]="stale()">
-    <p class="hint">
-      These notes are information. They change no result and are not suggestions to order a test.
-    </p>
+  <app-result-group
+    group="guidelines"
+    [subject]="subject()"
+    [names]="guidelineNames()"
+    [stale]="stale()"
+  >
     @for (note of result.notes; track note.id) {
       <div class="record guideline-note">
         @if (text.GUIDELINE_TOPICS[note.id]; as topic) {
@@ -276,11 +311,17 @@
         </details>
       </div>
     }
-  </app-result-part>
+  </app-result-group>
 }
 
 @if (result.other.length) {
-  <app-result-part heading="Other recorded information" [stale]="stale()">
+  <app-result-group
+    group="other"
+    [subject]="subject()"
+    [names]="otherRecordNames()"
+    [stale]="stale()"
+    [limited]="limits().other"
+  >
     @for (item of result.other; track item.record.id) {
       <div class="record usage">
         <p class="record-line">{{ view().brief(item.record, subject()) }}</p>
@@ -305,5 +346,5 @@
         }
       </div>
     }
-  </app-result-part>
+  </app-result-group>
 }

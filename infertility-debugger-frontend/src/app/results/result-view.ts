@@ -170,6 +170,7 @@ export interface SubjectResult {
   readonly investigations: readonly InvestigationEntry[];
   /** M35 for the parts of the basic work-up without a record, or nothing (FAR-116). */
   readonly workup: string;
+  readonly workupNames: readonly string[];
   readonly notes: readonly GuidelineNote[];
   /** Records that were not used, or that no other part of the section shows (FAR-101). */
   readonly other: readonly RecordUsage[];
@@ -327,6 +328,7 @@ export class ResultView extends ResultSource {
       missing: this.missing.filter((record) => record.subject === subject),
       investigations: this.response.investigations.filter(here).flatMap(byStatus),
       workup: this.workup(this.response.workupWithoutRecord.filter(here)),
+      workupNames: this.response.workupWithoutRecord.filter(here).map(({ node }) => node.name),
       notes: this.response.guidelineNotes.filter(here),
     };
     return { ...result, other: this.otherRecords(subject, result) };
@@ -967,13 +969,23 @@ export class ResultView extends ResultSource {
   }
 
   /** Whether a section shows a limitation outside “Reference details” (FAR-080, CFC-047). */
-  hasVisibleLimitations({ questions, missing, investigations, other }: SubjectResult): boolean {
-    return (
-      questions.some(({ limitations }) => limitations.length > 0) ||
-      missing.some((record) => this.recordLimitations(record).length > 0) ||
-      investigations.some((entry) => this.entryLimitations(entry).length > 0) ||
-      other.some(({ notes }) => notes.length > 0)
+  hasVisibleLimitations(result: SubjectResult): boolean {
+    const suggested = result.investigations.some(
+      (entry) => entry.status === 'OUTSTANDING' && this.entryLimitations(entry).length > 0,
     );
+    return suggested || Object.values(this.visibleLimitations(result)).includes(true);
+  }
+
+  /** The same for each group below the first four. */
+  visibleLimitations({ questions, missing, investigations, other }: SubjectResult) {
+    return {
+      questions: questions.some(({ limitations }) => limitations.length > 0),
+      missing: missing.some((record) => this.recordLimitations(record).length > 0),
+      investigations: investigations.some(
+        (entry) => entry.status !== 'OUTSTANDING' && this.entryLimitations(entry).length > 0,
+      ),
+      other: other.some(({ notes }) => notes.length > 0),
+    };
   }
 
   related(investigation: Investigation): CaseRecord[] {

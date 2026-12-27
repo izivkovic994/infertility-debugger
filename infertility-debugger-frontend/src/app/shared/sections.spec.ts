@@ -273,7 +273,7 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
     await fixture.whenStable();
     const outside = root.cloneNode(true) as HTMLElement;
     outside.querySelectorAll('.subject-section').forEach((item) => item.remove());
-    for (const text of [PROVISIONAL, STALE, M20.first, M20.last]) {
+    for (const text of [PROVISIONAL, STALE, M20.short]) {
       expect(outside.textContent).toContain(text);
     }
     await answer('vignette-1');
@@ -313,7 +313,9 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
         expect(openGroups()).toEqual([]);
         for (const label of PERSONS) {
           expect(
-            [...section(label).querySelectorAll('.group-title')].map((item) => item.textContent),
+            [...section(label).querySelectorAll('.group-title')]
+              .map((item) => item.textContent)
+              .slice(0, 4),
           ).toEqual(NAMES);
           for (const name of NAMES) {
             const shown = [
@@ -329,6 +331,69 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
         }
       },
     );
+
+    it.each([1, 2, 3, 4, 5, 6, 7])(
+      'are followed by groups that work the same way: vignette %s (CFC-064)',
+      async (vignette) => {
+        await assessed(vignette);
+        const ENTRIES: Record<string, string> = {
+          'Other causes': '.candidate > h5',
+          'Other investigations': 'app-investigation-card h5',
+          'Where guidelines differ': '.guideline-note > p:first-child',
+          'Questions still open': '.question > p:first-child',
+        };
+        let seen = 0;
+        for (const label of PERSONS) {
+          // Everything in a section stands in a group, except its statement without a cause.
+          expect(section(label).querySelectorAll('app-result-part')).toHaveLength(0);
+          const further = [
+            ...section(label).querySelectorAll<HTMLElement>('app-result-group'),
+          ].slice(4);
+          for (const item of further) {
+            seen++;
+            const name = item.querySelector('.group-title')!.textContent!;
+            expect(isOpen(label, name)).toBe(false);
+            // A group without content is left out (FAR-102).
+            const count = Number(item.querySelector('.count')!.textContent);
+            expect(count).toBeGreaterThan(0);
+            expect(names(label, name)).not.toBe('');
+            const entries = [...item.querySelectorAll(ENTRIES[name] ?? '.record')];
+            if (name !== 'Basic work-up without a record') expect(entries).toHaveLength(count);
+            if (name in ENTRIES) {
+              for (const entry of entries) {
+                expect(names(label, name)).toContain(entry.textContent!.trim());
+              }
+            }
+            const limited = [...item.querySelectorAll('.limitations li')].some(
+              (line) => !line.closest('details'),
+            );
+            if (limited) expect(item.textContent).toContain('Contains limitations.');
+            await press(toggle(label, name));
+            expect(isOpen(label, name)).toBe(true);
+            expect(names(label, name)).toBe('');
+            await press(toggle(label, name));
+            expect(isOpen(label, name)).toBe(false);
+          }
+        }
+        expect(seen).toBeGreaterThan(4);
+      },
+    );
+
+    it('do not let a closed list of names be misunderstood (CFC-064)', async () => {
+      await assessed(1);
+      const closed = (name: string) =>
+        group('Female partner', name).querySelector('.group-about')!.textContent;
+      expect(closed('Other causes')).toContain('This does not exclude them.');
+      expect(closed('Questions still open')).toContain('They are not findings.');
+      await assessed(2);
+      expect(closed('Other investigations')).toContain('None of them is outstanding.');
+      // The status stands beside each name.
+      expect(names('Female partner', 'Other investigations')).toContain(
+        'Pelvic ultrasound (withheld)',
+      );
+      await assessed(7);
+      expect(closed('Basic work-up without a record')).toContain('not a suggestion');
+    });
 
     it('say what they are for, and that a closed one contains limitations (CFC-060, CFC-062)', async () => {
       await assessed(1);
@@ -377,7 +442,10 @@ describe('sections of the partners and the couple (CFC-040 to CFC-047)', () => {
         'Female partner, Supported causes',
         'Female partner, Suggested investigations',
       ]);
+      const further = () => [...root.querySelectorAll('.further .group-toggle')];
+      expect(further().every((item) => item.getAttribute('aria-expanded') === 'true')).toBe(true);
       await click('Collapse all');
+      expect(further().some((item) => item.getAttribute('aria-expanded') === 'true')).toBe(false);
       await press(heading('Female partner'));
       expect(openGroups()).toEqual([]);
     });

@@ -36,6 +36,7 @@ import {
   M18B,
   M19,
   M2,
+  M20,
   M23,
   M24,
   M28,
@@ -72,6 +73,7 @@ import {
   STATUSES,
   TO_CONSIDER,
   UNMET,
+  WORKUP_OVERVIEW,
   limitationText,
 } from './wording';
 import { I1, I2, I3, W3, W4, W5, W6, W8 } from '../shared/unused-information';
@@ -91,7 +93,7 @@ class Rendered {
     return this.root.querySelector<HTMLElement>(`section[aria-label="${label}"]`)!;
   }
 
-  /** One of the four groups that start closed (CFC-060). */
+  /** One of the groups that start closed (CFC-060, CFC-064). */
   group(label: string, heading: string): HTMLElement {
     return [...this.section(label).querySelectorAll<HTMLElement>('app-result-group')].find(
       (item) => item.querySelector('.group-title')!.textContent === heading,
@@ -100,13 +102,13 @@ class Rendered {
 
   /** Every part with this heading, one for each section that has it. */
   parts(heading: string): HTMLElement[] {
-    return [...this.root.querySelectorAll<HTMLElement>('app-result-part')].filter(
-      (item) => item.querySelector('h3')?.textContent === heading,
+    return [...this.root.querySelectorAll<HTMLElement>('app-result-part, app-result-group')].filter(
+      (item) =>
+        (item.querySelector('.group-title') ?? item.querySelector('h3'))?.textContent === heading,
     );
   }
 
   part(label: string, heading: string): HTMLElement {
-    if (GROUP_HEADINGS.includes(heading)) return this.group(label, heading);
     return this.parts(heading).find((item) => this.section(label).contains(item))!;
   }
 
@@ -317,7 +319,7 @@ describe('results', () => {
         /No records?\b|has no entries|No finding was concluded|identified no open question|No candidate is|: none/,
       );
       // Every sub-heading is followed by an entry.
-      for (const heading of page.root.querySelectorAll('app-result-part h4, .context-heading')) {
+      for (const heading of page.root.querySelectorAll('section.panel h4, .context-heading')) {
         expect(heading.nextElementSibling?.matches('h3, h4')).toBe(false);
       }
     },
@@ -326,19 +328,21 @@ describe('results', () => {
   it('shows the statements, the age and the overview for a case with only the age (Section 30)', () => {
     const page = render('empty');
     const heading = 'Basic work-up without a record';
+    const workup = 'Ovulation assessment, Tubal patency assessment, Pelvic ultrasound';
     const empty = GROUP_HEADINGS.map((group) => `${group} 0`).join(' ');
     expect(text(page.section(FEMALE))).toBe(
       [
         `${FEMALE} ${NO_SUPPORT(FEMALE)}`,
         empty,
-        heading,
-        M35('Ovulation assessment, Tubal patency assessment, Pelvic ultrasound'),
-        'Other recorded information',
+        `${heading} 3 ${workup}`,
+        WORKUP_OVERVIEW,
+        M35(workup),
+        'Other recorded information 1 Age',
         `Age: 30; origin: Reported by the patient ${AGE_USE}`,
       ].join(' '),
     );
     expect(text(page.section(MALE_PARTNER))).toBe(
-      `${MALE_PARTNER} ${NOTHING_RECORDED(MALE_PARTNER)} ${empty} ${heading} ${M35('Semen analysis')}`,
+      `${MALE_PARTNER} ${NOTHING_RECORDED(MALE_PARTNER)} ${empty} ${heading} 1 Semen analysis ${WORKUP_OVERVIEW} ${M35('Semen analysis')}`,
     );
     expect(text(page.section(COUPLE))).toBe(`${COUPLE} ${NO_SUPPORT('couple')} ${empty}`);
   });
@@ -942,7 +946,7 @@ describe('results', () => {
   it('shows the work-up overview and the guideline notes apart from the suggestions (FAR-116, RS-49)', () => {
     const page = render('vignette-7');
     expect(page.visible(FEMALE, 'Basic work-up without a record')).toBe(
-      `Basic work-up without a record ${M35('Pelvic ultrasound')}`,
+      `Basic work-up without a record 1 Pelvic ultrasound ${WORKUP_OVERVIEW} ${M35('Pelvic ultrasound')}`,
     );
     expect(render('vignette-6').parts('Basic work-up without a record')).toEqual([]);
     const NOTES: Record<string, string> = {
@@ -956,7 +960,7 @@ describe('results', () => {
       // The identifier of the source is technical content. Everything else is as approved.
       expect(concise(part)).toContain(GUIDELINE_NOTES[id].replaceAll(/SRC-\d{3} /g, ''));
       expect(text(part)).toContain(`${id} ${GUIDELINE_NOTES[id]}`);
-      expect(part.querySelector('button, app-investigation-card')).toBeNull();
+      expect(part.querySelector('.group-content button, app-investigation-card')).toBeNull();
     }
     for (const name of Object.keys(SCENARIOS)) {
       const shown = render(name);
@@ -1922,13 +1926,21 @@ describe('results', () => {
       const page = render(name);
       expect(notice(page)).toBe(NOTICE);
       const visible = concise(page.root);
-      expect(visible.split('This version evaluates only some possible causes.')).toHaveLength(2);
-      const [first] = page.root.querySelectorAll('app-result-part');
-      expect(text(first.querySelector('h3')!)).toBe('Evaluated causes');
+      expect(visible.split('This version evaluates only some possible causes.')).toHaveLength(3);
+      // The complete text stands in the limitations, and the short form at the top (FAR-104).
+      const [limitations] = page.parts('Limitations');
+      expect(limitations.contains(page.root.querySelector('app-coverage-notice'))).toBe(true);
+      expect(visible.split(M20.short)).toHaveLength(2);
+      const first = page.root.querySelector('.overview')!;
       const supported = RESPONSES[name].candidates.some(({ support }) => support.length > 0);
       const statement = SCENARIOS[name].length ? M4 : NOTHING_RECORDED('couple');
       expect(text(first)).toBe(
-        ['Evaluated causes', ...(supported ? [] : [statement]), NOTICE].join(' '),
+        [
+          ...(supported ? [] : [statement]),
+          M20.short,
+          M8,
+          ...(concise(page.root).includes(M1) ? [M1] : []),
+        ].join(' '),
       );
       expect(text(first)).not.toMatch(/unexplained/i);
     }
@@ -2055,7 +2067,8 @@ describe('results', () => {
       /\b(graphs?|nodes?|edges?|relationships?|mapp(ed|ing)|E\d{3}|LG\d+|SRC-\d+)\b|→|Not established/i;
     for (const name of Object.keys(SCENARIOS)) {
       const page = render(name);
-      expect(text(page.root.querySelector('app-result-part')!)).not.toMatch(technical);
+      expect(text(page.root.querySelector('.overview')!)).not.toMatch(technical);
+      expect(notice(page)).not.toMatch(technical);
       for (const card of page.root.querySelectorAll('.candidate')) {
         if (!card.querySelector('.basis')) continue;
         // Quoted text of the graph stays as it is.
@@ -2137,7 +2150,7 @@ describe('results', () => {
     ])('says for %s what was recorded and what was not supported', (_, name, expected) => {
       const page = render(name);
       const statements = [
-        page.root.querySelector('app-result-part')!,
+        page.root.querySelector('.overview')!,
         ...SECTIONS.map((label) => page.section(label)),
       ].map((part) =>
         [...part.querySelectorAll('p')]
@@ -2640,7 +2653,10 @@ describe('results', () => {
         expect(render(name).visible(FEMALE, CLASSIFY)).not.toContain(tubal);
       }
       // No vignette is left with an entry to classify (case files amendment, Section 5).
-      for (const name of VIGNETTES) expect(render(name).parts(CLASSIFY)).toEqual([]);
+      for (const name of VIGNETTES) {
+        const groups = render(name).parts(CLASSIFY);
+        expect(groups.map(text)).toEqual(SECTIONS.map(() => `${CLASSIFY} 0`));
+      }
     });
 
     it('keeps the risk history and shows M34 after a correction to Open (RS-48)', () => {

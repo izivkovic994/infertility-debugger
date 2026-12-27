@@ -1033,11 +1033,11 @@ In the **Source** column, "B1" to "B3" are Project Owner directions of 2026-12-2
 
 > **Changed on 2026-12-27 (TASK-072):** the sections have a color and an icon, they open and close, and the third one is named "Couple" as in Case information. CFC-040 to CFC-047 govern.
 
-> **Changed on 2026-12-27 (TASK-075):** each of the three sections begins with four groups that start closed: supported causes, causes to consider, entries to classify and suggested investigations. The other causes and investigations follow under "Other causes" and "Other investigations". CFC-060 to CFC-064 govern, also for FAR-080, FAR-102 and the headings of M33 and of the causes to consider.
+> **Changed on 2026-12-27 (TASK-075):** each of the three sections begins with four groups that start closed: supported causes, causes to consider, entries to classify and suggested investigations. The other causes and investigations follow under "Other causes" and "Other investigations". The parts below them open and close in the same way. The part "Evaluated causes" is removed: a short sentence stands at the top, and M20 under "Limitations". CFC-060 to CFC-065 govern, also for FAR-080, FAR-102, FAR-104 and the headings of M33 and of the causes to consider.
 
 A result begins with the statements that concern everyone. Three sections follow, for the Female partner, the Male partner and the couple, and then the part for the whole assessment. This is the order:
 
-1. The provisional statement; "Evaluated causes", with M4 or M22 if no cause is supported, and always the notice (M20); M8; M1 if no investigation is Outstanding.
+1. The provisional statement; M4 or M22 if no cause is supported; the short form of the notice (M20, CFC-065); M8; M1 if no investigation is Outstanding.
 2. For each of the three subjects, the first six parts of the table, each only with content. If no cause is supported, M21 or M22 stands there (FAR-103). M21 does not replace the causes listed as related or needing clarification.
 3. For the whole assessment, the last three parts of the table.
 
@@ -1055,7 +1055,7 @@ A case with only the age of the Female partner shows M21 for her and M22 for the
 | Limitations | What the assessment cannot say | `limitations` |
 | Reference details | The technical content of the whole assessment (FAR-098) | All, with `graphEdges` |
 
-"Evaluated causes" shows which causes this version can evaluate (`causeCoverage`, Section 31.3).
+"Limitations" also shows which causes this version can evaluate, with the complete notice M20 (`causeCoverage`, Section 31.3).
 
 | ID | Requirement | Source |
 |---|---|---|
@@ -1112,7 +1112,7 @@ Unknown, Not assessed, Not tested and Not applicable are answers of the doctor. 
 | FAR-101 | "Other recorded information" shall list every record that this version did not use (W1, W4 to W8), and every other record that appears in no other part of its section. Each has one line and one text. An evaluated record without a cause to stand under is shown with M25, M26 or M27. | UX-009; FAR-060 |
 | FAR-102 | A part without content shall be left out together with its heading. An absence shall never be shown as a normal or reassuring result. | UX-009; replaces FAR-003 |
 | FAR-103 | For a partner or the couple without a supported cause, M21 or M22 shall be shown once. M22 is not used for the couple, because an empty case is not assessed (FWF-092). | TASK-049 |
-| FAR-104 | These statements shall stay visible for every result without opening anything, each once: the provisional statement, M8, M20, and M1 whenever no investigation is Outstanding for anyone. | FAR-045, FAR-062, FAR-094; FWF-090 |
+| FAR-104 | These statements shall stay visible for every result without opening anything, each once: the provisional statement, M8, the short form of M20 (CFC-065), and M1 whenever no investigation is Outstanding for anyone. | FAR-045, FAR-062, FAR-094; FWF-090 |
 | FAR-105 | "Questions still open" shall have one entry for each returned open question. It names the question, why it is open as far as the response says so, the records behind it, and what the doctor can do (Section 30.3). An `INDETERMINATE` outcome belongs to the entry of its target. If its target has no entry, it has an entry of its own. | UX-009; FAR-031, FAR-050 |
 | FAR-106 | The complete explanation of an open question shall appear once. A card of a possible cause may refer to it in one line. Investigations stay a separate part, because a question is not a suggestion. | UX-009; FAR-001, FAR-041 |
 | FAR-107 | Unmet and unsettled conditions of a possible cause shall stay visible on its card. | FAR-021; TASK-049 |
@@ -1758,4 +1758,4 @@ There are 36 inputs instead of 34: 34 for the Female partner, 18 for the Male pa
 | Sections of the partners and the couple | FCI-110, FAR-080, FAR-110 | TASK-072 |
 | Groups inside the results | FAR-080, FAR-102; headings of Sections 30, 31 and 34 | TASK-075 |
 | Saving and opening a case | FWF-003, FWF-013, FWF-021, FWF-031, FWF-046; criterion 24 of Section 11 | TASK-073 |
-| New requirements | CFC-001 to CFC-064 | TASK-070 to TASK-073, TASK-075 |
+| New requirements | CFC-001 to CFC-065 | TASK-070 to TASK-073, TASK-075 |
