@@ -12,18 +12,11 @@
   @if (!state.current() || starting()) {
     <app-start-case (closed)="started()" />
   } @else if (state.current(); as current) {
-    <nav class="toolbar" aria-label="Case">
-      <button type="button" [attr.aria-pressed]="screen() === 'case'" (click)="show('case')">
-        Case information
-      </button>
-      <button type="button" [attr.aria-pressed]="screen() === 'results'" (click)="show('results')">
-        Results
-      </button>
-      <span class="spacer"></span>
+    <div class="toolbar case-actions" role="group" aria-label="Case file">
       <button #save type="button" (click)="saving.set(true)">Save case</button>
       <button type="button" (click)="startAnother()">Start or load another case</button>
       <button type="button" (click)="clear()">Clear case</button>
-    </nav>
+    </div>
 
     <div class="status" role="status">
       @if (savedAs(); as name) {
@@ -60,11 +53,28 @@
       </p>
     }
 
-    @if (screen() === 'case') {
-      <app-case-information [current]="current" />
-    } @else {
-      <app-results (followed)="openQuestion($event)" />
+    @if (current.title; as title) {
+      <section class="panel case-text" [attr.aria-label]="title">
+        <h2>{{ title }}</h2>
+        @if (current.description; as text) {
+          <p class="entered">{{ text }}</p>
+        }
+      </section>
     }
+
+    <div class="tab-row">
+      <app-page-tabs [selected]="screen()" (chosen)="show($event)" />
+      @if (screen() === 'case' || state.result()) {
+        <app-section-controls [page]="screen()" [locked]="information()?.locked() ?? null" />
+      }
+    </div>
+    <div id="page-content" role="tabpanel" [attr.aria-labelledby]="'tab-' + screen()">
+      @if (screen() === 'case') {
+        <app-case-information [current]="current" />
+      } @else {
+        <app-results (followed)="openQuestion($event)" />
+      }
+    </div>
   }
 </main>
 @if (saving() && state.current(); as current) {

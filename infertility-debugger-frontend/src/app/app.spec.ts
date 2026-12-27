@@ -97,9 +97,13 @@ describe('App', () => {
     );
     if (description) {
       expect(root.textContent.split(description)).toHaveLength(2);
-      const controls = texts[0].nextElementSibling!;
-      expect(controls.matches('app-section-controls')).toBe(true);
-      expect(controls.nextElementSibling).toBe(section('Female partner'));
+      // Above both tabs, so that they stay in place when the page changes (CFC-070).
+      const row = texts[0].nextElementSibling!;
+      expect([...row.children].map((item) => item.localName)).toEqual([
+        'app-page-tabs',
+        'app-section-controls',
+      ]);
+      expect(row.nextElementSibling!.contains(section('Female partner'))).toBe(true);
     }
     expect(page()).not.toMatch(
       /Partner [12AB]\b|PARTNER_|Person not established|Not specified|Correct labels|who are the two people|Her partner|One person/,
@@ -113,6 +117,53 @@ describe('App', () => {
     ]) {
       expect(shown(label)).toBe(records.filter((item) => item.subject === subject).length);
     }
+  });
+
+  it('shows the two pages as tabs that say what they are for (CFC-070)', async () => {
+    await click('Vignette 1');
+    const tabs = () => [...root.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const panel = () => root.querySelector('[role="tabpanel"]')!;
+    const selected = () => tabs().map((tab) => tab.getAttribute('aria-selected'));
+    const above = root.querySelector('.tab-row')!.previousElementSibling!.outerHTML;
+    expect(tabs().map((tab) => tab.ariaLabel ?? tab.getAttribute('aria-label'))).toEqual([
+      'Case information',
+      'Results',
+    ]);
+    for (const tab of tabs()) {
+      const purpose = document.getElementById(tab.getAttribute('aria-describedby')!)!;
+      expect(tab.contains(purpose)).toBe(true);
+      expect(purpose.textContent).not.toBe('');
+      expect(tab.getAttribute('aria-controls')).toBe(panel().id);
+    }
+    expect(selected()).toEqual(['true', 'false']);
+    expect(panel().querySelector('app-case-information')).not.toBeNull();
+
+    // The arrow keys only move the focus. Only the open tab is reached with Tab.
+    expect(tabs().map((tab) => tab.tabIndex)).toEqual([0, -1]);
+    const key = (name: string) =>
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true }),
+      );
+    tabs()[0].focus();
+    for (const [name, index] of [
+      ['ArrowRight', 1],
+      ['ArrowRight', 0],
+      ['ArrowLeft', 1],
+      ['Home', 0],
+      ['End', 1],
+    ] as const) {
+      key(name);
+      expect(document.activeElement).toBe(tabs()[index]);
+    }
+    expect(selected()).toEqual(['true', 'false']);
+
+    await click('Results');
+    expect(selected()).toEqual(['false', 'true']);
+    expect(panel().getAttribute('aria-labelledby')).toBe(tabs()[1].id);
+    expect(panel().querySelector('app-results')).not.toBeNull();
+    // Without a result there is nothing to open or close. What stands above does not move.
+    expect(root.querySelector('app-section-controls')).toBeNull();
+    expect(root.querySelector('.tab-row')!.previousElementSibling!.outerHTML).toBe(above);
   });
 
   it('records a classified laboratory result that only the doctor classifies (CI-13, CI-29, CI-30)', async () => {

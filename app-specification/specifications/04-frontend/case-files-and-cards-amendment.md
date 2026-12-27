@@ -163,6 +163,15 @@ Colors: Female partner violet `#6b3fa0`, Male partner blue-green `#00687a`, Coup
 | CFC-064 | Everything else in a section shall stand below the four groups, in groups that open and close in the same way and also start closed: "Other causes", "Findings the application concluded from the records", "Questions still open", "Missing or uncertain information", "Other investigations", "Basic work-up without a record", "Where guidelines differ" and "Other recorded information". They have a number but no icon, and are left out when they have no entries. Where the names alone could be misunderstood, a closed group shall say in one sentence what they are, and "Other investigations" shall name the status of each. (Changed by the Project Owner on 2026-12-27, C9. Before, these parts were always open.) |
 | CFC-065 | The results shall not begin with the part "Evaluated causes". At the top shall stand: "This version evaluates only some possible causes. A cause that is not shown has not been excluded." The complete text (M20) shall stand under "Limitations" in "Whole assessment". The statement that no cause is supported (M4 or M22) shall stay at the top. (Added by the Project Owner on 2026-12-27, C8.) |
 
+### 6.2 Two tabs
+
+**Approved by the Project Owner on 2026-12-27 (C10).**
+
+| ID | Rule |
+|---|---|
+| CFC-070 | "Case information" and "Results" shall be two tabs directly above the sections. Each has an icon, its name and a few words that say what it is for. The open tab is filled and joined to its page by a line, and tells assistive technology its state. The arrow keys move the focus between the tabs, and Enter or Space opens one, because leaving a page may first ask about an unfinished entry. |
+| CFC-071 | "Collapse all" and "Expand all" shall stand at the right end of the same row, or below the tabs in a narrow window. The title and the text of a case shall stand above the tabs on both pages, so that the tabs do not move when the page changes. |
+
 ## 7. Save and open
 
 | ID | Rule |

@@ -17,14 +17,15 @@ import { W15 } from './model/required-age';
 import { Results } from './results/results';
 import type { ResultLink } from './shared/investigation-link';
 import { FollowedLink } from './shared/investigation-link';
+import type { SectionPage } from './shared/open-sections';
+import { PageTabs } from './shared/page-tabs';
 import { removalText } from './shared/prompt-texts';
 import { Prompt, Prompts } from './shared/prompts';
-
-type Screen = 'case' | 'results';
+import { SectionControls } from './shared/section-controls';
 
 @Component({
   selector: 'app-root',
-  imports: [CaseInformation, Prompt, Results, SaveCase, StartCase],
+  imports: [CaseInformation, PageTabs, Prompt, Results, SaveCase, SectionControls, StartCase],
   templateUrl: './app.html',
 })
 export class App {
@@ -32,9 +33,9 @@ export class App {
   private readonly prompts = inject(Prompts);
   private readonly followed = inject(FollowedLink);
   private readonly injector = inject(Injector);
-  private readonly information = viewChild(CaseInformation);
+  protected readonly information = viewChild(CaseInformation);
   protected readonly ageRequired = W15;
-  protected readonly screen = signal<Screen>('case');
+  protected readonly screen = signal<SectionPage>('case');
   protected readonly starting = signal(false);
   protected readonly saving = signal(false);
   private readonly savedFile = signal<string | null>(null);
@@ -56,7 +57,7 @@ export class App {
     }
   });
 
-  protected async show(screen: Screen): Promise<void> {
+  protected async show(screen: SectionPage): Promise<void> {
     if (screen !== this.screen() && (await this.prompts.mayLeaveEdit())) this.screen.set(screen);
   }
 

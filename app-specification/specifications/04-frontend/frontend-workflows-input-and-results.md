@@ -1758,4 +1758,4 @@ There are 36 inputs instead of 34: 34 for the Female partner, 18 for the Male pa
 | Sections of the partners and the couple | FCI-110, FAR-080, FAR-110 | TASK-072 |
 | Groups inside the results | FAR-080, FAR-102; headings of Sections 30, 31 and 34 | TASK-075 |
 | Saving and opening a case | FWF-003, FWF-013, FWF-021, FWF-031, FWF-046; criterion 24 of Section 11 | TASK-073 |
-| New requirements | CFC-001 to CFC-065 | TASK-070 to TASK-073, TASK-075 |
+| New requirements | CFC-001 to CFC-071 | TASK-070 to TASK-073, TASK-075 |

@@ -27,7 +27,6 @@ import { Prompts } from '../shared/prompts';
 import { OpenSections } from '../shared/open-sections';
 import { RecordSummary } from '../shared/record-summary';
 import { ReferenceDetails } from '../shared/reference-details';
-import { SectionControls } from '../shared/section-controls';
 import { SubjectSection } from '../shared/subject-section';
 import { messagesFor, rejectedFields } from './api-errors';
 import { CaseState } from './case-state';
@@ -60,15 +59,7 @@ type Edit =
 /** Records of the female partner, the male partner and the couple. */
 @Component({
   selector: 'app-case-information',
-  imports: [
-    IconButton,
-    InputPicker,
-    RecordEditor,
-    RecordSummary,
-    ReferenceDetails,
-    SectionControls,
-    SubjectSection,
-  ],
+  imports: [IconButton, InputPicker, RecordEditor, RecordSummary, ReferenceDetails, SubjectSection],
   templateUrl: './case-information.html',
 })
 export class CaseInformation implements OnInit {
@@ -86,6 +77,8 @@ export class CaseInformation implements OnInit {
   /** “Add information” of each section, in the order of `SUBJECTS`. */
   private readonly adders = viewChildren<ElementRef<HTMLElement>>('adder');
   protected readonly edit = signal<Edit | null>(null);
+  /** The section with an open form, which cannot be closed (CFC-045). */
+  readonly locked = computed(() => this.edit()?.subject ?? null);
 
   protected readonly subjects = SUBJECTS;
   protected readonly sections = computed(() =>

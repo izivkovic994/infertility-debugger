@@ -3751,12 +3751,14 @@ Order: 070, 071, 072, 075, 073, 074. After each task: its tests, a local commit,
 
 - **C8:** The part "Evaluated causes" is removed from the top of the results. A short sentence stays there, and the complete text stands under "Limitations" (CFC-065).
 - **C9:** Every part below the four groups opens and closes in the same way, for both partners and the couple (CFC-064).
+- **C10:** "Case information" and "Results" are tabs directly above the sections, with "Collapse all" and "Expand all" at the right end of the row (CFC-070, CFC-071).
 
 | Tests | Change | Rule |
 |---|---|---|
 | Results, sections | The short sentence is expected at the top, and the complete text under "Limitations" | CFC-065 |
 | Results, inventory, packaged test | The other parts are looked up as groups. Their number, names and sentence are part of the text | CFC-064 |
 | Results | "No vignette is left with an entry to classify" looked for a part that no longer existed, so it could not fail. It now checks that the group has 0 entries | Section 5 |
+| App | Between the text of a vignette and the sections stands the row with the tabs. The text is also shown on Results | CFC-070, CFC-071 |
 
 ### TASK-073 — Save case and open case
 

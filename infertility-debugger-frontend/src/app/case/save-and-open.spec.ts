@@ -88,7 +88,9 @@ describe('saving and opening a case', () => {
     await vi.waitFor(async () => {
       await fixture.whenStable();
       expect(
-        dialog() ?? root.querySelector('app-start-case .failure') ?? root.querySelector('nav'),
+        dialog() ??
+          root.querySelector('app-start-case .failure') ??
+          root.querySelector('[role="tablist"]'),
       ).not.toBeNull();
     });
   }

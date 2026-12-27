@@ -4,10 +4,8 @@ import { CaseState } from '../case/case-state';
 import type { SubjectKey } from '../model/case';
 import { SUBJECTS, subjectLabel } from '../model/case';
 import type { ResultLink } from '../shared/investigation-link';
-import type { SectionKey } from '../shared/open-sections';
 import { OpenSections } from '../shared/open-sections';
 import { ReferenceDetails } from '../shared/reference-details';
-import { SectionControls } from '../shared/section-controls';
 import { SubjectSection } from '../shared/subject-section';
 import { CoverageNotice } from './coverage-notice';
 import { EvidenceList } from './evidence-list';
@@ -35,7 +33,6 @@ import {
     LimitationList,
     ReferenceDetails,
     ResultPart,
-    SectionControls,
     SubjectResults,
     SubjectSection,
   ],
@@ -57,7 +54,6 @@ export class Results {
     key,
     label: subjectLabel(key),
   }));
-  protected readonly keys: readonly SectionKey[] = [...SUBJECTS, 'whole'];
   private readonly sections = inject(OpenSections);
   protected readonly view = computed(() => {
     const result = this.state.result();

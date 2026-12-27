@@ -74,8 +74,7 @@ button:disabled {
   background: var(--page);
   cursor: not-allowed;
 }
-button.primary,
-button[aria-pressed='true'] {
+button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
@@ -201,8 +200,65 @@ button.icon svg {
 .toolbar {
   margin-bottom: 0.85rem;
 }
-.spacer {
-  flex: 1;
+/* The two pages of a case. The line under the tabs joins the open one to its page (CFC-070). */
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+  border-bottom: 3px solid var(--accent);
+}
+.tabs,
+.section-controls {
+  display: flex;
+  gap: 0.4rem;
+}
+app-section-controls {
+  margin: 0 0 0.45rem auto;
+}
+[role='tab'] {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.55rem 1.1rem;
+  border-color: #98a4b1;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  text-align: left;
+}
+[role='tab'][aria-selected='true'] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+[role='tab'] svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab-name,
+.tab-purpose {
+  display: block;
+}
+.tab-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.tab-purpose {
+  font-size: 0.85rem;
+}
+[role='tab']:hover .tab-name {
+  text-decoration: underline;
+}
+.case-actions {
+  justify-content: flex-end;
 }
 .row > :is(.field, app-number-field, app-unit-field) {
   flex: 1 1 12rem;
@@ -537,6 +593,20 @@ button.icon svg {
 }
 /* In a narrow window, the name and the action share one line, and the note stands below them. */
 @media (max-width: 34rem) {
+  .tab-row {
+    border-bottom: 0;
+  }
+  app-page-tabs {
+    width: 100%;
+    border-bottom: 3px solid var(--accent);
+  }
+  [role='tab'] {
+    flex: 1;
+    padding: 0.5rem 0.6rem;
+  }
+  [role='tab'] svg {
+    display: none;
+  }
   .subject-section > .panel-heading {
     gap: 0.25rem 0.5rem;
     justify-content: space-between;

@@ -43,17 +43,6 @@
   </section>
 }
 
-@if (current().title; as title) {
-  <section class="panel case-text" [attr.aria-label]="title">
-    <h2>{{ title }}</h2>
-    @if (current().description; as text) {
-      <p class="entered">{{ text }}</p>
-    }
-  </section>
-}
-
-<app-section-controls page="case" [keys]="subjects" [locked]="edit()?.subject ?? null" />
-
 @for (section of sections(); track section.subject) {
   @let open = edit();
   <section
