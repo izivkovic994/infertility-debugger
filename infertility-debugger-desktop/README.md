@@ -35,7 +35,7 @@ npx electron-builder --win nsis --x64 --publish never --prepackaged build\packag
 |---|---|
 | `npm test` | Private address, content policy, forwarding, backend control and package verification |
 | `npm run build:unpacked` | Builds only the application, from the current source, without an installer and without running other tests. `dist\` stays unchanged |
-| `npm run test:packaged` | The built application, used through its forms: seven vignettes entered and loaded, three results entered, corrected and removed, isolation, normal and forced end. Needs `npm run dist` or `npm run build:unpacked` first |
+| `npm run test:packaged` | The built application, used through its forms: seven vignettes entered and loaded, three results entered, corrected and removed, a case saved and opened again, isolation, normal and forced end. Needs `npm run dist` or `npm run build:unpacked` first |
 
 The journeys are in `test\acceptance\`. The expected results come from the approved specifications; do not adapt them to the output. To run only some, name them: `$env:JOURNEY = "Scenario"`.
 
@@ -43,7 +43,7 @@ The journeys are in `test\acceptance\`. The expected results come from the appro
 
 Automated tests on a development computer do not replace this test. Version 0.1.0 passed it on Windows 11 24H2; see the [report](../app-specification/windows-packaging-proposal.md#10-clean-windows-test). Repeat it for a new version.
 
-Version 2.0.0 passed a fresh installation on a clean Windows 11 Pro virtual machine and a direct upgrade from version 0.1.0. The installed application started, and its function checks passed. The [release notes](../RELEASE-NOTES-2.0.0.md#installation-tests) list the results. These tests cover installation and operation, not clinical correctness.
+Version 2.0.0 passed a fresh installation on a clean Windows 11 Pro virtual machine and a direct upgrade from version 0.1.0. The installed application started, and its function checks passed. The [release notes](../RELEASE-NOTES-2.0.0.md#installation-tests) list the results. These tests cover installation and operation, not clinical correctness. The manual test of version 2.1.0 is open.
 
 1. Run `npm run dist`, then:
 

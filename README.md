@@ -10,9 +10,9 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 **How it is built:** a Java 21 and Spring Boot 4 backend, an Angular 22 frontend, and a fertility knowledge graph in a separate JSON file. The graph is the only source of clinical knowledge. The backend evaluates it with generic rules, and the frontend shows what the backend returns.
 
-**Current application version: 2.0.0**, with knowledge graph 3.0.0 and investigation catalog 2.1.0. See the [release notes](RELEASE-NOTES-2.0.0.md). [Version 0.1.0](#version-010-legacy) is the earlier prototype.
+**This source is version 2.1.0**, with knowledge graph 3.0.0 and investigation catalog 2.1.0. See the [release notes](RELEASE-NOTES-2.1.0.md). The latest published version is [2.0.0](RELEASE-NOTES-2.0.0.md). [Version 0.1.0](#version-010-legacy) is the earlier prototype.
 
-**The application is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open window or browser page.
+**The application is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open window or browser page, unless the doctor saves it as a file.
 
 ### What it does
 
@@ -20,6 +20,8 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 - **Laboratory results:** a number with its unit, the reference range of the laboratory, a classification, or any of these. A number is compared only with the entered range.
 - **Possible causes** of the Female partner, the Male partner and the Couple: supported, only to consider, or not yet possible to evaluate, each with its basis, criteria and sources.
 - **Investigations:** each relevant one is suggested, withheld or already answered, with the reason.
+- **Two tabs:** "Case information" to enter and view patient information, and "Results" for the assessment. The sections of the partners and the couple, and the groups inside the results, open and close.
+- **Saving:** a case can be saved as a file and opened again. The file is not encrypted.
 - **Correction:** after the first assessment, every confirmed change evaluates the whole case again.
 
 > **Two ways to run it.** Users install the Windows application: see [Download](#download). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
@@ -28,7 +30,8 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 | Version | State | Windows installer |
 |---|---|---|
-| **2.0.0** (current) | Current release, manually verified on Windows 11 | [Infertility-Debugger-Setup-2.0.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.0.0/Infertility-Debugger-Setup-2.0.0.exe), 161 MB |
+| 2.1.0 | Not published yet. It can be [built from this source](#windows-installer) | – |
+| **2.0.0** (latest published) | Published release, manually verified on Windows 11 | [Infertility-Debugger-Setup-2.0.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.0.0/Infertility-Debugger-Setup-2.0.0.exe), 161 MB |
 | 0.1.0 (legacy) | Published on 2026-12-24 as a pre-release | [Infertility-Debugger-Setup-0.1.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v0.1.0/Infertility-Debugger-Setup-0.1.0.exe), 161 MB |
 
 Installers exist for 64-bit Windows only. Published versions are on the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases).
@@ -128,11 +131,11 @@ npm start
 
 Open **<http://localhost:4200>** in a browser. Use exactly this address; `http://127.0.0.1:4200` does not work.
 
-Choose **Vignette 1**, then **Assess this case**. Under **Possible causes** of the Female partner, the results show *Polycystic ovary syndrome (PCOS)* as provisionally supported.
+Choose **Vignette 1**, then **Assess this case**. On the tab **Results**, the group **Supported causes** of the Female partner names *Polycystic ovary syndrome (PCOS)*. Click the group to open it.
 
 ### 6. Stop the application
 
-Press `Ctrl+C` in each terminal. If Windows asks `Terminate batch job (Y/N)?`, answer `Y`. The current case is lost when the page is closed or reloaded.
+Press `Ctrl+C` in each terminal. If Windows asks `Terminate batch job (Y/N)?`, answer `Y`. The current case is lost when the page is closed or reloaded, unless you saved it with **Save case**.
 
 ## How the parts work together
 
@@ -265,7 +268,7 @@ These commands do not need a running application.
 | Frontend formatting check | `infertility-debugger-frontend` | `npx prettier --check --end-of-line auto src tools` |
 
 - The backend log contains `Application run failed` and other errors on purpose, because some tests start the application with invalid settings. Trust the summary line: `Failures: 0, Errors: 0`.
-- The jar is `target\infertility-debugger-backend-2.0.0.jar`. Run it with `java -jar` from `infertility-debugger-backend`; it does not contain the graph.
+- The jar is `target\infertility-debugger-backend-2.1.0.jar`. Run it with `java -jar` from `infertility-debugger-backend`; it does not contain the graph.
 - The frontend build is written to `dist\`. It is not needed for local use.
 
 **What the tests cover**
@@ -278,6 +281,7 @@ These commands do not need a running application.
 | `PartnerEligibilityTests` | Conditions of one partner never appear for the other |
 | `GraphLoaderTests`, `GraphValidatorTests`, `GraphSnapshotTests` | Loading, validation and exact content counts of the graph |
 | Other backend tests | Case model, mappings, traversal, reasoning, investigations and API errors |
+| `case-file-reader.spec.ts`, `save-and-open.spec.ts` | Saving and opening a case, and every reason to refuse a file |
 | Other frontend tests | Case entry, input placement, requests and case state |
 | `npm run test:packaged` in `infertility-debugger-desktop` | The built Windows application, used through its forms. It needs a build first |
 
@@ -308,7 +312,7 @@ npm ci
 npm run dist
 ```
 
-This runs the backend and frontend tests first. The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-2.0.0.exe`, about 161 MB. An installer already in `dist` is never replaced; to build the same version again, move the old file away first.
+This runs the backend and frontend tests first. The result is `infertility-debugger-desktop\dist\Infertility-Debugger-Setup-2.1.0.exe`, about 161 MB. An installer already in `dist` is never replaced; to build the same version again, move the old file away first.
 
 **Use it:**
 
@@ -322,7 +326,7 @@ It works without an internet connection. Only opening a cited source needs one.
 
 - **Raise the version for each new installer,** in `infertility-debugger-desktop/package.json`. The frontend `package.json` and the backend `pom.xml` carry the same number, and `scripts/verify-package.mjs` names the jar.
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
-- **It was tested on Windows 11 only.** Version 2.0.0 passed two manual tests: a direct upgrade from version 0.1.0, and a fresh installation on a clean Windows 11 Pro virtual machine. The [release notes](RELEASE-NOTES-2.0.0.md#installation-tests) list the results. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
+- **It was tested on Windows 11 only.** Version 2.1.0 passed the automated test of the built application; its manual installation test is open. Version 2.0.0 passed two manual tests: a direct upgrade from version 0.1.0, and a fresh installation on a clean Windows 11 Pro virtual machine. The [release notes](RELEASE-NOTES-2.0.0.md#installation-tests) list the results. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
 
@@ -367,7 +371,7 @@ If it is an earlier `java` or `node` process of this application, end it with `S
 
 ## Assignment: state and deviations
 
-State on 2026-12-26 of what the [assignment](infertility-debugger-task.html) asks for.
+State on 2026-12-27 of what the [assignment](infertility-debugger-task.html) asks for.
 
 | Asked for | State |
 |---|---|

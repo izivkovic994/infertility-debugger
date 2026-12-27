@@ -1,7 +1,7 @@
 {
   "name": "infertility-debugger-desktop",
   "productName": "Infertility Debugger",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Provisional support for the evaluation of infertility in a couple",
   "author": "Infertility Debugger project",
   "private": true,
