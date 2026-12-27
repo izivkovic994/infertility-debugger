@@ -39,7 +39,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 | 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
-| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-075 was added on the same day. TASK-070 to TASK-073 and TASK-075 are **Complete**. TASK-074 is prepared and waits for the manual test. Since 2026-12-27, a task runs only the tests of what it changes; TASK-074 runs all suites, the packaged test and the comparison with 2.0.0. |
+| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-075 was added on the same day. TASK-070 to TASK-073 and TASK-075 are **Complete**. TASK-074 is **Complete**. Since 2026-12-27, a task runs only the tests of what it changes; TASK-074 runs all suites, the packaged test and the comparison with 2.0.0. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3783,7 +3783,7 @@ Order: 070, 071, 072, 075, 073, 074. After each task: its tests, a local commit,
 
 ### TASK-074 — Release 2.1.0
 
-- **Readiness:** Prepared on 2026-12-27. The manual test and the decision to publish are with the Project Owner.
+- **Readiness:** Complete (2026-12-27). The Project Owner tested the installer and approved the tag `v2.1.0` and the release.
 - **Outcome:** Version 2.1.0 with README, release notes and installer, ready for the manual test of the Project Owner.
 - **Dependencies:** TASK-070 to TASK-073 and TASK-075 accepted.
 - **Specification references:** All 14 criteria.
@@ -3794,7 +3794,7 @@ Order: 070, 071, 072, 075, 073, 074. After each task: its tests, a local commit,
   - 110 cases (vignettes, stored cases and the regression baseline) give the same results on the backends of 2.0.0 and 2.1.0. Only the description field differs. The graph, the policies and the mappings are unchanged, and the seven reports were generated again without a difference.
   - Installer `Infertility-Debugger-Setup-2.1.0.exe`, 161 MB, SHA-256 `9c2c44c990ad96ed05fcf53fd0500b082fe4d895531d0a70738d4e63edd15b59`. The packaged data files are identical to the source. The installers of 0.1.0 and 2.0.0 are unchanged.
   - The tests of this task found no defect.
-- **Open:** manual installation test, publishing (tag, release, final download links in the README and the release notes).
+- **Manual test:** passed, Project Owner, 2026-12-27. A fresh installation on a clean Windows was not repeated.
 
 ## Unresolved dependencies and decisions
 

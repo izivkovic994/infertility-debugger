@@ -15,7 +15,7 @@ This version makes the application easier to use. The clinical rules are the sam
 
 ## Installation
 
-`Infertility-Debugger-Setup-2.1.0.exe`, 64-bit Windows, 161 MB. It installs over version 2.0.0 or 0.1.0 and needs no Java, administrator rights or internet connection.
+[`Infertility-Debugger-Setup-2.1.0.exe`](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.1.0/Infertility-Debugger-Setup-2.1.0.exe), 64-bit Windows, 161 MB. It installs over version 2.0.0 or 0.1.0 and needs no Java, administrator rights or internet connection.
 
 SHA-256: `9c2c44c990ad96ed05fcf53fd0500b082fe4d895531d0a70738d4e63edd15b59`
 
@@ -25,7 +25,7 @@ These tests cover operation, not clinical correctness.
 
 - **Automated tests: passed.** 977 backend tests, 918 frontend tests, 13 tests of the Windows shell, and 2,320 checks in the built Windows application.
 - **Comparison with 2.0.0: passed.** 110 stored cases give the same results on the backends of both versions.
-- **Manual installation test:** not done yet.
+- **Manual test of this installer on Windows: passed.** The Project Owner installed it over the earlier version and used it; everything works as expected. A fresh installation on a clean Windows was not repeated for this version.
 
 ## Limitations
 
@@ -37,3 +37,5 @@ These tests cover operation, not clinical correctness.
 - A case is kept only if it is saved as a file. The file holds no results, and there is no report function.
 - The installer is not signed, so Windows may warn about an unknown publisher. Windows 10 has not been tested. There is no installer for macOS or Linux.
 - The API request format has changed: a record has `description` in place of `originalWording` and `note`. Requests with the old fields are not accepted.
+
+The [README](https://github.com/izivkovic994/infertility-debugger/blob/v2.1.0/README.md#limitations) has the complete list.

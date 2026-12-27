@@ -43,7 +43,7 @@ The journeys are in `test\acceptance\`. The expected results come from the appro
 
 Automated tests on a development computer do not replace this test. Version 0.1.0 passed it on Windows 11 24H2; see the [report](../app-specification/windows-packaging-proposal.md#10-clean-windows-test). Repeat it for a new version.
 
-Version 2.0.0 passed a fresh installation on a clean Windows 11 Pro virtual machine and a direct upgrade from version 0.1.0. The installed application started, and its function checks passed. The [release notes](../RELEASE-NOTES-2.0.0.md#installation-tests) list the results. These tests cover installation and operation, not clinical correctness. The manual test of version 2.1.0 is open.
+Version 2.0.0 passed a fresh installation on a clean Windows 11 Pro virtual machine and a direct upgrade from version 0.1.0. The installed application started, and its function checks passed. The [release notes](../RELEASE-NOTES-2.0.0.md#installation-tests) list the results. These tests cover installation and operation, not clinical correctness. Version 2.1.0 passed a manual test of its installer; the test on a clean Windows was not repeated.
 
 1. Run `npm run dist`, then:
 

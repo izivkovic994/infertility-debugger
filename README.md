@@ -10,7 +10,7 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 **How it is built:** a Java 21 and Spring Boot 4 backend, an Angular 22 frontend, and a fertility knowledge graph in a separate JSON file. The graph is the only source of clinical knowledge. The backend evaluates it with generic rules, and the frontend shows what the backend returns.
 
-**This source is version 2.1.0**, with knowledge graph 3.0.0 and investigation catalog 2.1.0. See the [release notes](RELEASE-NOTES-2.1.0.md). The latest published version is [2.0.0](RELEASE-NOTES-2.0.0.md). [Version 0.1.0](#version-010-legacy) is the earlier prototype.
+**Current application version: 2.1.0**, with knowledge graph 3.0.0 and investigation catalog 2.1.0. See the [release notes](RELEASE-NOTES-2.1.0.md). The version before it is [2.0.0](RELEASE-NOTES-2.0.0.md). [Version 0.1.0](#version-010-legacy) is the earlier prototype.
 
 **The application is local and stateless.** It has no accounts, database or hosted service. A case exists only in the open window or browser page, unless the doctor saves it as a file.
 
@@ -30,8 +30,8 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 | Version | State | Windows installer |
 |---|---|---|
-| 2.1.0 | Not published yet. It can be [built from this source](#windows-installer) | – |
-| **2.0.0** (latest published) | Published release, manually verified on Windows 11 | [Infertility-Debugger-Setup-2.0.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.0.0/Infertility-Debugger-Setup-2.0.0.exe), 161 MB |
+| **2.1.0** (current) | Current release, manually tested on Windows | [Infertility-Debugger-Setup-2.1.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.1.0/Infertility-Debugger-Setup-2.1.0.exe), 161 MB |
+| 2.0.0 | Earlier release, manually verified on Windows 11 | [Infertility-Debugger-Setup-2.0.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v2.0.0/Infertility-Debugger-Setup-2.0.0.exe), 161 MB |
 | 0.1.0 (legacy) | Published on 2026-12-24 as a pre-release | [Infertility-Debugger-Setup-0.1.0.exe](https://github.com/izivkovic994/infertility-debugger/releases/download/v0.1.0/Infertility-Debugger-Setup-0.1.0.exe), 161 MB |
 
 Installers exist for 64-bit Windows only. Published versions are on the [GitHub Releases page](https://github.com/izivkovic994/infertility-debugger/releases).
@@ -326,7 +326,7 @@ It works without an internet connection. Only opening a cited source needs one.
 
 - **Raise the version for each new installer,** in `infertility-debugger-desktop/package.json`. The frontend `package.json` and the backend `pom.xml` carry the same number, and `scripts/verify-package.mjs` names the jar.
 - **It is not signed.** Windows SmartScreen may warn about an unknown publisher, and some computers block it. It is meant for prototypes and controlled evaluation, not for unrestricted public distribution.
-- **It was tested on Windows 11 only.** Version 2.1.0 passed the automated test of the built application; its manual installation test is open. Version 2.0.0 passed two manual tests: a direct upgrade from version 0.1.0, and a fresh installation on a clean Windows 11 Pro virtual machine. The [release notes](RELEASE-NOTES-2.0.0.md#installation-tests) list the results. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
+- **It was tested on Windows 11 only.** Version 2.1.0 passed the automated test of the built application and the manual test of its installer. Version 2.0.0 passed two manual tests: a direct upgrade from version 0.1.0, and a fresh installation on a clean Windows 11 Pro virtual machine. The [release notes](RELEASE-NOTES-2.0.0.md#installation-tests) list the results. Version 0.1.0 passed the clean test on Windows 11 24H2; the [report](app-specification/windows-packaging-proposal.md#10-clean-windows-test) is in the packaging proposal. Windows 10 was not tested.
 
 ## Troubleshooting
 
