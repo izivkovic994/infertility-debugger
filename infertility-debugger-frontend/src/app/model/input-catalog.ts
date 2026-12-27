@@ -16,7 +16,8 @@ export interface InputDefinition {
   readonly key: string;
   readonly group: string;
   readonly name: string;
-  readonly description: string;
+  /** Only where it says more than the name (CFC-003). */
+  readonly description?: string;
   readonly searchTerms: readonly string[];
   readonly scope: InputScope;
   readonly section: InputSection;
@@ -62,7 +63,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'history.chlamydia_treatment',
     group: 'History',
     name: 'Chlamydia treatment',
-    description: 'Reported history of treatment for chlamydia.',
     searchTerms: ['chlamydia', 'treated for chlamydia'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -76,7 +76,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'history.ectopic_pregnancy',
     group: 'History',
     name: 'Ectopic pregnancy',
-    description: 'Reported history of ectopic pregnancy.',
     searchTerms: ['ectopic'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -90,7 +89,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'symptom.dysmenorrhea',
     group: 'Symptoms and signs',
     name: 'Painful periods (dysmenorrhea)',
-    description: 'Reported painful menstruation.',
     searchTerms: ['period pain', 'dysmenorrhea', 'dysmenorrhoea', 'painful menstruation'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -104,7 +102,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'symptom.deep_dyspareunia',
     group: 'Symptoms and signs',
     name: 'Deep pain during intercourse (deep dyspareunia)',
-    description: 'Reported deep pain with intercourse.',
     searchTerms: ['deep dyspareunia', 'pain during intercourse', 'painful intercourse'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -118,7 +115,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'symptom.galactorrhea',
     group: 'Symptoms and signs',
     name: 'Milky nipple discharge (galactorrhea)',
-    description: 'Reported galactorrhea.',
     searchTerms: ['galactorrhea', 'galactorrhoea', 'nipple discharge', 'milky discharge'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -132,7 +128,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'symptom.acne',
     group: 'Symptoms and signs',
     name: 'Acne',
-    description: 'Reported acne.',
     searchTerms: ['acne'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -146,7 +141,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'symptom.hirsutism',
     group: 'Symptoms and signs',
     name: 'Excess hair growth (hirsutism)',
-    description: 'Reported hirsutism.',
     searchTerms: ['hirsutism', 'excess hair', 'hair growth'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -160,7 +154,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'person.age',
     group: 'Background',
     name: 'Age',
-    description: 'Reported age of this person.',
     searchTerms: ['age', 'years old'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -174,7 +167,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'couple.trying_duration',
     group: 'Background',
     name: 'Time trying to conceive',
-    description: 'Reported time for which the couple has been trying to conceive.',
     searchTerms: ['trying', 'trying to conceive', 'duration'],
     scope: 'COUPLE',
     section: 'COUPLE',
@@ -202,7 +194,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'context.weight',
     group: 'Background',
     name: 'Weight',
-    description: 'Reported body weight.',
     searchTerms: ['body weight', 'kilograms', 'pounds'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -216,8 +207,7 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'context.weight_change',
     group: 'Background',
     name: 'Weight change',
-    description: 'Reported loss or gain of weight, or a stable weight.',
-    searchTerms: ['weight gain', 'weight loss', 'weight history'],
+    searchTerms: ['weight gain', 'weight loss', 'weight history', 'stable weight'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
     entry: 'choice',
@@ -230,8 +220,7 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'context.reported_diet_exercise_training',
     group: 'Background',
     name: 'Diet, exercise and training',
-    description: 'Reported dietary intake and exercise or training.',
-    searchTerms: ['diet', 'exercise', 'training', 'running', 'sport'],
+    searchTerms: ['diet', 'exercise', 'training', 'running', 'sport', 'dietary intake'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
     entry: 'text',
@@ -244,7 +233,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.lh_result',
     group: 'Laboratory results',
     name: 'LH result',
-    description: 'Reported luteinizing hormone result.',
     searchTerms: ['LH', 'luteinizing hormone', 'luteinising hormone'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -258,7 +246,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.fsh_result',
     group: 'Laboratory results',
     name: 'FSH result',
-    description: 'Reported follicle-stimulating hormone result.',
     searchTerms: ['FSH', 'follicle-stimulating hormone'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -272,7 +259,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.estradiol_result',
     group: 'Laboratory results',
     name: 'Estradiol result',
-    description: 'Reported estradiol result.',
     searchTerms: ['estradiol', 'oestradiol', 'E2'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -286,7 +272,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.amh_result',
     group: 'Laboratory results',
     name: 'AMH result',
-    description: 'Reported anti-Müllerian hormone result.',
     searchTerms: ['AMH', 'anti-Müllerian hormone', 'anti-Mullerian hormone'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -300,7 +285,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.prolactin_result',
     group: 'Laboratory results',
     name: 'Prolactin result',
-    description: 'Reported prolactin result.',
     searchTerms: ['prolactin', 'PRL'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -314,7 +298,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.tsh_result',
     group: 'Laboratory results',
     name: 'TSH result',
-    description: 'Reported thyroid-stimulating hormone result.',
     searchTerms: ['TSH', 'thyroid-stimulating hormone'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -328,7 +311,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.testosterone_result',
     group: 'Laboratory results',
     name: 'Testosterone result',
-    description: 'Reported testosterone result.',
     searchTerms: ['testosterone', 'total testosterone'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -342,7 +324,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'lab.progesterone_result',
     group: 'Laboratory results',
     name: 'Progesterone result',
-    description: 'Reported progesterone result.',
     searchTerms: ['progesterone', 'mid-luteal progesterone'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -356,7 +337,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'test.pregnancy_result',
     group: 'Other results',
     name: 'Pregnancy test result',
-    description: 'Reported result of a pregnancy test for this person.',
     searchTerms: ['pregnancy test'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -370,7 +350,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'assessment.antral_follicle_count',
     group: 'Other results',
     name: 'Antral follicle count',
-    description: 'Reported antral follicle count.',
     searchTerms: ['AFC', 'antral follicles', 'follicle count'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -399,7 +378,6 @@ export const INPUTS: readonly InputDefinition[] = [
     key: 'imaging.uterine_structural_report',
     group: 'Imaging reports',
     name: 'Uterine structural findings',
-    description: 'Reported structural findings on imaging of the uterus.',
     searchTerms: ['uterus', 'uterine', 'fibroid'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -414,8 +392,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'OVARIAN_RESERVE_ASSESSMENT',
     group: 'Investigations',
     name: 'Ovarian reserve assessment',
-    description:
-      'Record of an ovarian reserve assessment: whether it applies, was performed, and has a result.',
     searchTerms: ['ovarian reserve'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -430,8 +406,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'OVULATION_ASSESSMENT',
     group: 'Investigations',
     name: 'Ovulation assessment',
-    description:
-      'Record of an ovulation assessment: whether it applies, was performed, and has a result.',
     searchTerms: ['ovulation'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -446,8 +420,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'ANDROGEN_ASSESSMENT',
     group: 'Investigations',
     name: 'Androgen assessment',
-    description:
-      'Record of a named androgen assessment: whether it applies, was performed, and has a result.',
     searchTerms: ['androgen', 'androgens'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -462,8 +434,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'PROLACTIN_MEASUREMENT',
     group: 'Investigations',
     name: 'Prolactin measurement',
-    description:
-      'Record of a prolactin measurement as an investigation: whether it applies, was performed, and has a result.',
     searchTerms: ['prolactin measurement', 'prolactin test'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -478,8 +448,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'THYROID_FUNCTION_ASSESSMENT',
     group: 'Investigations',
     name: 'Thyroid function assessment',
-    description:
-      'Record of a thyroid function assessment: whether it applies, was performed, and has a result.',
     searchTerms: ['thyroid', 'thyroid function', 'thyroid test'],
     scope: 'PERSON',
     section: 'EITHER_PERSON',
@@ -494,8 +462,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'PELVIC_ULTRASOUND',
     group: 'Investigations',
     name: 'Pelvic ultrasound',
-    description:
-      'Record of a pelvic ultrasound: whether it applies, was performed, and has a result.',
     searchTerms: ['ultrasound', 'pelvic ultrasound', 'transvaginal ultrasound', 'TVUS'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -510,8 +476,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'TUBAL_PATENCY_ASSESSMENT',
     group: 'Investigations',
     name: 'Tubal patency assessment',
-    description:
-      'Record of a tubal patency assessment: whether it applies, was performed, and has a result.',
     searchTerms: ['tubes', 'fallopian tubes', 'hysterosalpingography', 'HSG', 'HyCoSy'],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -526,8 +490,6 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'SEMEN_ANALYSIS',
     group: 'Investigations',
     name: 'Semen analysis',
-    description:
-      'Record of a semen analysis for the person who provides the specimen: whether it applies, was performed, and has a result.',
     searchTerms: ['semen', 'sperm', 'semen analysis'],
     scope: 'SPECIMEN_PROVIDER',
     section: 'MALE',
@@ -542,14 +504,13 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'GONADOTROPIN_MEASUREMENT',
     group: 'Investigations',
     name: 'FSH and LH measurement',
-    description:
-      'Record of a blood test for FSH and LH: whether it applies, was performed, and has a result.',
     searchTerms: [
       'FSH',
       'LH',
       'gonadotropins',
       'follicle-stimulating hormone',
       'luteinizing hormone',
+      'blood test',
     ],
     scope: 'PERSON',
     section: 'FEMALE',
@@ -564,9 +525,7 @@ export const INPUTS: readonly InputDefinition[] = [
     graphNode: 'HYDROXYPROGESTERONE_MEASUREMENT',
     group: 'Investigations',
     name: '17-hydroxyprogesterone measurement',
-    description:
-      'Record of a blood test for 17-hydroxyprogesterone: whether it applies, was performed, and has a result.',
-    searchTerms: ['17-OH progesterone', '17-OHP', '17-hydroxyprogesterone'],
+    searchTerms: ['17-OH progesterone', '17-OHP', '17-hydroxyprogesterone', 'blood test'],
     scope: 'PERSON',
     section: 'FEMALE',
     entry: 'state',
@@ -622,7 +581,7 @@ export function searchInputs(text: string): readonly InputDefinition[] {
   const query = text.trim().toLowerCase();
   if (!query) return INPUTS;
   return INPUTS.filter((input) =>
-    [input.name, input.description, ...input.searchTerms].some((candidate) =>
+    [input.name, input.description ?? '', ...input.searchTerms].some((candidate) =>
       candidate.toLowerCase().includes(query),
     ),
   );

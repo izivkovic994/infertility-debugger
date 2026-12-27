@@ -66,8 +66,25 @@ describe('input catalog', () => {
 
   it('names and describes every input without a technical term (FAR-097)', () => {
     for (const { name, description } of [...INPUTS, OTHER_INFORMATION]) {
-      expect(`${name} ${description}`).not.toMatch(/graph\b|mapp|approved|node|edge\b/i);
+      expect(`${name} ${description ?? ''}`).not.toMatch(/graph\b|mapp|approved|node|edge\b/i);
     }
+  });
+
+  it('describes only the inputs whose name does not say enough (CFC-003)', () => {
+    const described = [...INPUTS, OTHER_INFORMATION].filter(({ description }) => description);
+    expect(described.map(({ key }) => key).sort()).toEqual([
+      'context.bmi',
+      'history.menstrual_pattern',
+      'imaging.pcom_report',
+      'other.information',
+    ]);
+    const found = (text: string) => searchInputs(text).map(({ key }) => key);
+    expect(found('blood test')).toEqual([
+      'investigation.gonadotropin_measurement',
+      'investigation.hydroxyprogesterone_measurement',
+    ]);
+    expect(found('stable weight')).toEqual(['context.weight_change']);
+    expect(found('dietary intake')).toEqual(['context.reported_diet_exercise_training']);
   });
 
   it('labels each state as Section 19 states', () => {

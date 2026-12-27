@@ -51,6 +51,7 @@ import {
   CYCLE_LIMITS,
   fixedUnit,
   limitsWith,
+  startValue,
   NUMBER_RULES,
   RANGE_LIMITS,
 } from '../model/value-rules';
@@ -127,7 +128,10 @@ export class RecordEditor implements OnDestroy {
   protected readonly layout = computed(() => inputForm(this.definition()));
   /** What a number of this field may be, or nothing if the field takes no number. */
   protected readonly rule = computed(() => NUMBER_RULES[this.definition().key]);
-  protected readonly limits = computed(() => limitsWith(this.rule(), this.draft().unit));
+  protected readonly limits = computed(() => ({
+    ...limitsWith(this.rule(), this.draft().unit),
+    start: startValue(this.definition().key, this.draft().unit),
+  }));
   protected readonly laboratory = computed(() => this.definition().entry === 'laboratory');
   /** Years and kg/m² are stated in the label, so there is nothing to choose. */
   protected readonly asksUnit = computed(

@@ -33,12 +33,12 @@ import { isRequired } from '../model/required-age';
             <li>
               <button type="button" (click)="chosen.emit(item)">
                 <strong>{{ item.name }}</strong>
-                <span>
-                  {{ item.description }}
-                  @if (required(item)) {
-                    Required for the assessment.
-                  }
-                </span>
+                @if (item.description) {
+                  <span>{{ item.description }}</span>
+                }
+                @if (required(item)) {
+                  <span>Required for the assessment.</span>
+                }
               </button>
             </li>
           }

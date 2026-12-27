@@ -10,6 +10,8 @@ export interface Limits {
   readonly above?: number;
   readonly maximum?: number;
   readonly wholeNumber?: boolean;
+  /** What the first step in an empty field gives. It is never filled in by itself (CFC-002). */
+  readonly start?: number;
 }
 
 export interface UnitRule {
@@ -53,6 +55,20 @@ export const NUMBER_RULES: Readonly<Record<string, NumberRule>> = {
   'lab.tsh_result': laboratory('µU/mL', 'mIU/L'),
   'lab.testosterone_result': laboratory('ng/dL', 'nmol/L'),
 };
+
+/** Start values are project conventions and no medical statement (CFC-001, CFC-002). */
+export function startValue(concept: string, unit: string): number | undefined {
+  switch (concept) {
+    case 'person.age':
+      return 18;
+    case 'context.bmi':
+      return 20;
+    case 'context.weight':
+      return unit === 'lb' ? 130 : 60;
+    default:
+      return undefined;
+  }
+}
 
 export const CYCLE_LIMITS: Limits = { minimum: 1, wholeNumber: true };
 export const RANGE_LIMITS: Limits = { minimum: 0 };

@@ -100,7 +100,7 @@ E005, the only relationship of this node, stays `UNSUPPORTED`, because it has no
 | ID | Rule |
 |---|---|
 | GDI-010 | A number field shall accept digits and one decimal separator, and no letters. Where whole numbers are required, it shall accept digits only. `,` and `.` are both decimal separators. A number that can be read in two ways, such as `1,234`, shall be clarified by the doctor (FCI-041). |
-| GDI-011 | It shall have an up and a down control, which also work with the arrow keys. They shall stop at the limits. Whole numbers, age, durations, BMI and weight change by 1, and a laboratory number by one unit of its last entered decimal place. An empty field starts at the lowest allowed whole number. |
+| GDI-011 | It shall have an up and a down control, which also work with the arrow keys. They shall stop at the limits. Whole numbers, age, durations, BMI and weight change by 1, and a laboratory number by one unit of its last entered decimal place. An empty field starts at the lowest allowed whole number; age, BMI and weight start at the values of CFC-001 (changed on 2026-12-27, [amendment](../04-frontend/case-files-and-cards-amendment.md)). |
 | GDI-012 | The mouse wheel shall never change a number, also when the field has the focus. |
 | GDI-013 | The number shall be kept exactly as entered, including `5.20`. No value shall be rounded or corrected. A value outside the limits shall be refused with a text at the field, and shall stay visible. |
 | GDI-014 | The adult limit of 18 years is unchanged and exact: 17.9 is below it (GES-054). |

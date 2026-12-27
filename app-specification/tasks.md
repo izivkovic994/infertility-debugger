@@ -3678,13 +3678,14 @@ Order: 070, 071, 072, 073, 074. After each task: its tests, a local commit, no p
 
 ### TASK-070 — Start values and hints
 
-- **Readiness:** Approved, not started.
+- **Readiness:** Complete (2026-12-27).
 - **Outcome:** The first step of the age field gives 18, of BMI 20 and of weight 60 or 130. Hints that repeat the name are gone.
 - **Dependencies:** None.
 - **Specification references:** Section 2; criteria 1 and 2.
 - **Components:** Frontend `model/numbers.ts`, `model/value-rules.ts`, `model/input-catalog.ts`, `case/`.
 - **Verification:** Frontend tests and production build.
 - **Complexity:** Small.
+- **Completion record:** Criteria 1 and 2 are met: `record-forms.spec.ts`, `numbers.spec.ts` and `input-catalog.spec.ts`. The first step gives the start value in both directions, and without a step or entry nothing can be confirmed. 33 of 37 hints are gone, and three phrases of them became search terms. One earlier expectation changed: the first step of age, BMI and weight (CFC-001 in place of GDI-011). Frontend: 777 tests passed, production build without errors.
 
 ### TASK-071 — Case structure, complete vignettes and clean cards
 

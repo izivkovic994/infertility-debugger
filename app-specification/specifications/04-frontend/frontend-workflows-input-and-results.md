@@ -335,6 +335,8 @@ The control, choices, unit, range and origin level of each input and of Other in
 
 > **Changed on 2026-12-26 (TASK-069):** input 11 is replaced by BMI, Weight and Weight change, so there are 36 inputs. The [guided-input amendment](../01-domain/guided-input-amendment.md), Section 4, holds the control of each input.
 
+> **Changed on 2026-12-27 (TASK-070):** the form and the list show a description only for the menstrual pattern, BMI, polycystic ovarian morphology and Other information ([CFC-003](case-files-and-cards-amendment.md)). "Blood test", "stable weight" and "dietary intake" became search terms, so the search still finds these inputs.
+
 The table supplies wording and grouping only. The authoritative inputs, scopes and mappings remain in the clinical input mapping catalog, version 3.0.0. Columns **Scope** and **Graph mapping** repeat that catalog for reference. On 2026-12-23, after this section was approved, the catalog mapped inputs 2, 3 and 24 under the Project Owner authorization for TASK-036; only the version and those three entries were updated here.
 
 - **Value:** `N` number or text; `C` optional recorded classification (Sections 20.1 and 20.2); `T` text; `M` menstrual details and classification (Section 21).

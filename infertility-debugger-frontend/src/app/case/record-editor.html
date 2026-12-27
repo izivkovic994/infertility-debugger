@@ -13,7 +13,9 @@
   @if (furtherRecord()) {
     <p class="notice" id="already-recorded">{{ alreadyRecorded() }}</p>
   }
-  <p class="hint">{{ definition().description }}</p>
+  @if (definition().description; as text) {
+    <p class="hint">{{ text }}</p>
+  }
   @if (other()) {
     <p class="notice">
       Do not enter patient names or contact details. This text is kept and shown, but this version

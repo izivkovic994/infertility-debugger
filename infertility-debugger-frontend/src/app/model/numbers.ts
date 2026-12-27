@@ -53,15 +53,16 @@ export function isWithin(text: string, { minimum, above, maximum, wholeNumber }:
 
 /**
  * The number one step up or down, as text and without rounding. A step is 1, or one unit of the
- * last entered decimal place (GDI-011). It stops at the limits, and an unclear number stays.
+ * last entered decimal place (GDI-011). An empty field begins at its start value, if it has one
+ * (CFC-001). It stops at the limits, and an unclear number stays.
  */
 export function stepped(
   text: string,
   direction: 1 | -1,
-  { minimum, above = -1, maximum }: Limits,
+  { minimum, above = -1, maximum, start }: Limits,
   byLastPlace = false,
 ): string {
-  if (!text) return String(minimum ?? above + 1);
+  if (!text) return String(start ?? minimum ?? above + 1);
   if (!isPlainNumber(text) || isAmbiguousNumber(text)) return text;
   const separator = text.includes(',') ? ',' : '.';
   const [whole, fraction = ''] = text.split(separator);

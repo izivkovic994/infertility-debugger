@@ -57,6 +57,10 @@ describe('numbers as entered', () => {
       '1',
       '0',
     ]);
+    // Both directions begin at the start value, and it changes no later step (CFC-001).
+    const from18 = { ...age, start: 18 };
+    expect([up('', from18), down('', from18), up('18', from18)]).toEqual(['18', '18', '19']);
+    expect(down('10', from18)).toBe('10');
     expect([up('17.9', age), down('17,9', age)]).toEqual(['18.9', '16,9']);
     expect([up('99.5', age), up('100', age), down('10.5', age), down('10', age)]).toEqual([
       '100.0',

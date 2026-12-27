@@ -474,6 +474,34 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       return event;
     };
 
+    const STARTS: Readonly<Record<string, string>> = {
+      [AGE]: '18',
+      'context.bmi': '20',
+      'context.weight': '60',
+    };
+
+    it.each(Object.entries(STARTS))(
+      'begin an empty %s at %s only with a step (CFC-001, CFC-002)',
+      async (input, start) => {
+        await add(input);
+        for (const direction of ['Increase', 'Decrease']) {
+          expect(field('entry')!.value).toBe('');
+          await press(direction, form());
+          expect(field('entry')!.value).toBe(start);
+          await type('entry', '');
+        }
+        await confirm();
+        expect(records()).toHaveLength(0);
+      },
+    );
+
+    it('begin a weight in pounds at 130', async () => {
+      await add('context.weight');
+      await type('unit', 'lb');
+      await press('Increase', form());
+      expect(field('entry')!.value).toBe('130');
+    });
+
     it.each(NUMBERS)('take no letters, and step with buttons and arrow keys: %s', async (input) => {
       await add(input);
       for (const letters of ['abc', '12a', '-5', '1e3', '<5']) {
@@ -482,7 +510,9 @@ describe('forms of the fields without investigation questions (TASK-056)', () =>
       }
       const first = input === AGE ? 10 : FORMS[input][1] === 'laboratory' ? 0 : 1;
       const lowest = input === 'assessment.antral_follicle_count' ? 0 : first;
-      await press('Increase', form());
+      // The start values of CFC-001 are tested below.
+      if (input in STARTS) await type('entry', String(lowest));
+      else await press('Increase', form());
       expect(field('entry')!.value).toBe(String(lowest));
       expect((await key('ArrowUp')).defaultPrevented).toBe(true);
       expect(field('entry')!.value).toBe(String(lowest + 1));
