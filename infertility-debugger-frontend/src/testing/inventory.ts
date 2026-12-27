@@ -23,7 +23,7 @@ type Subject = InputDto['attribution']['subject'];
 const SECTIONS: Readonly<Record<string, string>> = {
   PARTNER_ONE: 'Female partner',
   PARTNER_TWO: 'Male partner',
-  COUPLE: 'Couple-level findings',
+  COUPLE: 'Couple',
 };
 const SUBJECTS: Readonly<Record<string, string>> = {
   PARTNER_ONE: 'Female partner',

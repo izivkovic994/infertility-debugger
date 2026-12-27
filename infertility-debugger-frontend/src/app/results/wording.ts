@@ -412,3 +412,23 @@ export function isNumberNote(code: string): boolean {
 export function issueText(code: string): string {
   return ISSUES[code] ?? `Additional note about this record (${code}).`;
 }
+
+const counted = (count: number, one: string, more: string) =>
+  `${count} ${count === 1 ? one : more}`;
+
+/** The heading of a closed section: only the numbers of what it shows (CFC-043). */
+export const SECTION_SUMMARY = (
+  supported: number,
+  toConsider: number,
+  toClassify: number,
+  suggested: number,
+) =>
+  [
+    counted(supported, 'supported cause', 'supported causes'),
+    counted(toConsider, 'cause to consider', 'causes to consider'),
+    counted(toClassify, 'entry to classify', 'entries to classify'),
+    counted(suggested, 'suggested investigation', 'suggested investigations'),
+  ].join(', ') + '.';
+
+/** A closed section with a limitation that needs attention says so (CFC-047). */
+export const CONTAINS_LIMITATIONS = 'Contains limitations.';

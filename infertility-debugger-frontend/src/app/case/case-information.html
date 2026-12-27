@@ -52,20 +52,27 @@
   </section>
 }
 
+<app-section-controls page="case" [keys]="subjects" [locked]="edit()?.subject ?? null" />
+
 @for (section of sections(); track section.subject) {
-  <section class="panel subject-section" [attr.aria-label]="section.label">
-    <div class="panel-heading">
-      <h2>{{ section.label }}</h2>
-      <button
-        #adder
-        type="button"
-        [attr.aria-label]="'Add information, ' + section.label"
-        (click)="pick(section.subject)"
-      >
-        Add information
-      </button>
-    </div>
-    @let open = edit();
+  @let open = edit();
+  <section
+    appSubjectSection
+    page="case"
+    [key]="section.subject"
+    [label]="section.label"
+    [summary]="section.summary"
+    [locked]="open?.subject === section.subject"
+  >
+    <button
+      #adder
+      sectionAction
+      type="button"
+      [attr.aria-label]="'Add information, ' + section.label"
+      (click)="pick(section.subject)"
+    >
+      Add information
+    </button>
     @if (open && open.subject === section.subject) {
       @if (open.kind === 'pick') {
         <div

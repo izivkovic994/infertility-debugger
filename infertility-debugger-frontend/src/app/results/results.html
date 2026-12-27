@@ -17,9 +17,16 @@
     <p class="hint">{{ text.M1 }}</p>
   }
 
+  <app-section-controls page="results" [keys]="keys" />
+
   @for (subject of subjects; track subject.key) {
-    <section class="subject-section" [attr.aria-label]="subject.heading">
-      <h2>{{ subject.heading }}</h2>
+    <section
+      appSubjectSection
+      page="results"
+      [key]="subject.key"
+      [label]="subject.label"
+      [summary]="summary(result, subject.key)"
+    >
       <app-subject-results
         [view]="result"
         [subject]="subject.key"
@@ -29,8 +36,13 @@
     </section>
   }
 
-  <section class="subject-section" aria-label="Whole assessment">
-    <h2>Whole assessment</h2>
+  <section
+    appSubjectSection
+    page="results"
+    key="whole"
+    label="Whole assessment"
+    [summary]="text.CONTAINS_LIMITATIONS"
+  >
     @if (result.hasOptions) {
       <app-result-part heading="Investigation options for the open questions" [stale]="stale">
         @for (alternative of result.response.coverage.alternatives; track $index) {

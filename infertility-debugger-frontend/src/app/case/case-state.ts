@@ -8,6 +8,8 @@ import { toRequest } from '../api/request';
 import type { CaseRecord, CurrentCase } from '../model/case';
 import { hasRequiredAge } from '../model/required-age';
 import { vignetteRecords, VIGNETTES } from '../model/vignettes';
+import { OpenSections } from '../shared/open-sections';
+import { rejectedFields } from './api-errors';
 
 export interface AssessmentResult {
   readonly revision: number;
@@ -20,6 +22,7 @@ export interface AssessmentResult {
 @Injectable({ providedIn: 'root' })
 export class CaseState {
   private readonly api = inject(AssessmentApi);
+  private readonly sections = inject(OpenSections);
   private readonly caseSignal = signal<CurrentCase | null>(null);
   private readonly resultSignal = signal<AssessmentResult | null>(null);
   private readonly failureSignal = signal<Failure | null>(null);
@@ -61,6 +64,7 @@ export class CaseState {
     this.resultSignal.set(null);
     this.failureSignal.set(null);
     this.inProgressSignal.set(false);
+    this.sections.reset();
     this.revision.update((value) => value + 1);
   }
 
@@ -99,14 +103,26 @@ export class CaseState {
         this.resultSignal.set({ revision, response: attempt.response, submitted });
       } else {
         this.failureSignal.set(attempt.failure);
+        this.openRejected(submitted, attempt.failure);
       }
     });
+  }
+
+  /** A section with a rejected entry opens by itself (CFC-045). */
+  private openRejected(submitted: CurrentCase, failure: Failure): void {
+    if (failure.kind !== 'validation') return;
+    for (const { record, age } of rejectedFields(submitted, failure.errors)) {
+      if (record) this.sections.open('case', record.subject);
+      else if (age) this.sections.open('case', 'female');
+    }
   }
 
   private change(update: (records: readonly CaseRecord[]) => readonly CaseRecord[]): void {
     const current = this.caseSignal();
     if (!current) return;
+    const hadAge = !this.ageMissing();
     this.caseSignal.set({ ...current, records: update(current.records) });
+    if (hadAge && this.ageMissing()) this.sections.open('case', 'female');
     this.revision.update((value) => value + 1);
     if (this.assessmentRequested) this.assess();
   }

@@ -238,7 +238,7 @@ const PARTS = [
   'Other recorded information',
 ];
 const WHOLE = ['Investigation options for the open questions', 'Limitations'];
-const [FEMALE, MALE_PARTNER, COUPLE] = ['Female partner', 'Male partner', 'Couple-level findings'];
+const [FEMALE, MALE_PARTNER, COUPLE] = ['Female partner', 'Male partner', 'Couple'];
 const SECTIONS = [FEMALE, MALE_PARTNER, COUPLE];
 const SUPPORTED = 'Possible causes supported by the recorded information';
 const CONSIDER = 'Possible causes to consider';

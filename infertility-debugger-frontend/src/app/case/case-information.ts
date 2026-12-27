@@ -24,8 +24,11 @@ import { IconButton } from '../shared/icon-button';
 import type { InvestigationLink, ResultLink } from '../shared/investigation-link';
 import { FollowedLink } from '../shared/investigation-link';
 import { Prompts } from '../shared/prompts';
+import { OpenSections } from '../shared/open-sections';
 import { RecordSummary } from '../shared/record-summary';
 import { ReferenceDetails } from '../shared/reference-details';
+import { SectionControls } from '../shared/section-controls';
+import { SubjectSection } from '../shared/subject-section';
 import { messagesFor, rejectedFields } from './api-errors';
 import { CaseState } from './case-state';
 import { InputPicker } from './input-picker';
@@ -57,7 +60,15 @@ type Edit =
 /** Records of the female partner, the male partner and the couple. */
 @Component({
   selector: 'app-case-information',
-  imports: [IconButton, InputPicker, RecordEditor, RecordSummary, ReferenceDetails],
+  imports: [
+    IconButton,
+    InputPicker,
+    RecordEditor,
+    RecordSummary,
+    ReferenceDetails,
+    SectionControls,
+    SubjectSection,
+  ],
   templateUrl: './case-information.html',
 })
 export class CaseInformation implements OnInit {
@@ -65,6 +76,7 @@ export class CaseInformation implements OnInit {
   protected readonly state = inject(CaseState);
   private readonly prompts = inject(Prompts);
   private readonly followed = inject(FollowedLink);
+  private readonly openSections = inject(OpenSections);
   private readonly injector = inject(Injector);
   private readonly choice = viewChild<ElementRef<HTMLElement>>('choice');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
@@ -75,12 +87,13 @@ export class CaseInformation implements OnInit {
   private readonly adders = viewChildren<ElementRef<HTMLElement>>('adder');
   protected readonly edit = signal<Edit | null>(null);
 
+  protected readonly subjects = SUBJECTS;
   protected readonly sections = computed(() =>
-    SUBJECTS.map((subject) => ({
-      subject,
-      label: subjectLabel(subject),
-      records: this.current().records.filter((record) => record.subject === subject),
-    })),
+    SUBJECTS.map((subject) => {
+      const records = this.current().records.filter((record) => record.subject === subject);
+      const summary = records.length === 1 ? '1 record' : `${records.length || 'No'} records`;
+      return { subject, label: subjectLabel(subject), records, summary };
+    }),
   );
   protected readonly rejected = computed(() => {
     const failure = this.state.failure();
@@ -142,8 +155,12 @@ export class CaseInformation implements OnInit {
     if (await this.prompts.mayLeaveEdit()) this.enterAge();
   }
 
-  /** Opens a form, a list of inputs or a choice, and brings it into view with the focus (FCI-113). */
+  /**
+   * Opens a form, a list of inputs or a choice, and brings it into view with the focus (FCI-113).
+   * Its section opens as well and stays open afterwards (CFC-045).
+   */
   private show(edit: Edit): void {
+    this.openSections.open('case', edit.subject);
     this.edit.set(edit);
     this.afterRender(() => {
       bringIntoView(this.list()?.nativeElement, 'start', this.picker()?.firstControl());

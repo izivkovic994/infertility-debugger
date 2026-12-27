@@ -361,39 +361,118 @@ button.icon svg {
 .usage p {
   margin: 0.15rem 0;
 }
-.subject-section > h2,
+/* One color for each person and the couple, the same on both pages (CFC-040). */
+.subject-section {
+  --section: var(--surface);
+  --on-section: var(--ink);
+  --section-line: #98a4b1;
+  margin: 0 0 1.5rem;
+  border: 3px solid var(--section-line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.subject-section[data-section='female'] {
+  --section: #6b3fa0;
+}
+.subject-section[data-section='male'] {
+  --section: #00687a;
+}
+.subject-section[data-section='couple'] {
+  --section: #4a5563;
+}
+.subject-section:not([data-section='whole']) {
+  --on-section: #fff;
+  --section-line: var(--section);
+}
+.subject-section > .panel-heading {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: var(--on-section);
+  background: var(--section);
+  border-radius: 6px;
+}
 .subject-section > .panel-heading h2 {
+  margin: 0;
   font-size: 1.3rem;
 }
-section.subject-section {
-  border-top: 4px solid var(--accent);
+.subject-section > .panel-heading > button {
+  color: var(--ink);
 }
-/* The heading of a section in Case information stays visible until the next one replaces it. */
-.subject-section.panel > .panel-heading {
-  margin: -0.85rem -1rem 0.5rem;
-  padding: 0.6rem 1rem;
-  background: var(--surface);
-  border-radius: 8px 8px 0 0;
+.section-toggle,
+.section-toggle:disabled {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font-weight: 600;
+  text-align: left;
 }
-.subject-section.panel > .panel-heading h2 {
+.section-toggle:hover:not(:disabled) span {
+  text-decoration: underline;
+}
+.section-toggle svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.section-toggle .arrow {
+  width: 1.1rem;
+}
+.section-toggle[aria-expanded='true'] .arrow {
+  transform: rotate(90deg);
+}
+.subject-section > .panel-heading :focus-visible {
+  outline-color: var(--on-section);
+}
+.section-note {
+  flex: 1 1 12rem;
   margin: 0;
+  font-size: 0.92rem;
 }
+.section-content {
+  padding: 0.85rem 1rem 0.1rem;
+}
+.section-content[hidden] {
+  display: none;
+}
+/* In a narrow window, the name and the action share one line, and the note stands below them. */
+@media (max-width: 34rem) {
+  .subject-section > .panel-heading {
+    gap: 0.25rem 0.5rem;
+    justify-content: space-between;
+    padding: 0.4rem 0.6rem;
+  }
+  .subject-section > .panel-heading h2 {
+    font-size: 1.1rem;
+  }
+  .section-note {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .section-content {
+    padding-inline: 0.6rem;
+  }
+}
+/* The heading of a section stays visible until the next one replaces it. */
 /* In a very low or strongly enlarged window, it scrolls with the page to leave room for the form. */
 @media (min-height: 30rem) {
-  .subject-section.panel > .panel-heading {
+  .subject-section > .panel-heading {
     position: sticky;
     top: 0;
     z-index: 1;
-    border-bottom: 1px solid var(--line);
   }
   /* Whatever is scrolled to or focused in a section stays below its heading. */
-  .subject-section.panel :is(article, form, .editor, button, input, select, textarea) {
-    scroll-margin-top: 5rem;
+  .section-content :is(article, form, .editor, button, input, select, textarea, summary) {
+    scroll-margin-top: 6.5rem;
   }
-}
-section.subject-section:not(.panel) {
-  padding-top: 0.75rem;
-  margin-top: 1.75rem;
 }
 .context .candidate {
   background: var(--page);

@@ -39,7 +39,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 | 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
-| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-070 and TASK-071 are **Complete**. |
+| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-070 to TASK-072 are **Complete**. Since 2026-12-27, a task runs only the tests of what it changes; TASK-074 runs all suites, the packaged test and the comparison with 2.0.0. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3714,13 +3714,20 @@ Order: 070, 071, 072, 073, 074. After each task: its tests, a local commit, no p
 
 ### TASK-072 — Partner sections
 
-- **Readiness:** Approved, not started.
+- **Readiness:** Complete (2026-12-27).
 - **Outcome:** Three clearly different sections that open and close, on both pages.
 - **Dependencies:** TASK-071.
 - **Specification references:** Section 6; criteria 11 and 12.
 - **Components:** Frontend `case/`, `results/`, `shared/`, `styles.css`; desktop acceptance tests.
 - **Verification:** Frontend tests, packaged test, a look at both pages at 420 pixels and at 200 percent.
 - **Complexity:** Medium.
+- **Completion record:** Criteria 11 and 12 are met in the browser. `sections.spec.ts` tests CFC-040 to CFC-047 with all seven vignettes. The tests of the changed files pass. Both pages were looked at with the stored answer of vignette 1 at 1,100 pixels, at 420 pixels and at 200 percent, and a section was opened and closed with Enter and Space. **Moved to TASK-074 by the Project Owner:** the complete frontend suite and the packaged test.
+- **Changed expectations (criterion 13):**
+
+| Tests | Change | Rule |
+|---|---|---|
+| Results, inventory, packaged test | The third section is named "Couple", not "Couple-level findings" | CFC-040 |
+| `app.spec.ts` | The heading of a section is itself a button; the content stands one level deeper; "Collapse all" and "Expand all" stand above the sections | CFC-042 |
 
 ### TASK-073 — Save case and open case
 
@@ -3738,7 +3745,7 @@ Order: 070, 071, 072, 073, 074. After each task: its tests, a local commit, no p
 - **Outcome:** Version 2.1.0 with README, release notes and installer, ready for the manual test of the Project Owner.
 - **Dependencies:** TASK-070 to TASK-073 accepted.
 - **Specification references:** All 13 criteria.
-- **Verification:** All suites in one run, packaged test, installer check. Publishing needs a separate approval.
+- **Verification:** All suites in one run, packaged test, comparison with the backend of 2.0.0, installer check. Publishing needs a separate approval. The complete frontend suite and the packaged test were moved here from TASK-072.
 - **Complexity:** Small.
 
 ## Unresolved dependencies and decisions

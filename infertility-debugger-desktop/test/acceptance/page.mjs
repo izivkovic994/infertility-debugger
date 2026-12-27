@@ -168,7 +168,7 @@ function pageHelpers() {
     results: () => ({
       'Female partner': section('Female partner'),
       'Male partner': section('Male partner'),
-      Couple: section('Couple-level findings'),
+      Couple: section('Couple'),
       all: clean(document.querySelector('app-results').textContent),
       stale: !!document.querySelector('app-results .stale'),
     }),

@@ -30,6 +30,7 @@ Open `http://localhost:4200` exactly. The backend accepts browser calls from no 
 | `src/app/api` | Request builder, API client, contract types |
 | `src/app/case` | Case state, start screen, input search, record editor |
 | `src/app/results` | Results by female partner, male partner and couple, and all fixed wording |
+| `src/app/shared` | Parts of both pages, such as the sections of the partners and the couple |
 | `src/testing` | Test scenarios and their real backend responses |
 
 - The case and result live in memory only. Nothing is written to browser storage, the address or a file.

@@ -1031,6 +1031,8 @@ In the **Source** column, "B1" to "B3" are Project Owner directions of 2026-12-2
 
 ## 30. Parts of a result
 
+> **Changed on 2026-12-27 (TASK-072):** the sections have a color and an icon, they open and close, and the third one is named "Couple" as in Case information. CFC-040 to CFC-047 govern.
+
 A result begins with the statements that concern everyone. Three sections follow, for the Female partner, the Male partner and the couple, and then the part for the whole assessment. This is the order:
 
 1. The provisional statement; "Evaluated causes", with M4 or M22 if no cause is supported, and always the notice (M20); M8; M1 if no investigation is Outstanding.
@@ -1172,7 +1174,7 @@ The backend presents Unexplained infertility by policy (`PARALLEL_UNRESOLVED_COU
 |---|---|---|
 | FAR-016 | The entry shall state that it is listed because relevant information was recorded, that it is unresolved, and that it is neither supported nor established. | API-027; ECS-001; approved decision D7.4 |
 | FAR-017 | An entry in `support` of kind `D7_4_POLICY_PRESENTATION` shall not be shown as support. | API-027; REST API contract Section 7.4 |
-| FAR-049 | Unexplained infertility shall be shown separately from the other candidates, as contextual and explicitly unresolved. It shall never be presented as graph-supported, as a confirmed diagnosis or as a leading candidate. It shall be the last candidate shown, in the Couple-level findings. This shall hold even if the returned group, marker or support changes, so the interface shall recognize it by its marker or by its graph node. The group the backend returned is unchanged. | Project Owner approval of TASK-021, 2026-12-23; P5 |
+| FAR-049 | Unexplained infertility shall be shown separately from the other candidates, as contextual and explicitly unresolved. It shall never be presented as graph-supported, as a confirmed diagnosis or as a leading candidate. It shall be the last candidate shown, in the section Couple. This shall hold even if the returned group, marker or support changes, so the interface shall recognize it by its marker or by its graph node. The group the backend returned is unchanged. | Project Owner approval of TASK-021, 2026-12-23; P5 |
 | FAR-018 | The explanation shall use the partner-level reasoning and limitations of the candidate. `policyRelationships` shall not be used alone to say that a relationship was not reached, because it describes the couple subject only. | API-030, API-031; ECS-005; observed response, proposed |
 
 ### 31.3 Candidate card, connected causes and evaluated causes (added 2026-12-24)

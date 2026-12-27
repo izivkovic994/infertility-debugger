@@ -97,7 +97,9 @@ describe('App', () => {
     );
     if (description) {
       expect(root.textContent.split(description)).toHaveLength(2);
-      expect(texts[0].nextElementSibling).toBe(section('Female partner'));
+      const controls = texts[0].nextElementSibling!;
+      expect(controls.matches('app-section-controls')).toBe(true);
+      expect(controls.nextElementSibling).toBe(section('Female partner'));
     }
     expect(page()).not.toMatch(
       /Partner [12AB]\b|PARTNER_|Person not established|Not specified|Correct labels|who are the two people|Her partner|One person/,
@@ -500,7 +502,7 @@ describe('App', () => {
       await click('Results');
       await follow('Male partner', '.question');
       await click('Cancel', section('Male partner').querySelector('[role="group"]')!);
-      expect(root.querySelector('form, [role="group"]')).toBeNull();
+      expect(root.querySelector('form, .editor[role="group"]')).toBeNull();
       expect(state.current()).toBe(before);
     });
 
@@ -615,7 +617,11 @@ describe('App', () => {
       expect(shown).toContain('Recorded as not performed.');
       expect(shown).not.toContain('No record of this investigation.');
       expect(
-        new Set(buttons(section('Female partner')).map((item) => item.textContent!.trim())),
+        new Set(
+          buttons(section('Female partner').querySelector('.section-content')!).map((item) =>
+            item.textContent!.trim(),
+          ),
+        ),
       ).toEqual(new Set([LINK]));
     });
 
@@ -683,7 +689,7 @@ describe('App', () => {
     const cards = (label: string) => [...section(label).querySelectorAll('article')];
     const card = (label: string, input: string) =>
       cards(label).find((item) => item.textContent!.includes(input))!;
-    const adder = (label: string) => section(label).querySelector('.panel-heading button')!;
+    const adder = (label: string) => section(label).querySelector('.panel-heading > button')!;
     /** The element was scrolled to last and has the focus. */
     function expectFocus(element: Element | null | undefined, target = element): void {
       expect(element).toBeTruthy();
@@ -706,7 +712,7 @@ describe('App', () => {
             expect(item.getAttribute('aria-label')).toMatch(new RegExp(`.+, ${label}$`));
           }
         }
-        for (const button of root.querySelectorAll('section button')) {
+        for (const button of root.querySelectorAll('section button:not(.section-toggle)')) {
           const label = button.closest('section')!.getAttribute('aria-label')!;
           const name = button.getAttribute('aria-label')!;
           expect(name.startsWith(button.textContent!.trim())).toBe(true);
@@ -748,7 +754,9 @@ describe('App', () => {
         await click('Vignette 1');
         await click('Add information', section(label));
         const list = section(label).querySelector('.editor')!;
-        expect(list.previousElementSibling).toBe(section(label).querySelector('.panel-heading'));
+        const content = section(label).querySelector('.section-content')!;
+        expect(content.previousElementSibling).toBe(section(label).querySelector('.panel-heading'));
+        expect(content.firstElementChild).toBe(list);
         expectFocus(list.querySelector('input[type="search"]'), list);
         // Used again while the list is open, it leads back to the list.
         (document.activeElement as HTMLElement).blur();
@@ -757,9 +765,7 @@ describe('App', () => {
 
         await click('Other information', list);
         const form = section(label).querySelector('form')!;
-        expect(form.parentElement!.previousElementSibling).toBe(
-          section(label).querySelector('.panel-heading'),
-        );
+        expect(content.firstElementChild).toBe(form.parentElement);
         expectFocus(form);
         expect(form.querySelector('input:checked')).toBeNull();
       },

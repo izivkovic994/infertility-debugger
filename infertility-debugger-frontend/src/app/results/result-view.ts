@@ -966,6 +966,16 @@ export class ResultView extends ResultSource {
     ].filter(({ code }) => !stated[code]);
   }
 
+  /** Whether a section shows a limitation outside “Reference details” (FAR-080, CFC-047). */
+  hasVisibleLimitations({ questions, missing, investigations, other }: SubjectResult): boolean {
+    return (
+      questions.some(({ limitations }) => limitations.length > 0) ||
+      missing.some((record) => this.recordLimitations(record).length > 0) ||
+      investigations.some((entry) => this.entryLimitations(entry).length > 0) ||
+      other.some(({ notes }) => notes.length > 0)
+    );
+  }
+
   related(investigation: Investigation): CaseRecord[] {
     return this.recordsOf([
       ...new Set(investigation.relatedResults.map((result) => result.inputId)),
