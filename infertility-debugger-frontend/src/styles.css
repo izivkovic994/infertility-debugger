@@ -369,7 +369,8 @@ button.icon svg {
   margin: 0 0 1.5rem;
   border: 3px solid var(--section-line);
   border-radius: 10px;
-  background: var(--surface);
+  /* The border and the heading are one surface, without a line between them. */
+  background: var(--section);
 }
 .subject-section[data-section='female'] {
   --section: #6b3fa0;
@@ -389,7 +390,7 @@ button.icon svg {
   padding: 0.5rem 1rem;
   color: var(--on-section);
   background: var(--section);
-  border-radius: 6px;
+  border-radius: 7px 7px 0 0;
 }
 .subject-section > .panel-heading h2 {
   margin: 0;
@@ -439,6 +440,12 @@ button.icon svg {
 }
 .section-content {
   padding: 0.85rem 1rem 0.1rem;
+  border-radius: 0 0 7px 7px;
+  background: var(--surface);
+}
+/* A closed section is only its heading. */
+.subject-section:has(> .section-content[hidden]) > .panel-heading {
+  border-radius: 7px;
 }
 .section-content[hidden] {
   display: none;
