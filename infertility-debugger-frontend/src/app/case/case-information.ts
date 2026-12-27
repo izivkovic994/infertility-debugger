@@ -17,7 +17,7 @@ import { subjectKey, subjectLabel, SUBJECTS } from '../model/case';
 import type { InputDefinition } from '../model/input-catalog';
 import { inputDefinition, investigationInput } from '../model/input-catalog';
 import { AGE_KEY } from '../model/input-form';
-import { answerText, wordingText } from '../model/record-text';
+import { answerText } from '../model/record-text';
 import { isRequired } from '../model/required-age';
 import { bringIntoView } from '../shared/bring-into-view';
 import { IconButton } from '../shared/icon-button';
@@ -283,7 +283,7 @@ export class CaseInformation implements OnInit {
   /** Names the field, the partner and what was recorded, so that two records differ (FCI-127). */
   private removalQuestion(record: CaseRecord): string {
     const definition = inputDefinition(record.concept);
-    const content = [answerText(record), wordingText(record)].filter(Boolean).join(', ');
+    const content = [answerText(record), record.description].filter(Boolean).join(', ');
     const name = `${definition.name} (${subjectLabel(record.subject)})${this.position(record)}`;
     return `Remove this record: ${name}: ${content}?`;
   }

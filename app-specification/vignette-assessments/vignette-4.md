@@ -16,22 +16,20 @@
 
 ## 1. Recorded information
 
-| Person | Information | Answer | Original wording | Use in this assessment |
+| Person | Information | Answer | Description | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 38 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular \* | “Regular cycles, shortened from 29 to 24 days over two years” | Evaluated; does not settle the question |
-| Female partner | AMH result | Low | “low for her age” | Evaluated; meets a condition |
-| Female partner | FSH result | Raised. Context: Cycle day 3 | “raised” | Recorded, but this version cannot evaluate it |
+| Female partner | Menstrual pattern | Regular | Shortened from 29 to 24 days over two years | Evaluated; does not settle the question |
+| Female partner | AMH result | Low | Low for her age | Evaluated; meets a condition |
+| Female partner | FSH result | Raised. Context: Cycle day 3 | — | Recorded, but this version cannot evaluate it |
 | Female partner | Antral follicle count | 4 | — | Recorded; not used to evaluate causes |
-| Couple | Time trying to conceive | 7 months | “7 months” | One reason for the question about the partner's semen analysis |
-
-\* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
+| Couple | Time trying to conceive | 7 months | — | One reason for the question about the partner's semen analysis |
 
 **Comparison with reference ranges**
 
 - Not compared, because the result is not a single number: AMH result and FSH result.
 
-The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
+The vignette gives these results in words, without a value or a range. A classification was entered when the case was prepared, and none was calculated. The [README](README.md) lists the answers that are readings of this project.
 
 ## 2. Entries that need a classification
 
@@ -46,7 +44,7 @@ None.
 **Based on**
 
 - **Anti-Müllerian hormone (AMH)** (Female partner, E055)
-  - AMH result: Low (original wording “low for her age”)
+  - AMH result: Low
   - Meaning: Raises consideration of diminished ovarian reserve only when the AMH result is recorded as low for the reported context; no numeric cut-off is applied. It does not predict natural conception, does not establish POI and does not by itself explain infertility.
 
 **What the source says**
@@ -81,7 +79,7 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 
 - **Semen analysis** (Male partner), for the question: Male-factor infertility
   - This question is open because both partners are being evaluated. No recorded finding points to it.
-  - Record: Recorded as not performed. It is recorded as unknown whether it applies.
+  - Record: Recorded as not performed. Nobody has recorded whether it applies.
   - Source (E042):
     - AUA/ASRM recommends concurrent partner assessment and one or more semen analyses. (SRC-004, PDF p. 2, “Guideline statements — Assessment,” statements 1–3 (printed page not displayed))
     - ESHRE includes normal ejaculate in its UI definition and refers to normal WHO-criteria semen analysis. (SRC-006, PDF p. 5, printed p. 5, and PDF p. 9, printed p. 9; definition and recommendations)
@@ -89,7 +87,7 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 ### Investigations that are not suggested, and why
 
 - **Ovarian reserve assessment** (Female partner), for the question: Diminished ovarian reserve
-  - **Result recorded.** A related result is recorded: AMH result: Low (original wording “low for her age”). It does not show that the complete investigation was performed.
+  - **Result recorded.** A related result is recorded: AMH result: Low. It does not show that the complete investigation was performed.
   - Relevant because this assessment connects anti-Müllerian hormone (AMH) with the possible cause diminished ovarian reserve.
   - Relationships: E039, E055 (section 8).
 
@@ -97,10 +95,21 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 
 - Ovulatory dysfunction (Female partner): with the recorded information, no investigation is suggested for this question.
 
+### Where guidelines differ
+
+- Guidelines differ on testing ovulation when periods are regular. NICE offers a progesterone test (SRC-002 PDF p. 26, recommendation 1.18.7). WHO suggests progesterone to confirm ovulation (SRC-001 PDF p. 6). ESHRE does not recommend routine tests (SRC-006 PDF p. 8, recommendations 1 and 2). ASRM does not require one when the history is clearly normal (SRC-003 PDF p. 7, Table 4). No test is suggested here.
+
+### Basic work-up without a record
+
+This is an overview, not a suggestion to order a test.
+
+- Ovulation assessment (Female partner)
+- Tubal patency assessment (Female partner)
+- Pelvic ultrasound (Female partner)
+
 ## 7. Missing information
 
 - Male partner, Semen analysis: recorded as not performed (“Partner not yet tested”).
-- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Prolactin measurement, Androgen assessment, Ovulation assessment, Pelvic ultrasound and Tubal patency assessment.
 - Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
@@ -131,8 +140,8 @@ Each relationship comes from the approved knowledge graph. The sources support i
   - Female partner: it can only raise consideration of thyroid dysfunction.
   - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
 - A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
-- Connected to a record, but not supported here. This neither suspects nor excludes them: Endometriosis; Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction; Tubal factor infertility.
-- Relationships that a record reached, but that have no approved rule for an evaluation: E002, E018, E019, E020, E025, E032, E035, E036, E040, E041, E042, E043, E045, E046, E047, E048, E049, E058.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Male-factor infertility; Premature ovarian insufficiency (POI).
+- Relationships that a record reached, but that have no approved rule for an evaluation: E020, E035, E036, E042, E045, E049.
 - The graph holds no approved rating of how certain the evidence is.
 - The application gives no scores or probabilities.
 - A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.

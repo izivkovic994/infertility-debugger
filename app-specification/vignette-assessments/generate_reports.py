@@ -44,7 +44,6 @@ FEATURE_GROUPS = {"LG001": "Androgen excess (excess hair growth or raised testos
 CHOICES = {"WITHIN_WHO_REFERENCE": "Within the WHO reference", "OUTSIDE_WHO_REFERENCE": "Outside the WHO reference",
            "AFFECTS_CAVITY": "Affects the cavity", "DOES_NOT_AFFECT_CAVITY": "Does not affect the cavity"}
 NUMBERS = ["none", "one", "two", "three"]
-CONFIRM = "Entered when the case was prepared; a doctor must confirm it."
 CARD = ("At least one recorded finding matches the evidence this application uses for this cause. This does not mean "
         "that diagnostic criteria are met or that other causes have been excluded.")
 NOT_EXCLUDED = "This does not exclude any cause."
@@ -72,7 +71,7 @@ def choice(value):
     return CHOICES.get(value) or value.replace("_", " ").capitalize()
 
 
-def answer(record, mark=""):
+def answer(record):
     """The structured answer: yes or no, a number with its unit, the cycle lengths and the classification."""
     if record["concept"] in ANSWERS or record["concept"].startswith(FINDINGS):
         if record["state"] in ("POSITIVE", "NEGATIVE"):
@@ -92,28 +91,12 @@ def answer(record, mark=""):
     elif shortest or longest:
         parts.append(f"{'shortest' if shortest else 'longest'} cycle {shortest or longest} days")
     if classification(record):
-        parts.append(choice(classification(record)) + mark)
+        parts.append(choice(classification(record)))
     return ", ".join(parts) or "Recorded, not classified"
 
 
-def wording(record):
-    return f"“{record['originalWording']}”" if record.get("originalWording") else ""
-
-
-def note(record):
-    """The menstrual pattern is classified by a doctor, so a prepared classification always carries this note."""
-    stated = (record.get("classificationProvenance") or {}).get("methodOrContext")
-    return stated or (CONFIRM if record["concept"] == "history.menstrual_pattern" and classification(record) else None)
-
-
 def say(record):
-    return f"{name(record)}: {answer(record)}" + (f" (original wording {wording(record)})" if wording(record) else "")
-
-
-def conditional(records):
-    kept = [name(r).lower() for r in records if note(r)]
-    return ([f"**Conditional:** this depends on the classification of the {', '.join(kept)}, "
-             "which a doctor must still confirm."] if kept else [])
+    return f"{name(record)}: {answer(record)}"
 
 
 def short(node):
@@ -214,21 +197,16 @@ class Report:
         return "Recorded; not used to evaluate causes"
 
     def information(self):
-        rows, notes = [], []
+        rows = []
         for r in self.records.values():
             if r["concept"].startswith("investigation.") and r["state"] in ("UNKNOWN", "NOT_ASSESSED"):
                 continue
             context = r["provenance"].get("methodOrContext")
-            mark = ""
-            if note(r):
-                notes.append(f"\\* {name(r)}: {note(r)[0].lower() + note(r)[1:]}")
-                mark = " \\*"
             rows.append([WHO[r["attribution"]["subject"]], name(r),
-                         answer(r, mark) + (f". Context: {context}" if context else ""), wording(r) or "—", self.use(r)])
+                         answer(r) + (f". Context: {context}" if context else ""), r.get("description") or "—", self.use(r)])
         rows.sort(key=lambda row: list(WHO.values()).index(row[0]))
         lines = ["## 1. Recorded information", "", *table(
-            ["Person", "Information", "Answer", "Original wording", "Use in this assessment"], rows), ""]
-        lines += [f"{n}\n" for n in notes]
+            ["Person", "Information", "Answer", "Description", "Use in this assessment"], rows), ""]
         compared = [i for i in self.answer["inputs"] if i["rangeComparison"]]
         groups = {}
         for item in compared:
@@ -246,8 +224,9 @@ class Report:
         lines += [f"- Not compared, because {NOT_COMPARED.get(reason, 'the record is not a positive result')}: "
                   f"{series(items)}." for reason, items in groups.items() if reason in NOT_COMPARED]
         if groups:
-            lines += ["", "The vignette gives these results in words, without a value or a range. Where a classification "
-                      "is shown, it was entered from those words when the case was prepared. None was calculated."
+            lines += ["", "The vignette gives these results in words, without a value or a range. A classification was "
+                      "entered when the case was prepared, and none was calculated. The [README](README.md) lists the "
+                      "answers that are readings of this project."
                       if set(groups) == {"NOT_A_SINGLE_NUMBER"} else ""]
         return lines + [""]
 
@@ -268,8 +247,7 @@ class Report:
         lines += ["The application does not classify an entry by itself. Only the doctor can do this.", ""]
         for item in missing:
             record = self.records[item["inputId"]]
-            said = wording(record) and f" (original wording {wording(record)})"
-            lines += [f"- **{name(record)}** ({WHO[item['subject']]}): {answer(record)}{said}",
+            lines += [f"- **{name(record)}** ({WHO[item['subject']]}): {answer(record)}",
                       *[f"  - {self.cause_state(c)}" for c in item["causes"]],
                       *([f"  - Finding concerned: {series(f['name'] for f in item['findings'])}."]
                         if item["findings"] else []),
@@ -328,8 +306,7 @@ class Report:
             records = self.of(trace["contributingInputIds"])
             edge = self.edges[trace["edgeId"]]
             lines += [f"- **{edge['source']['name']}** ({WHO[trace['subject']]}, {edge['id']})",
-                      *[f"  - {say(r)}" for r in records], f"  - Meaning: {edge['shortDescription']}",
-                      *[f"  - {text}" for text in conditional(records)]]
+                      *[f"  - {say(r)}" for r in records], f"  - Meaning: {edge['shortDescription']}"]
             for r in records:
                 used.setdefault(r["id"], []).append(edge["id"])
         shared = [f"{name(self.records[i]).lower()} ({', '.join(e)})" for i, e in used.items() if len(e) > 1]
@@ -430,7 +407,7 @@ class Report:
             else:
                 lines.append("This question is open because both partners are being evaluated. "
                              "No recorded finding points to it.")
-        return lines, quoted, more, conditional(records)
+        return lines, quoted, more
 
     def answering(self, item, target):
         return self.of(r["inputId"] for r in item["relatedResults"] if r["edgeId"] == target["edgeId"])
@@ -442,7 +419,7 @@ class Report:
             lines += ["Suggestions for the doctor's decision, not instructions to order a test. "
                       "The order has no clinical meaning.", ""]
         for item, target in suggested:
-            why, quoted, more, depends = self.why(item, target)
+            why, quoted, more = self.why(item, target)
             question = self.edges[target["edgeId"]]["target"]["name"]
             related = "; ".join(say(r) for r in self.answering(item, target))
             missing = ", ".join(NAMES.get(k, k) for k in target["missingInputKeys"])
@@ -450,7 +427,7 @@ class Report:
                                "PARTIAL_RELATED_RESULT": f"Recorded: {related}. Not recorded: {missing}.",
                                "RECORDS_CONTRADICT": "The records contradict each other. None is preferred."}
             lines += [f"- **{item['node']['name']}** ({WHO[item['subject']]}), for the question: {question}",
-                      *[f"  - {text}" for text in why], *[f"  - {text}" for text in depends],
+                      *[f"  - {text}" for text in why],
                       f"  - Record: {' '.join(texts[r] for r in target['reasons'])}",
                       f"  - Source ({', '.join(quoted)}):", *[f"    - {text}" for text in self.passages(quoted)]]
             if more:
@@ -472,7 +449,7 @@ class Report:
         for item, target in self.targets:
             if target["status"] == "OUTSTANDING":
                 continue
-            why, quoted, more, depends = self.why(item, target)
+            why, quoted, more = self.why(item, target)
             lines.append(f"- **{item['node']['name']}** ({WHO[item['subject']]}), for the question: "
                          + self.edges[target["edgeId"]]["target"]["name"])
             if target["status"] == "WITHHELD":
@@ -489,7 +466,7 @@ class Report:
                 lines.append({"PERFORMED": "  - **Performed.** This does not establish that this question was assessed.",
                               "RECORD_UNCLEAR": "  - **Record unclear.** The records contradict each other. None is preferred.",
                               "NOT_APPLICABLE": "  - **Not applicable**, as recorded."}[target["status"]])
-            lines += [f"  - {text}" for text in why + depends]
+            lines += [f"  - {text}" for text in why]
             self.passages(quoted + more)
             lines.append(f"  - Relationships: {', '.join(dict.fromkeys(quoted + more))} (section 8).")
         if len(suggested) == len(self.targets):

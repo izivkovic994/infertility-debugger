@@ -22,8 +22,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Checks the value of a catalog input against its structured form (API-078 to API-081). What an input
- * accepts is stated by the value rules and the vocabulary, so nothing here names a single input. Original
- * wording and notes are not read. An input outside the catalog has no rule and is not checked.
+ * accepts is stated by the value rules and the vocabulary, so nothing here names a single input. A
+ * description is not read. An input outside the catalog has no rule and is not checked.
  */
 @Component
 final class StructuredValueValidator {
@@ -44,7 +44,7 @@ final class StructuredValueValidator {
         var check = new Check(rule, input, path, new ArrayList<>());
         if (input.value() == null) {
             if (rule.form() != Form.STATE_ONLY && input.state() == InformationState.POSITIVE
-                    && input.originalWording() == null && !isPerformed(input)) {
+                    && !isPerformed(input)) {
                 check.error(EntryCode.RESULT_NOT_SUPPLIED, "/value");
             }
         } else {

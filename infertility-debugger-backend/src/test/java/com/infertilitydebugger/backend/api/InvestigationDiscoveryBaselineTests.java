@@ -32,7 +32,7 @@ class InvestigationDiscoveryBaselineTests {
     @TestFactory
     Stream<DynamicTest> theApprovedResultIsDiscovered() {
         var cases = RegressionBaseline.APPROVED.get("cases");
-        assertEquals(35, cases.size());
+        assertEquals(34, cases.size());
         return cases.properties().stream().map(approved -> DynamicTest.dynamicTest(approved.getKey(),
                 () -> check(RegressionBaseline.stored(approved.getKey()), approved.getValue())));
     }

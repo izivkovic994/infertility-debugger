@@ -3,35 +3,34 @@
   "partnerOne": {
     "inputs": [
       {
-        "id": "v7-0",
+        "id": "r1",
         "concept": "person.age",
         "state": "POSITIVE",
+        "value": 33,
+        "valueAsRecorded": "33",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 33,
-        "valueAsRecorded": "33"
+        }
       },
       {
-        "id": "v7-2",
+        "id": "r2",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "REGULAR"
         },
-        "originalWording": "Regular cycles"
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
       },
       {
-        "id": "v7-3",
+        "id": "r3",
         "concept": "symptom.dysmenorrhea",
         "state": "POSITIVE",
         "attribution": {
@@ -40,10 +39,10 @@
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "originalWording": "severe"
+        "description": "Severe"
       },
       {
-        "id": "v7-4",
+        "id": "r4",
         "concept": "symptom.deep_dyspareunia",
         "state": "POSITIVE",
         "attribution": {
@@ -51,119 +50,50 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "deep pain during intercourse"
+        }
       },
       {
-        "id": "v7-6",
+        "id": "r5",
         "concept": "lab.progesterone_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "CONFIRMS_OVULATION"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Mid-luteal"
-        },
-        "value": {
-          "classification": "CONFIRMS_OVULATION"
-        },
-        "originalWording": "confirms ovulation"
+        }
       },
       {
-        "id": "v7-7",
+        "id": "r6",
         "concept": "lab.amh_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "NORMAL"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": {
-          "classification": "NORMAL"
-        },
-        "originalWording": "normal"
+        }
       },
       {
-        "id": "v7-8",
+        "id": "r7",
         "concept": "investigation.tubal_patency_assessment",
         "state": "POSITIVE",
+        "value": {
+          "classification": "OPEN"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Contrast ultrasound (HyCoSy)"
-        },
-        "originalWording": "tubes open"
-      },
-      {
-        "id": "v7-thyroid_function_assessment",
-        "concept": "investigation.thyroid_function_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v7-prolactin_measurement",
-        "concept": "investigation.prolactin_measurement",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v7-androgen_assessment",
-        "concept": "investigation.androgen_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v7-pelvic_ultrasound",
-        "concept": "investigation.pelvic_ultrasound",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
         }
       }
     ]
@@ -171,7 +101,7 @@
   "partnerTwo": {
     "inputs": [
       {
-        "id": "v7-5",
+        "id": "r8",
         "concept": "investigation.semen_analysis",
         "state": "NOT_ASSESSED",
         "attribution": {
@@ -182,7 +112,6 @@
           "methodOrContext": "Partner not yet tested"
         },
         "investigationLifecycle": {
-          "applicability": "UNKNOWN",
           "performance": "NOT_PERFORMED"
         }
       }
@@ -191,19 +120,18 @@
   "couple": {
     "inputs": [
       {
-        "id": "v7-1",
+        "id": "r9",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
+        "value": 16,
+        "valueAsRecorded": "16",
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 16,
-        "valueAsRecorded": "16",
-        "unit": "months",
-        "originalWording": "16 months"
+        "unit": "months"
       }
     ]
   },

@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 4",
+  "description": "38, trying for 7 months. Regular cycles, shortened from 29 to 24 days over two years. Partner not yet tested.\nAMH low for her age. FSH raised on cycle day 3. Antral follicle count 4.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "38"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "REGULAR",
+      "description": "Shortened from 29 to 24 days over two years"
+    },
+    {
+      "input": "lab.amh_result",
+      "answer": "LOW",
+      "description": "Low for her age"
+    },
+    {
+      "input": "lab.fsh_result",
+      "answer": "RAISED",
+      "method": "Cycle day 3"
+    },
+    {
+      "input": "assessment.antral_follicle_count",
+      "value": "4"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "performed": "NO",
+      "method": "Partner not yet tested"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "7",
+      "unit": "months"
+    }
+  ]
+}

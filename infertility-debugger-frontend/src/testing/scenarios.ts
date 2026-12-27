@@ -2,19 +2,18 @@ import type { CaseRecord, CurrentCase, RecordContent, SubjectKey } from '../app/
 import { emptyContent } from '../app/model/case';
 import { hasRequiredAge } from '../app/model/required-age';
 import { vignetteRecords } from '../app/model/vignettes';
-import { preparedRecords } from './prepared-cases';
 
 const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   ...Object.fromEntries(
     [1, 2, 3, 4, 5, 6, 7].map((number) => [`vignette-${number}`, vignetteRecords(number)]),
   ),
-  'vignette-1-oligomenorrhea': change(1, 'history.menstrual_pattern', {
-    classification: 'OLIGOMENORRHEA',
-  }),
+  // The doctor removed the classification. The cycle lengths stay.
+  'vignette-1-unclassified': change(1, 'history.menstrual_pattern', { classification: null }),
   'vignette-1-testosterone-unclassified': change(1, 'lab.testosterone_result', {
     classification: null,
+    entry: '3.1',
+    unit: 'nmol/L',
   }),
-  'vignette-2-amenorrhea': change(2, 'history.menstrual_pattern', { classification: 'AMENORRHEA' }),
   'vignette-4-semen-applicable': change(4, 'investigation.semen_analysis', {
     applicability: 'APPLICABLE',
   }),
@@ -60,7 +59,7 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
     ...vignetteRecords(5),
     record('added', 'investigation.tubal_patency_assessment', 'female', {
       state: 'POSITIVE',
-      originalWording: 'tubes open',
+      classification: 'OPEN',
     }),
   ],
   // The AMH result of vignette 4 is related to this investigation.
@@ -119,6 +118,16 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
     record('a', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),
     record('b', 'symptom.dysmenorrhea', 'female', { state: 'NEGATIVE' }),
   ],
+  // Numbers without a choice. The doctor has not said how they are to be read.
+  'unclassified-entries': [
+    record('a', 'history.menstrual_pattern', 'female', {
+      state: 'POSITIVE',
+      shortestCycle: '35',
+      longestCycle: '60',
+    }),
+    record('b', 'lab.lh_result', 'female', { state: 'POSITIVE', classification: 'LOW' }),
+    record('c', 'lab.tsh_result', 'female', { state: 'POSITIVE', entry: '3.1', unit: 'mIU/L' }),
+  ],
   'states-without-finding': [
     record('a', 'symptom.dysmenorrhea', 'female', { state: 'UNKNOWN' }),
     record('b', 'symptom.deep_dyspareunia', 'female', { state: 'MISSING_NOT_RECORDED' }),
@@ -174,7 +183,7 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   'only-male': [
     record('a', 'investigation.semen_analysis', 'male', {
       state: 'POSITIVE',
-      originalWording: 'normal',
+      classification: 'WITHIN_WHO_REFERENCE',
     }),
   ],
   // More negative findings, answers and unused records for the inventory test (amendment, Section 17).
@@ -251,7 +260,6 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   'menstrual-regular': [
     record('a', 'history.menstrual_pattern', 'female', {
       state: 'POSITIVE',
-      originalWording: 'every 28 days',
       classification: 'REGULAR',
     }),
   ],
@@ -265,9 +273,6 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
     record('b', 'symptom.acne', 'female', { state: 'NEGATIVE' }),
     record('c', 'symptom.acne', 'female', { state: 'POSITIVE' }),
   ],
-  // The prepared cases, with the note about the menstrual classification.
-  'prepared-1': preparedRecords('prepared-1'),
-  'prepared-2': preparedRecords('prepared-2'),
   // Milky discharge without a prolactin result, with each answer about the measurement.
   galactorrhea: [galactorrhea()],
   'galactorrhea-measurement-unknown': [
@@ -326,7 +331,7 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   'pcos-unknown-features': [hirsutism('UNKNOWN'), ovaries('UNKNOWN'), periods('AMENORRHEA')],
   'vignette-3-tsh-raised': [
     ...vignetteRecords(3),
-    result('lab.tsh_result', { originalWording: 'raised', classification: 'RAISED' }),
+    result('lab.tsh_result', { classification: 'RAISED' }),
   ],
   'vignette-5-tubal-blocked': [...vignetteRecords(5), tubes('BOTH_SIDES_BLOCKED')],
   'vignette-5-tubal-open': [...vignetteRecords(5), tubes('OPEN')],
@@ -348,16 +353,15 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
   }),
   'vignette-7-semen-outside': change(7, 'investigation.semen_analysis', {
     state: 'POSITIVE',
-    originalWording: 'reported below the WHO values',
     performance: 'PERFORMED',
     classification: 'OUTSIDE_WHO_REFERENCE',
   }),
   // FSH completes the condition of estradiol, which is not met here. LH supports the cause.
   'fsh-beside-estradiol': [
     periods('AMENORRHEA'),
-    result('lab.lh_result', { originalWording: 'low', classification: 'LOW' }),
-    result('lab.estradiol_result', { originalWording: 'as reported', classification: 'NORMAL' }),
-    result('lab.fsh_result', { originalWording: 'as reported' }),
+    result('lab.lh_result', { classification: 'LOW' }),
+    result('lab.estradiol_result', { classification: 'NORMAL' }),
+    result('lab.fsh_result', { entry: '6.2', unit: 'IU/L' }),
   ],
   // A feature that only the comparison with the entered range settles.
   'pcos-testosterone-within-range': [
@@ -389,8 +393,8 @@ const CASES: Readonly<Record<string, readonly CaseRecord[]>> = {
     result('lab.prolactin_result', { entry: '20', unit: 'ng/mL', rangeHigh: '25' }),
   ],
   // The same ultrasound is withheld for the ovaries and suggested for endometriosis.
-  'vignette-2-amenorrhea-dysmenorrhea': [
-    ...change(2, 'history.menstrual_pattern', { classification: 'AMENORRHEA' }),
+  'vignette-2-dysmenorrhea': [
+    ...vignetteRecords(2),
     record('added', 'symptom.dysmenorrhea', 'female', { state: 'POSITIVE' }),
   ],
 };
@@ -455,11 +459,11 @@ function result(concept: string, content: Partial<RecordContent>): CaseRecord {
 }
 
 function testosterone(classification: string): CaseRecord {
-  return result('lab.testosterone_result', { originalWording: 'as reported', classification });
+  return result('lab.testosterone_result', { classification });
 }
 
 function periods(classification: string): CaseRecord {
-  return result('history.menstrual_pattern', { originalWording: 'as reported', classification });
+  return result('history.menstrual_pattern', { classification });
 }
 
 function hirsutism(state: CaseRecord['state'] = 'POSITIVE'): CaseRecord {
@@ -477,7 +481,6 @@ function requiredAt(age: string): CaseRecord {
 function tubes(classification: string): CaseRecord {
   return record('added', 'investigation.tubal_patency_assessment', 'female', {
     state: 'POSITIVE',
-    originalWording: 'as reported',
     performance: 'PERFORMED',
     classification,
   });

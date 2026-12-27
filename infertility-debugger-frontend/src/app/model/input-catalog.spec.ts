@@ -14,7 +14,7 @@ import {
 import { inputDefinition } from './input-catalog';
 import type { NumberRule } from './value-rules';
 import { CYCLE_LIMITS, NUMBER_RULES, RANGE_LIMITS } from './value-rules';
-import { VIGNETTES } from './vignettes';
+import { VIGNETTES, vignetteRecords } from './vignettes';
 
 const COUNT = 36;
 
@@ -247,7 +247,7 @@ describe('input catalog', () => {
       'investigation.thyroid_function_assessment',
     ]);
     expect(INPUTS.filter((input) => input.section !== 'ANY')).toHaveLength(COUNT);
-    for (const fact of VIGNETTES.flat()) {
+    for (const fact of VIGNETTES.flatMap((_, index) => vignetteRecords(index + 1))) {
       expect(permitsSubject(inputDefinition(fact.concept), fact.subject)).toBe(true);
     }
   });

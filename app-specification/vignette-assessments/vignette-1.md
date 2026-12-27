@@ -8,44 +8,36 @@
 |---|---|
 | Causes supported by recorded findings | Polycystic ovary syndrome (PCOS) |
 | Causes to consider only | None |
-| Causes that cannot be evaluated until an entry is classified | Male-factor infertility |
+| Causes that cannot be evaluated until an entry is classified | None |
 | Investigations suggested for the doctor's decision | Prolactin measurement (Female partner), Thyroid function assessment (Female partner), 17-hydroxyprogesterone measurement (Female partner), FSH and LH measurement (Female partner) |
 | Investigations withheld, with a reason | None |
 | Relevant investigations that already have a result | None |
-| Entries that need a classification | Semen analysis (Male partner) |
+| Entries that need a classification | None |
 
 ## 1. Recorded information
 
-| Person | Information | Answer | Original wording | Use in this assessment |
+| Person | Information | Answer | Description | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 29 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | cycles of 35 to 60 days, Oligomenorrhea \* | “Periods every 35 to 60 days” | Evaluated; meets a condition |
+| Female partner | Menstrual pattern | cycles of 35 to 60 days, Oligomenorrhea | — | Evaluated; meets a condition |
 | Female partner | Acne | Yes | — | Recorded; not used to evaluate causes |
-| Female partner | Excess hair growth (hirsutism) | Yes | “excess hair growth” | Evaluated; meets a condition |
-| Female partner | BMI | 31 kg/m² | “BMI 31” | Recorded, but this version cannot evaluate it |
-| Female partner | Polycystic ovarian morphology | Present. Context: Transvaginal ultrasound | “polycystic ovarian morphology in both ovaries” | Evaluated; meets a condition |
-| Female partner | Testosterone result | Raised. Context: Total testosterone | “raised” | Evaluated; meets a condition |
+| Female partner | Excess hair growth (hirsutism) | Yes | — | Evaluated; meets a condition |
+| Female partner | BMI | 31 kg/m² | — | Recorded, but this version cannot evaluate it |
+| Female partner | Polycystic ovarian morphology | Present. Context: Transvaginal ultrasound | In both ovaries | Evaluated; meets a condition |
+| Female partner | Testosterone result | Raised. Context: Total testosterone | — | Evaluated; meets a condition |
 | Female partner | Other information | No other blood tests yet | — | Recorded; not used to evaluate causes |
-| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 14 months | “14 months” | Recorded; not used to evaluate causes |
-
-\* Menstrual pattern: chosen when the case was prepared; a doctor must confirm it.
+| Male partner | Semen analysis | Within the WHO reference | — | Recorded, but this version cannot evaluate it |
+| Couple | Time trying to conceive | 14 months | — | Recorded; not used to evaluate causes |
 
 **Comparison with reference ranges**
 
 - Not compared, because the result is not a single number: Testosterone result.
 
-The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
+The vignette gives these results in words, without a value or a range. A classification was entered when the case was prepared, and none was calculated. The [README](README.md) lists the answers that are readings of this project.
 
 ## 2. Entries that need a classification
 
-The application does not classify an entry by itself. Only the doctor can do this.
-
-- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
-  - Male-factor infertility cannot be evaluated yet.
-  - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
-
-A missing classification does not show whether a result is normal or abnormal.
+None.
 
 ## 3. Causes supported by recorded findings
 
@@ -62,17 +54,16 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Clinical hyperandrogenism** (Female partner, E014)
-  - Excess hair growth (hirsutism): Yes (original wording “excess hair growth”)
+  - Excess hair growth (hirsutism): Yes
   - Meaning: Adult pathway; hirsutism is predictive, while acne in isolation is a weak predictor and must not be substituted for the criterion.
 - **Biochemical hyperandrogenism** (Female partner, E015)
-  - Testosterone result: Raised (original wording “raised”)
+  - Testosterone result: Raised
   - Meaning: Adult pathway; assess with source-recommended methods and assay-specific reference ranges.
 - **Ovulatory dysfunction** (Female partner, E016)
-  - Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea (original wording “Periods every 35 to 60 days”)
+  - Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea
   - Meaning: One possible PCOS feature; it is not sufficient by itself.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
 - **Polycystic ovarian morphology (PCOM)** (Female partner, E017)
-  - Polycystic ovarian morphology: Present (original wording “polycystic ovarian morphology in both ovaries”)
+  - Polycystic ovarian morphology: Present
   - Meaning: PCOM is one criterion only; PCOM alone must not establish PCOS.
 
 **What the source says**
@@ -94,7 +85,7 @@ None.
 
 **Relevant information is recorded, but it does not settle the question**
 
-None beyond the entries in section 2.
+None.
 
 **Checked, but the recorded result does not support the cause**
 
@@ -110,8 +101,7 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 
 - **Prolactin measurement** (Female partner), for the question: Hyperprolactinemia
   - Relevant because hyperprolactinemia may contribute to ovulatory dysfunction. In this assessment, the basis for ovulatory dysfunction is menstrual pattern.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
-  - Record: Recorded as unknown whether this was performed. It is recorded as unknown whether it applies.
+  - Record: No record of this investigation.
   - Source (E061, E025):
     - Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought. (SRC-003, PDF p. 2, printed p. 1028; Ovulatory function)
     - Describes pituitary lactotroph prolactin secretion and recommends a single serum prolactin measurement; a value above the upper limit supports diagnosis when excessive venipuncture stress is absent. (SRC-011, PDF p. 2, printed p. 274; Introduction and recommendation 1.1)
@@ -119,23 +109,21 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
   - The findings behind it: E001 (section 8).
 - **Thyroid function assessment** (Female partner), for the question: Thyroid dysfunction
   - Relevant because thyroid dysfunction may contribute to ovulatory dysfunction. In this assessment, the basis for ovulatory dysfunction is menstrual pattern.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
-  - Record: Recorded as unknown whether this was performed. It is recorded as unknown whether it applies.
+  - Record: No record of this investigation.
   - Source (E063, E032):
     - Lists thyroid dysfunction and hyperprolactinemia among the most common causes of ovulatory dysfunction and states that underlying causes should be sought. (SRC-003, PDF p. 2, printed p. 1028; Ovulatory function)
     - Prolactin measurement is offered for ovulatory disorder, galactorrhea, or pituitary tumour; thyroid function estimation is offered when thyroid symptoms are present. (SRC-002, PDF p. 27, printed p. 27; recommendations 1.18.11–1.18.12)
     - Routine TSH testing is not indicated in the absence of symptoms, such as oligo-ovulation/anovulation or signs of thyroid dysfunction. In oligomenorrhea or anovulation an underlying cause must be sought. (SRC-003, PDF p. 4, printed p. 1030; Hormonal testing)
   - The findings behind it: E001 (section 8).
 - **17-hydroxyprogesterone measurement** (Female partner), for the question: Congenital adrenal hyperplasia
-  - Relevant because the recorded information meets the condition for this investigation: Testosterone result: Raised (original wording “raised”).
+  - Relevant because the recorded information meets the condition for this investigation: Testosterone result: Raised.
   - Record: No record of this investigation.
   - Source (E069):
     - In oligomenorrhea or anovulation with clinical signs of androgen excess, additional screening for 21-hydroxylase deficient nonclassic adrenal hyperplasia should be performed. (SRC-003, PDF p. 4, printed p. 1030; Hormonal testing)
     - Exclusion of other causes in the PCOS algorithm, including after biochemical hyperandrogenism, means TSH, prolactin, 17-OH progesterone and FSH. (SRC-007, PDF p. 21, printed p. 1675; Figure 1, Algorithm 1)
     - Recommends 17-hydroxyprogesterone testing when late-onset CAH is suspected. (SRC-010, PDF p. 2, printed p. 1414; recommendation 2.4)
 - **FSH and LH measurement** (Female partner), for the question: Ovulatory dysfunction
-  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea (original wording “Periods every 35 to 60 days”).
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
+  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: cycles of 35 to 60 days, Oligomenorrhea.
   - Record: No record of this investigation.
   - Source (E070):
     - Offer women with irregular menstrual cycles a blood test to measure serum gonadotrophins (FSH and luteinising hormone). (SRC-002, PDF p. 27, printed p. 27; recommendation 1.18.10)
@@ -153,9 +141,15 @@ None was returned.
 
 - NICE offers thyroid tests only with symptoms of thyroid disease (SRC-002 PDF p. 27, recommendation 1.18.12). ASRM counts anovulation among the reasons (SRC-003 PDF p. 4).
 
+### Basic work-up without a record
+
+This is an overview, not a suggestion to order a test.
+
+- Ovulation assessment (Female partner)
+- Tubal patency assessment (Female partner)
+
 ## 7. Missing information
 
-- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Prolactin measurement, Ovarian reserve assessment, Ovulation assessment and Tubal patency assessment.
 - Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
@@ -202,8 +196,8 @@ Each relationship comes from the approved knowledge graph. The sources support i
   - Female partner: it can only raise consideration of thyroid dysfunction.
   - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
 - A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
-- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Functional hypothalamic amenorrhea (FHA); Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction; Tubal factor infertility.
-- Relationships that a record reached, but that have no approved rule for an evaluation: E002, E005, E025, E032, E035, E039, E041, E042, E045, E046, E047, E049, E058.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Functional hypothalamic amenorrhea (FHA); Male-factor infertility; Premature ovarian insufficiency (POI).
+- Relationships that a record reached, but that have no approved rule for an evaluation: E005, E035, E042, E045, E049.
 - The graph holds no approved rating of how certain the evidence is.
 - The application gives no scores or probabilities.
 - A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.

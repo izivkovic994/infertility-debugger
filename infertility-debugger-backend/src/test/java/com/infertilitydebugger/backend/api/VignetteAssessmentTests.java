@@ -36,13 +36,13 @@ class VignetteAssessmentTests {
         assertEquals(List.of("HYPERPROLACTINEMIA"), supported(3));
         assertEquals(List.of("DIMINISHED_OVARIAN_RESERVE"), supported(4));
         assertEquals(List.of("TUBAL_FACTOR_INFERTILITY"), supported(5));
-        assertEquals(List.of(), supported(6));
+        assertEquals(List.of("UTERINE_FACTOR_INFERTILITY"), supported(6));
         assertEquals(List.of("ENDOMETRIOSIS"), supported(7));
     }
 
     /**
-     * Written from the approved results in Frontend Specification 44.4. The stored cases hold her cycle pattern for
-     * 1, 2 and 4 to 7. TASK-064 checks the vignettes completely.
+     * Written from the approved results of the case files amendment, Section 5. The validation tests check the
+     * vignettes completely.
      */
     @Test
     void everyRelevantInvestigationHasItsApprovedStatus() throws IOException {
@@ -51,7 +51,8 @@ class VignetteAssessmentTests {
         assertEquals(List.of("ANDROGEN_ASSESSMENT WITHHELD", "GONADOTROPIN_MEASUREMENT RESULT_RECORDED",
                 "PELVIC_ULTRASOUND WITHHELD", "PROLACTIN_MEASUREMENT RESULT_RECORDED",
                 "THYROID_FUNCTION_ASSESSMENT RESULT_RECORDED"), statuses(2));
-        assertEquals(List.of("THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(3));
+        assertEquals(List.of("GONADOTROPIN_MEASUREMENT OUTSTANDING", "OVULATION_ASSESSMENT OUTSTANDING",
+                "THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(3));
         assertEquals(List.of("OVARIAN_RESERVE_ASSESSMENT RESULT_RECORDED", "SEMEN_ANALYSIS OUTSTANDING"), statuses(4));
         assertEquals(List.of("TUBAL_PATENCY_ASSESSMENT OUTSTANDING"), statuses(5));
         assertEquals(List.of(), statuses(6));
@@ -59,15 +60,14 @@ class VignetteAssessmentTests {
     }
 
     @Test
-    void theSuggestionsAfterTheDoctorsClassificationAreTheApprovedOnes() throws IOException {
-        ObjectNode request = (ObjectNode) JsonMapper.builder().build().readTree(body(3));
+    void withoutTheClassificationNothingRestsOnIt() throws IOException {
+        ObjectNode request = (ObjectNode) JsonMapper.builder().build().readTree(body(1));
         ObjectNode periods = (ObjectNode) request.at("/partnerOne/inputs").valueStream()
                 .filter(input -> input.get("concept").asString().equals("history.menstrual_pattern"))
                 .findFirst().orElseThrow();
-        periods.putObject("value").put("classification", "IRREGULAR");
-        periods.set("classificationProvenance", periods.get("provenance").deepCopy());
-        assertEquals(List.of("GONADOTROPIN_MEASUREMENT OUTSTANDING", "OVULATION_ASSESSMENT OUTSTANDING",
-                "THYROID_FUNCTION_ASSESSMENT OUTSTANDING"), statuses(new ApiClient(port).assess(request.toString())));
+        ((ObjectNode) periods.get("value")).remove("classification");
+        assertEquals(List.of("HYDROXYPROGESTERONE_MEASUREMENT OUTSTANDING"),
+                statuses(new ApiClient(port).assess(request.toString())));
     }
 
     @Test
@@ -145,8 +145,8 @@ class VignetteAssessmentTests {
                         assertEquals(record.get(field), returned.get(field));
                     }
                     assertEquals(record.at("/attribution/subject"), returned.at("/attribution/subject"));
-                    assertEquals(record.path("originalWording").asString(null),
-                            returned.get("originalWording").asString(null));
+                    assertEquals(record.path("description").asString(null),
+                            returned.get("description").asString(null));
                     if (record.has("value")) {
                         assertEquals(record.get("value").toString(), returned.get("value").toString());
                     }

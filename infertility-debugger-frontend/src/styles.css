@@ -235,8 +235,8 @@ button.icon svg {
   stroke: currentColor;
   stroke-width: 2;
 }
-/* The words of a source and a note stay below the structured answer in weight (GDI-031). */
-.wording {
+/* A description stays below the structured answer in weight (GDI-031). */
+.description {
   margin: 0 0 0.35rem;
   color: var(--muted);
   font-size: 0.92rem;

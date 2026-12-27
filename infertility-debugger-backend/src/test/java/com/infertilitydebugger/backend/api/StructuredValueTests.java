@@ -29,7 +29,7 @@ import com.infertilitydebugger.backend.mapping.VocabularyRegistry;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** TASK-069: structured answers, original wording and notes (Guided Doctor Input amendment, Section 11). */
+/** TASK-069: structured answers (Guided Doctor Input amendment, Section 11), and descriptions (TASK-071). */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class StructuredValueTests {
 
@@ -39,7 +39,7 @@ class StructuredValueTests {
             "\"value\":14", "\"unit\":\"months\"");
     private static final Path RECORDS_BEFORE = Path.of("src", "test", "resources", "vignette-validation",
             "records-before-guided-input.json");
-    /** What the amendment, Section 9, allows as an answer taken from the wording. */
+    /** What the guided input amendment, Section 9, allows as an answer taken from the wording. */
     private static final Map<String, String> STATED = Map.ofEntries(
             Map.entry("BMI 31", "31"), Map.entry("BMI 18", "18"),
             Map.entry("gaining weight", "{\"classification\":\"GAIN\"}"),
@@ -48,6 +48,30 @@ class StructuredValueTests {
             Map.entry("Regular 28-day cycles", "{\"shortestCycleDays\":28,\"longestCycleDays\":28}"),
             Map.entry("Regular 28-day cycles; heavy periods for 2 years",
                     "{\"shortestCycleDays\":28,\"longestCycleDays\":28}"));
+    /** The answers that the Project Owner added to the vignettes (case files amendment, Section 5). */
+    private static final Map<String, String> ADDED = Map.ofEntries(
+            Map.entry("1 history.menstrual_pattern", "OLIGOMENORRHEA"),
+            Map.entry("2 history.menstrual_pattern", "AMENORRHEA"),
+            Map.entry("3 history.menstrual_pattern", "IRREGULAR"),
+            Map.entry("4 history.menstrual_pattern", "REGULAR"), Map.entry("5 history.menstrual_pattern", "REGULAR"),
+            Map.entry("6 history.menstrual_pattern", "REGULAR"), Map.entry("7 history.menstrual_pattern", "REGULAR"),
+            Map.entry("1 " + SEMEN, "WITHIN_WHO_REFERENCE"), Map.entry("2 " + SEMEN, "WITHIN_WHO_REFERENCE"),
+            Map.entry("3 " + SEMEN, "WITHIN_WHO_REFERENCE"), Map.entry("5 " + SEMEN, "WITHIN_WHO_REFERENCE"),
+            Map.entry("6 " + SEMEN, "WITHIN_WHO_REFERENCE"), Map.entry("2 " + TSH, "NORMAL"),
+            Map.entry("6 investigation.tubal_patency_assessment", "OPEN"),
+            Map.entry("7 investigation.tubal_patency_assessment", "OPEN"),
+            Map.entry("6 imaging.uterine_structural_report", "AFFECTS_CAVITY"));
+    private static final Map<String, String> DESCRIPTIONS = Map.ofEntries(
+            Map.entry("1 imaging.pcom_report", "In both ovaries"),
+            Map.entry("2 history.menstrual_pattern", "No period for 8 months"),
+            Map.entry("3 history.menstrual_pattern", "For a year"),
+            Map.entry("3 lab.prolactin_result", "Mildly raised"),
+            Map.entry("4 history.menstrual_pattern", "Shortened from 29 to 24 days over two years"),
+            Map.entry("4 lab.amh_result", "Low for her age"),
+            Map.entry("5 history.chlamydia_treatment", "At 22"), Map.entry("5 history.ectopic_pregnancy", "At 27"),
+            Map.entry("6 history.menstrual_pattern", "Heavy periods for 2 years"),
+            Map.entry("6 imaging.uterine_structural_report", "3 cm fibroid bulging into the uterine cavity"),
+            Map.entry("7 symptom.dysmenorrhea", "Severe"));
 
     @LocalServerPort
     private int port;
@@ -174,22 +198,19 @@ class StructuredValueTests {
                 api().errors(caseOf(lab("a", "1", "\"referenceRange\":{\"low\":-2,\"high\":-1}"))));
     }
 
-    /** API-080. A note does not say that a result exists. */
+    /** API-080. A description does not say that a result exists. */
     @Test
-    void aReportedResultNeedsAValueOrTheWordingOrAPerformedInvestigation() {
+    void aReportedResultNeedsAValueOrAPerformedInvestigation() {
         String missing = "RESULT_NOT_SUPPLIED /partnerTwo/inputs/0/value";
         for (String concept : List.of(TSH, "context.bmi", "context.weight_change", "history.menstrual_pattern", SEMEN)) {
             assertEquals(List.of(missing), api().errors(caseOf(input("x", concept, "POSITIVE", TWO))), concept);
             assertEquals(List.of(missing),
-                    api().errors(caseOf(input("x", concept, "POSITIVE", TWO, "\"note\":\"normal\""))), concept);
-            returned(input("x", concept, "POSITIVE", TWO, "\"originalWording\":\"normal\""));
+                    api().errors(caseOf(input("x", concept, "POSITIVE", TWO, "\"description\":\"normal\""))), concept);
             returned(input("x", concept, "UNKNOWN", TWO));
         }
         returned(input("x", SEMEN, "POSITIVE", TWO, "\"investigationLifecycle\":{\"performance\":\"PERFORMED\"}"));
-        for (String property : List.of("note", "originalWording")) {
-            assertEquals(List.of("INVALID_VALUE /partnerTwo/inputs/0/" + property),
-                    api().errors(caseOf(input("x", "symptom.acne", "POSITIVE", TWO, "\"" + property + "\":\" \""))));
-        }
+        assertEquals(List.of("INVALID_VALUE /partnerTwo/inputs/0/description"),
+                api().errors(caseOf(input("x", "symptom.acne", "POSITIVE", TWO, "\"description\":\" \""))));
     }
 
     @Test
@@ -201,87 +222,104 @@ class StructuredValueTests {
                         input("t", "couple.trying_duration", "POSITIVE", COUPLE, "\"value\":14"))));
     }
 
-    /** GDI-006: with and without them, the assessment is the same apart from the two properties themselves. */
+    /** The two earlier names are unknown properties (case files amendment, Section 3). */
     @Test
-    void notesAndOriginalWordingNeverChangeAnAssessment() {
+    void theEarlierNamesAreRejected() {
+        for (String property : List.of("note", "originalWording")) {
+            assertEquals(List.of("UNKNOWN_PROPERTY /partnerTwo/inputs/0/" + property),
+                    api().errors(caseOf(input("x", "symptom.acne", "POSITIVE", TWO, "\"" + property + "\":\"x\""))));
+        }
+    }
+
+    /** CFC-012: with and without it, the assessment is the same apart from the description itself. */
+    @Test
+    void aDescriptionNeverChangesAnAssessment() {
         for (JsonNode vignette : recordsBefore()) {
             ObjectNode plain = request(vignette.get("case").asString());
+            records(plain).forEach(record -> record.remove("description"));
             ObjectNode annotated = plain.deepCopy();
             for (ObjectNode record : records(annotated)) {
-                record.put("note", "raised, abnormal, both sides blocked, no period");
-                // A result that is only reported needs its wording. Every other record gets another one.
-                record.put("originalWording", "low, normal and raised");
+                record.put("description", "raised, abnormal, low, normal, both sides blocked, no period");
             }
+            JsonNode response = api().assess(annotated.toString());
+            response.get("inputs").forEach(use -> assertEquals(
+                    "raised, abnormal, low, normal, both sides blocked, no period",
+                    use.at("/input/description").asString()));
             JsonNode before = withoutTexts(api().assess(plain.toString()));
-            assertEquals(before, withoutTexts(api().assess(annotated.toString())), vignette.get("case").asString());
+            assertEquals(before, withoutTexts(response), vignette.get("case").asString());
         }
     }
 
-    /** GDI-040 to GDI-042: what the prepared records said before this task, and what they say now. */
+    /**
+     * CFC-031 and CFC-032: the vignettes keep the records and answers that they had, and gain only the listed
+     * answers and descriptions. The earlier records are stored as they were before the guided input.
+     */
     @Test
-    void theVignettesKeepEveryWordAndGainOnlyWhatTheyState() {
-        int texts = 0;
+    void theVignettesGainOnlyTheApprovedAnswersAndDescriptions() {
+        int total = 0;
+        Set<String> gained = new HashSet<>();
         for (JsonNode vignette : recordsBefore()) {
-            List<ObjectNode> now = records(request(vignette.get("case").asString()));
+            String name = vignette.get("case").asString();
+            if (!name.startsWith("interface-")) continue;
+            String number = name.substring(name.length() - 1);
+            List<ObjectNode> now = new ArrayList<>(records(request(name)));
             assertEquals(vignette.get("records").size(), now.size());
-            for (int index = 0; index < now.size(); index++) {
-                JsonNode before = vignette.get("records").get(index);
-                ObjectNode record = now.get(index);
-                for (String same : List.of("id", "state", "provenance", "investigationLifecycle")) {
-                    assertEquals(before.get(same), record.get(same), before::toString);
-                }
-                assertEquals(before.get("subject"), record.at("/attribution/subject"));
-                assertFalse(record.has("note"));
-                assertAnswer(before, record);
-                if (before.has("text")) texts++;
+            for (JsonNode before : vignette.get("records")) {
+                String concept = before.get("concept").asString().replace("context.body_weight",
+                        before.path("text").asString("").startsWith("BMI") ? "context.bmi" : "context.weight_change");
+                ObjectNode record = now.stream().filter(item -> item.get("concept").asString().equals(concept)
+                        && item.at("/attribution/subject").equals(before.get("subject"))
+                        && (!concept.equals("other.information") || item.get("value").equals(before.get("text"))))
+                        .findFirst().orElseThrow(() -> new AssertionError(name + " " + before));
+                now.remove(record);
+                total++;
+                assertEquals(before.get("state"), record.get("state"));
+                assertEquals(before.get("provenance"), record.get("provenance"));
+                assertEquals(before.get("investigationLifecycle"), record.get("investigationLifecycle"));
+                assertAnswer(number + " " + concept, before, record, gained);
             }
         }
-        assertTrue(texts > 100);
+        assertEquals(62, total);
+        Set<String> approved = new HashSet<>();
+        ADDED.forEach((key, choice) -> approved.add(key + " " + choice));
+        DESCRIPTIONS.forEach((key, text) -> approved.add(key + " " + text));
+        assertEquals(approved, gained);
     }
 
-    private static void assertAnswer(JsonNode before, ObjectNode record) {
-        String concept = before.get("concept").asString();
-        String text = before.path("text").asString(null);
-        if (!concept.equals("context.body_weight")) assertEquals(concept, record.get("concept").asString());
-        if (text == null) {
-            assertFalse(record.has("originalWording"));
-            assertEquals(before.path("number"), record.path("value"));
-        } else if (rulesOfText(concept)) {
+    private static void assertAnswer(String key, JsonNode before, ObjectNode record, Set<String> gained) {
+        String text = before.path("text").asString("");
+        if (record.has("description")) gained.add(key + " " + record.get("description").asString());
+        if (ADDED.containsKey(key)) {
+            gained.add(key + " " + record.at("/value/classification").asString());
+            ((ObjectNode) record.get("value")).remove("classification");
+            if (record.get("value").isEmpty()) record.remove("value");
+        }
+        if (Set.of("context.reported_diet_exercise_training", "other.information").contains(key.substring(2))) {
             assertEquals(text, record.get("value").asString());
+        } else if (key.endsWith("couple.trying_duration")) {
+            assertEquals(text, record.get("value") + " " + record.get("unit").asString());
+        } else if (STATED.containsKey(text)) {
+            assertEquals(ApiJson.MAPPER.readTree(STATED.get(text)), record.get("value"));
+        } else if (before.has("classification")) {
+            assertEquals("{\"classification\":" + before.get("classification") + "}", record.get("value").toString());
         } else {
-            assertEquals(text, record.path("originalWording").asString(null));
-            JsonNode value = record.path("value").deepCopy();
-            assertEquals(before.path("classification").asString(null), STATED.getOrDefault(text, "").contains("GAIN")
-                    || text.equals("confirms ovulation") ? null : value.path("classification").asString(null));
-            if (concept.equals("couple.trying_duration")) {
-                assertEquals(text, value + " " + record.get("unit").asString());
-            } else if (STATED.containsKey(text)) {
-                if (before.has("classification")) ((ObjectNode) value).remove("classification");
-                assertEquals(ApiJson.MAPPER.readTree(STATED.get(text)), value);
-            } else if (before.has("classification")) {
-                assertEquals(1, value.size());
-            } else {
-                assertTrue(value.isMissingNode(), text);
-            }
+            assertEquals(before.path("number"), record.path("value"), key);
         }
-    }
-
-    private static boolean rulesOfText(String concept) {
-        return Set.of("context.reported_diet_exercise_training", "other.information").contains(concept);
     }
 
     /** Criterion 10: recorded without a classification, or performed without a result, is not suggested again. */
     @Test
     void aReportedOrPerformedTestIsNotSuggestedAgain() {
         assertTrue(suggested(TRYING).contains("SEMEN_ANALYSIS"));
-        JsonNode reported = assess(TRYING, input("s", SEMEN, "POSITIVE", TWO, "\"originalWording\":\"normal\""));
+        JsonNode reported = assess(TRYING, input("s", SEMEN, "POSITIVE", TWO,
+                "\"investigationLifecycle\":{\"performance\":\"PERFORMED\"}"));
         assertFalse(suggested(reported).contains("SEMEN_ANALYSIS"));
         assertEquals("s", reported.at("/missingClassifications/0/inputId").asString());
         assertFalse(suggested(TRYING, input("s", SEMEN, "MISSING_NOT_RECORDED", TWO,
                 "\"investigationLifecycle\":{\"performance\":\"PERFORMED\"}")).contains("SEMEN_ANALYSIS"));
-        // A note says nothing, so the question stays open.
+        // A description says nothing, so the question stays open.
         assertTrue(suggested(TRYING, input("s", SEMEN, "MISSING_NOT_RECORDED", TWO,
-                "\"note\":\"was normal last year\"")).contains("SEMEN_ANALYSIS"));
+                "\"description\":\"was normal last year\"")).contains("SEMEN_ANALYSIS"));
     }
 
     /** Criterion 12 and decision R6. */
@@ -294,8 +332,6 @@ class StructuredValueTests {
             responses.add(assess(irregular, input("p", "lab.progesterone_result", "POSITIVE", ONE,
                     "\"value\":{\"classification\":\"" + choice + "\"}")));
         }
-        responses.add(assess(irregular, input("p", "lab.progesterone_result", "POSITIVE", ONE,
-                "\"originalWording\":\"confirms ovulation\"")));
         Set<JsonNode> different = new HashSet<>();
         for (JsonNode response : responses) {
             assertFalse(suggested(response).contains("OVULATION_ASSESSMENT"));
@@ -303,6 +339,10 @@ class StructuredValueTests {
             different.add(withoutValues(response));
         }
         assertEquals(1, different.size());
+        // The number alone has notes of its own, for example about a missing range, and the same results.
+        JsonNode number = assess(irregular, input("p", "lab.progesterone_result", "POSITIVE", ONE,
+                "\"value\":12", "\"unit\":\"ng/mL\""));
+        assertEquals(results(responses.getFirst()), results(number));
     }
 
     /** Criterion 11 and decision R5. */
@@ -458,7 +498,7 @@ class StructuredValueTests {
     }
 
     private static JsonNode withoutTexts(JsonNode response) {
-        response.get("inputs").forEach(use -> ((ObjectNode) use.get("input")).remove(List.of("note", "originalWording")));
+        response.get("inputs").forEach(use -> ((ObjectNode) use.get("input")).remove("description"));
         return response;
     }
 

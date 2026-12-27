@@ -4,6 +4,8 @@
 
 This document governs wherever an older sentence differs. Section 12 lists the affected items.
 
+> **Changed on 2026-12-27** by the Project Owner: the [case files amendment](../04-frontend/case-files-and-cards-amendment.md) replaces the note and the original wording with one description, gives every vignette its answers, and governs where this document differs. Implemented with TASK-071. Below, "note" means the description.
+
 ## 1. Purpose and boundary
 
 The doctor enters an answer by choosing it or by entering a number. Text is a note and never the answer.
@@ -36,15 +38,15 @@ An investigation that was performed and has no recorded result is a further case
 | GDI-001 | Each input shall offer only the control of Section 4. The answer shall come first and the note after it. |
 | GDI-002 | A note shall never set, suggest or replace an answer, a classification, a number, a state or an answer about an investigation. A note alone shall not make a record of a structured input confirmable. |
 | GDI-003 | Nothing shall be preselected: no choice, no unit and no classification. The unit list shall start with "Choose unit". |
-| GDI-004 | A record shall keep three things apart: the **structured answer**, the **original wording** of a source, and the doctor's **note**. |
-| GDI-005 | Original wording shall exist only on records loaded from a vignette or a prepared case. It shall be shown unchanged and shall not be editable. Changing the answer shall not change it. The form shall not offer it for a new record. |
-| GDI-006 | Neither the original wording nor the note shall be evaluated. The same request with and without them shall give the same causes, groups, relationship outcomes, statuses and suggestions. |
+| GDI-004 | A record shall keep two things apart: the **structured answer** and the **description** (changed on 2026-12-27, CFC-010 and CFC-011). |
+| GDI-005 | Withdrawn on 2026-12-27. Original wording no longer exists (CFC-010). |
+| GDI-006 | The description shall not be evaluated. The same request with and without it shall give the same causes, groups, relationship outcomes, statuses and suggestions. |
 | GDI-007 | The frontend and the backend shall both apply the rules of Section 5. The backend shall not rely on the frontend. |
 | GDI-008 | The numeric limits detect typing errors. They are project conventions, not medical rules, and shall never be shown as a statement of a source. |
 
 ## 4. Fields
 
-"Note" means an optional note. Every field also keeps origin, source description and context.
+"Note" means an optional description. Since 2026-12-27, every input offers it except the two whose answer is a text (CFC-011). Every field also keeps origin, source description and context.
 
 | Input | Control | Value in the request |
 |---|---|---|
@@ -144,7 +146,7 @@ A result has a **number**, a **classification**, or both. They are separate fiel
 
 The change is breaking. Backend, frontend, stored responses, prepared cases and desktop package change together, as in earlier amendments.
 
-**New optional properties of every input:** `originalWording` and `note`, both non-blank strings. They are returned unchanged and never evaluated or logged.
+**New optional property of every input:** `description`, a non-blank string. It is returned unchanged and never evaluated or logged. (Until 2026-12-27: `originalWording` and `note`.)
 
 **Record without a value.** A record with the state `POSITIVE` and `originalWording`, but without a `value`, means: a result is reported, but not classified. It counts as recorded, so an investigation is Performed or its related result is recorded, and no duplicate test is suggested. This is how a vignette states "semen analysis normal".
 
@@ -154,7 +156,7 @@ This needs no new rule in the engine. On 2026-12-26 the text values were removed
 |---|---|
 | API-078 | `value` shall have the form of Section 4 for each input of the mapping catalog. A text in place of a structured answer shall be rejected. Text stays valid for `context.reported_diet_exercise_training` and for inputs outside the catalog. |
 | API-079 | Numbers, units and choices shall be checked against Sections 4 to 6. An unknown choice shall be rejected. The engine keeps its own rule and reports an unknown choice as `UNSUPPORTED` if a case reaches it in another way. |
-| API-080 | A record with the state `POSITIVE` of an input that takes a value shall contain the value, `originalWording`, or, for an investigation, `performance` `PERFORMED`. A `note` does not suffice. |
+| API-080 | A record with the state `POSITIVE` of an input that takes a value shall contain the value or, for an investigation, `performance` `PERFORMED`. A `description` does not suffice (changed on 2026-12-27). |
 | API-081 | All errors shall be returned together (API-021) with the path of the field. No submitted value shall appear in a message or log. |
 
 | Situation | Code |
@@ -163,11 +165,9 @@ This needs no new rule in the engine. On 2026-12-26 the text values were removed
 | Number outside the limits, not whole where required, or shortest cycle above longest | `VALUE_OUT_OF_LIMITS` |
 | Required unit missing, or not one of the allowed units | `UNIT_NOT_ALLOWED` |
 | Choice that is not in the list | `CHOICE_NOT_RECOGNIZED` |
-| Recorded result without a value and without original wording | `RESULT_NOT_SUPPLIED` |
+| Recorded result without a value and without a performed investigation | `RESULT_NOT_SUPPLIED` |
 
 `AGE_REQUIRED` and `AGE_NOT_UNIQUE` stay. An age outside 10 to 100 gives `VALUE_OUT_OF_LIMITS`. The rules L1 to L14 and their table of 1,920 combinations are unchanged; they check an investigation record for contradictions. API-080 applies in addition.
-
-**Limit of the check:** the backend cannot judge whether an original wording makes sense. A caller of the API that sends nonsense there still records a result. The form cannot do so (GDI-005).
 
 **Authority.** Number limits, whole numbers, units and their sources are stored once, in a new versioned backend file with a schema, `clinical-inputs/clinical-input-value-rules-v1.json`. Choices stay in the vocabulary registry. A frontend test compares the form with both files, as for the mapping catalog (FCI-003).
 
@@ -183,9 +183,9 @@ This needs no new rule in the engine. On 2026-12-26 the text values were removed
 | ID | Rule |
 |---|---|
 | GDI-030 | The title of a card shall contain the structured answer. |
-| GDI-031 | Below it, "Original wording" and "Note" shall be shown apart, each only if present, less prominent than the title. |
-| GDI-032 | A missing classification shall be visible in the title, in words and not only by color. In the results, M33 stays and names the original wording. |
-| GDI-033 | Where a text of the results quotes a recorded entry, it shall use the structured answer and the original wording. It shall not present a note as a result. |
+| GDI-031 | Below it, "Description" shall be shown, only if present, less prominent than the title (changed on 2026-12-27). |
+| GDI-032 | A missing classification shall be visible in the title, in words and not only by color. In the results, M33 stays and names the number or the cycle lengths (changed on 2026-12-27). |
+| GDI-033 | Where a text of the results quotes a recorded entry, it shall use the structured answer. It shall not present a description as a result. |
 | GDI-034 | All explanations, evidence, statuses, groups and limitations shall stay as they are. |
 
 | Situation | Title |
@@ -214,6 +214,8 @@ I1 to I3 replace W1, W5 and W7 for these inputs; W13 stays. "Not classified yet"
 ## 9. Vignettes and prepared cases
 
 The assignment (`infertility-debugger-task.html`) and `fertility-knowledge-graph/specs/vignettes.md` are not changed. The seven vignettes keep their 62 records, and no fact is added or removed.
+
+> **Replaced on 2026-12-27:** GDI-040 to GDI-042, the table below and Section 10 record the state of TASK-069. The [case files amendment](../04-frontend/case-files-and-cards-amendment.md), Section 5, now holds the answers, descriptions and expected results.
 
 | ID | Rule |
 |---|---|

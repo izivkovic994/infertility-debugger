@@ -20,7 +20,7 @@ export type RecordField =
   | 'origin'
   | 'sourceDescription'
   | 'context'
-  | 'note'
+  | 'description'
   | 'applicability'
   | 'performance'
   | 'availability'

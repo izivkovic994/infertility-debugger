@@ -28,6 +28,7 @@ npm test -- --watch=false                            # all unit tests
 npx ng test --watch=false --include src/app/api/request.spec.ts   # one file
 npm run build
 npm run fixtures                                     # refresh stored API responses; needs the backend on port 8080
+npm run prepared-cases                               # rewrite the requests of the seven vignettes from their files
 npx prettier --write src                             # formatting
 ```
 
@@ -82,7 +83,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 
 ### Frontend
 
-`case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts`, `model/value-rules.ts` and `model/vignettes.ts` mirror the backend catalog, the backend value rules and Section 26 of the frontend specification; tests compare the first two with the backend files. After an approved graph, mapping or API change, refresh the fixtures.
+`case/case-state.ts` holds the current case, its revision and the latest result in memory; every confirmed change resubmits the whole case, and only a response for the current revision is accepted. `api/request.ts` builds the request, and `results/result-view.ts` looks up and groups the response without evaluating it. `results/wording.ts` holds approved texts, so change them only with the specification. `model/input-catalog.ts` and `model/value-rules.ts` mirror the backend catalog and value rules; tests compare them with the backend files. The seven files in `model/vignettes/` are the only source of the vignettes. They follow `model/case-file.schema.json`, which only `model/case-file.ts` reads and writes; after a change run `npm run prepared-cases`, which rewrites the requests in `app-specification/vignette-assessments/cases/`. After an approved graph, mapping or API change, refresh the fixtures.
 
 ### Windows desktop package
 
@@ -91,7 +92,7 @@ All of these load as Spring beans and fail startup when invalid. `CrossArtifactV
 ### API constraints that are easy to break
 
 - The controller takes and returns raw JSON through `ApiJson.MAPPER`, which keeps decimals exact (`5.20`) and rejects duplicate names. It is deliberately not a Spring bean, so do not replace it with data binding or the shared mapper.
-- A `value` has only the structured form of its input. Text belongs in `note` or, for a loaded case, `originalWording`; neither may ever influence an evaluation or a mapping.
+- A `value` has only the structured form of its input. Text belongs in `description`, which may never influence an evaluation or a mapping.
 - Never log or return exception messages, paths, or submitted values. `ApiExceptionResolver` handles every error under `/api`.
 - Startup fails for a non-loopback `server.address`, a separate management port, or an inexact `app.api.allowed-origin`.
 - Investigation lifecycle rules (L1–L14) live in `InvestigationLifecycleValidator`, not in the API. `InvestigationLifecycleMatrixTests` holds the approved table of all 1,920 combinations.

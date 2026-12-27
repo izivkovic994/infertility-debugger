@@ -9,6 +9,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.infertilitydebugger.backend.casemodel.ClinicalInput;
+import com.infertilitydebugger.backend.casemodel.InformationState;
+import com.infertilitydebugger.backend.casemodel.InvestigationLifecycle;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -58,13 +60,20 @@ final class ApiFixtures {
 
     /**
      * The record with a value that the API accepts for an input with choices, so that only its other parts decide
-     * whether it is accepted. A record without a value names what was reported.
+     * whether it is accepted.
      */
     static ObjectNode withChoice(ClinicalInput input) {
         ObjectNode record = ApiJson.MAPPER.valueToTree(ClinicalCaseMapper.toDto(input));
         if (record.hasNonNull("value")) record.putObject("value").put("classification", "UNCLEAR");
-        else record.put("originalWording", "as reported");
         return record;
+    }
+
+    /** A reported result of a catalog input needs its value, unless the investigation was performed (API-080). */
+    static boolean lacksItsResult(ClinicalInput input) {
+        return input.state() == InformationState.POSITIVE && input.value() == null
+                && !input.concept().equals("not.in.catalog")
+                && (input.investigationLifecycle() == null
+                        || input.investigationLifecycle().performance() != InvestigationLifecycle.Performance.PERFORMED);
     }
 
     static String notPerformed(String id, String concept, String subject) {

@@ -26,7 +26,7 @@ Open `http://localhost:4200` exactly. The backend accepts browser calls from no 
 
 | Folder | Content |
 |---|---|
-| `src/app/model` | Case and record types, the 36 inputs, the seven vignettes, number and record checks |
+| `src/app/model` | Case and record types, the 36 inputs, the structure of a case file, the seven vignettes, number and record checks |
 | `src/app/api` | Request builder, API client, contract types |
 | `src/app/case` | Case state, start screen, input search, record editor |
 | `src/app/results` | Results by female partner, male partner and couple, and all fixed wording |

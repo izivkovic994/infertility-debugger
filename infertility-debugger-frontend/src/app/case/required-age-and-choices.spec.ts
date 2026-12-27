@@ -229,10 +229,10 @@ describe('required age and recorded classifications (TASK-065)', () => {
 
     it('asks about an unfinished edit before it leads to the age', async () => {
       await add('symptom.acne');
-      await type('note', 'unfinished');
+      await type('description', 'unfinished');
       await press('Assess this case');
       await press('Cancel', root.querySelector('.dialog')!);
-      expect(field('note')!.value).toBe('unfinished');
+      expect(field('description')!.value).toBe('unfinished');
       await press('Assess this case');
       await press('Discard changes');
       expect(labelOf(field('entry')!)).toBe('Age in years (required)');
@@ -324,14 +324,13 @@ describe('required age and recorded classifications (TASK-065)', () => {
       ['lab.tsh_result', 'raised'],
       ['history.menstrual_pattern', 'irregular'],
     ])('keeps %s not classified, and different from Unclear', async (key, words) => {
-      // Only a loaded record has the words of a source (GDI-005).
       state.add({
         ...emptyContent(),
         concept: key,
         subject: subjectOf(key),
         state: 'POSITIVE',
         origin: 'UNRESOLVED',
-        originalWording: words,
+        description: words,
       });
       await fixture.whenStable();
       expect(text(cards(subjectOf(key)).at(-1)!)).toContain(
@@ -340,7 +339,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
       await press('Assess this case');
       const input = inputs(await sent()).find(({ concept }) => concept === key)!;
       expect(input).not.toHaveProperty('value');
-      expect(input.originalWording).toBe(words);
+      expect(input.description).toBe(words);
     });
 
     it.each([TUBAL, SEMEN])(
@@ -349,7 +348,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
         await add(key);
         expect(field('entry')).toBeNull();
         expect(classification()).toBe('');
-        await type('note', 'asdf');
+        await type('description', 'asdf');
         await confirm();
         expect(text(form())).toContain('Enter the information or choose an answer.');
         expect(records()).toHaveLength(1);
@@ -362,7 +361,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
           performance: 'PERFORMED',
           classification: 'UNCLEAR',
           state: 'POSITIVE',
-          note: 'asdf',
+          description: 'asdf',
         });
       },
     );
@@ -447,7 +446,7 @@ describe('required age and recorded classifications (TASK-065)', () => {
   it('gives every new control a label and a native keyboard control (criterion 9)', async () => {
     for (const key of CLASSIFIED.map((input) => input.key)) {
       await add(key);
-      await type(field('note') ? 'note' : 'entry', '5');
+      await type(field('description') ? 'description' : 'entry', '5');
       const radios = [...form().querySelectorAll<HTMLInputElement>('[name="classification"]')];
       expect(radios).toHaveLength(classificationOptions(inputDefinition(key)).length + 1);
       for (const radio of radios) {

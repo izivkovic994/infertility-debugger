@@ -1,8 +1,18 @@
 import type { CaseRecord } from './case';
-import { classificationLabel, COMPARATORS, isNotClassified, optionLabel, stateLabel } from './case';
+import {
+  APPLICABILITY,
+  AVAILABILITY,
+  classificationLabel,
+  COMPARATORS,
+  isNotClassified,
+  optionLabel,
+  PERFORMANCE,
+  stateLabel,
+} from './case';
 import { inputDefinition, isInvestigation } from './input-catalog';
 
 export const NOT_CLASSIFIED_YET = 'not classified yet';
+const PERFORMED_WITHOUT_RESULT = 'performed, no result recorded';
 
 /** The entered number with its unit, or nothing. */
 export function numberText({ entry, comparator, unit }: CaseRecord): string {
@@ -42,7 +52,6 @@ export function answerText(record: CaseRecord, instead = ''): string {
         ? [classified, cycleText(record)]
         : [numberText(record), classified];
   const parts = [state && state !== 'POSITIVE' && stateLabel(definition, state), ...content];
-  // A reported result without a number, such as a duration that is only in the original wording.
   return parts.filter(Boolean).join(', ') || 'number not entered';
 }
 
@@ -53,7 +62,7 @@ function investigationText(record: CaseRecord): string {
   if (record.applicability === 'KNOWN_NOT_APPLICABLE') return 'not applicable';
   if (record.performance === 'NOT_PERFORMED') return 'not performed';
   if (record.performance === 'PERFORMED') {
-    return definition.entry === 'choice' ? 'performed, no result recorded' : 'performed';
+    return definition.entry === 'choice' ? PERFORMED_WITHOUT_RESULT : 'performed';
   }
   if (record.performance === 'UNKNOWN') return 'unknown whether it was performed';
   if (record.state === 'POSITIVE') return 'result recorded';
@@ -65,19 +74,50 @@ export function recordTitle(record: CaseRecord): string {
   return `${inputDefinition(record.concept).name}: ${answerText(record)}`;
 }
 
-export function wordingText({ originalWording }: CaseRecord): string {
-  return originalWording && `original wording “${originalWording}”`;
+/**
+ * The answers about an investigation that the title neither says nor implies (CFC-014). “Applicable”
+ * adds nothing, and an answer that contradicts the title always stays. `unanswered` is the text for
+ * an open question, if it is shown at all.
+ */
+export function furtherAnswers(
+  record: CaseRecord,
+  unanswered = '',
+): readonly (readonly [question: 'Applies' | 'Performed' | 'Report', answer: string])[] {
+  if (!isInvestigation(inputDefinition(record.concept))) return [];
+  const { classification, applicability, performance, availability } = record;
+  const excluded = applicability === 'KNOWN_NOT_APPLICABLE';
+  const applies =
+    applicability === 'APPLICABLE' || (excluded && !classification)
+      ? ''
+      : optionLabel(APPLICABILITY, applicability, unanswered);
+  const saysPerformed = !excluded || classification !== null;
+  const impliedPerformance =
+    (performance === 'PERFORMED' && saysPerformed) ||
+    (performance === 'NOT_PERFORMED' && !classification) ||
+    (performance === 'UNKNOWN' && !excluded && !classification);
+  const performed = impliedPerformance ? '' : optionLabel(PERFORMANCE, performance, unanswered);
+  const report =
+    availability === 'NO_RESULT_RECORD' && answerText(record) === PERFORMED_WITHOUT_RESULT
+      ? ''
+      : optionLabel(AVAILABILITY, availability, '');
+  return (
+    [
+      ['Applies', applies],
+      ['Performed', performed],
+      ['Report', report],
+    ] as const
+  ).filter(([, answer]) => answer);
 }
 
-/** The record inside a sentence. A note is never quoted as a result (GDI-033). */
+/** The record inside a sentence. A description is never quoted as a result (GDI-033). */
 export function recordInSentence(record: CaseRecord, instead = ''): string {
   const { name } = inputDefinition(record.concept);
-  const said = [answerText(record, instead), wordingText(record)].filter(Boolean).join(', ');
+  const said = answerText(record, instead);
   // Some names already end with a familiar term in parentheses.
   return name.endsWith(')') ? `${name}, ${said}` : `${name} (${said})`;
 }
 
-/** What a classification is about: the words of the source, or the number. */
+/** What a classification is about: the number or the cycle lengths. */
 export function reportedText(record: CaseRecord): string {
-  return record.originalWording ? `“${record.originalWording}”` : numberText(record);
+  return numberText(record) || cycleText(record);
 }

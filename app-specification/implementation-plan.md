@@ -958,6 +958,8 @@ The gaps for 17-hydroxyprogesterone, premature ovarian insufficiency and endomet
 
 ## 20. Amendment of 2026-12-26: guided doctor input
 
+> **Changed on 2026-12-27 (TASK-071):** one `description` replaces `originalWording` and `note`, and the vignettes are seven files that follow a schema. The [case files amendment](specifications/04-frontend/case-files-and-cards-amendment.md) governs.
+
 **Approved by the Project Owner.** Governing document: the [guided-input amendment](specifications/01-domain/guided-input-amendment.md). It is one task, TASK-069, with three internal phases. The phases order the work; none of them is released or completed alone, because the request format changes in all parts together.
 
 ### 20.1 Phase 1: data model and backend

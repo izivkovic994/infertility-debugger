@@ -1,0 +1,241 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Case file of the Infertility Debugger, format 1",
+  "description": "What a doctor entered about one couple. An input that is not listed is not recorded, and is never read as normal, negative or unknown. The file holds no result, no identifier and no name of a person.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "title", "female", "male", "couple"],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "title": {
+      "description": "The name of the case, not of a person.",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "description": "A text about the whole case. It is shown and never evaluated.",
+      "type": "string",
+      "minLength": 1
+    },
+    "female": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/record"
+      }
+    },
+    "male": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/record"
+      }
+    },
+    "couple": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/record"
+      }
+    }
+  },
+  "definitions": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input"],
+      "properties": {
+        "input": {
+          "description": "The key of the input catalog.",
+          "enum": [
+            "history.menstrual_pattern",
+            "history.chlamydia_treatment",
+            "history.ectopic_pregnancy",
+            "symptom.dysmenorrhea",
+            "symptom.deep_dyspareunia",
+            "symptom.galactorrhea",
+            "symptom.acne",
+            "symptom.hirsutism",
+            "person.age",
+            "couple.trying_duration",
+            "context.bmi",
+            "context.weight",
+            "context.weight_change",
+            "context.reported_diet_exercise_training",
+            "lab.lh_result",
+            "lab.fsh_result",
+            "lab.estradiol_result",
+            "lab.amh_result",
+            "lab.prolactin_result",
+            "lab.tsh_result",
+            "lab.testosterone_result",
+            "lab.progesterone_result",
+            "test.pregnancy_result",
+            "assessment.antral_follicle_count",
+            "imaging.pcom_report",
+            "imaging.uterine_structural_report",
+            "investigation.ovarian_reserve_assessment",
+            "investigation.ovulation_assessment",
+            "investigation.androgen_assessment",
+            "investigation.prolactin_measurement",
+            "investigation.thyroid_function_assessment",
+            "investigation.pelvic_ultrasound",
+            "investigation.tubal_patency_assessment",
+            "investigation.semen_analysis",
+            "investigation.gonadotropin_measurement",
+            "investigation.hydroxyprogesterone_measurement",
+            "other.information"
+          ]
+        },
+        "answer": {
+          "description": "The choice in the form. YES and NO answer history and symptoms, PRESENT and ABSENT polycystic ovarian morphology, POSITIVE and NEGATIVE the pregnancy test. The other codes are those of the value vocabulary.",
+          "enum": [
+            "YES",
+            "NO",
+            "PRESENT",
+            "ABSENT",
+            "POSITIVE",
+            "NEGATIVE",
+            "UNKNOWN",
+            "NOT_APPLICABLE",
+            "NOT_TESTED",
+            "OLIGOMENORRHEA",
+            "AMENORRHEA",
+            "REGULAR",
+            "IRREGULAR",
+            "OTHER_OR_AMBIGUOUS",
+            "LOW",
+            "NORMAL",
+            "RAISED",
+            "OPEN",
+            "ONE_SIDE_BLOCKED",
+            "BOTH_SIDES_BLOCKED",
+            "UNCLEAR",
+            "WITHIN_WHO_REFERENCE",
+            "OUTSIDE_WHO_REFERENCE",
+            "AFFECTS_CAVITY",
+            "DOES_NOT_AFFECT_CAVITY",
+            "CONFIRMS_OVULATION",
+            "DOES_NOT_ESTABLISH_OVULATION",
+            "LOSS",
+            "GAIN",
+            "STABLE"
+          ]
+        },
+        "classification": {
+          "description": "The classification, only where the answer UNKNOWN stands beside it.",
+          "enum": [
+            "OLIGOMENORRHEA",
+            "AMENORRHEA",
+            "REGULAR",
+            "IRREGULAR",
+            "OTHER_OR_AMBIGUOUS",
+            "LOW",
+            "NORMAL",
+            "RAISED",
+            "OPEN",
+            "ONE_SIDE_BLOCKED",
+            "BOTH_SIDES_BLOCKED",
+            "UNCLEAR",
+            "WITHIN_WHO_REFERENCE",
+            "OUTSIDE_WHO_REFERENCE",
+            "AFFECTS_CAVITY",
+            "DOES_NOT_AFFECT_CAVITY",
+            "CONFIRMS_OVULATION",
+            "DOES_NOT_ESTABLISH_OVULATION",
+            "LOSS",
+            "GAIN",
+            "STABLE"
+          ]
+        },
+        "value": {
+          "description": "The number exactly as entered, or the text of an input that is answered in words.",
+          "type": "string",
+          "minLength": 1
+        },
+        "comparison": {
+          "description": "Left out for exactly the entered number.",
+          "enum": ["LESS_THAN", "MORE_THAN"]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range": {
+          "description": "The reference range as entered.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "low": {
+              "type": "string",
+              "minLength": 1
+            },
+            "high": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "shortestCycleDays": {
+          "type": "string",
+          "minLength": 1
+        },
+        "longestCycleDays": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applies": {
+          "description": "Whether the investigation applies.",
+          "enum": ["YES", "NO", "UNKNOWN"]
+        },
+        "performed": {
+          "description": "Whether the investigation was performed.",
+          "enum": ["YES", "NO", "UNKNOWN"]
+        },
+        "report": {
+          "enum": ["AVAILABLE", "REPORT_UNAVAILABLE", "NO_RESULT_RECORD", "UNKNOWN"]
+        },
+        "origin": {
+          "description": "Left out if it is not established.",
+          "enum": [
+            "PATIENT_REPORTED",
+            "CLINICIAN_OBSERVED",
+            "LABORATORY_REPORTED",
+            "IMAGING_REPORTED",
+            "INVESTIGATION_REPORTED",
+            "OTHER"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answerOrigin": {
+          "description": "The origin of the classification, if it is recorded separately.",
+          "enum": [
+            "PATIENT_REPORTED",
+            "CLINICIAN_OBSERVED",
+            "LABORATORY_REPORTED",
+            "IMAGING_REPORTED",
+            "INVESTIGATION_REPORTED",
+            "OTHER",
+            "UNRESOLVED"
+          ]
+        },
+        "description": {
+          "description": "A text about this record. It is shown and never evaluated.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

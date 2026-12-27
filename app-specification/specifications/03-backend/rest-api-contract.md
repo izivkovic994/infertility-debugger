@@ -12,6 +12,8 @@
 > If they differ, the current contract governs. Sections 15 and 16.3 list every difference.
 
 > **Amended on 2026-12-26** by the Project Owner: guided doctor input, TASK-069. The [amendment](../01-domain/guided-input-amendment.md) changes the request (Sections 5.2, 5.6, 5.6.2 and 6) and adds API-078 to API-081; Section 17 summarizes it. It governs where the text below differs.
+>
+> **Amended on 2026-12-27** by the Project Owner: TASK-071. `description` replaces `originalWording` and `note`, and API-080 needs the value itself. Section 18 summarizes it.
 
 ## 1. Purpose and authority
 
@@ -87,6 +89,7 @@ The client should choose a `caseId` that does not identify a person, because it 
 | `referenceRange` | object | No | Laboratory reference range as reported (Section 5.6.2). |
 | `classificationProvenance` | object | No | Provenance of a clinician-recorded classification when it differs from `provenance`. |
 | `investigationLifecycle` | object | No | Investigation facts (Section 5.7). |
+| `description` | string | No | A text about this record. It is returned unchanged and never evaluated (CFC-012). |
 
 ### 5.3 Information states
 
@@ -800,8 +803,7 @@ This is engine output for the request above, arranged in the response shape. It 
         "referenceRange": null,
         "classificationProvenance": null,
         "investigationLifecycle": null,
-        "originalWording": null,
-        "note": null
+        "description": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -834,8 +836,7 @@ This is engine output for the request above, arranged in the response shape. It 
         "referenceRange": null,
         "classificationProvenance": null,
         "investigationLifecycle": null,
-        "originalWording": null,
-        "note": null
+        "description": null
       },
       "mapping": {
         "status": "MAPPED",
@@ -873,8 +874,7 @@ This is engine output for the request above, arranged in the response shape. It 
         "referenceRange": null,
         "classificationProvenance": null,
         "investigationLifecycle": null,
-        "originalWording": null,
-        "note": null
+        "description": null
       },
       "mapping": {
         "status": "UNMAPPED",
@@ -1475,7 +1475,7 @@ Partner one is 30 years old. Dysmenorrhea is present, testosterone is recorded a
 
 #### 11.6.2 Related result and a record without an open question
 
-It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the original wording "tubes open". The report about the ovaries is listed as a related result, but it does not answer the question of endometriosis, so the ultrasound stays `OUTSTANDING`. The androgen assessment, which the report also makes relevant, is omitted here. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
+It continues the case of Section 11.2 and adds two records for partner one: `p1-pcom`, a report of polycystic ovarian morphology, and `p1-tubal`, a tubal patency assessment with the classification `OPEN`. The report about the ovaries is listed as a related result, but it does not answer the question of endometriosis, so the ultrasound stays `OUTSTANDING`. The androgen assessment, which the report also makes relevant, is omitted here. The tubal assessment has no open target, so it has no entry. Semen analysis has no open target, because the trying duration is recorded as unknown.
 
 ```json
 {
@@ -1532,7 +1532,7 @@ In the case of Section 11.6.1, PCOS is a cause to consider: one of the two requi
 
 #### 11.6.4 Withheld investigation
 
-In vignette 2, FSH and estradiol are recorded as low. The target of the androgen assessment is:
+In the prepared request of vignette 2, FSH (`r7`) and estradiol (`r8`) are recorded as low. The target of the androgen assessment is:
 
 ```json
 {
@@ -1543,7 +1543,7 @@ In vignette 2, FSH and estradiol are recorded as low. The target of the androgen
   "missingInputKeys": [],
   "withheld": {
     "reason": "FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal.",
-    "inputIds": ["v2-8", "v2-9"],
+    "inputIds": ["r7", "r8"],
     "sourceReference": "SRC-003",
     "locator": "PDF p. 4, printed p. 1030"
   },
@@ -1765,3 +1765,14 @@ The response change is breaking. As in Section 15, backend, frontend, stored res
 - `reportedDetails` may stand without `reportedValue`, for a number with more digits than a client can send exactly. It is then not compared.
 
 The request change is breaking. All clients and stored files change together.
+
+## 18. Amendment of 2026-12-27: description
+
+**Approved by the Project Owner.** The [case files amendment](../04-frontend/case-files-and-cards-amendment.md), Section 3, governs where Section 17 differs.
+
+| Part | Before | After |
+|---|---|---|
+| Input properties | Optional `originalWording` and `note` | One optional `description`, returned unchanged and never evaluated. The two earlier names are rejected with `UNKNOWN_PROPERTY` |
+| Recorded result without value (API-080) | Needs `originalWording`, or `PERFORMED` for an investigation | Needs the value, or `PERFORMED` for an investigation; otherwise `RESULT_NOT_SUPPLIED` |
+
+The change is breaking. No other part of the request or the response changes, and the backend does not know the structure of a case file (CFC-023).

@@ -44,7 +44,7 @@ record ApiError(Code code, String message, List<Entry> errors) {
         VALUE_OUT_OF_LIMITS("The number is outside the accepted limits of this input."),
         UNIT_NOT_ALLOWED("The unit is missing or is not accepted for this input."),
         CHOICE_NOT_RECOGNIZED("The choice is not part of the vocabulary of this input."),
-        RESULT_NOT_SUPPLIED("The record reports a result, but contains neither a value nor an original wording.");
+        RESULT_NOT_SUPPLIED("The record reports a result, but contains no value and no performed investigation.");
 
         final String message;
 

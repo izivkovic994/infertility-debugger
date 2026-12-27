@@ -1,5 +1,5 @@
 import type { RecordContent } from '../model/case';
-import { VIGNETTES } from '../model/vignettes';
+import { VIGNETTES, vignetteRecords } from '../model/vignettes';
 import { record, scenarioCase } from '../../testing/scenarios';
 import { toRequest } from './request';
 
@@ -79,14 +79,13 @@ describe('assessment request', () => {
     ).toEqual({ shortestCycleDays: 35, longestCycleDays: 60 });
   });
 
-  it('sends the original wording and the note apart from the value (GDI-004)', () => {
-    const texts = { originalWording: 'normal', note: 'call the laboratory' };
-    const semen = one('investigation.semen_analysis', { state: 'POSITIVE', ...texts });
-    expect(semen).toMatchObject(texts);
+  it('sends the description apart from the value (GDI-004, CFC-011)', () => {
+    const description = 'call the laboratory';
+    const semen = one('investigation.semen_analysis', { state: 'POSITIVE', description });
+    expect(semen).toMatchObject({ description });
     expect(semen).not.toHaveProperty('value');
-    const blank = one('symptom.acne', { state: 'POSITIVE', note: '  ' });
-    expect(blank).not.toHaveProperty('note');
-    expect(blank).not.toHaveProperty('originalWording');
+    const blank = one('symptom.acne', { state: 'POSITIVE', description: '  ' });
+    expect(blank).not.toHaveProperty('description');
   });
 
   it('omits unanswered questions and empty fields (CI-18, CI-24)', () => {
@@ -126,7 +125,9 @@ describe('assessment request', () => {
   });
 
   it('represents the 62 vignette facts without applicability or invented origins (CI-25)', () => {
-    expect(VIGNETTES.map((facts) => facts.length)).toEqual([10, 12, 10, 7, 7, 7, 9]);
+    expect(VIGNETTES.map((_, index) => vignetteRecords(index + 1).length)).toEqual([
+      10, 12, 10, 7, 7, 7, 9,
+    ]);
     for (let number = 1; number <= 7; number++) {
       const { partnerOne, partnerTwo, couple } = toRequest(scenarioCase(`vignette-${number}`));
       for (const input of [...partnerOne.inputs, ...partnerTwo.inputs, ...couple.inputs]) {

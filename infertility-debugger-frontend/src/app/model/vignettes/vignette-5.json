@@ -1,0 +1,45 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 5",
+  "description": "31, trying for 2 years. Regular 28-day cycles. Treated for chlamydia at 22; ectopic pregnancy at 27. Partner's semen analysis normal.\nMid-luteal progesterone confirms ovulation.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "31"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "REGULAR",
+      "shortestCycleDays": "28",
+      "longestCycleDays": "28"
+    },
+    {
+      "input": "history.chlamydia_treatment",
+      "answer": "YES",
+      "description": "At 22"
+    },
+    {
+      "input": "history.ectopic_pregnancy",
+      "answer": "YES",
+      "description": "At 27"
+    },
+    {
+      "input": "lab.progesterone_result",
+      "answer": "CONFIRMS_OVULATION",
+      "method": "Mid-luteal"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "answer": "WITHIN_WHO_REFERENCE"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "2",
+      "unit": "years"
+    }
+  ]
+}

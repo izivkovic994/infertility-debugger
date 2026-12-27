@@ -21,14 +21,9 @@ import { CONDITIONAL_CONSIDERATION, CONDITIONAL_SUPPORT } from './wording';
         <span class="entered">({{ item.context }})</span>
       }
     </p>
-    @if (item.originalWording) {
-      <p class="wording">
-        Original wording: <span class="entered">“{{ item.originalWording }}”</span>
-      </p>
-    }
-    @if (item.note) {
-      <p class="wording">
-        Note: <span class="entered">{{ item.note }}</span>
+    @if (item.description) {
+      <p class="description">
+        Description: <span class="entered">{{ item.description }}</span>
       </p>
     }
     @if (classificationNote()) {

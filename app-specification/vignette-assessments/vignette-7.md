@@ -8,42 +8,34 @@
 |---|---|
 | Causes supported by recorded findings | Endometriosis |
 | Causes to consider only | None |
-| Causes that cannot be evaluated until an entry is classified | Tubal factor infertility |
+| Causes that cannot be evaluated until an entry is classified | None |
 | Investigations suggested for the doctor's decision | Pelvic ultrasound (Female partner), Semen analysis (Male partner) |
 | Investigations withheld, with a reason | None |
 | Relevant investigations that already have a result | None |
-| Entries that need a classification | Tubal patency assessment (Female partner) |
+| Entries that need a classification | None |
 
 ## 1. Recorded information
 
-| Person | Information | Answer | Original wording | Use in this assessment |
+| Person | Information | Answer | Description | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 33 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Regular \* | “Regular cycles” | Evaluated; does not settle the question |
-| Female partner | Painful periods (dysmenorrhea) | Yes | “severe” | Evaluated; meets a condition |
-| Female partner | Deep pain during intercourse (deep dyspareunia) | Yes | “deep pain during intercourse” | Evaluated; meets a condition |
-| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | “confirms ovulation” | Recorded; not used to evaluate causes |
-| Female partner | AMH result | Normal | “normal” | Evaluated; does not meet the condition |
-| Female partner | Tubal patency assessment | Recorded, not classified. Context: Contrast ultrasound (HyCoSy) | “tubes open” | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 16 months | “16 months” | One reason for the question about the partner's semen analysis |
-
-\* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
+| Female partner | Menstrual pattern | Regular | — | Evaluated; does not settle the question |
+| Female partner | Painful periods (dysmenorrhea) | Yes | Severe | Evaluated; meets a condition |
+| Female partner | Deep pain during intercourse (deep dyspareunia) | Yes | — | Evaluated; meets a condition |
+| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
+| Female partner | AMH result | Normal | — | Evaluated; does not meet the condition |
+| Female partner | Tubal patency assessment | Open. Context: Contrast ultrasound (HyCoSy) | — | Recorded, but this version cannot evaluate it |
+| Couple | Time trying to conceive | 16 months | — | One reason for the question about the partner's semen analysis |
 
 **Comparison with reference ranges**
 
 - Not compared, because the result is not a single number: Progesterone result and AMH result.
 
-The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
+The vignette gives these results in words, without a value or a range. A classification was entered when the case was prepared, and none was calculated. The [README](README.md) lists the answers that are readings of this project.
 
 ## 2. Entries that need a classification
 
-The application does not classify an entry by itself. Only the doctor can do this.
-
-- **Tubal patency assessment** (Female partner): Recorded, not classified (original wording “tubes open”)
-  - Tubal factor infertility cannot be evaluated yet.
-  - Next step: classify this entry. Choices: Open, One side blocked, Both sides blocked, Unclear.
-
-A missing classification does not show whether a result is normal or abnormal.
+None.
 
 ## 3. Causes supported by recorded findings
 
@@ -54,10 +46,10 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Dysmenorrhea** (Female partner, E052)
-  - Painful periods (dysmenorrhea): Yes (original wording “severe”)
+  - Painful periods (dysmenorrhea): Yes
   - Meaning: Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition.
 - **Deep dyspareunia** (Female partner, E053)
-  - Deep pain during intercourse (deep dyspareunia): Yes (original wording “deep pain during intercourse”)
+  - Deep pain during intercourse (deep dyspareunia): Yes
   - Meaning: Raises consideration of endometriosis only; symptom-based prediction is weak and incomplete, and the symptom does not confirm the condition.
 
 **What the source says**
@@ -77,11 +69,11 @@ None.
 
 **Relevant information is recorded, but it does not settle the question**
 
-None beyond the entries in section 2.
+None.
 
 **Checked, but the recorded result does not support the cause**
 
-- **Diminished ovarian reserve** (Female partner, E055): AMH result: Normal (original wording “normal”). The recorded information does not meet the condition. This does not exclude the cause.
+- **Diminished ovarian reserve** (Female partner, E055): AMH result: Normal. The recorded information does not meet the condition. This does not exclude the cause.
 
 **Unexplained infertility** stays an unresolved question for the couple in every case. This version has no approved rule that could establish it.
 
@@ -93,13 +85,13 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 
 - **Pelvic ultrasound** (Female partner), for the question: Endometriosis
   - Relevant because this assessment connects dysmenorrhea and deep dyspareunia with the possible cause endometriosis.
-  - Record: Recorded as unknown whether this was performed. It is recorded as unknown whether it applies.
+  - Record: No record of this investigation.
   - Source (E043):
     - Recommends imaging (ultrasound or MRI) in diagnostic work-up and states negative imaging does not exclude endometriosis, particularly superficial peritoneal disease; original page visually checked. (SRC-008, PDF p. 29, printed p. 29; Recommendations 5–7)
   - The findings behind it: E052, E053 (section 8).
 - **Semen analysis** (Male partner), for the question: Male-factor infertility
   - This question is open because both partners are being evaluated. No recorded finding points to it.
-  - Record: Recorded as not performed. It is recorded as unknown whether it applies.
+  - Record: Recorded as not performed. Nobody has recorded whether it applies.
   - Source (E042):
     - AUA/ASRM recommends concurrent partner assessment and one or more semen analyses. (SRC-004, PDF p. 2, “Guideline statements — Assessment,” statements 1–3 (printed page not displayed))
     - ESHRE includes normal ejaculate in its UI definition and refers to normal WHO-criteria semen analysis. (SRC-006, PDF p. 5, printed p. 5, and PDF p. 9, printed p. 9; definition and recommendations)
@@ -112,10 +104,15 @@ None was returned.
 
 - Ovulatory dysfunction (Female partner): with the recorded information, no investigation is suggested for this question.
 
+### Basic work-up without a record
+
+This is an overview, not a suggestion to order a test.
+
+- Pelvic ultrasound (Female partner)
+
 ## 7. Missing information
 
 - Male partner, Semen analysis: recorded as not performed (“Partner not yet tested”).
-- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Prolactin measurement, Androgen assessment and Pelvic ultrasound.
 - Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
@@ -149,8 +146,8 @@ Each relationship comes from the approved knowledge graph. The sources support i
   - Female partner: it can only raise consideration of thyroid dysfunction.
   - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
 - A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
-- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction; Tubal factor infertility.
-- Relationships that a record reached, but that have no approved rule for an evaluation: E018, E019, E020, E025, E032, E035, E040, E041, E042, E043, E045, E047, E048, E049.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Male-factor infertility; Premature ovarian insufficiency (POI); Tubal factor infertility.
+- Relationships that a record reached, but that have no approved rule for an evaluation: E020, E035, E041, E042, E045, E047, E049.
 - The graph holds no approved rating of how certain the evidence is.
 - The application gives no scores or probabilities.
 - A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.

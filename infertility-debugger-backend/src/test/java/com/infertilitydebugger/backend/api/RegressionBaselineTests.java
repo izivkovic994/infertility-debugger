@@ -35,11 +35,12 @@ class RegressionBaselineTests {
     private static final Path PROJECT = Path.of("..");
 
     private static final List<String> INTERFACE = List.of("vignette-1", "vignette-2", "vignette-3", "vignette-4",
-            "vignette-5", "vignette-6", "vignette-7", "vignette-1-oligomenorrhea",
-            "vignette-1-testosterone-unclassified", "vignette-2-amenorrhea", "vignette-4-semen-applicable",
+            "vignette-5", "vignette-6", "vignette-7", "vignette-1-unclassified",
+            "vignette-1-testosterone-unclassified", "vignette-4-semen-applicable",
             "vignette-5-tubal-applicable", "vignette-7-ultrasound-applicable", "vignette-7-ultrasound-unknown",
             "vignette-7-both-applicable", "pain-absent", "pain-conflicting", "states-without-finding",
             "prolactin-with-range", "both-partners", "empty").stream().map(name -> "interface-" + name).toList();
+    /** The records of a vignette with the "unknown" entries that the prepared requests had before TASK-071. */
     private static final List<String> PREPARED = IntStream.rangeClosed(1, 7)
             .mapToObj(number -> "prepared-vignette-" + number).toList();
     private static final List<String> SCENARIOS = Stream.concat(INTERFACE.stream(), PREPARED.stream()).toList();
@@ -62,13 +63,13 @@ class RegressionBaselineTests {
             "31e7357fa06ad5cabe64358511cb9b85cd4ce99861d57e2ea6e8171d8940e950",
             "fertility-knowledge-graph/data/sources.json",
             "943eb159ffafeaae01dc1b7f24ecf9c550c5d376cdcb851b95e5c5e4b71e3fe7",
-            vignetteFile(1), "ae9ac2f647b31281fe12c18ecce21c8c24ce087512218e1c46ec1233dd4bcba7",
-            vignetteFile(2), "623378f39a5e278a67de3da88cc6f0075c2951327cfdfddfc1ffad0bd6e16e51",
-            vignetteFile(3), "ba063e7d11dbd17ec2219f4365b4c401a9d3f43b89441e1cb04fd3df52d5367f",
-            vignetteFile(4), "271acee8128472a562eecfdba3be66930c22bc44db5e564adf0db92c52f90bb1",
-            vignetteFile(5), "ae67e0ae57f38a8aa72b828c9847a326ee3c799b0ea22b0389d5f7b961c9aded",
-            vignetteFile(6), "26adb86e89bf5064beeddbd40baf0d9506ce5c146fc0b542da651dd0800fea7d",
-            vignetteFile(7), "d650c54f6d48f67309beb4324fd034131136cc5c7a5f350d868c24e303574b07");
+            vignetteFile(1), "21d8c8b2778b2a61ec5737ea5a04e775a5a27ce4d071a651f9f650de87ebd620",
+            vignetteFile(2), "2e8e60c57de49d82d2ca25137aea3b941983c9f555ec2296bc173e675dd75867",
+            vignetteFile(3), "8dca7f3330b6fab9b416948ee9d58a97a9c17a14bd9176bdff8eeec17278c58f",
+            vignetteFile(4), "4e1c404f64af7464b31d87675e887e486b4957f00c53bb5648eaeaab4222c6b6",
+            vignetteFile(5), "cec48783e2471f083f14dec60698aa0c7a589ba5d85f4ee1d3f91dda2c94a900",
+            vignetteFile(6), "8c13d324d920423fb1a6b14c97cae9c5f3d8d7d582013fed1126cbc64d9a2b04",
+            vignetteFile(7), "49c6915eeb0f2e264bbeab4ab7e9e7cec94f23a4da690a8c03b110594110dc45");
 
     @LocalServerPort
     private int port;
@@ -83,9 +84,9 @@ class RegressionBaselineTests {
     }
 
     @Test
-    void exactlyThe28ScenariosAndTheSemenAnalysisCasesAreStored() throws IOException {
-        assertEquals(21, INTERFACE.size());
-        assertEquals(28, SCENARIOS.size());
+    void exactlyThe27ScenariosAndTheSemenAnalysisCasesAreStored() throws IOException {
+        assertEquals(20, INTERFACE.size());
+        assertEquals(27, SCENARIOS.size());
         TreeSet<String> expected = new TreeSet<>(allCases().toList());
         try (Stream<Path> files = Files.list(RegressionBaseline.FOLDER.resolve("cases"))) {
             assertEquals(expected, new TreeSet<>(files
@@ -103,11 +104,11 @@ class RegressionBaselineTests {
         }
         for (int number = 1; number <= 7; number++) {
             assertEquals(RegressionBaseline.read(PROJECT.resolve(vignetteFile(number))).toString(),
-                    RegressionBaseline.stored("prepared-vignette-" + number).get("request").toString());
+                    RegressionBaseline.stored("interface-vignette-" + number).get("request").toString());
         }
     }
 
-    /** No other open question may change, and none of the 28 scenarios needs an exemption. */
+    /** No other open question may change, and none of the 27 scenarios needs an exemption. */
     @Test
     void onlyTheFourApprovedSituationsMayChangeAnOpenQuestion() {
         JsonNode approved = RegressionBaseline.APPROVED;
@@ -182,7 +183,7 @@ class RegressionBaselineTests {
     /** Each protected part, altered in the original and in the amended response. */
     @TestFactory
     Stream<DynamicTest> aDeliberateChangeIsDetected() {
-        String two = "interface-vignette-2-amenorrhea";
+        String two = "interface-vignette-2";
         String seven = "interface-vignette-7-both-applicable";
         return Stream.of(
                 change("candidate group", seven, "/candidates/0/category",

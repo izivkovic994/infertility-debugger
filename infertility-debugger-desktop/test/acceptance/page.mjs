@@ -159,7 +159,11 @@ function pageHelpers() {
       const box = element.getBoundingClientRect();
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
       const top = document.elementFromPoint(x, y);
-      return { x, y, reachable: !!top && (element.contains(top) || top.contains(element)) };
+      return {
+        x,
+        y,
+        reachable: !!top && (element.contains(top) || top.contains(element)),
+      };
     },
     results: () => ({
       'Female partner': section('Female partner'),
@@ -176,7 +180,12 @@ export async function openPage({ send, listen, run }) {
   const exchanges = [];
   listen('Network.requestWillBeSent', ({ requestId, request }) => {
     if (request.method === 'POST' && request.url.endsWith(ASSESSMENT))
-      exchanges.push({ requestId, sent: request.postData, status: null, answer: null });
+      exchanges.push({
+        requestId,
+        sent: request.postData,
+        status: null,
+        answer: null,
+      });
   });
   listen('Network.responseReceived', ({ requestId, response }) => {
     const exchange = exchanges.find((item) => item.requestId === requestId);
@@ -215,7 +224,12 @@ export async function openPage({ send, listen, run }) {
     await pause(30);
   }
   const key = async (name, code, extra = {}) => {
-    const event = { key: name, code: name, windowsVirtualKeyCode: code, ...extra };
+    const event = {
+      key: name,
+      code: name,
+      windowsVirtualKeyCode: code,
+      ...extra,
+    };
     await send('Input.dispatchKeyEvent', { type: 'keyDown', ...event });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
     await pause(30);
@@ -276,7 +290,7 @@ export async function openPage({ send, listen, run }) {
       if (rangeLow) await page.type('rangeLow', rangeLow);
       if (rangeHigh) await page.type('rangeHigh', rangeHigh);
       if (classification) await page.choose('classification', classification);
-      if (more.note) await page.type('note', more.note);
+      if (more.description) await page.type('description', more.description);
       if (more.context) {
         if (!(await run(`document.querySelector('form.editor details.source').open`)))
           await page.toggle('Source and details');
@@ -348,8 +362,7 @@ export async function openPage({ send, listen, run }) {
       await wait(
         `!!document.querySelector('.dialog') || !document.querySelector('app-start-case')`,
       );
-      if (await run(`!!document.querySelector('.dialog')`))
-        await page.press('Replace the case');
+      if (await run(`!!document.querySelector('.dialog')`)) await page.press('Replace the case');
       await wait(`!document.querySelector('app-start-case')`);
     },
     /** Follows the link on the card of an investigation to its questions. */
@@ -371,7 +384,10 @@ export function askBackend(port, body) {
         port,
         path: ASSESSMENT,
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+        },
       },
       (response) => {
         const chunks = [];

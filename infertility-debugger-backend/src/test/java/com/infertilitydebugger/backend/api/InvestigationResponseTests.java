@@ -42,6 +42,7 @@ class InvestigationResponseTests {
             "rest-api-contract.md");
     private static final String ULTRASOUND = "investigation.pelvic_ultrasound";
     private static final String TUBAL = "investigation.tubal_patency_assessment";
+    private static final String OPEN = "\"value\":{\"classification\":\"OPEN\"}";
     private static final String SEMEN = "investigation.semen_analysis";
     private static final String FINDING = dysmenorrhea("pain", "POSITIVE", ONE);
     private static final String TRYING = input("trying", "couple.trying_duration", "POSITIVE", COUPLE,
@@ -186,7 +187,7 @@ class InvestigationResponseTests {
     /** Criterion 41. */
     @Test
     void contradictionsWithoutAnOpenQuestionAreReturnedAndCreateNothing() {
-        JsonNode response = assess(input("a", TUBAL, "POSITIVE", ONE, "\"originalWording\":\"tubes open\""), notPerformed("b", TUBAL, ONE),
+        JsonNode response = assess(input("a", TUBAL, "POSITIVE", ONE, OPEN), notPerformed("b", TUBAL, ONE),
                 input("c", TUBAL, "NOT_APPLICABLE", ONE,
                         "\"investigationLifecycle\":{\"applicability\":\"KNOWN_NOT_APPLICABLE\"}"));
 
@@ -283,7 +284,7 @@ class InvestigationResponseTests {
     @TestFactory
     Stream<DynamicTest> everyStoredCaseIsConsistent() {
         var names = RegressionBaseline.APPROVED.get("cases").propertyNames();
-        assertEquals(35, names.size());
+        assertEquals(34, names.size());
         return names.stream().map(name -> DynamicTest.dynamicTest(name, () -> {
             JsonNode request = RegressionBaseline.stored(name).get("request");
             JsonNode response = api().assess(request.toString());
@@ -343,7 +344,7 @@ class InvestigationResponseTests {
                 input("p1-ultrasound", ULTRASOUND, "POSITIVE", ONE, "\"investigationLifecycle\":{\"applicability\":"
                         + "\"APPLICABLE\",\"performance\":\"PERFORMED\",\"performedAt\":\"2026-12-01T00:00:00Z\"}"),
                 input("p1-uterine-report", "imaging.uterine_structural_report", "POSITIVE", ONE,
-                        "\"originalWording\":\"a fibroid\""));
+                        "\"value\":{\"classification\":\"UNCLEAR\"}"));
 
         JsonNode documented = example("#### 11.6.1");
         JsonNode ultrasound = investigation(response, "PELVIC_ULTRASOUND");
@@ -366,7 +367,7 @@ class InvestigationResponseTests {
         ObjectNode request = (ObjectNode) example("### 11.1");
         var records = (tools.jackson.databind.node.ArrayNode) request.at("/partnerOne/inputs");
         records.add(ApiJson.MAPPER.readTree(input("p1-pcom", "imaging.pcom_report", "POSITIVE", ONE)));
-        records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, "\"originalWording\":\"tubes open\"")));
+        records.add(ApiJson.MAPPER.readTree(input("p1-tubal", TUBAL, "POSITIVE", ONE, OPEN)));
         JsonNode response = api().assess(request.toString());
 
         // The report about the ovaries does not answer the question of endometriosis (Clinical Input Model 13.2).
@@ -436,6 +437,7 @@ class InvestigationResponseTests {
 
     private static ObjectNode semen(ClinicalInput record) {
         ObjectNode submitted = ApiFixtures.withChoice(record);
+        if (ApiFixtures.lacksItsResult(record)) submitted.putObject("value").put("classification", "UNCLEAR");
         submitted.put("id", "s").put("concept", SEMEN);
         ((ObjectNode) submitted.get("attribution")).put("subject", TWO);
         return submitted;

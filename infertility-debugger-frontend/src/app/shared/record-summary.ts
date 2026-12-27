@@ -1,16 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 
 import type { CaseRecord, Origin } from '../model/case';
-import {
-  APPLICABILITY,
-  AVAILABILITY,
-  optionLabel,
-  ORIGINS,
-  PERFORMANCE,
-  rangeSummary,
-} from '../model/case';
-import { inputDefinition, isInvestigation } from '../model/input-catalog';
-import { recordTitle } from '../model/record-text';
+import { optionLabel, ORIGINS, rangeSummary } from '../model/case';
+import { furtherAnswers, recordTitle } from '../model/record-text';
 
 /**
  * One record as entered, with its structured answer in the title (GDI-030). Nothing is interpreted,
@@ -26,14 +18,9 @@ import { recordTitle } from '../model/record-text';
         <span class="subject">{{ subject() }}</span>
       }
     </p>
-    @if (item.originalWording) {
-      <p class="wording">
-        Original wording: <span class="entered">“{{ item.originalWording }}”</span>
-      </p>
-    }
-    @if (item.note) {
-      <p class="wording">
-        Note: <span class="entered">{{ item.note }}</span>
+    @if (item.description) {
+      <p class="description">
+        Description: <span class="entered">{{ item.description }}</span>
       </p>
     }
     <dl class="facts">
@@ -49,25 +36,11 @@ import { recordTitle } from '../model/record-text';
           <dd>{{ classificationOrigin() }}</dd>
         </div>
       }
-      @if (investigation()) {
-        @if (item.applicability || unanswered() || !recordedOnly()) {
-          <div>
-            <dt>Applies</dt>
-            <dd>{{ applicability() }}</dd>
-          </div>
-        }
-        @if (item.performance || unanswered() || !recordedOnly()) {
-          <div>
-            <dt>Performed</dt>
-            <dd>{{ performance() }}</dd>
-          </div>
-        }
-        @if (item.availability || !recordedOnly()) {
-          <div>
-            <dt>Report</dt>
-            <dd>{{ availability() }}</dd>
-          </div>
-        }
+      @for (answer of answers(); track answer[0]) {
+        <div>
+          <dt>{{ answer[0] }}</dt>
+          <dd>{{ answer[1] }}</dd>
+        </div>
       }
       @if (origin()) {
         <div>
@@ -110,17 +83,8 @@ export class RecordSummary {
   protected readonly classificationOrigin = computed(() =>
     this.record().classification ? this.originLabel(this.record().classificationOrigin) : '',
   );
-  protected readonly investigation = computed(() =>
-    isInvestigation(inputDefinition(this.record().concept)),
-  );
-  protected readonly applicability = computed(() =>
-    optionLabel(APPLICABILITY, this.record().applicability, 'Unanswered'),
-  );
-  protected readonly performance = computed(() =>
-    optionLabel(PERFORMANCE, this.record().performance, 'Unanswered'),
-  );
-  protected readonly availability = computed(() =>
-    optionLabel(AVAILABILITY, this.record().availability, 'Unanswered'),
+  protected readonly answers = computed(() =>
+    furtherAnswers(this.record(), this.unanswered() || !this.recordedOnly() ? 'Unanswered' : ''),
   );
   protected readonly origin = computed(() => this.originLabel(this.record().origin));
 

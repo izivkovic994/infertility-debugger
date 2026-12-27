@@ -170,12 +170,16 @@ class AssessmentRequestValidationTests {
                 var expected = service.lifecycleViolations(combination.input()).stream()
                         .map(violation -> violation.rule()).toList();
                 String body = caseOf(ApiFixtures.withChoice(combination.input()).toString());
-                if (combination.approved()) {
+                boolean lacksItsResult = ApiFixtures.lacksItsResult(combination.input());
+                if (combination.approved() && !lacksItsResult) {
                     accept(body);
                 } else {
                     var failure = assertThrows(InvalidRequestException.class, () -> validate(body), body);
-                    assertEquals(expected, failure.error().errors().stream().map(ApiError.Entry::rule).toList());
-                    assertTrue(failure.error().errors().stream().allMatch(entry ->
+                    var errors = failure.error().errors().stream()
+                            .filter(entry -> entry.code() != ApiError.EntryCode.RESULT_NOT_SUPPLIED).toList();
+                    assertEquals(lacksItsResult ? 1 : 0, failure.error().errors().size() - errors.size());
+                    assertEquals(expected, errors.stream().map(ApiError.Entry::rule).toList());
+                    assertTrue(errors.stream().allMatch(entry ->
                             entry.code() == ApiError.EntryCode.CONTRADICTORY_INVESTIGATION_LIFECYCLE
                                     && entry.path().equals("/partnerOne/inputs/0/investigationLifecycle")));
                 }

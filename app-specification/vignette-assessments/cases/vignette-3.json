@@ -3,32 +3,35 @@
   "partnerOne": {
     "inputs": [
       {
-        "id": "v3-0",
+        "id": "r1",
         "concept": "person.age",
         "state": "POSITIVE",
+        "value": 32,
+        "valueAsRecorded": "32",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 32,
-        "valueAsRecorded": "32"
+        }
       },
       {
-        "id": "v3-2",
+        "id": "r2",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
+        "value": {
+          "classification": "IRREGULAR"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "originalWording": "Irregular periods for a year"
+        "description": "For a year"
       },
       {
-        "id": "v3-3",
+        "id": "r3",
         "concept": "symptom.galactorrhea",
         "state": "POSITIVE",
         "attribution": {
@@ -36,175 +39,71 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "milky nipple discharge"
+        }
       },
       {
-        "id": "v3-4",
+        "id": "r4",
         "concept": "other.information",
         "state": "POSITIVE",
+        "value": "tired",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": "tired"
+        }
       },
       {
-        "id": "v3-5",
+        "id": "r5",
         "concept": "context.weight_change",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "GAIN"
         },
-        "originalWording": "gaining weight"
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
       },
       {
-        "id": "v3-6",
+        "id": "r6",
         "concept": "other.information",
         "state": "POSITIVE",
+        "value": "often feels cold",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": "often feels cold"
+        }
       },
       {
-        "id": "v3-8",
+        "id": "r7",
         "concept": "lab.prolactin_result",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "RAISED"
         },
-        "originalWording": "mildly raised"
-      },
-      {
-        "id": "v3-9",
-        "concept": "other.information",
-        "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": "No other blood tests yet"
+        "description": "Mildly raised"
       },
       {
-        "id": "v3-thyroid_function_assessment",
-        "concept": "investigation.thyroid_function_assessment",
-        "state": "UNKNOWN",
+        "id": "r8",
+        "concept": "other.information",
+        "state": "POSITIVE",
+        "value": "No other blood tests yet",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette says only that there are no other blood tests yet; it does not name this one."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v3-androgen_assessment",
-        "concept": "investigation.androgen_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette says only that there are no other blood tests yet; it does not name this one."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v3-ovarian_reserve_assessment",
-        "concept": "investigation.ovarian_reserve_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v3-ovulation_assessment",
-        "concept": "investigation.ovulation_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v3-pelvic_ultrasound",
-        "concept": "investigation.pelvic_ultrasound",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v3-tubal_patency_assessment",
-        "concept": "investigation.tubal_patency_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
+          "origin": "UNRESOLVED"
         }
       }
     ]
@@ -212,35 +111,36 @@
   "partnerTwo": {
     "inputs": [
       {
-        "id": "v3-7",
+        "id": "r9",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
+        "value": {
+          "classification": "WITHIN_WHO_REFERENCE"
+        },
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "normal"
+        }
       }
     ]
   },
   "couple": {
     "inputs": [
       {
-        "id": "v3-1",
+        "id": "r10",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
+        "value": 18,
+        "valueAsRecorded": "18",
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 18,
-        "valueAsRecorded": "18",
-        "unit": "months",
-        "originalWording": "18 months"
+        "unit": "months"
       }
     ]
   },

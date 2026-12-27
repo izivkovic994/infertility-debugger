@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 6",
+  "description": "34, trying for 15 months. Regular 28-day cycles; heavy periods for 2 years. Partner's semen analysis normal.\nMid-luteal progesterone confirms ovulation. Tubes open on hysterosalpingography. Transvaginal ultrasound: a 3 cm fibroid bulging into the uterine cavity.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "34"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "REGULAR",
+      "shortestCycleDays": "28",
+      "longestCycleDays": "28",
+      "description": "Heavy periods for 2 years"
+    },
+    {
+      "input": "lab.progesterone_result",
+      "answer": "CONFIRMS_OVULATION",
+      "method": "Mid-luteal"
+    },
+    {
+      "input": "investigation.tubal_patency_assessment",
+      "answer": "OPEN",
+      "method": "Hysterosalpingography"
+    },
+    {
+      "input": "imaging.uterine_structural_report",
+      "answer": "AFFECTS_CAVITY",
+      "method": "Transvaginal ultrasound",
+      "description": "3 cm fibroid bulging into the uterine cavity"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "answer": "WITHIN_WHO_REFERENCE"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "15",
+      "unit": "months"
+    }
+  ]
+}

@@ -50,45 +50,50 @@ describe('nothing returned disappears from the results', () => {
     expect(lostInDetails(render(name), RESPONSES[name])).toEqual([]);
   });
 
-  it('lists every returned record, and covers each kind of information', () => {
-    const kinds = new Map<string, number>();
-    for (const name of NAMES) {
-      const all = items(withDetailsClosed(render(name)), name);
-      for (const { kind } of all) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
-      const records = all.filter(({ kind }) =>
-        ['record', 'negative finding', 'answer'].includes(kind),
-      );
-      expect(records.reduce((sum, { needed }) => sum + needed, 0)).toBe(SCENARIOS[name].length);
-    }
-    expect([...kinds.keys()].sort()).toEqual([
-      'answer',
-      'answer about the investigation',
-      'cause named as not evaluated',
-      'cause to consider',
-      'conclusion',
-      'connected cause',
-      'contradiction',
-      'counted feature',
-      'differing records',
-      'guideline note',
-      'investigation status',
-      'missing classification',
-      'negative finding',
-      'open question',
-      'range comparison',
-      'reason and source of a withheld test',
-      'reason of a suggestion',
-      'record',
-      'result that does not fit',
-      'safety statement',
-      'supported cause',
-      'unmet condition',
-      'unmet condition on the card',
-      'unsettled condition',
-      'unsettled condition on the card',
-      'work-up without a record',
-    ]);
-  });
+  // It searches every response, so it takes longer than the default limit.
+  it(
+    'lists every returned record, and covers each kind of information',
+    { timeout: 30_000 },
+    () => {
+      const kinds = new Map<string, number>();
+      for (const name of NAMES) {
+        const all = items(withDetailsClosed(render(name)), name);
+        for (const { kind } of all) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+        const records = all.filter(({ kind }) =>
+          ['record', 'negative finding', 'answer'].includes(kind),
+        );
+        expect(records.reduce((sum, { needed }) => sum + needed, 0)).toBe(SCENARIOS[name].length);
+      }
+      expect([...kinds.keys()].sort()).toEqual([
+        'answer',
+        'answer about the investigation',
+        'cause named as not evaluated',
+        'cause to consider',
+        'conclusion',
+        'connected cause',
+        'contradiction',
+        'counted feature',
+        'differing records',
+        'guideline note',
+        'investigation status',
+        'missing classification',
+        'negative finding',
+        'open question',
+        'range comparison',
+        'reason and source of a withheld test',
+        'reason of a suggestion',
+        'record',
+        'result that does not fit',
+        'safety statement',
+        'supported cause',
+        'unmet condition',
+        'unmet condition on the card',
+        'unsettled condition',
+        'unsettled condition on the card',
+        'work-up without a record',
+      ]);
+    },
+  );
 
   // One complete search per item, so a large case takes longer than the default limit.
   it.each(NAMES)('notices each single item that disappears: %s', { timeout: 30_000 }, (name) => {

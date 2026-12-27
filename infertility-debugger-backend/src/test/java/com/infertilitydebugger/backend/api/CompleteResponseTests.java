@@ -27,7 +27,7 @@ class CompleteResponseTests {
     private static final String TESTOSTERONE = classified("testosterone", "lab.testosterone_result", "RAISED", ONE);
     private static final String PCOM = input("pcom", "imaging.pcom_report", "POSITIVE", ONE);
     private static final String UTERINE_REPORT = input("report", "imaging.uterine_structural_report", "POSITIVE", ONE,
-            "\"originalWording\":\"a fibroid\"");
+            "\"value\":{\"classification\":\"UNCLEAR\"}");
 
     @LocalServerPort
     private int port;
@@ -153,7 +153,7 @@ class CompleteResponseTests {
     @Test
     void aMissingClassificationNamesWhatItKeepsOpen() {
         JsonNode response = assess(lab("t", "{\"reportedDetails\":\"2,10\"}"),
-                input("m", "history.menstrual_pattern", "POSITIVE", ONE, "\"originalWording\":\"varies\""));
+                input("m", "history.menstrual_pattern", "POSITIVE", ONE, "\"value\":{\"longestCycleDays\":45}"));
         JsonNode thyroid = entry(response.get("missingClassifications"), "inputId", "t");
         assertEquals("PARTNER_ONE", thyroid.get("subject").asString());
         assertEquals(List.of("THYROID_DYSFUNCTION"), texts(thyroid.get("causes"), "id"));

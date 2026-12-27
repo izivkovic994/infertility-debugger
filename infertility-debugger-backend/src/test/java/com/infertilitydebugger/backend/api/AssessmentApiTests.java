@@ -204,19 +204,28 @@ class AssessmentApiTests {
                 "not.in.catalog")) {
             int accepted = 0;
             int rejected = 0;
+            int withoutResult = 0;
             for (var combination : InvestigationLifecycleMatrixTests.combinations(concept)) {
                 HttpResponse<String> response = api.post(
                         caseOf(ApiFixtures.withChoice(combination.input()).toString()));
-                assertEquals(combination.approved() ? 200 : 400, response.statusCode(), combination::toString);
-                if (combination.approved()) {
+                boolean lacksItsResult = ApiFixtures.lacksItsResult(combination.input());
+                assertEquals(combination.approved() && !lacksItsResult ? 200 : 400, response.statusCode(),
+                        combination::toString);
+                if (combination.approved() && lacksItsResult) {
+                    withoutResult++;
+                    assertEquals("[\"RESULT_NOT_SUPPLIED\"]", ApiJson.MAPPER.readTree(response.body()).get("errors")
+                            .valueStream().map(error -> error.get("code")).toList().toString());
+                } else if (combination.approved()) {
                     accepted++;
                 } else {
                     rejected++;
-                    ApiJson.MAPPER.readTree(response.body()).get("errors").forEach(error ->
-                            assertTrue(error.get("rule").asString().matches("L([1-9]|1[0-4])")));
+                    ApiJson.MAPPER.readTree(response.body()).get("errors").valueStream()
+                            .filter(error -> !error.get("code").asString().equals("RESULT_NOT_SUPPLIED"))
+                            .forEach(error -> assertTrue(error.get("rule").asString().matches("L([1-9]|1[0-4])")));
                 }
             }
-            assertEquals(288, accepted);
+            assertEquals(288, accepted + withoutResult);
+            assertEquals(concept.equals("not.in.catalog") ? 0 : 9, withoutResult);
             assertEquals(1632, rejected);
         }
     }

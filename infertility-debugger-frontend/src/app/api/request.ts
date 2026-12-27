@@ -33,8 +33,7 @@ function toInput(record: CaseRecord): InputDto {
     },
   };
   if (record.unit) input.unit = record.unit;
-  if (record.originalWording) input.originalWording = record.originalWording;
-  if (record.note.trim()) input.note = record.note;
+  if (record.description.trim()) input.description = record.description;
   const range = referenceRange(record);
   if (Object.keys(range).length) input.referenceRange = range;
   if (record.classification && record.classificationOrigin) {

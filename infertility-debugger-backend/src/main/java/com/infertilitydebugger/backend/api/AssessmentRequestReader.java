@@ -105,7 +105,7 @@ final class AssessmentRequestReader {
 
     private static ClinicalInputDto input(Fields fields) {
         fields.allow("id", "concept", "state", "value", "valueAsRecorded", "attribution", "provenance", "unit",
-                "referenceRange", "classificationProvenance", "investigationLifecycle", "originalWording", "note");
+                "referenceRange", "classificationProvenance", "investigationLifecycle", "description");
         String valueAsRecorded = fields.text("valueAsRecorded");
         if (valueAsRecorded != null && DecimalText.parse(valueAsRecorded) == null) {
             fields.error(EntryCode.INVALID_VALUE, "valueAsRecorded");
@@ -122,8 +122,7 @@ final class AssessmentRequestReader {
                 fields.object("referenceRange", false, AssessmentRequestReader::referenceRange),
                 fields.object("classificationProvenance", false, AssessmentRequestReader::provenance),
                 fields.object("investigationLifecycle", false, AssessmentRequestReader::lifecycle),
-                fields.textIfSupplied("originalWording"),
-                fields.textIfSupplied("note"));
+                fields.textIfSupplied("description"));
     }
 
     private static ClinicalInputDto.Attribution attribution(Fields fields) {

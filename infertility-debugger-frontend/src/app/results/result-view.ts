@@ -25,20 +25,17 @@ import type {
 import type { AssessmentResult } from '../case/case-state';
 import type { CaseRecord, InternalSubject, SubjectKey } from '../model/case';
 import {
-  APPLICABILITY,
-  AVAILABILITY,
   classificationLabel,
   classificationOptions,
   isNotClassified,
   optionLabel,
   ORIGINS,
-  PERFORMANCE,
   rangeSummary,
   subjectKey,
   subjectLabel,
 } from '../model/case';
 import { inputDefinition, TRYING_DURATION_KEY } from '../model/input-catalog';
-import { recordInSentence, recordTitle, reportedText, wordingText } from '../model/record-text';
+import { furtherAnswers, recordInSentence, recordTitle, reportedText } from '../model/record-text';
 import { isRequired } from '../model/required-age';
 import type { InvestigationLink, RecordLink } from '../shared/investigation-link';
 import { I1, informationOnly, W3, W4, W5, W6, W8 } from '../shared/unused-information';
@@ -665,19 +662,13 @@ export class ResultView extends ResultSource {
    */
   brief(record: CaseRecord, section: SubjectKey): string {
     const range = rangeSummary(record);
-    const answers = [
-      ['applies', optionLabel(APPLICABILITY, record.applicability, '')],
-      ['performed', optionLabel(PERFORMANCE, record.performance, '')],
-      ['report', optionLabel(AVAILABILITY, record.availability, '')],
-    ];
     const compared = this.comparison(record);
     const parts = [
       recordTitle(record).replace(':', `${this.otherSubject(record, section)}:`),
-      wordingText(record),
-      record.note && `note: ${record.note}`,
+      record.description && `description: ${record.description}`,
       range && `reference range as entered: ${range}`,
       compared && `comparison with this range: ${compared}`,
-      ...answers.map(([question, answer]) => answer && `${question}: ${answer}`),
+      ...furtherAnswers(record).map(([question, answer]) => `${question.toLowerCase()}: ${answer}`),
       originText('origin', record.origin, record.sourceDescription),
       record.classification &&
         originText('origin of the classification', record.classificationOrigin),

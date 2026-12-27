@@ -39,7 +39,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
 | 20 | TASK-058–TASK-068, then TASK-050 and TASK-051 | Implement graph 3.0.0 and the amendment of 2026-12-26. Breakdown **approved** on 2026-12-26; see the [breakdown](#implementation-of-graph-300-task-058-to-task-068-task-050-and-task-051). TASK-058 (accepted on 2026-12-26), TASK-059, TASK-060, TASK-061, TASK-062, TASK-063, TASK-064, TASK-065, TASK-066, TASK-067, TASK-068, TASK-050 and TASK-051 are **Complete**. This order replaces the position of TASK-050 and TASK-051 in rows 17 and 18. |
 | 21 | TASK-069 | [Guided doctor input](#task-069--guided-doctor-input): structured answers, number fields, units, notes and card titles. One task with three internal phases. **Complete** on 2026-12-26. |
-| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. |
+| 22 | TASK-070–TASK-074 | [Case files and clearer sections](#case-files-and-clearer-sections-task-070-to-task-074), for version 2.1.0. **Approved** on 2026-12-27. Each task ends with a local commit and a stop for review. TASK-070 and TASK-071 are **Complete**. |
 
 ## Milestone 1 — Load and validate the existing authoritative JSON knowledge graph in Java
 
@@ -3689,13 +3689,28 @@ Order: 070, 071, 072, 073, 074. After each task: its tests, a local commit, no p
 
 ### TASK-071 — Case structure, complete vignettes and clean cards
 
-- **Readiness:** Approved, not started.
+- **Readiness:** Complete (2026-12-27).
 - **Outcome:** One case structure with a schema; seven vignette files as the only source; Description in place of original wording and note; cards without needless lines.
 - **Dependencies:** TASK-070.
 - **Specification references:** Sections 3 to 5; criteria 3 to 8 (criterion 7 for the Windows application with the packaged test, criterion 8 for reading and writing the structure).
 - **Components:** Backend `api`, `casemodel` and tests; frontend `model/`, `api/`, `case/`, `shared/`, `results/`, `testing/`; prepared requests, report script and reports; desktop acceptance tests.
 - **Verification:** Backend and frontend suites, packaged test, comparison of the vignette results with Section 5, links.
 - **Complexity:** High.
+- **Completion record:** Criteria 3 to 7 are met, and criterion 8 for reading and writing the structure. Backend: 977 tests. Frontend: 826 tests and production build. Desktop: 11 unit tests, and 2,312 checks in the packaged application, with each vignette entered by hand and loaded. All seven vignettes give the results of Section 5. The scenarios of the frontend were sent to the unchanged backend of 2.0.0 and to the new one: the answers differ only in the renamed texts, so no reasoning changed. The graph, the policies and the assignment are untouched.
+- **Addition to Section 4:** the optional record property `classification`. It is used only when a choice stands beside Unknown or Not tested, which the API and existing records allow. Without it, saving would lose one of the two (CFC-022).
+- **Test dependency:** `ajv` 8.20.0, already installed through Angular, checks the vignette files against the schema. It is not part of the application.
+- **Changed expectations (criterion 13):**
+
+| Tests | Change | Rule |
+|---|---|---|
+| Records, forms, requests, API | `description` in place of `originalWording` and `note`; offered on every input except the two text inputs | CFC-010, CFC-011 |
+| API validation | A positive record without a value is rejected with `RESULT_NOT_SUPPLIED`, also with a description. The 1,920 lifecycle combinations keep their verdicts; those without a result get this error in addition | API-080 |
+| Cards and investigation cards | No "Applicable", and no "Performed" or "Not performed" that the title already says | CFC-013 to CFC-015 |
+| Results of vignettes 1, 2, 3 and 6 as loaded; regression baseline; expected results; reports | The results of Section 5, and no missing classification | CFC-030, CFC-031 |
+| Vignettes 4, 5 and 7 as loaded | The same causes and suggestions, and no missing classification | CFC-031 |
+| M33 | Names the number or the cycle lengths. It is tested with the new scenario `unclassified-entries` | Section 3 |
+| Texts of the assignment | Compared with the text of the case file, no longer with each record | CFC-030, CFC-032 |
+| Prepared requests | 62 records; no additional "unknown" entries; identifiers `r1` and following | CFC-030, S6 |
 
 ### TASK-072 — Partner sections
 

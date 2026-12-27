@@ -8,49 +8,38 @@
 |---|---|
 | Causes supported by recorded findings | Functional hypothalamic amenorrhea (FHA) |
 | Causes to consider only | Polycystic ovary syndrome (PCOS) |
-| Causes that cannot be evaluated until an entry is classified | Thyroid dysfunction, Male-factor infertility |
+| Causes that cannot be evaluated until an entry is classified | None |
 | Investigations suggested for the doctor's decision | None |
 | Investigations withheld, with a reason | Androgen assessment (Female partner), Pelvic ultrasound (Female partner) |
 | Relevant investigations that already have a result | Prolactin measurement (Female partner), Thyroid function assessment (Female partner), FSH and LH measurement (Female partner) |
-| Entries that need a classification | TSH result (Female partner), Semen analysis (Male partner) |
+| Entries that need a classification | None |
 
 ## 1. Recorded information
 
-| Person | Information | Answer | Original wording | Use in this assessment |
+| Person | Information | Answer | Description | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 24 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | Amenorrhea \* | “No period for 8 months” | Evaluated; meets a condition |
+| Female partner | Menstrual pattern | Amenorrhea | No period for 8 months | Evaluated; meets a condition |
 | Female partner | Diet, exercise and training | runs about 70 km a week | — | Recorded, but this version cannot evaluate it |
-| Female partner | BMI | 18 kg/m² | “BMI 18” | Recorded, but this version cannot evaluate it |
-| Female partner | Pregnancy test result | Negative | “negative” | Recorded; not used to evaluate causes |
-| Female partner | LH result | Low | “low” | Evaluated; meets a condition |
-| Female partner | FSH result | Low | “low” | Evaluated; meets a condition |
-| Female partner | Estradiol result | Low | “low” | Evaluated; meets a condition |
-| Female partner | Prolactin result | Normal | “normal” | Evaluated; does not meet the condition |
-| Female partner | TSH result | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
-| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 12 months | “12 months” | Recorded; not used to evaluate causes |
-
-\* Menstrual pattern: chosen when the case was prepared; a doctor must confirm it.
+| Female partner | BMI | 18 kg/m² | — | Recorded, but this version cannot evaluate it |
+| Female partner | Pregnancy test result | Negative | — | Recorded; not used to evaluate causes |
+| Female partner | LH result | Low | — | Evaluated; meets a condition |
+| Female partner | FSH result | Low | — | Evaluated; meets a condition |
+| Female partner | Estradiol result | Low | — | Evaluated; meets a condition |
+| Female partner | Prolactin result | Normal | — | Evaluated; does not meet the condition |
+| Female partner | TSH result | Normal | — | Evaluated; does not meet the condition |
+| Male partner | Semen analysis | Within the WHO reference | — | Recorded, but this version cannot evaluate it |
+| Couple | Time trying to conceive | 12 months | — | Recorded; not used to evaluate causes |
 
 **Comparison with reference ranges**
 
 - Not compared, because the result is not a single number: LH result, FSH result, Estradiol result, Prolactin result and TSH result.
 
-The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
+The vignette gives these results in words, without a value or a range. A classification was entered when the case was prepared, and none was calculated. The [README](README.md) lists the answers that are readings of this project.
 
 ## 2. Entries that need a classification
 
-The application does not classify an entry by itself. Only the doctor can do this.
-
-- **TSH result** (Female partner): Recorded, not classified (original wording “normal”)
-  - Thyroid dysfunction cannot be evaluated yet.
-  - Next step: classify this entry. Choices: Low, Normal, Raised.
-- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
-  - Male-factor infertility cannot be evaluated yet.
-  - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
-
-A missing classification does not show whether a result is normal or abnormal.
+None.
 
 ## 3. Causes supported by recorded findings
 
@@ -61,16 +50,14 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **Luteinizing hormone (LH)** (Female partner, E011)
-  - LH result: Low (original wording “low”)
-  - Menstrual pattern: Amenorrhea (original wording “No period for 8 months”)
+  - LH result: Low
+  - Menstrual pattern: Amenorrhea
   - Meaning: Low or low-normal LH is part of the characteristic profile described; interpret with the full evaluation, not alone.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
 - **Estradiol** (Female partner, E013)
-  - Estradiol result: Low (original wording “low”)
-  - FSH result: Low (original wording “low”)
-  - Menstrual pattern: Amenorrhea (original wording “No period for 8 months”)
+  - Estradiol result: Low
+  - FSH result: Low
+  - Menstrual pattern: Amenorrhea
   - Meaning: Estradiol below 50 pg/mL is described as characteristic; the source explicitly states that no single estradiol value confirms FHA.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
 
 These relationships share a record, so they are not independent support: menstrual pattern (E011, E013).
 
@@ -102,9 +89,8 @@ POI is connected to findings in this case but cannot be evaluated by this versio
 **What points to it**
 
 - **Ovulatory dysfunction** (Female partner, E016)
-  - Menstrual pattern: Amenorrhea (original wording “No period for 8 months”)
+  - Menstrual pattern: Amenorrhea
   - Meaning: One possible PCOS feature; it is not sufficient by itself.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
 
 **What the source says**
 
@@ -118,13 +104,12 @@ POI is connected to findings in this case but cannot be evaluated by this versio
 
 **Relevant information is recorded, but it does not settle the question**
 
-- **Thyroid dysfunction**: relevant information is recorded, but it is neither supported nor excluded.
-  - TSH result: Recorded, not classified (original wording “normal”)
-  - Meaning of a classified entry: A TSH result outside its laboratory range raises consideration of thyroid dysfunction only. It does not confirm thyroid disease; the source interprets TSH together with free T4, which is not part of this graph.
+None.
 
 **Checked, but the recorded result does not support the cause**
 
-- **Hyperprolactinemia** (Female partner, E068): Prolactin result: Normal (original wording “normal”). The recorded information does not meet the condition. This does not exclude the cause.
+- **Thyroid dysfunction** (Female partner, E064): TSH result: Normal. The recorded information does not meet the condition. This does not exclude the cause.
+- **Hyperprolactinemia** (Female partner, E068): Prolactin result: Normal. The recorded information does not meet the condition. This does not exclude the cause.
 
 **Unexplained infertility** stays an unresolved question for the couple in every case. This version has no approved rule that could establish it.
 
@@ -138,38 +123,32 @@ Why nothing is suggested:
 
 - Withheld for the reason below: Androgen assessment and Pelvic ultrasound.
 - A related result is already recorded: Prolactin measurement, Thyroid function assessment and FSH and LH measurement.
-- Section 2 lists the entries to classify first. Until then, the causes named there cannot be evaluated from these entries.
 
 ### Investigations that are not suggested, and why
 
 - **Androgen assessment** (Female partner), for the question: Biochemical hyperandrogenism
   - **Withheld.** FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal. (SRC-003, PDF p. 4, printed p. 1030)
-  - Records: FSH result: Low (original wording “low”); Estradiol result: Low (original wording “low”).
+  - Records: FSH result: Low; Estradiol result: Low.
   - This does not exclude the cause. It does not mean that the test was done or can never be useful. The decision is the doctor's.
   - Relevant because this assessment connects ovulatory dysfunction with the possible cause polycystic ovary syndrome (PCOS).
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
   - Relationships: E018, E016 (section 8).
 - **Pelvic ultrasound** (Female partner), for the question: Polycystic ovarian morphology (PCOM)
   - **Withheld.** FSH or estradiol is recorded as low. The source asks for this evaluation when FSH and estradiol are normal. (SRC-003, PDF p. 4, printed p. 1030)
-  - Records: FSH result: Low (original wording “low”); Estradiol result: Low (original wording “low”).
+  - Records: FSH result: Low; Estradiol result: Low.
   - This does not exclude the cause. It does not mean that the test was done or can never be useful. The decision is the doctor's.
   - Relevant because this assessment connects ovulatory dysfunction with the possible cause polycystic ovary syndrome (PCOS).
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
   - Relationships: E019, E016 (section 8).
 - **Prolactin measurement** (Female partner), for the question: Hyperprolactinemia
-  - **Result recorded.** A related result is recorded: Prolactin result: Normal (original wording “normal”). It does not show that the complete investigation was performed.
+  - **Result recorded.** A related result is recorded: Prolactin result: Normal. It does not show that the complete investigation was performed.
   - Relevant because hyperprolactinemia may contribute to ovulatory dysfunction. In this assessment, the basis for ovulatory dysfunction is menstrual pattern.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
   - Relationships: E061, E025, E001 (section 8).
 - **Thyroid function assessment** (Female partner), for the question: Thyroid dysfunction
-  - **Result recorded.** A related result is recorded: TSH result: Recorded, not classified (original wording “normal”). It does not show that the complete investigation was performed.
+  - **Result recorded.** A related result is recorded: TSH result: Normal. It does not show that the complete investigation was performed.
   - Relevant because thyroid dysfunction may contribute to ovulatory dysfunction. In this assessment, the basis for ovulatory dysfunction is menstrual pattern.
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
   - Relationships: E063, E032, E001 (section 8).
 - **FSH and LH measurement** (Female partner), for the question: Ovulatory dysfunction
-  - **Result recorded.** A related result is recorded: LH result: Low (original wording “low”); FSH result: Low (original wording “low”). It does not show that the complete investigation was performed.
-  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: Amenorrhea (original wording “No period for 8 months”).
-  - **Conditional:** this depends on the classification of the menstrual pattern, which a doctor must still confirm.
+  - **Result recorded.** A related result is recorded: LH result: Low; FSH result: Low. It does not show that the complete investigation was performed.
+  - Relevant because the recorded information meets the condition for this investigation: Menstrual pattern: Amenorrhea.
   - Relationships: E070 (section 8).
 
 ### Open questions without an investigation
@@ -181,9 +160,16 @@ Why nothing is suggested:
 
 - Guidelines differ on androgen tests here. ASRM lists testosterone and 17-hydroxyprogesterone with signs of androgen excess or infrequent or absent periods (SRC-003 PDF p. 7, Table 4). The Endocrine Society limits testosterone to clinical signs of androgen excess, and 17-hydroxyprogesterone to suspected late-onset adrenal hyperplasia (SRC-010 PDF p. 10).
 
+### Basic work-up without a record
+
+This is an overview, not a suggestion to order a test.
+
+- Ovulation assessment (Female partner)
+- Tubal patency assessment (Female partner)
+- Pelvic ultrasound (Female partner)
+
 ## 7. Missing information
 
-- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Androgen assessment, Ovarian reserve assessment, Ovulation assessment, Pelvic ultrasound and Tubal patency assessment.
 - Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
@@ -228,8 +214,8 @@ Each relationship comes from the approved knowledge graph. The sources support i
   - Female partner: it can only raise consideration of thyroid dysfunction.
   - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
 - A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
-- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Endometriosis; Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Tubal factor infertility.
-- Relationships that a record reached, but that have no approved rule for an evaluation: E002, E003, E005, E018, E019, E035, E036, E037, E039, E040, E041, E042, E043, E045, E046, E047, E048, E049, E058.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction.
+- Relationships that a record reached, but that have no approved rule for an evaluation: E003, E005, E035, E036, E037, E042, E045, E049.
 - The graph holds no approved rating of how certain the evidence is.
 - The application gives no scores or probabilities.
 - A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.

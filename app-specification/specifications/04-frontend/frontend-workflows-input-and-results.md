@@ -10,6 +10,8 @@
 
 > **Amended on 2026-12-26** by the Project Owner: guided doctor input, TASK-069. The [amendment](../01-domain/guided-input-amendment.md) changes the controls, units, cards and vignette records; Section 45 lists the changed items. It governs where the text below differs.
 
+> **Amended on 2026-12-27** by the Project Owner: case files, complete vignettes and clearer sections, TASK-070 to TASK-074. The [amendment](case-files-and-cards-amendment.md) governs where the text below differs, from the task that implements each part. Section 46 lists the changed items.
+
 ## 1. Purpose and ownership
 
 This specification defines what a doctor can do in the Version 1 frontend and how the application behaves in response. It describes observable behavior. It does not define components, layout, visual design, clinical rules or mappings.
@@ -178,7 +180,7 @@ An investigation is suggested when it is relevant and nothing recorded settles i
 | ID | Requirement | Source |
 |---|---|---|
 | FWF-070 | Applicability shall be asked separately for each investigation and each partner concerned. An answer for one partner shall not affect the other. | D3; NSP-010, NSP-011 |
-| FWF-071 | No answer shall be preselected or suggested, including from a section, a vignette, a finding or an earlier result. | D3; API-020 |
+| FWF-071 | No answer shall be preselected or suggested, including from a section, a finding or an earlier result. The answers of a loaded vignette are records of that vignette (changed on 2026-12-27, CFC-030 and CFC-031). | D3; API-020 |
 | FWF-072 | Four situations shall remain distinct (table below), and the doctor shall be able to return an answer to unanswered. | D3; API-007; Clinical Input Model Section 13.1 |
 | FWF-073 | Whether an investigation was performed shall be a separate question. Neither answer shall be derived from the other or from a result. A derived status (Section 34) does not change either answer. | D3; NSP-006; Project Owner decision, 2026-12-24 |
 | FWF-074 | Semen analysis shall be recorded under the Male partner, who provides the specimen. | P2; PCC-007; Clinical Input Model Section 13.1 |
@@ -812,7 +814,9 @@ W3 and W4 depend only on the returned `upstreamInputIds`.
 
 ### 25.4 Record cards (added 2026-12-25)
 
-> **Changed on 2026-12-26 (TASK-069):** the structured answer is the title of the card. Original wording and note stand below it (GDI-030 to GDI-034).
+> **Changed on 2026-12-26 (TASK-069):** the structured answer is the title of the card. The description stands below it (GDI-030 to GDI-034).
+>
+> **Changed on 2026-12-27 (TASK-071):** "Applies" and "Performed" are shown only if the title neither says nor implies the answer, and "Applicable" alone is never shown (CFC-013, CFC-014).
 
 | ID | Requirement | Source |
 |---|---|---|
@@ -828,6 +832,8 @@ While a record is open in the form, the form replaces its card and icons. The ch
 ## 26. Representation of the vignettes
 
 > **Changed on 2026-12-26 (TASK-069):** the texts in the column of the entry are now the original wording of the record, unchanged. The structured answers beside them are listed in the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 9. `context.body_weight` in the tables below is now `context.bmi` (vignettes 1 and 2) or `context.weight_change` (vignette 3).
+>
+> **Replaced on 2026-12-27 (TASK-071):** the seven files in `infertility-debugger-frontend/src/app/model/vignettes/` are the only source of the vignettes. They hold these 62 records with the answers and descriptions of the [case files amendment](case-files-and-cards-amendment.md), Section 5. The rules "The menstrual pattern is Not classified" and "A laboratory result …", and the texts in the column "Value", are kept below as a record of the earlier state. Section 26.1 stays.
 
 The wording follows `infertility-debugger-task.html`. "Woman" is the woman the vignette describes and "Partner" is her partner; they are shown as Female partner and Male partner (Section 5). The seven vignettes contain 62 records.
 
@@ -1343,7 +1349,7 @@ Because V1 offers no structured timestamps (FCI-064), `TIMING_NOT_RECORDED` can 
 
 ### 38.2 Approved messages
 
-> **Changed on 2026-12-26 (TASK-069):** I1 to I3 replace W1, W5 and W7 where the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 8, names them. A record is quoted by its answer, followed by its original wording.
+> **Changed on 2026-12-26 (TASK-069):** I1 to I3 replace W1, W5 and W7 where the [guided-input amendment](../01-domain/guided-input-amendment.md), Section 8, names them. A record is quoted by its answer.
 
 | ID | Text |
 |---|---|
@@ -1698,6 +1704,8 @@ The two new inputs are offered for the Female partner only (Section 18). They ne
 
 ### 44.4 Expected results of the seven vignettes
 
+> **Changed on 2026-12-27 (TASK-071):** the vignettes are loaded with their answers, so the column "After the doctor's classification" is now the result as loaded, and no entry of a vignette lacks a classification. The [case files amendment](case-files-and-cards-amendment.md), Section 5, holds the expected results. The column "As loaded" and the second table are kept as a record of the earlier state.
+
 Worked out by hand from the approved rules before the implementation. TASK-064 compared them with the backend and TASK-068 with the packaged application, and both gave these results. This is no clinical validation.
 
 | # | As loaded | After the doctor's classification |
@@ -1734,3 +1742,15 @@ The records are stored without these classifications, so M33 names them as loade
 | Unchanged | The results of Section 44.4, the explanations of Sections 29 to 38, and all statuses |
 
 There are 36 inputs instead of 34: 34 for the Female partner, 18 for the Male partner and 1 for the Couple.
+
+## 46. Amendment of 2026-12-27: case files, complete vignettes and clearer sections
+
+**Approved by the Project Owner.** The [case files amendment](case-files-and-cards-amendment.md) holds the rules, texts and criteria. They govern where the sections named here differ. Each part applies from the task that implements it.
+
+| Kind | Items | Task |
+|---|---|---|
+| Changed requirements, input and cards | FWF-071, FCI-093, FCI-129; M33 names the number or the cycle lengths | TASK-071 |
+| Changed sections | 18, 25.4, 26, 44.4, 45 | TASK-071 |
+| Sections of the partners and the couple | FCI-110, FAR-080, FAR-110 | TASK-072 |
+| Saving and opening a case | FWF-003, FWF-013, FWF-021, FWF-031, FWF-046; criterion 24 of Section 11 | TASK-073 |
+| New requirements | CFC-001 to CFC-057 | TASK-070 to TASK-073 |

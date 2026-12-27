@@ -68,6 +68,7 @@ One JSON structure holds every case, vignette or not. A versioned JSON Schema de
 |---|---|
 | `input` | Key of the input catalog, for example `lab.tsh_result` |
 | `answer` | The choice: a code of the value vocabulary; `YES` or `NO` for history and symptoms; `PRESENT` or `ABSENT` for polycystic ovarian morphology; `POSITIVE` or `NEGATIVE` for the pregnancy test; `UNKNOWN`, `UNCLEAR`, `NOT_APPLICABLE` or `NOT_TESTED` where the form offers it |
+| `classification` | The choice, only where `answer` is `UNKNOWN` or `NOT_TESTED` and a choice is recorded beside it. Added with TASK-071, because CFC-022 needs it |
 | `value`, `comparison`, `unit` | Number as text, exactly as entered (`"5.20"`); `LESS_THAN` or `MORE_THAN`; unit. For the two text inputs, `value` is the text |
 | `range` | `low`, `high`, `unit` |
 | `shortestCycleDays`, `longestCycleDays` | Cycle lengths |

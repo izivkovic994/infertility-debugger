@@ -11,7 +11,7 @@ import galactorrheaMeasurementNotApplicable from './responses/galactorrhea-measu
 import galactorrheaMeasurementContradictory from './responses/galactorrhea-measurement-contradictory.json';
 import galactorrheaWithResult from './responses/galactorrhea-with-result.json';
 import irregularFshOnly from './responses/irregular-fsh-only.json';
-import vignette2AmenorrheaDysmenorrhea from './responses/vignette-2-amenorrhea-dysmenorrhea.json';
+import vignette2Dysmenorrhea from './responses/vignette-2-dysmenorrhea.json';
 import identicalRecords from './responses/identical-records.json';
 import maleNotUsed from './responses/male-not-used.json';
 import menstrualRegular from './responses/menstrual-regular.json';
@@ -23,15 +23,13 @@ import onlyCouple from './responses/only-couple.json';
 import onlyMale from './responses/only-male.json';
 import painAbsent from './responses/pain-absent.json';
 import painConflicting from './responses/pain-conflicting.json';
-import prepared1 from './responses/prepared-1.json';
-import prepared2 from './responses/prepared-2.json';
 import prolactinWithRange from './responses/prolactin-with-range.json';
 import statesWithoutFinding from './responses/states-without-finding.json';
+import unclassifiedEntries from './responses/unclassified-entries.json';
 import vignette1 from './responses/vignette-1.json';
-import vignette1Oligomenorrhea from './responses/vignette-1-oligomenorrhea.json';
+import vignette1Unclassified from './responses/vignette-1-unclassified.json';
 import vignette1TestosteroneUnclassified from './responses/vignette-1-testosterone-unclassified.json';
 import vignette2 from './responses/vignette-2.json';
-import vignette2Amenorrhea from './responses/vignette-2-amenorrhea.json';
 import vignette3 from './responses/vignette-3.json';
 import vignette4 from './responses/vignette-4.json';
 import vignette4ReserveNotApplicable from './responses/vignette-4-reserve-not-applicable.json';
@@ -86,7 +84,7 @@ export const RESPONSES = {
   'galactorrhea-measurement-contradictory': galactorrheaMeasurementContradictory,
   'galactorrhea-with-result': galactorrheaWithResult,
   'irregular-fsh-only': irregularFshOnly,
-  'vignette-2-amenorrhea-dysmenorrhea': vignette2AmenorrheaDysmenorrhea,
+  'vignette-2-dysmenorrhea': vignette2Dysmenorrhea,
   'identical-records': identicalRecords,
   'male-not-used': maleNotUsed,
   'menstrual-regular': menstrualRegular,
@@ -98,15 +96,13 @@ export const RESPONSES = {
   'only-male': onlyMale,
   'pain-absent': painAbsent,
   'pain-conflicting': painConflicting,
-  'prepared-1': prepared1,
-  'prepared-2': prepared2,
   'prolactin-with-range': prolactinWithRange,
   'states-without-finding': statesWithoutFinding,
+  'unclassified-entries': unclassifiedEntries,
   'vignette-1': vignette1,
-  'vignette-1-oligomenorrhea': vignette1Oligomenorrhea,
+  'vignette-1-unclassified': vignette1Unclassified,
   'vignette-1-testosterone-unclassified': vignette1TestosteroneUnclassified,
   'vignette-2': vignette2,
-  'vignette-2-amenorrhea': vignette2Amenorrhea,
   'vignette-3': vignette3,
   'vignette-4': vignette4,
   'vignette-4-reserve-not-applicable': vignette4ReserveNotApplicable,

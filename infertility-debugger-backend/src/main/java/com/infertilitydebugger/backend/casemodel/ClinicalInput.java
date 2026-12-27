@@ -9,8 +9,7 @@ import tools.jackson.databind.node.DecimalNode;
 /**
  * A recorded input with explicit state, subject, value, and provenance.
  *
- * @param originalWording the text of a source that reported this input. It is never evaluated.
- * @param note the doctor's own note. It is never evaluated.
+ * @param description what the doctor wrote about this input. It is never evaluated.
  */
 public record ClinicalInput(
         String id,
@@ -24,8 +23,7 @@ public record ClinicalInput(
         InputProvenance classificationProvenance,
         InvestigationLifecycle investigationLifecycle,
         String valueAsRecorded,
-        String originalWording,
-        String note) {
+        String description) {
 
     public ClinicalInput {
         id = ClinicalCase.requireText(id, "id");
@@ -42,7 +40,7 @@ public record ClinicalInput(
             JsonNode referenceRange, InputProvenance classificationProvenance,
             InvestigationLifecycle investigationLifecycle, String valueAsRecorded) {
         this(id, concept, state, value, attribution, provenance, unit, referenceRange,
-                classificationProvenance, investigationLifecycle, valueAsRecorded, null, null);
+                classificationProvenance, investigationLifecycle, valueAsRecorded, null);
     }
 
     public ClinicalInput(String id, String concept, InformationState state, JsonNode value,
@@ -74,7 +72,7 @@ public record ClinicalInput(
     /** The same record with another value. */
     public ClinicalInput withValue(JsonNode changed) {
         return new ClinicalInput(id, concept, state, changed, attribution, provenance, unit, referenceRange,
-                classificationProvenance, investigationLifecycle, valueAsRecorded, originalWording, note);
+                classificationProvenance, investigationLifecycle, valueAsRecorded, description);
     }
 
     /** Constructs a JSON number from an arbitrary-precision decimal without a float/double conversion. */

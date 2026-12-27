@@ -70,9 +70,9 @@ describe('confirming a record', () => {
     }
   });
 
-  it('never takes a note for an answer, a result or a number (GDI-002)', () => {
+  it('never takes a description for an answer, a result or a number (GDI-002)', () => {
     for (const { key } of INPUTS) {
-      const found = problems(key, { state: null, note: 'asdf, raised, 12 IU/L' });
+      const found = problems(key, { state: null, description: 'asdf, raised, 12 IU/L' });
       expect(found, key).toHaveLength(1);
     }
   });

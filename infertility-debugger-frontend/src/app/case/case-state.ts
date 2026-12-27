@@ -7,7 +7,7 @@ import type { AssessmentResponse } from '../api/contract';
 import { toRequest } from '../api/request';
 import type { CaseRecord, CurrentCase } from '../model/case';
 import { hasRequiredAge } from '../model/required-age';
-import { vignetteRecords } from '../model/vignettes';
+import { vignetteRecords, VIGNETTES } from '../model/vignettes';
 
 export interface AssessmentResult {
   readonly revision: number;
@@ -48,8 +48,9 @@ export class CaseState {
   start(vignette: number | null): void {
     this.clear();
     const records = vignette === null ? [] : vignetteRecords(vignette);
+    const { title, description } = vignette === null ? {} : VIGNETTES[vignette - 1];
     this.nextRecord = records.length + 1;
-    this.caseSignal.set({ caseId: `case-${crypto.randomUUID()}`, records });
+    this.caseSignal.set({ caseId: `case-${crypto.randomUUID()}`, title, description, records });
   }
 
   clear(): void {

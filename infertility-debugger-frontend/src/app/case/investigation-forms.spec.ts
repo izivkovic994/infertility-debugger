@@ -158,7 +158,7 @@ describe('the form for investigations (TASK-057)', () => {
         continue;
       }
       field(name)!.value = value;
-      const typed = name === 'note' || name === 'context';
+      const typed = name === 'description' || name === 'context';
       field(name)!.dispatchEvent(new Event(typed ? 'input' : 'change'));
       await fixture.whenStable();
     }
@@ -209,7 +209,7 @@ describe('the form for investigations (TASK-057)', () => {
             ({ value, checked }) => [value, checked],
           ),
         ).toEqual(choices.length ? [['', true], ...choices.map((value) => [value, false])] : []);
-        expect(field('note')!.value).toBe('');
+        expect(field('description')!.value).toBe('');
         for (const name of ['availability', 'state', 'entry', 'unit', 'rangeLow']) {
           expect(field(name), name).toBeNull();
         }
@@ -258,8 +258,8 @@ describe('the form for investigations (TASK-057)', () => {
     expect(field('availability')!.value).toBe('');
     await answer({ classification: 'OPEN' });
     expect(field('availability')).toBeNull();
-    // A note is no result (GDI-002).
-    await answer({ classification: '', note: 'tubes open' });
+    // A description is no result (GDI-002).
+    await answer({ classification: '', description: 'tubes open' });
     expect(field('availability')).not.toBeNull();
     // A given answer stays visible, so that it is never sent unseen.
     await answer({ availability: 'NO_RESULT_RECORD', performance: 'UNKNOWN' });
@@ -271,7 +271,7 @@ describe('the form for investigations (TASK-057)', () => {
     for (const [answers, label] of [
       [{ classification: 'OPEN' }, 'Recorded'],
       [{ classification: '' }, null],
-      [{ note: 'tubes open' }, null],
+      [{ description: 'tubes open' }, null],
       [{ applicability: 'APPLICABLE' }, 'No result recorded'],
       [{ performance: 'NOT_PERFORMED' }, 'Not assessed'],
       [{ applicability: 'KNOWN_NOT_APPLICABLE' }, 'Not applicable'],
@@ -380,21 +380,27 @@ describe('the form for investigations (TASK-057)', () => {
     }
   });
 
-  it('keeps a result in the words of the source, whatever is chosen (GDI-005)', async () => {
-    const words = 'tubes open';
-    await edit({ state: 'POSITIVE', originalWording: words });
-    expect(text(form())).toContain(`Original wording: “${words}”`);
+  it('keeps the description, whatever is chosen, and lets the doctor change it (CFC-011)', async () => {
+    const description = 'both sides seen';
+    await edit({ state: 'POSITIVE', classification: 'OPEN', description });
+    expect(field('description')!.value).toBe(description);
     await answer({ classification: 'ONE_SIDE_BLOCKED' });
     await confirm();
     expect(sent()).toMatchObject({
       value: { classification: 'ONE_SIDE_BLOCKED' },
-      originalWording: words,
+      description,
+    });
+    await press('Edit');
+    await answer({ description: 'left side not seen' });
+    await confirm();
+    expect(sent()).toMatchObject({
+      value: { classification: 'ONE_SIDE_BLOCKED' },
+      description: 'left side not seen',
     });
     await press('Edit');
     await answer({ classification: '' });
     await confirm();
-    // It is still a recorded result, and not classified again.
-    expect(sent()).toMatchObject({ state: 'POSITIVE', originalWording: words });
-    expect(sent()).not.toHaveProperty('value');
+    // A description is no result, so nothing is left that could be recorded (GDI-002).
+    expect(text(form())).toContain('Enter the information or choose an answer.');
   });
 });

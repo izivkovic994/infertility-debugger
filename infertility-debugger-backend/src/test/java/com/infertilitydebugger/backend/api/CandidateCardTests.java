@@ -43,9 +43,10 @@ class CandidateCardTests {
     /** Every stored card that names a connected cause. No other card names one. */
     private static final Map<String, List<String>> NAMED = Map.of(
             "interface-both-partners", List.of(FHA + " [E035]"),
-            "interface-vignette-1-oligomenorrhea", List.of("PCOS [E035]"),
+            "interface-vignette-1", List.of("PCOS [E035]"),
+            "interface-vignette-1-testosterone-unclassified", List.of("PCOS [E035]"),
             "prepared-vignette-1", List.of("PCOS [E035]"),
-            "interface-vignette-2-amenorrhea", List.of(FHA + " [E035, E036, E037]"),
+            "interface-vignette-2", List.of(FHA + " [E035, E036, E037]"),
             "prepared-vignette-2", List.of(FHA + " [E035, E036, E037]"));
 
     @Autowired
@@ -60,7 +61,7 @@ class CandidateCardTests {
     @TestFactory
     Stream<DynamicTest> storedCases() {
         var cases = RegressionBaseline.APPROVED.get("cases");
-        assertEquals(35, cases.size());
+        assertEquals(34, cases.size());
         return cases.propertyNames().stream().map(name -> DynamicTest.dynamicTest(name, () -> check(name)));
     }
 

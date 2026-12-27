@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 2",
+  "description": "24, trying for 12 months. No period for 8 months; runs about 70 km a week; BMI 18. Partner's semen analysis normal.\nPregnancy test negative. LH, FSH and estradiol low. Prolactin and TSH normal.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "24"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "AMENORRHEA",
+      "description": "No period for 8 months"
+    },
+    {
+      "input": "context.reported_diet_exercise_training",
+      "value": "runs about 70 km a week"
+    },
+    {
+      "input": "context.bmi",
+      "value": "18",
+      "unit": "kg/m²"
+    },
+    {
+      "input": "test.pregnancy_result",
+      "answer": "NEGATIVE"
+    },
+    {
+      "input": "lab.lh_result",
+      "answer": "LOW"
+    },
+    {
+      "input": "lab.fsh_result",
+      "answer": "LOW"
+    },
+    {
+      "input": "lab.estradiol_result",
+      "answer": "LOW"
+    },
+    {
+      "input": "lab.prolactin_result",
+      "answer": "NORMAL"
+    },
+    {
+      "input": "lab.tsh_result",
+      "answer": "NORMAL"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "answer": "WITHIN_WHO_REFERENCE"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "12",
+      "unit": "months"
+    }
+  ]
+}

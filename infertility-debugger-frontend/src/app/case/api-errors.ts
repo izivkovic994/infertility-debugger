@@ -62,7 +62,7 @@ const FIELDS: readonly (readonly [prefix: string, field: RecordField])[] = [
   ['referenceRange/unit', 'rangeUnit'],
   ['referenceRange/high', 'rangeHigh'],
   ['referenceRange', 'rangeLow'],
-  ['note', 'note'],
+  ['description', 'description'],
   ['classificationProvenance', 'classification'],
   ['provenance/origin', 'origin'],
   ['provenance', 'context'],

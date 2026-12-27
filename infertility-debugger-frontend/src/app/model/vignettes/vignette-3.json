@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 3",
+  "description": "32, trying for 18 months. Irregular periods for a year; milky nipple discharge; tired, gaining weight, often feels cold. Partner's semen analysis normal.\nProlactin mildly raised. No other blood tests yet.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "32"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "IRREGULAR",
+      "description": "For a year"
+    },
+    {
+      "input": "symptom.galactorrhea",
+      "answer": "YES"
+    },
+    {
+      "input": "other.information",
+      "value": "tired"
+    },
+    {
+      "input": "context.weight_change",
+      "answer": "GAIN"
+    },
+    {
+      "input": "other.information",
+      "value": "often feels cold"
+    },
+    {
+      "input": "lab.prolactin_result",
+      "answer": "RAISED",
+      "description": "Mildly raised"
+    },
+    {
+      "input": "other.information",
+      "value": "No other blood tests yet"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "answer": "WITHIN_WHO_REFERENCE"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "18",
+      "unit": "months"
+    }
+  ]
+}

@@ -3,10 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { record, requiredAge, scenarioCase } from '../../testing/scenarios';
-import recordsBefore from '../../../../infertility-debugger-backend/src/test/resources/vignette-validation/records-before-guided-input.json';
-import { VIGNETTE_REQUESTS } from '../../testing/requests';
-import { toRequest } from '../api/request';
+import { record, requiredAge } from '../../testing/scenarios';
+import { preparedRequest, VIGNETTE_REQUESTS } from '../../testing/requests';
 import { App } from '../app';
 import type { CaseRecord, RecordContent, SubjectKey } from '../model/case';
 import { CaseState } from './case-state';
@@ -147,7 +145,7 @@ describe('record cards', () => {
     await caseWith(
       pattern({ shortestCycle: '35', classification: 'OLIGOMENORRHEA' }),
       female('lab.tsh_result', { state: 'POSITIVE', entry: '30' }),
-      pattern({ originalWording: 'every 60 days' }),
+      pattern({ description: 'every 60 days' }),
     );
     expect(cards().map(names)).toEqual([
       [
@@ -171,7 +169,7 @@ describe('record cards', () => {
     expect(questions).toEqual([
       'Remove this record: Menstrual pattern (Female partner), record 1 of 3: Oligomenorrhea, shortest cycle 35 days?',
       'Remove this record: TSH result (Female partner): 30, not classified yet?',
-      'Remove this record: Menstrual pattern (Female partner), record 2 of 3: not classified yet, original wording “every 60 days”?',
+      'Remove this record: Menstrual pattern (Female partner), record 2 of 3: not classified yet, every 60 days?',
       'Remove this record: Menstrual pattern (Female partner), record 3 of 3: Unknown?',
     ]);
   });
@@ -265,14 +263,17 @@ describe('record cards', () => {
   });
 
   it('edits only the chosen one of two records (FWF-055)', async () => {
-    await caseWith(pattern({ note: 'first' }), pattern({ note: 'second' }));
+    await caseWith(pattern({ description: 'first' }), pattern({ description: 'second' }));
     const [first] = state.current()!.records;
     await press('Edit', cards()[1]);
     expect(cards()[1].contains(form())).toBe(true);
     expect(cards()[1].querySelector('app-icon-button')).toBeNull();
-    await fill('second, changed', 'note');
+    await fill('second, changed', 'description');
     await press('Confirm', form());
-    expect(state.current()!.records.map(({ note }) => note)).toEqual(['first', 'second, changed']);
+    expect(state.current()!.records.map(({ description }) => description)).toEqual([
+      'first',
+      'second, changed',
+    ]);
     expect(state.current()!.records[0]).toBe(first);
   });
 
@@ -327,7 +328,7 @@ describe('record cards', () => {
       expect(text(card)).not.toMatch(/Unanswered|Not established|mapping/);
       return Object.fromEntries([
         ['title', text(card.querySelector('.record-title')!)],
-        ...[...card.querySelectorAll('.wording')].map((line) => text(line).split(/: (.*)/)),
+        ...[...card.querySelectorAll('.description')].map((line) => text(line).split(/: (.*)/)),
         ...[...card.querySelectorAll('dl > div')].map((fact) => [
           text(fact.querySelector('dt')!),
           text(fact.querySelector('dd')!),
@@ -362,8 +363,7 @@ describe('record cards', () => {
             rangeHigh: '1.9',
             rangeUnit: 'nmol/L',
             classification: 'RAISED',
-            originalWording: 'raised',
-            note: 'repeated',
+            description: 'repeated',
             classificationOrigin: 'CLINICIAN_OBSERVED',
             origin: 'LABORATORY_REPORTED',
             sourceDescription: 'letter of 3 May',
@@ -372,8 +372,7 @@ describe('record cards', () => {
         ),
       ).toEqual({
         title: 'Testosterone result: 2.9 nmol/L, Raised',
-        'Original wording': '“raised”',
-        Note: 'repeated',
+        Description: 'repeated',
         'Reference range as entered': 'lower limit 0.3; upper limit 1.9; unit nmol/L',
         'Origin of the classification': 'Observed by a clinician',
         Origin: 'Laboratory report (letter of 3 May)',
@@ -395,7 +394,6 @@ describe('record cards', () => {
       ).toEqual({
         title: 'Pelvic ultrasound: performed',
         Applies: 'Unknown',
-        Performed: 'Performed',
         Report: 'Unknown',
         Origin: 'Other',
       });
@@ -407,7 +405,7 @@ describe('record cards', () => {
             origin: 'UNRESOLVED',
           }),
         ),
-      ).toEqual({ title: 'Pelvic ultrasound: not performed', Performed: 'Not performed' });
+      ).toEqual({ title: 'Pelvic ultrasound: not performed' });
     });
 
     it('shows a source description also without an established origin', async () => {
@@ -421,6 +419,59 @@ describe('record cards', () => {
           }),
         ),
       ).toEqual({ title: 'Age: 30', Source: 'letter of 3 May' });
+    });
+
+    // The four examples of Section 3 of the case files amendment (criterion 4).
+    it.each<[string, Partial<RecordContent>, Record<string, string>]>([
+      [
+        'investigation.semen_analysis',
+        {
+          applicability: 'APPLICABLE',
+          performance: 'PERFORMED',
+          classification: 'WITHIN_WHO_REFERENCE',
+          state: 'POSITIVE',
+        },
+        { title: 'Semen analysis: Within the WHO reference' },
+      ],
+      [
+        'imaging.pcom_report',
+        { state: 'POSITIVE', description: 'In both ovaries' },
+        { title: 'Polycystic ovarian morphology: Present', Description: 'In both ovaries' },
+      ],
+      [
+        'investigation.pelvic_ultrasound',
+        {
+          applicability: 'APPLICABLE',
+          performance: 'PERFORMED',
+          availability: 'REPORT_UNAVAILABLE',
+          state: 'MISSING_NOT_RECORDED',
+        },
+        {
+          title: 'Pelvic ultrasound: performed',
+          Report: 'Report exists but cannot be accessed',
+        },
+      ],
+      [
+        'investigation.tubal_patency_assessment',
+        { performance: 'NOT_PERFORMED', classification: 'OPEN', state: 'POSITIVE' },
+        { title: 'Tubal patency assessment: Open', Performed: 'Not performed' },
+      ],
+    ])('shows only what adds something: %s (CFC-013, CFC-014)', async (concept, content, card) => {
+      expect(await shown(female(concept, { origin: 'UNRESOLVED', ...content }))).toEqual(card);
+    });
+
+    it('never shows "Applicable" alone (CFC-014)', async () => {
+      const others = [{}, { performance: 'PERFORMED' }, { performance: 'UNKNOWN' }] as const;
+      for (const other of others) {
+        await caseWith(
+          female('investigation.pelvic_ultrasound', {
+            state: 'MISSING_NOT_RECORDED',
+            applicability: 'APPLICABLE',
+            ...other,
+          }),
+        );
+        expect(text(cards()[0])).not.toContain('Applicable');
+      }
     });
 
     it.each([
@@ -437,8 +488,9 @@ describe('record cards', () => {
       'investigation.semen_analysis',
     ])('says "not classified yet" for a recorded %s only (GDI-032)', async (concept) => {
       const missing = 'not classified yet';
-      const words = { originalWording: 'as reported' };
-      const { title } = await shown(female(concept, { state: 'POSITIVE', ...words }));
+      const { title } = await shown(
+        female(concept, { state: 'POSITIVE', description: 'as reported' }),
+      );
       expect(title).toContain(missing);
       for (const state of ['UNKNOWN', 'NOT_ASSESSED'] as const) {
         expect((await shown(female(concept, { state })))['title']).not.toContain(missing);
@@ -449,37 +501,9 @@ describe('record cards', () => {
   });
 
   describe('the requests of the seven vignettes (criterion 4 of TASK-053)', () => {
-    // GDI-040 and GDI-042, against the records as they were before the texts became wording.
-    it.each([1, 2, 3, 4, 5, 6, 7])('keep every word of the assignment: %i', (vignette) => {
-      const before = recordsBefore.find((item) => item.case === `interface-vignette-${vignette}`)!;
-      const { partnerOne, partnerTwo, couple } = VIGNETTE_REQUESTS[vignette - 1];
-      const now = [partnerOne, partnerTwo, couple].flatMap(({ inputs }) => inputs);
-      const described = ['other.information', 'context.reported_diet_exercise_training'];
-      expect(
-        now.map(({ id, state, attribution, provenance, concept, value, originalWording }) => ({
-          id,
-          state,
-          subject: attribution.subject,
-          provenance,
-          text: described.includes(concept) ? value : originalWording,
-        })),
-      ).toEqual(
-        before.records.map((record) => {
-          const { id, state, subject, provenance } = record;
-          return {
-            id,
-            state,
-            subject,
-            provenance,
-            text: 'text' in record ? record.text : undefined,
-          };
-        }),
-      );
-    });
-
     it.each([1, 2, 3, 4, 5, 6, 7])('are unchanged: %i', async (vignette) => {
       const stored = VIGNETTE_REQUESTS[vignette - 1];
-      expect(toRequest(scenarioCase(`vignette-${vignette}`))).toEqual(stored);
+      expect(preparedRequest(vignette)).toEqual(stored);
 
       // The same after every record was opened and closed, and confirmed without a change.
       state.start(vignette);

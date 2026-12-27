@@ -35,12 +35,6 @@
     </p>
   }
 
-  @if (item.originalWording) {
-    <p class="wording">
-      Original wording: <span class="entered">“{{ item.originalWording }}”</span>
-    </p>
-  }
-
   @if (layout().control === 'choice') {
     <ng-container [ngTemplateOutlet]="stateQuestion" />
   }
@@ -212,7 +206,7 @@
       </legend>
       <p class="hint">
         @if (cycle()) {
-          Only you select a classification. The cycle lengths and the note never set it.
+          Only you select a classification. The cycle lengths and the description never set it.
         } @else if (definition().classifiable) {
           Choose what the laboratory or clinician reported. If you choose nothing, the application
           may use the comparison with the entered range. This choice is not a diagnosis.
@@ -275,17 +269,19 @@
     <ng-container [ngTemplateOutlet]="stateQuestion" />
   }
 
-  @if (layout().note || item.note) {
+  @if (layout().description) {
     <label class="field">
-      <span>Note (optional)</span>
+      <span>Description (optional)</span>
       <textarea
-        name="note"
+        name="description"
         rows="2"
-        aria-describedby="note-hint"
-        [value]="item.note"
-        (input)="set('note', written($event))"
+        aria-describedby="description-hint"
+        [value]="item.description"
+        (input)="set('description', written($event))"
       ></textarea>
-      <span class="hint" id="note-hint">A note is only shown. It never changes the answer.</span>
+      <span class="hint" id="description-hint"
+        >A description is only shown. It never changes the answer.</span
+      >
     </label>
   }
 

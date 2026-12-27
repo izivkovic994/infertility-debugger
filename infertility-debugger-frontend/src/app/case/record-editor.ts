@@ -182,7 +182,7 @@ export class RecordEditor implements OnDestroy {
     const { performance, availability } = this.draft();
     return (performance === 'PERFORMED' && !this.hasResult()) || !!availability;
   });
-  /** A chosen result, or a result in the words of the source. */
+  /** A chosen result. */
   protected readonly hasResult = computed(() => hasContent(this.draft()));
   /** “Report available” is not offered, but an existing record that contains it keeps it. */
   protected readonly reportAnswers = computed(() =>

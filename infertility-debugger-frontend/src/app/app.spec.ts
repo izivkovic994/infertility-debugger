@@ -87,8 +87,18 @@ describe('App', () => {
     expect(state.current()).not.toBeNull();
     expect(root.querySelector('input[type="radio"], select, .dialog')).toBeNull();
     expect(
-      [...root.querySelectorAll('section[aria-label] h2')].map((item) => item.textContent),
+      [...root.querySelectorAll('.subject-section h2')].map((item) => item.textContent),
     ).toEqual(['Female partner', 'Male partner', 'Couple']);
+    // The text of a vignette stands once, above the sections (CFC-033).
+    const texts = [...root.querySelectorAll('.case-text')];
+    const { title, description } = state.current()!;
+    expect(texts.map((item) => item.querySelector('h2')!.textContent)).toEqual(
+      title === undefined ? [] : [choice],
+    );
+    if (description) {
+      expect(root.textContent.split(description)).toHaveLength(2);
+      expect(texts[0].nextElementSibling).toBe(section('Female partner'));
+    }
     expect(page()).not.toMatch(
       /Partner [12AB]\b|PARTNER_|Person not established|Not specified|Correct labels|who are the two people|Her partner|One person/,
     );
@@ -261,7 +271,6 @@ describe('App', () => {
     )!;
     await click('Edit', record);
     await pick('state', 'NOT_ASSESSED');
-    expect(page()).toContain('Original wording: “normal”');
     await click('Confirm');
     expect(page()).toContain('This state says that there is no result or information');
     await pick('state', 'POSITIVE');
@@ -270,7 +279,6 @@ describe('App', () => {
     const amh = state.current()!.records.find((item) => item.concept === 'lab.amh_result')!;
     expect(amh).toMatchObject({
       entry: '2.4',
-      originalWording: 'normal',
       classification: 'NORMAL',
       origin: 'UNRESOLVED',
     });
@@ -341,7 +349,7 @@ describe('App', () => {
             {
               code: 'CONTRADICTORY_INVESTIGATION_LIFECYCLE',
               path: '/partnerTwo/inputs/0/investigationLifecycle',
-              inputId: 'r4',
+              inputId: 'r6',
               rule: 'L12',
               message: 'ignored',
             },
@@ -412,7 +420,7 @@ describe('App', () => {
         expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
           'Add: Pelvic ultrasound',
         );
-        for (const name of ['applicability', 'performance', 'note']) {
+        for (const name of ['applicability', 'performance', 'description']) {
           expect(value(name)).toBe('');
         }
         expect(value('origin')).toBe('UNRESOLVED');
@@ -520,26 +528,33 @@ describe('App', () => {
     });
 
     it('opens the unclassified record at its classification, and chooses nothing (FAR-114)', async () => {
-      await assessed(2);
+      await click('Vignette 1');
+      const raised = state
+        .current()!
+        .records.find(({ concept }) => concept === 'lab.testosterone_result')!;
+      state.correct({ ...raised, classification: null, entry: '3.1', unit: 'nmol/L' });
+      await click('Assess this case');
+      await answer('vignette-1-testosterone-unclassified');
+      await click('Results');
       const before = state.current()!;
-      const tsh = before.records.find(({ concept }) => concept === 'lab.tsh_result')!;
-      const link = 'button[aria-label^="Go to this record: TSH result"]';
+      const tested = before.records.find(({ id }) => id === raised.id)!;
+      const link = 'button[aria-label^="Go to this record: Testosterone result"]';
       root.querySelector<HTMLButtonElement>(link)!.click();
       await fixture.whenStable();
 
       expect(root.querySelectorAll('form')).toHaveLength(1);
       expect(section('Female partner').querySelector('form h4')!.textContent).toBe(
-        'Edit: TSH result',
+        'Edit: Testosterone result',
       );
       const focused = document.activeElement as HTMLInputElement;
       expect([focused.name, focused.value, focused.checked]).toEqual(['classification', '', true]);
-      expect(tsh.classification).toBeNull();
+      expect(tested.classification).toBeNull();
       await click('Cancel', root.querySelector('form')!);
       expect(state.current()).toBe(before);
 
       // A record that was removed in the meantime opens nothing.
       await click('Results');
-      state.remove(tsh.id);
+      state.remove(tested.id);
       await fixture.whenStable();
       root.querySelector<HTMLButtonElement>(link)!.click();
       await fixture.whenStable();
@@ -601,7 +616,7 @@ describe('App', () => {
       expect(shown).not.toContain('No record of this investigation.');
       expect(
         new Set(buttons(section('Female partner')).map((item) => item.textContent!.trim())),
-      ).toEqual(new Set([LINK, 'Go to this record']));
+      ).toEqual(new Set([LINK]));
     });
 
     it('shows only the result of the current case after an answer, a correction and a removal', async () => {
@@ -622,13 +637,13 @@ describe('App', () => {
       await fixture.whenStable();
       const overtaken = http.expectOne(() => true);
       const added = state.current()!.records.at(-1)!;
-      state.correct({ ...added, performance: null, state: 'POSITIVE', entry: 'tubes open' });
+      state.correct({ ...added, performance: null, state: 'POSITIVE', classification: 'OPEN' });
       await fixture.whenStable();
       expect(overtaken.cancelled).toBe(true);
       expect(page()).toContain(STALE);
       await answer('vignette-5-tubal-result', added.id);
       expect(page()).not.toContain(STALE);
-      expect(page()).toContain('tubes open');
+      expect(page()).toContain('Tubal patency assessment: Open');
       expect(suggestions()).toHaveLength(0);
 
       // A removal whose assessment fails: the old result stays marked and is not called current.
@@ -640,7 +655,7 @@ describe('App', () => {
       state.assess();
       await answer('vignette-5');
       expect(page()).not.toContain(STALE);
-      expect(page()).not.toContain('tubes open');
+      expect(page()).not.toContain('Tubal patency assessment: Open');
       expect(suggestions()).toHaveLength(1);
       expect(page()).toContain('No record of this investigation.');
     });
@@ -848,7 +863,7 @@ describe('App', () => {
     it('keeps an unknown error code in “Reference details” below the list (FAR-097)', async () => {
       await click('Vignette 4');
       await click('Assess this case');
-      const error = { path: null, inputId: 'r4', rule: null, message: '' };
+      const error = { path: null, inputId: 'r6', rule: null, message: '' };
       http
         .expectOne(() => true)
         .flush(
@@ -883,7 +898,7 @@ describe('App', () => {
     it('leads from a returned error to the form (criteria 1, 3)', async () => {
       await click('Vignette 4');
       await click('Assess this case');
-      const error = { code: 'INVALID_VALUE', path: null, inputId: 'r4', rule: null, message: '' };
+      const error = { code: 'INVALID_VALUE', path: null, inputId: 'r6', rule: null, message: '' };
       http
         .expectOne(() => true)
         .flush(

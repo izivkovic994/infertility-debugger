@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -52,7 +53,7 @@ class FurtherInformationTests {
     private static final String FHA = "FUNCTIONAL_HYPOTHALAMIC_AMENORRHEA";
     private static final String MENSTRUAL = "history.menstrual_pattern";
 
-    /** Frontend specification Section 44.4: the entries of each vignette that lack a classification as loaded. */
+    /** Frontend specification Section 44.4: the entries of each vignette that would lack a classification without the added answers. */
     private static final Map<Integer, List<String>> MISSING = Map.of(
             1, List.of("history.menstrual_pattern [PCOS] [OVULATORY_DYSFUNCTION]",
                     "investigation.semen_analysis [MALE_FACTOR_INFERTILITY] []"),
@@ -81,9 +82,9 @@ class FurtherInformationTests {
     // Missing classifications (MCR-001 to MCR-006)
 
     @TestFactory
-    Stream<DynamicTest> everyVignetteAsLoadedNamesItsUnclassifiedEntries() {
+    Stream<DynamicTest> everyVignetteWithoutItsAddedAnswersNamesItsUnclassifiedEntries() {
         return MISSING.keySet().stream().sorted().map(number -> DynamicTest.dynamicTest("vignette " + number, () ->
-                assertEquals(MISSING.get(number), missing(explain(vignetteAsLoaded(number))))));
+                assertEquals(MISSING.get(number), missing(explain(vignetteUnclassified(number))))));
     }
 
     @Test
@@ -258,7 +259,7 @@ class FurtherInformationTests {
         assertEquals(List.of("OVULATION_ASSESSMENT PARTNER_ONE", "PELVIC_ULTRASOUND PARTNER_ONE"),
                 workup(explain(notPerformed("s", "investigation.semen_analysis", TWO),
                         input("t", "investigation.tubal_patency_assessment", "UNKNOWN", ONE))));
-        assertEquals(List.of(), workup(explain(vignetteAsLoaded(6))));
+        assertEquals(List.of(), workup(explain(vignetteUnclassified(6))));
     }
 
     // Notes about differing guidelines
@@ -312,11 +313,11 @@ class FurtherInformationTests {
     @Test
     void theExplanationChangesNoResult() {
         for (int number = 1; number <= 7; number++) {
-            ClinicalCase clinicalCase = clinicalCase(vignetteAsLoaded(number));
+            ClinicalCase clinicalCase = clinicalCase(vignetteUnclassified(number));
             AssessmentResult result = service.evaluate(clinicalCase);
             AssessmentExplanation explanation = builder.build(result);
             assertEquals(service.evaluate(clinicalCase), result);
-            assertEquals(clinicalCase(vignetteAsLoaded(number)), clinicalCase);
+            assertEquals(clinicalCase(vignetteUnclassified(number)), clinicalCase);
             assertEquals(Stream.of(result.differential().group1(), result.differential().group2(),
                     result.differential().contextual()).flatMap(List::stream).toList(),
                     explanation.candidates().stream().map(CandidateExplanation::presentation).toList());
@@ -408,13 +409,16 @@ class FurtherInformationTests {
     }
 
     /** The prepared case without the classification that a doctor chooses. */
-    private static String vignetteAsLoaded(int number) {
+    private static String vignetteUnclassified(int number) {
         try {
             JsonNode prepared = ApiJson.MAPPER.readTree(Files.readString(CASES.resolve("vignette-" + number + ".json")));
-            prepared.at("/partnerOne/inputs").valueStream()
-                    .filter(record -> record.get("concept").asString().equals(MENSTRUAL))
-                    .filter(record -> record.has("value"))
-                    .forEach(record -> ((ObjectNode) record.get("value")).remove("classification"));
+            Set<String> added = Set.of(MENSTRUAL, "lab.tsh_result", "investigation.semen_analysis",
+                    "investigation.tubal_patency_assessment", "imaging.uterine_structural_report");
+            for (String partner : List.of("partnerOne", "partnerTwo")) {
+                prepared.at("/" + partner + "/inputs").valueStream()
+                        .filter(record -> added.contains(record.get("concept").asString()) && record.has("value"))
+                        .forEach(record -> ((ObjectNode) record.get("value")).remove("classification"));
+            }
             return prepared.toString();
         } catch (IOException exception) {
             throw new IllegalStateException(exception);

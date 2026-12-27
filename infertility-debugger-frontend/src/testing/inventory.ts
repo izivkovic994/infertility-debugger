@@ -280,11 +280,11 @@ function recordItems(page: Element, response: AssessmentResponse): Item[] {
 }
 
 /**
- * The structured answer, which now stands in the title, and the original wording and the note below
- * it (guided input amendment, GDI-030 to GDI-032).
+ * The structured answer, which stands in the title, and the description below it (guided input
+ * amendment, GDI-030 to GDI-032).
  */
 function facts(input: InputDto): string[] {
-  const { value, valueAsRecorded, unit, state, concept, originalWording, note } = input;
+  const { value, valueAsRecorded, unit, state, concept, description } = input;
   const content = (typeof value === 'object' && value !== null ? value : {}) as {
     reportedDetails?: string;
     classification?: string;
@@ -321,8 +321,7 @@ function facts(input: InputDto): string[] {
     unclassified ? 'not classified yet' : '',
     String(content.shortestCycleDays ?? ''),
     String(content.longestCycleDays ?? ''),
-    originalWording ? `“${originalWording}”` : '',
-    note ?? '',
+    description ?? '',
   ].filter(Boolean);
 }
 
@@ -361,11 +360,32 @@ function size(input: InputDto): number {
   return facts(input).join('').length;
 }
 
-function lifecycleAnswers({ investigationLifecycle: answers }: InputDto): string[] {
+/**
+ * The answers that must stand beside the title: only those that it neither says nor implies, and
+ * always one that contradicts it (case files amendment, CFC-014).
+ */
+function lifecycleAnswers(input: InputDto): string[] {
+  const { applicability, performance, resultAvailability } = input.investigationLifecycle ?? {};
+  const chosen = !!(input.value as { classification?: string } | null)?.classification;
+  const notApplicable = applicability === 'KNOWN_NOT_APPLICABLE' && !chosen;
+  const withoutResult =
+    performance === 'PERFORMED' &&
+    !chosen &&
+    !notApplicable &&
+    input.state !== 'POSITIVE' &&
+    CLASSIFIED.includes(input.concept);
   return [
-    answers?.applicability ? LIFECYCLE.applicability[answers.applicability] : '',
-    answers?.performance ? LIFECYCLE.performance[answers.performance] : '',
-    answers?.resultAvailability ? LIFECYCLE.resultAvailability[answers.resultAvailability] : '',
+    applicability === 'UNKNOWN' || (applicability === 'KNOWN_NOT_APPLICABLE' && chosen)
+      ? LIFECYCLE.applicability[applicability]
+      : '',
+    (performance === 'PERFORMED' && notApplicable) ||
+    (performance === 'NOT_PERFORMED' && chosen) ||
+    (performance === 'UNKNOWN' && (chosen || notApplicable))
+      ? LIFECYCLE.performance[performance]
+      : '',
+    resultAvailability && !(resultAvailability === 'NO_RESULT_RECORD' && withoutResult)
+      ? LIFECYCLE.resultAvailability[resultAvailability]
+      : '',
   ].filter(Boolean);
 }
 

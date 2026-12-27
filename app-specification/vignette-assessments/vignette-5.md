@@ -8,41 +8,33 @@
 |---|---|
 | Causes supported by recorded findings | Tubal factor infertility |
 | Causes to consider only | None |
-| Causes that cannot be evaluated until an entry is classified | Male-factor infertility |
+| Causes that cannot be evaluated until an entry is classified | None |
 | Investigations suggested for the doctor's decision | Tubal patency assessment (Female partner) |
 | Investigations withheld, with a reason | None |
 | Relevant investigations that already have a result | None |
-| Entries that need a classification | Semen analysis (Male partner) |
+| Entries that need a classification | None |
 
 ## 1. Recorded information
 
-| Person | Information | Answer | Original wording | Use in this assessment |
+| Person | Information | Answer | Description | Use in this assessment |
 |---|---|---|---|---|
 | Female partner | Age | 31 | — | Decides which PCOS criteria apply |
-| Female partner | Menstrual pattern | cycles of 28 days, Regular \* | “Regular 28-day cycles” | Evaluated; does not settle the question |
-| Female partner | Chlamydia treatment | Yes | “at 22” | Evaluated; meets a condition |
-| Female partner | Ectopic pregnancy | Yes | “at 27” | Evaluated; meets a condition |
-| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | “confirms ovulation” | Recorded; not used to evaluate causes |
-| Male partner | Semen analysis | Recorded, not classified | “normal” | Not evaluated yet; a classification is missing (section 2) |
-| Couple | Time trying to conceive | 2 years | “2 years” | Recorded; not used to evaluate causes |
-
-\* Menstrual pattern: entered when the case was prepared; a doctor must confirm it.
+| Female partner | Menstrual pattern | cycles of 28 days, Regular | — | Evaluated; does not settle the question |
+| Female partner | Chlamydia treatment | Yes | At 22 | Evaluated; meets a condition |
+| Female partner | Ectopic pregnancy | Yes | At 27 | Evaluated; meets a condition |
+| Female partner | Progesterone result | Confirms ovulation. Context: Mid-luteal | — | Recorded; not used to evaluate causes |
+| Male partner | Semen analysis | Within the WHO reference | — | Recorded, but this version cannot evaluate it |
+| Couple | Time trying to conceive | 2 years | — | Recorded; not used to evaluate causes |
 
 **Comparison with reference ranges**
 
 - Not compared, because the result is not a single number: Progesterone result.
 
-The vignette gives these results in words, without a value or a range. Where a classification is shown, it was entered from those words when the case was prepared. None was calculated.
+The vignette gives these results in words, without a value or a range. A classification was entered when the case was prepared, and none was calculated. The [README](README.md) lists the answers that are readings of this project.
 
 ## 2. Entries that need a classification
 
-The application does not classify an entry by itself. Only the doctor can do this.
-
-- **Semen analysis** (Male partner): Recorded, not classified (original wording “normal”)
-  - Male-factor infertility cannot be evaluated yet.
-  - Next step: classify this entry. Choices: Within the WHO reference, Outside the WHO reference, Unclear.
-
-A missing classification does not show whether a result is normal or abnormal.
+None.
 
 ## 3. Causes supported by recorded findings
 
@@ -53,10 +45,10 @@ A missing classification does not show whether a result is normal or abnormal.
 **Based on**
 
 - **History of chlamydia infection** (Female partner, E056)
-  - Chlamydia treatment: Yes (original wording “at 22”)
+  - Chlamydia treatment: Yes
   - Meaning: Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility.
 - **History of ectopic pregnancy** (Female partner, E057)
-  - Ectopic pregnancy: Yes (original wording “at 27”)
+  - Ectopic pregnancy: Yes
   - Meaning: Risk history only, not demonstrated tubal obstruction. Raises consideration of a tubal factor that still requires assessment; it neither establishes tubal damage nor identifies the cause of infertility. The location and treatment of the ectopic pregnancy are not inferred.
 
 **What the source says**
@@ -76,7 +68,7 @@ None.
 
 **Relevant information is recorded, but it does not settle the question**
 
-None beyond the entries in section 2.
+None.
 
 **Checked, but the recorded result does not support the cause**
 
@@ -92,7 +84,7 @@ Suggestions for the doctor's decision, not instructions to order a test. The ord
 
 - **Tubal patency assessment** (Female partner), for the question: Tubal factor infertility
   - Relevant because this assessment connects history of chlamydia infection and history of ectopic pregnancy with the possible cause tubal factor infertility.
-  - Record: Recorded as unknown whether this was performed. It is recorded as unknown whether it applies.
+  - Record: No record of this investigation.
   - Source (E041):
     - HSG and HyCoSy are named methods for evaluating tubal patency; the passage describes investigation, not an individual result. (SRC-003, PDF p. 7, printed p. 1033; tubal patency)
     - The recommendations describe tubal assessment, method choice, and limits; the original recommendation table was visually checked. (SRC-006, PDF p. 8, printed p. 8; recommendations 6–9)
@@ -108,9 +100,15 @@ None was returned.
 
 - Ovulatory dysfunction (Female partner): with the recorded information, no investigation is suggested for this question.
 
+### Basic work-up without a record
+
+This is an overview, not a suggestion to order a test.
+
+- Tubal patency assessment (Female partner)
+- Pelvic ultrasound (Female partner)
+
 ## 7. Missing information
 
-- The vignette does not say whether these were performed or apply, so they are recorded as unknown: Thyroid function assessment, Prolactin measurement, Androgen assessment, Ovarian reserve assessment, Pelvic ultrasound and Tubal patency assessment.
 - Contradictory investigation records: none.
 
 Information that was not recorded is not treated as normal or negative.
@@ -144,8 +142,8 @@ Each relationship comes from the approved knowledge graph. The sources support i
   - Female partner: it can only raise consideration of thyroid dysfunction.
   - Known, but not evaluated: drug-induced hyperprolactinemia, renal failure, prolactinoma, congenital adrenal hyperplasia and premature ovarian insufficiency (POI).
 - A cause that is not shown, or has no support, has not been excluded. Some causes are not covered at all.
-- Connected to a record, but not supported here. This neither suspects nor excludes them: Diminished ovarian reserve; Endometriosis; Hyperprolactinemia; Male-factor infertility; Premature ovarian insufficiency (POI); Thyroid dysfunction.
-- Relationships that a record reached, but that have no approved rule for an evaluation: E018, E019, E025, E032, E035, E039, E040, E041, E042, E043, E045, E047, E048, E049.
+- Connected to a record, but not supported here. This neither suspects nor excludes them: Male-factor infertility; Premature ovarian insufficiency (POI).
+- Relationships that a record reached, but that have no approved rule for an evaluation: E035, E042, E045, E049.
 - The graph holds no approved rating of how certain the evidence is.
 - The application gives no scores or probabilities.
 - A risk factor or an imaging finding is not proof of a disease or of a cause of infertility.

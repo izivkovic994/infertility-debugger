@@ -38,10 +38,8 @@ export interface RecordContent {
   readonly longestCycle: string;
   readonly classification: string | null;
   readonly classificationOrigin: Origin | null;
-  /** The words of the source of a loaded record. They are shown and never evaluated (GDI-005). */
-  readonly originalWording: string;
-  /** What the doctor wants to remember. It never sets an answer (GDI-002). */
-  readonly note: string;
+  /** What the doctor wants to add in words. It never sets an answer (CFC-012). */
+  readonly description: string;
   readonly origin: Origin | null;
   readonly sourceDescription: string;
   readonly context: string;
@@ -58,6 +56,9 @@ export interface CaseRecord extends RecordContent {
 
 export interface CurrentCase {
   readonly caseId: string;
+  /** The name and the text of a loaded case. They are shown and never sent (CFC-033). */
+  readonly title?: string;
+  readonly description?: string;
   readonly records: readonly CaseRecord[];
 }
 
@@ -74,8 +75,7 @@ export function emptyContent(): RecordContent {
     longestCycle: '',
     classification: null,
     classificationOrigin: null,
-    originalWording: '',
-    note: '',
+    description: '',
     origin: null,
     sourceDescription: '',
     context: '',

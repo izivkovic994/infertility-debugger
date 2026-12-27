@@ -3,66 +3,61 @@
   "partnerOne": {
     "inputs": [
       {
-        "id": "v2-0",
+        "id": "r1",
         "concept": "person.age",
         "state": "POSITIVE",
+        "value": 24,
+        "valueAsRecorded": "24",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 24,
-        "valueAsRecorded": "24"
+        }
       },
       {
-        "id": "v2-2",
+        "id": "r2",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "AMENORRHEA"
         },
-        "classificationProvenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "Chosen when the case was prepared; a doctor must confirm it."
+        "attribution": {
+          "subject": "PARTNER_ONE"
         },
-        "originalWording": "No period for 8 months"
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "description": "No period for 8 months"
       },
       {
-        "id": "v2-3",
+        "id": "r3",
         "concept": "context.reported_diet_exercise_training",
         "state": "POSITIVE",
+        "value": "runs about 70 km a week",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": "runs about 70 km a week"
+        }
       },
       {
-        "id": "v2-4",
+        "id": "r4",
         "concept": "context.bmi",
         "state": "POSITIVE",
+        "value": 18,
+        "valueAsRecorded": "18",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 18,
-        "valueAsRecorded": "18",
-        "unit": "kg/m²",
-        "originalWording": "BMI 18"
+        "unit": "kg/m²"
       },
       {
-        "id": "v2-6",
+        "id": "r5",
         "concept": "test.pregnancy_result",
         "state": "NEGATIVE",
         "attribution": {
@@ -70,164 +65,76 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "negative"
+        }
       },
       {
-        "id": "v2-7",
+        "id": "r6",
         "concept": "lab.lh_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "LOW"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": {
-          "classification": "LOW"
-        },
-        "originalWording": "low"
+        }
       },
       {
-        "id": "v2-8",
+        "id": "r7",
         "concept": "lab.fsh_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "LOW"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": {
-          "classification": "LOW"
-        },
-        "originalWording": "low"
+        }
       },
       {
-        "id": "v2-9",
+        "id": "r8",
         "concept": "lab.estradiol_result",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "LOW"
         },
-        "originalWording": "low"
-      },
-      {
-        "id": "v2-10",
-        "concept": "lab.prolactin_result",
-        "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
+        }
+      },
+      {
+        "id": "r9",
+        "concept": "lab.prolactin_result",
+        "state": "POSITIVE",
         "value": {
           "classification": "NORMAL"
         },
-        "originalWording": "normal"
-      },
-      {
-        "id": "v2-11",
-        "concept": "lab.tsh_result",
-        "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "normal"
-      },
-      {
-        "id": "v2-androgen_assessment",
-        "concept": "investigation.androgen_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
         }
       },
       {
-        "id": "v2-ovarian_reserve_assessment",
-        "concept": "investigation.ovarian_reserve_assessment",
-        "state": "UNKNOWN",
+        "id": "r10",
+        "concept": "lab.tsh_result",
+        "state": "POSITIVE",
+        "value": {
+          "classification": "NORMAL"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v2-ovulation_assessment",
-        "concept": "investigation.ovulation_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v2-pelvic_ultrasound",
-        "concept": "investigation.pelvic_ultrasound",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v2-tubal_patency_assessment",
-        "concept": "investigation.tubal_patency_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
+          "origin": "UNRESOLVED"
         }
       }
     ]
@@ -235,35 +142,36 @@
   "partnerTwo": {
     "inputs": [
       {
-        "id": "v2-5",
+        "id": "r11",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
+        "value": {
+          "classification": "WITHIN_WHO_REFERENCE"
+        },
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "normal"
+        }
       }
     ]
   },
   "couple": {
     "inputs": [
       {
-        "id": "v2-1",
+        "id": "r12",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
+        "value": 12,
+        "valueAsRecorded": "12",
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 12,
-        "valueAsRecorded": "12",
-        "unit": "months",
-        "originalWording": "12 months"
+        "unit": "months"
       }
     ]
   },

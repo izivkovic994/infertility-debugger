@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 7",
+  "description": "33, trying for 16 months. Regular cycles; severe period pain and deep pain during intercourse. Partner not yet tested.\nMid-luteal progesterone confirms ovulation. AMH normal. Tubes open on contrast ultrasound (HyCoSy).",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "33"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "REGULAR"
+    },
+    {
+      "input": "symptom.dysmenorrhea",
+      "answer": "YES",
+      "description": "Severe"
+    },
+    {
+      "input": "symptom.deep_dyspareunia",
+      "answer": "YES"
+    },
+    {
+      "input": "lab.progesterone_result",
+      "answer": "CONFIRMS_OVULATION",
+      "method": "Mid-luteal"
+    },
+    {
+      "input": "lab.amh_result",
+      "answer": "NORMAL"
+    },
+    {
+      "input": "investigation.tubal_patency_assessment",
+      "answer": "OPEN",
+      "method": "Contrast ultrasound (HyCoSy)"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "performed": "NO",
+      "method": "Partner not yet tested"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "16",
+      "unit": "months"
+    }
+  ]
+}

@@ -3,41 +3,36 @@
   "partnerOne": {
     "inputs": [
       {
-        "id": "v1-0",
+        "id": "r1",
         "concept": "person.age",
         "state": "POSITIVE",
+        "value": 29,
+        "valueAsRecorded": "29",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 29,
-        "valueAsRecorded": "29"
+        }
       },
       {
-        "id": "v1-2",
+        "id": "r2",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "OLIGOMENORRHEA",
           "shortestCycleDays": 35,
           "longestCycleDays": 60
         },
-        "classificationProvenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "Chosen when the case was prepared; a doctor must confirm it."
+        "attribution": {
+          "subject": "PARTNER_ONE"
         },
-        "originalWording": "Periods every 35 to 60 days"
+        "provenance": {
+          "origin": "UNRESOLVED"
+        }
       },
       {
-        "id": "v1-3",
+        "id": "r3",
         "concept": "symptom.acne",
         "state": "POSITIVE",
         "attribution": {
@@ -48,7 +43,7 @@
         }
       },
       {
-        "id": "v1-4",
+        "id": "r4",
         "concept": "symptom.hirsutism",
         "state": "POSITIVE",
         "attribution": {
@@ -56,26 +51,24 @@
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "excess hair growth"
+        }
       },
       {
-        "id": "v1-5",
+        "id": "r5",
         "concept": "context.bmi",
         "state": "POSITIVE",
+        "value": 31,
+        "valueAsRecorded": "31",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 31,
-        "valueAsRecorded": "31",
-        "unit": "kg/m²",
-        "originalWording": "BMI 31"
+        "unit": "kg/m²"
       },
       {
-        "id": "v1-7",
+        "id": "r6",
         "concept": "imaging.pcom_report",
         "state": "POSITIVE",
         "attribution": {
@@ -85,119 +78,33 @@
           "origin": "UNRESOLVED",
           "methodOrContext": "Transvaginal ultrasound"
         },
-        "originalWording": "polycystic ovarian morphology in both ovaries"
+        "description": "In both ovaries"
       },
       {
-        "id": "v1-8",
+        "id": "r7",
         "concept": "lab.testosterone_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "RAISED"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Total testosterone"
-        },
-        "value": {
-          "classification": "RAISED"
-        },
-        "originalWording": "raised"
+        }
       },
       {
-        "id": "v1-9",
+        "id": "r8",
         "concept": "other.information",
         "state": "POSITIVE",
+        "value": "No other blood tests yet",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": "No other blood tests yet"
-      },
-      {
-        "id": "v1-thyroid_function_assessment",
-        "concept": "investigation.thyroid_function_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette says only that there are no other blood tests yet; it does not name this one."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v1-prolactin_measurement",
-        "concept": "investigation.prolactin_measurement",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette says only that there are no other blood tests yet; it does not name this one."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v1-ovarian_reserve_assessment",
-        "concept": "investigation.ovarian_reserve_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v1-ovulation_assessment",
-        "concept": "investigation.ovulation_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v1-tubal_patency_assessment",
-        "concept": "investigation.tubal_patency_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
         }
       }
     ]
@@ -205,35 +112,36 @@
   "partnerTwo": {
     "inputs": [
       {
-        "id": "v1-6",
+        "id": "r9",
         "concept": "investigation.semen_analysis",
         "state": "POSITIVE",
+        "value": {
+          "classification": "WITHIN_WHO_REFERENCE"
+        },
         "attribution": {
           "subject": "PARTNER_TWO"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "originalWording": "normal"
+        }
       }
     ]
   },
   "couple": {
     "inputs": [
       {
-        "id": "v1-1",
+        "id": "r10",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
+        "value": 14,
+        "valueAsRecorded": "14",
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 14,
-        "valueAsRecorded": "14",
-        "unit": "months",
-        "originalWording": "14 months"
+        "unit": "months"
       }
     ]
   },

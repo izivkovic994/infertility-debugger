@@ -18,8 +18,8 @@ import { CaseState } from './case-state';
         @for (vignette of vignettes; track vignette.number) {
           <li>
             <button type="button" (click)="start(vignette.number)">
-              <strong>Vignette {{ vignette.number }}</strong>
-              <span>{{ vignette.facts }}</span>
+              <strong>{{ vignette.title }}</strong>
+              <span>{{ vignette.history }}</span>
             </button>
           </li>
         }
@@ -35,12 +35,11 @@ export class StartCase {
   protected readonly state = inject(CaseState);
   private readonly prompts = inject(Prompts);
 
-  protected readonly vignettes = VIGNETTES.map((facts, index) => ({
+  /** The first line of the text is the history. The results stand below it in the opened case. */
+  protected readonly vignettes = VIGNETTES.map(({ title, description }, index) => ({
     number: index + 1,
-    facts: facts
-      .slice(0, 3)
-      .map(({ originalWording, entry }) => originalWording ?? entry)
-      .join(' · '),
+    title,
+    history: description?.split('\n')[0],
   }));
 
   protected async start(vignette: number | null): Promise<void> {

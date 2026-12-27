@@ -81,15 +81,26 @@
   "cases": {
     "interface-vignette-1": {
       "investigationsAfter": [
-        {"investigation": "HYDROXYPROGESTERONE_MEASUREMENT", "subject": "PARTNER_ONE", "target": "CONGENITAL_ADRENAL_HYPERPLASIA", "edgeId": "E069", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "HYDROXYPROGESTERONE_MEASUREMENT", "subject": "PARTNER_ONE", "target": "CONGENITAL_ADRENAL_HYPERPLASIA", "edgeId": "E069", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
       ]
     },
     "interface-vignette-2": {
-      "investigationsAfter": []
+      "investigationsAfter": [
+        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "WITHHELD", "reasons": []},
+        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "POLYCYSTIC_OVARIAN_MORPHOLOGY", "edgeId": "E019", "status": "WITHHELD", "reasons": []},
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]},
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]}
+      ]
     },
     "interface-vignette-3": {
       "investigationsAfter": [
-        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
       ]
     },
     "interface-vignette-4": {
@@ -112,24 +123,16 @@
         {"investigation": "SEMEN_ANALYSIS", "subject": "PARTNER_TWO", "target": "MALE_FACTOR_INFERTILITY", "edgeId": "E042", "status": "OUTSTANDING", "reasons": ["NOT_PERFORMED", "APPLICABILITY_NOT_RECORDED"]}
       ]
     },
-    "interface-vignette-1-oligomenorrhea": {
+    "interface-vignette-1-unclassified": {
       "investigationsAfter": [
-        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
-        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
-        {"investigation": "HYDROXYPROGESTERONE_MEASUREMENT", "subject": "PARTNER_ONE", "target": "CONGENITAL_ADRENAL_HYPERPLASIA", "edgeId": "E069", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
-        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
+        {"investigation": "HYDROXYPROGESTERONE_MEASUREMENT", "subject": "PARTNER_ONE", "target": "CONGENITAL_ADRENAL_HYPERPLASIA", "edgeId": "E069", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
       ]
     },
     "interface-vignette-1-testosterone-unclassified": {
-      "investigationsAfter": []
-    },
-    "interface-vignette-2-amenorrhea": {
       "investigationsAfter": [
-        {"investigation": "ANDROGEN_ASSESSMENT", "subject": "PARTNER_ONE", "target": "BIOCHEMICAL_HYPERANDROGENISM", "edgeId": "E018", "status": "WITHHELD", "reasons": []},
-        {"investigation": "PELVIC_ULTRASOUND", "subject": "PARTNER_ONE", "target": "POLYCYSTIC_OVARIAN_MORPHOLOGY", "edgeId": "E019", "status": "WITHHELD", "reasons": []},
-        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]},
-        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]},
-        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "RESULT_RECORDED", "reasons": ["NO_RECORD", "RELATED_RESULT_RECORDED"]}
+        {"investigation": "PROLACTIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "HYPERPROLACTINEMIA", "edgeId": "E025", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
       ]
     },
     "interface-vignette-4-semen-applicable": {
@@ -207,7 +210,9 @@
     },
     "prepared-vignette-3": {
       "investigationsAfter": [
-        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["PERFORMANCE_UNKNOWN", "APPLICABILITY_UNKNOWN"]}
+        {"investigation": "THYROID_FUNCTION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "THYROID_DYSFUNCTION", "edgeId": "E032", "status": "OUTSTANDING", "reasons": ["PERFORMANCE_UNKNOWN", "APPLICABILITY_UNKNOWN"]},
+        {"investigation": "OVULATION_ASSESSMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E058", "status": "OUTSTANDING", "reasons": ["PERFORMANCE_UNKNOWN", "APPLICABILITY_UNKNOWN"]},
+        {"investigation": "GONADOTROPIN_MEASUREMENT", "subject": "PARTNER_ONE", "target": "OVULATORY_DYSFUNCTION", "edgeId": "E070", "status": "OUTSTANDING", "reasons": ["NO_RECORD"]}
       ]
     },
     "prepared-vignette-4": {

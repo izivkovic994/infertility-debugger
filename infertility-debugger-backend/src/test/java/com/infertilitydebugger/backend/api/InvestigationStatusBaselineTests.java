@@ -52,8 +52,8 @@ class InvestigationStatusBaselineTests {
                 compared++;
             }
         }
-        // 57 before the age was required. With it, one stored case has two further questions about PCOS.
-        assertEquals(59, compared);
+        // 59 before the vignettes had an answer for every pattern (case files amendment, Section 5).
+        assertEquals(66, compared);
     }
 
     /**

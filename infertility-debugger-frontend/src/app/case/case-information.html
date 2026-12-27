@@ -43,6 +43,15 @@
   </section>
 }
 
+@if (current().title; as title) {
+  <section class="panel case-text" [attr.aria-label]="title">
+    <h2>{{ title }}</h2>
+    @if (current().description; as text) {
+      <p class="entered">{{ text }}</p>
+    }
+  </section>
+}
+
 @for (section of sections(); track section.subject) {
   <section class="panel subject-section" [attr.aria-label]="section.label">
     <div class="panel-heading">

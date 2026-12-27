@@ -3,177 +3,74 @@
   "partnerOne": {
     "inputs": [
       {
-        "id": "v4-0",
+        "id": "r1",
         "concept": "person.age",
         "state": "POSITIVE",
+        "value": 38,
+        "valueAsRecorded": "38",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 38,
-        "valueAsRecorded": "38"
+        }
       },
       {
-        "id": "v4-2",
+        "id": "r2",
         "concept": "history.menstrual_pattern",
         "state": "POSITIVE",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED"
-        },
         "value": {
           "classification": "REGULAR"
         },
-        "originalWording": "Regular cycles, shortened from 29 to 24 days over two years"
-      },
-      {
-        "id": "v4-4",
-        "concept": "lab.amh_result",
-        "state": "POSITIVE",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
+        "description": "Shortened from 29 to 24 days over two years"
+      },
+      {
+        "id": "r3",
+        "concept": "lab.amh_result",
+        "state": "POSITIVE",
         "value": {
           "classification": "LOW"
         },
-        "originalWording": "low for her age"
+        "attribution": {
+          "subject": "PARTNER_ONE"
+        },
+        "provenance": {
+          "origin": "UNRESOLVED"
+        },
+        "description": "Low for her age"
       },
       {
-        "id": "v4-5",
+        "id": "r4",
         "concept": "lab.fsh_result",
         "state": "POSITIVE",
+        "value": {
+          "classification": "RAISED"
+        },
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED",
           "methodOrContext": "Cycle day 3"
-        },
-        "value": {
-          "classification": "RAISED"
-        },
-        "originalWording": "raised"
+        }
       },
       {
-        "id": "v4-6",
+        "id": "r5",
         "concept": "assessment.antral_follicle_count",
         "state": "POSITIVE",
+        "value": 4,
+        "valueAsRecorded": "4",
         "attribution": {
           "subject": "PARTNER_ONE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
-        },
-        "value": 4,
-        "valueAsRecorded": "4"
-      },
-      {
-        "id": "v4-thyroid_function_assessment",
-        "concept": "investigation.thyroid_function_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v4-prolactin_measurement",
-        "concept": "investigation.prolactin_measurement",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v4-androgen_assessment",
-        "concept": "investigation.androgen_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v4-ovulation_assessment",
-        "concept": "investigation.ovulation_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v4-pelvic_ultrasound",
-        "concept": "investigation.pelvic_ultrasound",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
-        }
-      },
-      {
-        "id": "v4-tubal_patency_assessment",
-        "concept": "investigation.tubal_patency_assessment",
-        "state": "UNKNOWN",
-        "attribution": {
-          "subject": "PARTNER_ONE"
-        },
-        "provenance": {
-          "origin": "UNRESOLVED",
-          "methodOrContext": "The vignette does not mention this investigation."
-        },
-        "investigationLifecycle": {
-          "applicability": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "resultAvailability": "NO_RESULT_RECORD"
         }
       }
     ]
@@ -181,7 +78,7 @@
   "partnerTwo": {
     "inputs": [
       {
-        "id": "v4-3",
+        "id": "r6",
         "concept": "investigation.semen_analysis",
         "state": "NOT_ASSESSED",
         "attribution": {
@@ -192,7 +89,6 @@
           "methodOrContext": "Partner not yet tested"
         },
         "investigationLifecycle": {
-          "applicability": "UNKNOWN",
           "performance": "NOT_PERFORMED"
         }
       }
@@ -201,19 +97,18 @@
   "couple": {
     "inputs": [
       {
-        "id": "v4-1",
+        "id": "r7",
         "concept": "couple.trying_duration",
         "state": "POSITIVE",
+        "value": 7,
+        "valueAsRecorded": "7",
         "attribution": {
           "subject": "COUPLE"
         },
         "provenance": {
           "origin": "UNRESOLVED"
         },
-        "value": 7,
-        "valueAsRecorded": "7",
-        "unit": "months",
-        "originalWording": "7 months"
+        "unit": "months"
       }
     ]
   },

@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "title": "Vignette 1",
+  "description": "29 years old, trying for 14 months. Periods every 35 to 60 days; acne and excess hair growth; BMI 31. Partner's semen analysis normal.\nTransvaginal ultrasound: polycystic ovarian morphology in both ovaries. Total testosterone raised. No other blood tests yet.",
+  "female": [
+    {
+      "input": "person.age",
+      "value": "29"
+    },
+    {
+      "input": "history.menstrual_pattern",
+      "answer": "OLIGOMENORRHEA",
+      "shortestCycleDays": "35",
+      "longestCycleDays": "60"
+    },
+    {
+      "input": "symptom.acne",
+      "answer": "YES"
+    },
+    {
+      "input": "symptom.hirsutism",
+      "answer": "YES"
+    },
+    {
+      "input": "context.bmi",
+      "value": "31",
+      "unit": "kg/m²"
+    },
+    {
+      "input": "imaging.pcom_report",
+      "answer": "PRESENT",
+      "method": "Transvaginal ultrasound",
+      "description": "In both ovaries"
+    },
+    {
+      "input": "lab.testosterone_result",
+      "answer": "RAISED",
+      "method": "Total testosterone"
+    },
+    {
+      "input": "other.information",
+      "value": "No other blood tests yet"
+    }
+  ],
+  "male": [
+    {
+      "input": "investigation.semen_analysis",
+      "answer": "WITHIN_WHO_REFERENCE"
+    }
+  ],
+  "couple": [
+    {
+      "input": "couple.trying_duration",
+      "value": "14",
+      "unit": "months"
+    }
+  ]
+}

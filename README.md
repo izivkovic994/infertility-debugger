@@ -16,7 +16,7 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 
 ### What it does
 
-- **Structured input:** the doctor answers with choices and numbers. A note, and the original wording of a loaded vignette, are shown but never evaluated. Missing, unknown, unclear and negative stay different.
+- **Structured input:** the doctor answers with choices and numbers. A description can be added to an answer; it is shown but never evaluated. Missing, unknown, unclear and negative stay different.
 - **Laboratory results:** a number with its unit, the reference range of the laboratory, a classification, or any of these. A number is compared only with the entered range.
 - **Possible causes** of the Female partner, the Male partner and the Couple: supported, only to consider, or not yet possible to evaluate, each with its basis, criteria and sources.
 - **Investigations:** each relevant one is suggested, withheld or already answered, with the reason.
@@ -141,7 +141,7 @@ Press `Ctrl+C` in each terminal. If Windows asks `Terminate batch job (Y/N)?`, a
 | Frontend | `http://localhost:4200` | Keeps the case in memory and shows the results |
 | Backend | `http://127.0.0.1:8080` | Validates the case and evaluates it against the graph |
 
-The doctor answers with choices and numbers. A note, and the original wording of a loaded vignette, are shown but never evaluated.
+The doctor answers with choices and numbers. A description can be added; it is shown but never evaluated.
 
 The frontend sends the complete case to `POST http://127.0.0.1:8080/api/assessments/evaluate`. After the first assessment, every confirmed change sends the whole case again. The backend stores nothing. It listens only on this computer and accepts browser calls only from `http://localhost:4200`.
 
@@ -163,47 +163,46 @@ The backend also reads two approved files, the relationship policy and the inves
 
 ## Reproduce the seven vignettes
 
-The seven assignment vignettes are built into the application. There are three ways to check them.
+The seven assignment vignettes are built into the application. Each is one [structured file](infertility-debugger-frontend/src/app/model/vignettes/) that follows a [JSON Schema](infertility-debugger-frontend/src/app/model/case-file.schema.json). There are three ways to check them.
 
 ### In the application
 
 1. Start the backend and frontend, and open <http://localhost:4200>.
 2. Choose a vignette. For another one later, use **Start or load another case**.
-3. The recorded findings appear under **Female partner**, **Male partner** and **Couple**. Nothing else has to be entered.
+3. The text of the vignette stands at the top. The recorded findings appear under **Female partner**, **Male partner** and **Couple**. Nothing else has to be entered.
 4. Choose **Assess this case**.
 
-| # | Causes, as loaded | Suggested investigations, as loaded |
+| # | Supported cause | Suggested investigations |
 |---|---|---|
-| 1 | Polycystic ovary syndrome (PCOS), 2 of 3 features | 17-hydroxyprogesterone |
-| 2 | None. Functional hypothalamic amenorrhea (FHA) cannot be evaluated yet | None |
-| 3 | Hyperprolactinemia | Thyroid function |
+| 1 | Polycystic ovary syndrome (PCOS), 3 of 3 features | 17-hydroxyprogesterone, thyroid function, prolactin, FSH and LH |
+| 2 | Functional hypothalamic amenorrhea (FHA). PCOS is only to consider, with 1 of 3 features | None. Androgen assessment and pelvic ultrasound are withheld with a reason |
+| 3 | Hyperprolactinemia | Thyroid function, ovulation assessment, FSH and LH |
 | 4 | Diminished ovarian reserve | Semen analysis for the Male partner |
 | 5 | Tubal factor infertility, on risk history only | Tubal patency assessment |
-| 6 | None. Uterine factor infertility cannot be evaluated yet | None |
+| 6 | Uterine factor infertility | None |
 | 7 | Endometriosis | Pelvic ultrasound; semen analysis for the Male partner |
 
 All causes are provisional and concern the Female partner. This applies to every vignette:
 
 - **Couple:** *Unexplained infertility* is listed as unresolved. The application never presents it as supported.
 - **Male partner:** no cause is supported. The semen analysis is suggested in vignettes 4 and 7 only because both partners are being evaluated.
-- **Entries that need a classification:** the vignettes describe some results in words, such as "normal" or "tubes open". The application does not interpret these words. It names the entry, and the cause that cannot be evaluated without it.
+- **Answers:** some, such as Oligomenorrhea for "periods every 35 to 60 days", are readings of this project and not words of the assignment. The [vignette README](app-specification/vignette-assessments/README.md#how-the-cases-were-prepared) lists them. The doctor can change every answer.
 
 #### Answers that change a result
 
-In the results, choose **Go to this record** at the entry, or open the record under **Case information** with **Edit**. Choose the classification, then **Confirm**. The case is reassessed at once.
+After the assessment, open **Case information**. Add the entry with **Add information**, or open its record with **Edit**. Choose the answer, then **Confirm**. The case is reassessed at once.
 
-| # | Entry and classification | Expected result |
+| # | Entry and answer | Expected result |
 |---|---|---|
-| 1 | *Menstrual pattern*: **Oligomenorrhea** | PCOS with 3 of 3 features. Also suggested: thyroid function, prolactin, FSH and LH |
-| 2 | *Menstrual pattern*: **Amenorrhea** | FHA is supported. PCOS is only to consider, with 1 of 3 features. Nothing is suggested; androgen assessment and pelvic ultrasound are withheld with a reason |
-| 3 | *Menstrual pattern*: **Irregular** | Also suggested: FSH and LH, ovulation assessment |
-| 6 | *Uterine structural findings*: **Affects the cavity** | Uterine factor infertility is supported as a possible cause. Nothing is suggested |
-
-These classifications are a doctor's judgment. The assignment text does not state them.
+| 1 | Edit *Menstrual pattern*: **Not classified** | PCOS with 2 of 3 features. Only 17-hydroxyprogesterone is suggested, and the results name the entry that needs a classification |
+| 3 | Add *TSH result*: **Raised** | Thyroid dysfunction is to consider. The thyroid function assessment is no longer suggested |
+| 4 | Edit *Semen analysis*: **Performed**, **Outside the WHO reference** | Male-factor infertility is supported for the Male partner |
+| 5 | Add *Tubal patency assessment*: **Both sides blocked** | Tubal factor infertility is also supported by this result |
+| 6 | Edit *Uterine structural findings*: **Does not affect the cavity** | No cause is supported |
 
 ### Through the API
 
-The folder [`vignette-assessments`](app-specification/vignette-assessments/README.md) holds seven prepared requests and a readable report for each. In these cases the menstrual pattern is already classified where the text allows it, and unmentioned investigations are recorded as unknown.
+The folder [`vignette-assessments`](app-specification/vignette-assessments/README.md) holds seven prepared requests and a readable report for each. The requests are written from the vignette files, so the results are the same as in the application.
 
 With the backend running, from the repository root:
 
@@ -221,10 +220,10 @@ With the backend running, from the repository root:
 |---|---|---|
 | 1 | PCOS | 17-hydroxyprogesterone, thyroid function, prolactin, FSH and LH |
 | 2 | FHA (PCOS is only to consider) | None |
-| 3 | Hyperprolactinemia | Thyroid function |
+| 3 | Hyperprolactinemia | Thyroid function, ovulation assessment, FSH and LH |
 | 4 | Diminished ovarian reserve | Semen analysis |
 | 5 | Tubal factor infertility | Tubal patency assessment |
-| 6 | None | None |
+| 6 | Uterine factor infertility | None |
 | 7 | Endometriosis | Pelvic ultrasound; semen analysis |
 
 The seven reports show the same results with their evidence, reasons and limits: [1](app-specification/vignette-assessments/vignette-1.md), [2](app-specification/vignette-assessments/vignette-2.md), [3](app-specification/vignette-assessments/vignette-3.md), [4](app-specification/vignette-assessments/vignette-4.md), [5](app-specification/vignette-assessments/vignette-5.md), [6](app-specification/vignette-assessments/vignette-6.md), [7](app-specification/vignette-assessments/vignette-7.md).
@@ -241,13 +240,13 @@ No listed files means the reports are reproduced exactly. Git may print warnings
 
 ### With automated tests
 
-From `infertility-debugger-backend`. This checks both forms of the seven vignettes and three changing results through the real API, and does not need a running backend:
+From `infertility-debugger-backend`. This checks the seven vignettes and three changing results through the real API, and does not need a running backend:
 
 ```powershell
 .\mvnw.cmd test '-Dtest=VignetteAssessmentTests,VignetteValidationTests'
 ```
 
-From `infertility-debugger-frontend`. This checks how the results are shown, using stored backend responses for the vignettes as loaded and after the answers above:
+From `infertility-debugger-frontend`. This checks how the results are shown, using stored backend responses for the vignettes and for changed answers:
 
 ```powershell
 npx ng test --watch=false --include src/app/results/results.spec.ts
@@ -383,5 +382,5 @@ State on 2026-12-26 of what the [assignment](infertility-debugger-task.html) ask
 **Deviations**
 
 - **59 relationships instead of 25 to 50.** The reason is [above](#the-knowledge-graph).
-- **No structured vignette file.** The assignment names a file with values, units and reference ranges. It is not in this repository, so the vignettes use the words of the assignment, and no number was invented.
-- **Clinical judgment stays with the doctor.** Without a classification, some vignettes give a smaller result than a clinician might expect. The application names the missing answer.
+- **No structured vignette file.** The assignment names a file with values, units and reference ranges. It is not in this repository, so this project uses its own structure with the facts of the assignment, and no number was invented.
+- **Clinical judgment stays with the doctor.** Without a classification, a case gives a smaller result than a clinician might expect. The application names the missing answer.

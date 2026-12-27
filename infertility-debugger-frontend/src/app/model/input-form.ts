@@ -20,7 +20,8 @@ export interface InputForm {
   readonly entryLabel: string;
   /** The answers offered for a new record. */
   readonly answers: readonly InformationState[];
-  readonly note: boolean;
+  /** Every input whose answer is not a text itself offers one (CFC-011). */
+  readonly description: boolean;
   /** Otherwise the origin is asked under “Source and details” (Section 22). */
   readonly originInForm: boolean;
 }
@@ -43,7 +44,7 @@ const ENTRY_LABELS: Readonly<Record<string, string>> = {
   [AGE_KEY]: 'Age in years',
   [TRYING_DURATION_KEY]: 'Number',
   [OTHER_INFORMATION_KEY]: 'Information, in your own words',
-  'context.reported_diet_exercise_training': 'Description',
+  'context.reported_diet_exercise_training': 'Diet, exercise and training',
   'context.bmi': 'BMI in kg/m²',
   'context.weight': 'Weight',
   'assessment.antral_follicle_count': 'Number of follicles',
@@ -68,8 +69,7 @@ export function inputForm(input: InputDefinition): InputForm {
     control,
     entryLabel: ENTRY_LABELS[key] ?? 'Number',
     answers: answers(input, control),
-    note:
-      ['state', 'choice', 'cycle'].includes(entry) || key === 'assessment.antral_follicle_count',
+    description: entry !== 'text',
     originInForm: entry === 'laboratory' || ORIGIN_IN_FORM.includes(key),
   };
 }
@@ -83,12 +83,12 @@ function answers(input: InputDefinition, control: Control): readonly Information
   return isTest(input) ? ['NOT_ASSESSED', 'UNKNOWN'] : ['UNKNOWN'];
 }
 
-/** What makes the state of a record without a choice of its own. A note does not (GDI-002). */
+/** What makes the state of a record without a choice of its own. A description does not. */
 const CONTENT = ['entry', 'classification', 'shortestCycle', 'longestCycle'] as const;
 
-/** Something was entered or classified, or the source says something. What it says is never read. */
+/** Something was entered or classified. */
 export function hasContent(content: RecordContent): boolean {
-  return CONTENT.some((field) => content[field]) || content.originalWording !== '';
+  return CONTENT.some((field) => content[field]);
 }
 
 export function sameContent(content: RecordContent, other: RecordContent): boolean {
