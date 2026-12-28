@@ -24,7 +24,7 @@ Infertility Debugger helps a doctor work out why a couple has not conceived. The
 - **Saving:** a case can be saved as a file and opened again. The file is not encrypted.
 - **Correction:** after the first assessment, every confirmed change evaluates the whole case again.
 
-> **Two ways to run it.** Users install the Windows application: see [Download](#download). Developers and technical reviewers can run it from source: see [Developer setup](#developer-setup--running-from-source).
+> **Two ways to run it.** Users install the Windows application: see [Download](#download). Developers and technical reviewers run it from source with `node start.mjs`: see [Developer setup](#developer-setup--running-from-source).
 
 ## Download
 
@@ -66,9 +66,7 @@ The first prototype, kept for reference. It uses knowledge graph 2.2.0 and text 
 
 ## Developer setup — running from source
 
-For developers and technical reviewers. These steps need Java, Node.js and npm, and start the Spring Boot backend and the Angular frontend separately. To only use the application, see [Download](#download).
-
-These steps were tested on Windows 11 with PowerShell, starting from a fresh clone, on 2026-12-24.
+For developers and technical reviewers. One command starts the Spring Boot backend and the Angular frontend. It needs Java, Node.js and npm. To only use the application, see [Download](#download).
 
 ### 1. Install the prerequisites
 
@@ -102,22 +100,42 @@ Version 2 is developed on the branch `infertility-debugger-v2`. The branch `main
 
 Keep the folders together. The backend reads files from the folders next to it.
 
-### 3. Start the backend: terminal 1
+### 3. Start the application
 
-From the repository root:
+From the repository root, on Windows, macOS and Linux:
+
+```
+node start.mjs
+```
+
+The command checks Java, Node.js and the ports 8080 and 4200, installs the frontend packages if needed, builds the backend and starts both parts. The first start downloads Maven, the libraries and the packages. Wait for `Infertility Debugger is ready`.
+
+**Tested on Windows 11 only,** on 2026-12-28, from a fresh copy with empty download caches. The command is written for macOS and Linux too, but it has not been run there.
+
+### 4. Open the application
+
+Open **<http://localhost:4200>** in a browser. Use exactly this address; `http://127.0.0.1:4200` does not work.
+
+Choose **Vignette 1**, then **Assess this case**. On the tab **Results**, the group **Supported causes** of the Female partner names *Polycystic ovary syndrome (PCOS)*. Click the group to open it.
+
+### 5. Stop the application
+
+Press `Ctrl+C` in the terminal. This stops both parts. If Windows asks `Terminate batch job (Y/N)?`, answer `Y`. The current case is lost when the page is closed or reloaded, unless you saved it with **Save case**.
+
+### Start the two parts separately
+
+Useful during development, because the backend can be restarted alone. Use two terminals, both from the repository root.
+
+Terminal 1, the backend:
 
 ```powershell
 cd infertility-debugger-backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Wait for `Started InfertilityDebuggerBackendApplication`. Leave this terminal open. The command must run in `infertility-debugger-backend`; from another folder the graph is not found and the backend stops.
+On macOS and Linux, the second line is `sh mvnw spring-boot:run`. Wait for `Started InfertilityDebuggerBackendApplication`. The command must run in `infertility-debugger-backend`; from another folder the graph is not found and the backend stops. To check it, open <http://127.0.0.1:8080/actuator/health>. It shows `{"status":"UP"}`.
 
-To check it, open <http://127.0.0.1:8080/actuator/health>. It shows `{"status":"UP"}`.
-
-### 4. Start the frontend: terminal 2
-
-From the repository root:
+Terminal 2, the frontend:
 
 ```powershell
 cd infertility-debugger-frontend
@@ -125,17 +143,7 @@ npm ci
 npm start
 ```
 
-`npm ci` installs the exact dependency versions. You need it only the first time and after a dependency change. Leave this terminal open too.
-
-### 5. Open the application
-
-Open **<http://localhost:4200>** in a browser. Use exactly this address; `http://127.0.0.1:4200` does not work.
-
-Choose **Vignette 1**, then **Assess this case**. On the tab **Results**, the group **Supported causes** of the Female partner names *Polycystic ovary syndrome (PCOS)*. Click the group to open it.
-
-### 6. Stop the application
-
-Press `Ctrl+C` in each terminal. If Windows asks `Terminate batch job (Y/N)?`, answer `Y`. The current case is lost when the page is closed or reloaded, unless you saved it with **Save case**.
+`npm ci` installs the exact dependency versions. You need it only the first time and after a dependency change. Press `Ctrl+C` in each terminal to stop.
 
 ## How the parts work together
 
@@ -170,7 +178,7 @@ The seven assignment vignettes are built into the application. Each is one [stru
 
 ### In the application
 
-1. Start the backend and frontend, and open <http://localhost:4200>.
+1. Start the application with `node start.mjs`, and open <http://localhost:4200>.
 2. Choose a vignette. For another one later, use **Start or load another case**.
 3. The text of the vignette stands at the top. The recorded findings appear under **Female partner**, **Male partner** and **Couple**. Nothing else has to be entered.
 4. Choose **Assess this case**.
@@ -296,6 +304,7 @@ These commands do not need a running application.
 | `infertility-debugger-desktop/` | Windows packaging with Electron. Not needed to run from source. See its [README](infertility-debugger-desktop/README.md) |
 | `fertility-knowledge-graph/` | The graph, its schema, the source registry, the source documents and the [decisions](fertility-knowledge-graph/specs/decisions.md) behind it |
 | `app-specification/` | [Constitution](app-specification/constitution.md), [specifications](app-specification/specifications/specification-index.md), [implementation plan](app-specification/implementation-plan.md), [tasks](app-specification/tasks.md), the policy files the backend reads, and the vignette reports |
+| `start.mjs` | Starts the backend and the frontend from source with one command |
 | `infertility-debugger-task.html` | The assignment |
 
 Changes follow the specification-driven workflow in [`app-specification/AGENTS.md`](app-specification/AGENTS.md).
@@ -367,11 +376,11 @@ If it is an earlier `java` or `node` process of this application, end it with `S
   - Unexplained infertility always stays unresolved.
 - **Cost, invasiveness and timing of tests** are not used to order suggestions.
 - **Cited web pages were not verified.** The application shows their addresses but does not check them.
-- **Tested on Windows 11 with Chrome only.** macOS and Linux are expected to work with `sh mvnw spring-boot:run` in place of `.\mvnw.cmd spring-boot:run`, but this has not been verified.
+- **Tested on Windows 11 with Chrome only.** The [start command](#3-start-the-application) is written for macOS and Linux too, but it has not been run there.
 
 ## Assignment: state and deviations
 
-State on 2026-12-27 of what the [assignment](infertility-debugger-task.html) asks for.
+State on 2026-12-28 of what the [assignment](infertility-debugger-task.html) asks for.
 
 | Asked for | State |
 |---|---|
@@ -381,7 +390,7 @@ State on 2026-12-27 of what the [assignment](infertility-debugger-task.html) ask
 | Figure of the graph or its hormonal part | **Missing** |
 | Write-up, at most 900 words | **Missing** |
 | Tools used, AI assistants included, and a note of at most 250 words on what the AI got wrong | **Missing** |
-| One command that starts the application, also on macOS and Linux | **Missing** (TASK-040 in [`tasks.md`](app-specification/tasks.md)). Starting from source takes two terminals |
+| One command that starts the application, also on macOS and Linux | Done: [`node start.mjs`](#3-start-the-application). Tested on Windows 11; **not tested on macOS and Linux** |
 
 **Deviations**
 

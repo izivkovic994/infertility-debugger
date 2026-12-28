@@ -33,7 +33,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 13 | TASK-029 | Verify the seven vignettes using the approved limited source alternative and traceability requirements; do not claim full structured-laboratory or clinical validation. |
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
-| 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Proposed**; still an outstanding assignment requirement. |
+| 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Implemented** on 2026-12-28 and verified on Windows 11; not verified on macOS and Linux. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-051 are **Complete**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
@@ -1149,7 +1149,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### TASK-040 — One start command for Windows, macOS and Linux
 
-- **Readiness:** Proposed on 2026-12-24. Not approved for implementation. It remains an outstanding assignment requirement until it is implemented and verified.
+- **Readiness:** Implemented on 2026-12-28, approved by the Project Owner on the same day. Verified on Windows 11. **Open:** the start on macOS or Linux has not been verified, because no such computer is available; the README says so.
 - **Objective:** Start backend and frontend from source with one documented command on Windows, macOS and Linux.
 - **Description:** A small cross-platform launcher that uses the tools the project already needs, preferably a Node.js script without new packages. It starts the Maven Wrapper and the Angular server, waits until both are ready, and stops both together. The README then documents macOS and Linux.
 - **Dependencies:** TASK-038.
@@ -1159,6 +1159,8 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 - **Acceptance criteria:** One command from the repository root starts the application on Windows and on macOS or Linux; a missing prerequisite or occupied port gives a clear message; stopping the command leaves no process; the existing two-terminal start still works; each documented system was tested, or is marked as not verified.
 - **Out of scope:** The Windows installer, containers, and any change in application behavior.
 - **Complexity:** Small.
+- **Result:** `start.mjs` in the repository root, run with `node start.mjs`, without new packages. It builds the backend jar and runs it directly, and starts the Angular server without npm in between, so that it can stop both. Both end when their standard input closes, also when the script itself is ended by force; for the backend this is the existing managed mode of TASK-039. The application did not change.
+- **Verification on Windows 11, 2026-12-28:** fresh clone in a folder with a space and with empty npm, Maven and library caches: started, and vignette 1 was assessed with the page address as origin. `Ctrl+C` when ready and during the build, and ending the script by force: no process and no used port left. Clear message and exit code 1 for: wrong `JAVA_HOME`, no Java, an old Node.js, port 8080 or 4200 in use, a failed build, a backend that stops. The commands for macOS and Linux were also run on Windows with `sh`; this does not replace a test on those systems. The commands for two terminals are unchanged.
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
@@ -3561,7 +3563,7 @@ Also: 59 edges against the assignment's maximum of 50, the project convention of
 | TASK-050, TASK-051 | Kept with their IDs, because completed tasks refer to them. Their content is revised for graph 3.0.0 and moved to the end |
 | TASK-029 | Not started and unchanged. Its vignette checks are done by TASK-064, TASK-068 and TASK-050. Its outputs still depend on TASK-026 to TASK-028 and TASK-032 to TASK-034 |
 | TASK-026 to TASK-028, TASK-030, TASK-032 to TASK-034 | Unchanged: Deferred or Dependent. They concern reports, export, quality specifications and hand-in, not Section 19 |
-| TASK-040 | Unchanged: Proposed. The start command for all systems is still an open assignment requirement and needs its own approval |
+| TASK-040 | Was unchanged at that time. Approved and implemented on 2026-12-28; see the [task](#task-040--one-start-command-for-windows-macos-and-linux) |
 
 ## Guided doctor input: TASK-069
 

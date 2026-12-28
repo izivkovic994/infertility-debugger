@@ -4,7 +4,7 @@ Angular 22 application for entering a couple's case and reading the provisional 
 
 ## Run it locally
 
-Needs Java 21 and Node 24.15 or later. Use two terminals:
+Needs Java 21 and Node 24.15 or later. `node start.mjs` in the repository root starts everything. To start the parts separately, use two terminals:
 
 ```powershell
 cd infertility-debugger-backend; .\mvnw.cmd spring-boot:run   # API on http://127.0.0.1:8080
