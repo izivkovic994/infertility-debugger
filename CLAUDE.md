@@ -10,7 +10,7 @@ When working on the knowledge graph itself, also read `fertility-knowledge-graph
 
 ## Commands
 
-`node start.mjs` in the repository root starts the backend and the frontend together (ports 8080 and 4200) and stops both with Ctrl+C. It runs the backend jar with `--app.desktop.managed=true`, so that the backend ends with the script.
+`node start.mjs` in the repository root starts the backend and the frontend together (ports 8080 and 4200) and stops both with Ctrl+C. It runs the backend jar with `--app.desktop.managed=true`, so that the backend ends with the script. `.github/workflows/start-command.yml` tests it on Linux and macOS after a push that changes it.
 
 Run the backend commands from `infertility-debugger-backend/` (Java 21, Maven wrapper). The working directory matters: the graph, schemas and policies are resolved through `../` paths and `user.dir`, so launching from the repository root fails at startup.
 
@@ -49,7 +49,7 @@ npm run test:packaged                                # drives the built applicat
 ## Current state
 
 - `app-specification/tasks.md` holds the status of every task, the open blockers and the boundaries between tasks. Check it before assuming something is missing by accident.
-- The backend, the stateless assessment API, the Angular 22 frontend in `infertility-debugger-frontend/` and the Windows package exist and use graph 3.0.0. The hand-in documents of the assignment (design document, figure, write-up, AI note) are open. `start.mjs` (TASK-040) has not been run on macOS or Linux.
+- The backend, the stateless assessment API, the Angular 22 frontend in `infertility-debugger-frontend/` and the Windows package exist and use graph 3.0.0. The hand-in documents of the assignment (design document, figure, write-up, AI note) are open.
 - `AGENTS.md` refers to `Frontend/` and `Backend/`; the actual folders are `infertility-debugger-frontend/` and `infertility-debugger-backend/`. The Project Owner approved `infertility-debugger-frontend/` for the Angular application, so do not rename the folder or create a duplicate.
 
 ## Architecture

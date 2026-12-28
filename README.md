@@ -110,7 +110,7 @@ node start.mjs
 
 The command checks Java, Node.js and the ports 8080 and 4200, installs the frontend packages if needed, builds the backend and starts both parts. The first start downloads Maven, the libraries and the packages. Wait for `Infertility Debugger is ready`.
 
-**Tested on Windows 11 only,** on 2026-12-28, from a fresh copy with empty download caches. The command is written for macOS and Linux too, but it has not been run there.
+**Tested on 2026-12-28** on Windows 11, and on fresh Linux (x86-64) and macOS (Apple silicon) machines of GitHub: start, assessment of vignette 1 and stop. This [automatic test](.github/workflows/start-command.yml) runs again when the command changes; the results are on the [Actions page](https://github.com/izivkovic994/infertility-debugger/actions). It does not open a browser.
 
 ### 4. Open the application
 
@@ -304,7 +304,7 @@ These commands do not need a running application.
 | `infertility-debugger-desktop/` | Windows packaging with Electron. Not needed to run from source. See its [README](infertility-debugger-desktop/README.md) |
 | `fertility-knowledge-graph/` | The graph, its schema, the source registry, the source documents and the [decisions](fertility-knowledge-graph/specs/decisions.md) behind it |
 | `app-specification/` | [Constitution](app-specification/constitution.md), [specifications](app-specification/specifications/specification-index.md), [implementation plan](app-specification/implementation-plan.md), [tasks](app-specification/tasks.md), the policy files the backend reads, and the vignette reports |
-| `start.mjs` | Starts the backend and the frontend from source with one command |
+| `start.mjs` | Starts the backend and the frontend from source with one command. `.github/workflows/` tests it on Linux and macOS |
 | `infertility-debugger-task.html` | The assignment |
 
 Changes follow the specification-driven workflow in [`app-specification/AGENTS.md`](app-specification/AGENTS.md).
@@ -376,7 +376,7 @@ If it is an earlier `java` or `node` process of this application, end it with `S
   - Unexplained infertility always stays unresolved.
 - **Cost, invasiveness and timing of tests** are not used to order suggestions.
 - **Cited web pages were not verified.** The application shows their addresses but does not check them.
-- **Tested on Windows 11 with Chrome only.** The [start command](#3-start-the-application) is written for macOS and Linux too, but it has not been run there.
+- **The pages were used only in Chrome on Windows 11.** On macOS and Linux, the [start command](#3-start-the-application) and an assessment were tested automatically, but nobody has used the pages there. Firefox and Safari were not tested.
 
 ## Assignment: state and deviations
 
@@ -390,7 +390,7 @@ State on 2026-12-28 of what the [assignment](infertility-debugger-task.html) ask
 | Figure of the graph or its hormonal part | **Missing** |
 | Write-up, at most 900 words | **Missing** |
 | Tools used, AI assistants included, and a note of at most 250 words on what the AI got wrong | **Missing** |
-| One command that starts the application, also on macOS and Linux | Done: [`node start.mjs`](#3-start-the-application). Tested on Windows 11; **not tested on macOS and Linux** |
+| One command that starts the application, also on macOS and Linux | Done: [`node start.mjs`](#3-start-the-application). Tested on Windows 11, macOS and Linux |
 
 **Deviations**
 

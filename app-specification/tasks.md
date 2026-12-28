@@ -33,7 +33,7 @@ This document translates the approved [implementation plan](implementation-plan.
 | 13 | TASK-029 | Verify the seven vignettes using the approved limited source alternative and traceability requirements; do not claim full structured-laboratory or clinical validation. |
 | 14 | TASK-030 | Verify packaging, clean start, and hand-in documentation. Source-PDF bundling requires separate rights approval. |
 | 15 | TASK-039 | Package the application for Windows. **Complete** on 2026-12-24. |
-| 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Implemented** on 2026-12-28 and verified on Windows 11; not verified on macOS and Linux. |
+| 16 | TASK-040 | Provide one start command for Windows, macOS and Linux. **Complete** on 2026-12-28; verified on Windows 11, Linux and macOS. |
 | 17 | TASK-041–TASK-051 | Implement the approved investigation statuses, candidate cards and coverage notice. Breakdown approved on 2026-12-24. TASK-041 to TASK-051 are **Complete**. TASK-050 and TASK-051 follow TASK-052 to TASK-057. Each task needs its own authorization. |
 | 18 | TASK-052–TASK-057 | Doctor-facing user experience, UX-001 to UX-009. [UX amendment](specifications/04-frontend/clinical-input-forms-amendment.md) and breakdown **approved** on 2026-12-25; see the [tasks](#ux-tasks-task-052-to-task-057). TASK-052 to TASK-057 are **Complete**. All come **before** TASK-050 and TASK-051. Each task needs its own authorization. |
 | 19 | Separate inputs for weight, BMI and weight history (no task) | Deferred on 2026-12-25. Decided by the Project Owner on 2026-12-26: the field is split as part of TASK-069. |
@@ -1149,7 +1149,7 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 
 ### TASK-040 — One start command for Windows, macOS and Linux
 
-- **Readiness:** Implemented on 2026-12-28, approved by the Project Owner on the same day. Verified on Windows 11. **Open:** the start on macOS or Linux has not been verified, because no such computer is available; the README says so.
+- **Readiness:** Complete (2026-12-28). Approved by the Project Owner on the same day, with the automatic test on Linux and macOS.
 - **Objective:** Start backend and frontend from source with one documented command on Windows, macOS and Linux.
 - **Description:** A small cross-platform launcher that uses the tools the project already needs, preferably a Node.js script without new packages. It starts the Maven Wrapper and the Angular server, waits until both are ready, and stops both together. The README then documents macOS and Linux.
 - **Dependencies:** TASK-038.
@@ -1159,8 +1159,10 @@ The definitions in this file are authoritative: TASK-023 is case and clinical in
 - **Acceptance criteria:** One command from the repository root starts the application on Windows and on macOS or Linux; a missing prerequisite or occupied port gives a clear message; stopping the command leaves no process; the existing two-terminal start still works; each documented system was tested, or is marked as not verified.
 - **Out of scope:** The Windows installer, containers, and any change in application behavior.
 - **Complexity:** Small.
-- **Result:** `start.mjs` in the repository root, run with `node start.mjs`, without new packages. It builds the backend jar and runs it directly, and starts the Angular server without npm in between, so that it can stop both. Both end when their standard input closes, also when the script itself is ended by force; for the backend this is the existing managed mode of TASK-039. The application did not change.
-- **Verification on Windows 11, 2026-12-28:** fresh clone in a folder with a space and with empty npm, Maven and library caches: started, and vignette 1 was assessed with the page address as origin. `Ctrl+C` when ready and during the build, and ending the script by force: no process and no used port left. Clear message and exit code 1 for: wrong `JAVA_HOME`, no Java, an old Node.js, port 8080 or 4200 in use, a failed build, a backend that stops. The commands for macOS and Linux were also run on Windows with `sh`; this does not replace a test on those systems. The commands for two terminals are unchanged.
+- **Result:** `start.mjs` in the repository root, run with `node start.mjs`, without new packages. It builds the backend jar and runs it directly, and starts the Angular server without npm in between, so that it can stop both. Both end when their connection to the script closes, also when the script itself is ended by force: the backend with its standard input, which is the existing managed mode of TASK-039, and the frontend with the message channel of Node.js. The application did not change.
+- **Verification on Windows 11, 2026-12-28:** fresh clone in a folder with a space and with empty npm, Maven and library caches: started, and vignette 1 was assessed with the page address as origin. `Ctrl+C` when ready and during the build, and ending the script by force: no process and no used port left. Clear message and exit code 1 for: wrong `JAVA_HOME`, no Java, an old Node.js, port 8080 or 4200 in use, a failed build, a backend that stops. The commands for two terminals are unchanged.
+- **Verification on Linux and macOS, 2026-12-28:** `.github/workflows/start-command.yml` runs on fresh GitHub machines, Linux x86-64 and macOS on Apple silicon, with JDK 21 and Node.js 24: start, page, assessment of vignette 1, `Ctrl+C`, second start, end by force, nothing left running. Both passed with commit `70d4244`. The first runs failed: after an end by force, the frontend kept running on both systems. The script was corrected; the test was not weakened.
+- **Not verified:** the pages in Firefox and Safari, and use by a person on macOS or Linux. The machines of GitHub have more tools installed than a new laptop.
 
 ### Investigation status and result presentation: TASK-041 to TASK-051
 
