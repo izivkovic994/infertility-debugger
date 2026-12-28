@@ -92,11 +92,11 @@ If `JAVA_HOME` is set, it must point to a JDK 21, because the Maven Wrapper uses
 ### 2. Get the source
 
 ```powershell
-git clone --branch infertility-debugger-v2 https://github.com/izivkovic994/infertility-debugger.git
+git clone https://github.com/izivkovic994/infertility-debugger.git
 cd infertility-debugger
 ```
 
-Version 2 is developed on the branch `infertility-debugger-v2`. The branch `main` holds the stable application, which is still the earlier version.
+The branch `main` holds the current version. Earlier versions are available as the tags `v0.1.0` and `v2.0.0`.
 
 Keep the folders together. The backend reads files from the folders next to it.
 
