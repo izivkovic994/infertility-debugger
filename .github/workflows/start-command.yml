@@ -1,0 +1,95 @@
+# Tests the start command of the README, "node start.mjs", on fresh Linux and Mac machines (TASK-040).
+name: Start command
+
+on:
+  push:
+    paths:
+      - start.mjs
+      - .github/workflows/start-command.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Start, assess vignette 1 and stop
+        shell: bash
+        run: |
+          # Job control gives the start command its own process group, as in a terminal.
+          set -m
+          log="$RUNNER_TEMP/start.log"
+
+          fail() {
+            cat "$log"
+            detail=$(tail -n 25 "$log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$1::$detail"
+            exit 1
+          }
+
+          start() {
+            node start.mjs > "$log" 2>&1 &
+            pid=$!
+            for _ in $(seq 1 300); do
+              grep -q 'is ready\. Open' "$log" && return
+              kill -0 "$pid" 2>/dev/null || fail "$1: the start command ended early"
+              sleep 2
+            done
+            fail "$1: not ready after 10 minutes"
+          }
+
+          assess() {
+            curl -fsS http://localhost:4200 | grep -q '<title>Infertility Debugger</title>' \
+              || fail "$1: the page did not open"
+            curl -fsS -D "$RUNNER_TEMP/headers" -o "$RUNNER_TEMP/answer.json" \
+              -H 'Origin: http://localhost:4200' -H 'Content-Type: application/json' \
+              --data-binary @app-specification/vignette-assessments/cases/vignette-1.json \
+              http://127.0.0.1:8080/api/assessments/evaluate || fail "$1: no assessment"
+            grep -qi '^access-control-allow-origin: http://localhost:4200' "$RUNNER_TEMP/headers" \
+              || fail "$1: the page may not read the assessment"
+            grep -q '"caseId":"vignette-1"' "$RUNNER_TEMP/answer.json" || fail "$1: wrong assessment"
+          }
+
+          check_nothing_left() {
+            for _ in $(seq 1 20); do
+              left=$(pgrep -fl 'app\.desktop\.managed|ng\.js serve|node start\.mjs' || true)
+              if [ -z "$left" ] && ! curl -s -o /dev/null http://localhost:4200 \
+                && ! curl -s -o /dev/null http://127.0.0.1:8080/actuator/health; then
+                echo "$1: nothing keeps running"
+                return
+              fi
+              sleep 1
+            done
+            echo "$left"
+            fail "$1: something keeps running"
+          }
+
+          start 'First start'
+          assess 'First start'
+          kill -INT -- "-$pid"
+          code=0; wait "$pid" || code=$?
+          [ "$code" -eq 0 ] || fail "Ctrl+C: exit code $code"
+          check_nothing_left 'Ctrl+C'
+
+          start 'Second start'
+          kill -KILL "$pid"
+          check_nothing_left 'Ended by force'
+          echo "::notice title=Passed::$(uname -sm): started, assessed vignette 1, stopped"
