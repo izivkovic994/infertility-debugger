@@ -36,6 +36,8 @@ jobs:
         run: |
           # Job control gives the start command its own process group, as in a terminal.
           set -m
+          # A laptop does not set CI. With it, the frontend server ignores that its standard input closes.
+          unset CI
           log="$RUNNER_TEMP/start.log"
 
           fail() {
