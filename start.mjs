@@ -16,6 +16,9 @@ const WINDOWS = process.platform === 'win32';
 const READY_TIMEOUT = 180_000;
 const STOP_TIMEOUT = 12_000;
 
+/** Loaded into the Angular server, which by itself would not notice that this script has ended. */
+const END_WITH_SCRIPT = "process.on('disconnect',()=>process.exit(0));process.channel?.unref();";
+
 const running = new Set();
 let stopping = false;
 
@@ -126,16 +129,17 @@ async function prepare(name, cwd, unix, windows) {
 }
 
 /**
- * Starts a server and holds its standard input open. The system closes that pipe when this script ends
- * for any reason, and both servers end with it.
+ * Starts a server that ends together with this script. The system closes the connection between them
+ * when this script ends for any reason: for the backend its standard input, for the frontend the message
+ * channel of Node.js.
  */
-function serve(name, command, args, cwd) {
+function serve(name, command, args, cwd, connection) {
   const part = launch(name, command, args, {
     cwd,
-    stdio: ['pipe', 'inherit', 'inherit'],
+    stdio: connection,
     env: { ...process.env, NG_CLI_ANALYTICS: 'false' },
   });
-  part.child.stdin.on('error', () => {});
+  part.child.stdin?.on('error', () => {});
   part.exited.then((result) => {
     if (!stopping) {
       stop(`The ${name} stopped unexpectedly (${result}). The messages above show the reason.`, 1);
@@ -171,6 +175,7 @@ async function stop(message, exitCode) {
   const parts = [...running];
   for (const { child } of parts) {
     if (child.stdin) child.stdin.end();
+    else if (child.connected) child.disconnect();
     else kill(child);
   }
   await Promise.race([Promise.all(parts.map((part) => part.exited)), delay(STOP_TIMEOUT)]);
@@ -220,13 +225,23 @@ async function main() {
   if (stopping) return;
 
   say('Starting the backend.');
-  serve('backend', java, ['-jar', jarFile(), '--app.desktop.managed=true'], BACKEND);
+  serve('backend', java, ['-jar', jarFile(), '--app.desktop.managed=true'], BACKEND, [
+    'pipe',
+    'inherit',
+    'inherit',
+  ]);
   await waitFor('backend', HEALTH);
   if (stopping) return;
 
   say('Starting the frontend.');
+  const endWithScript = `data:text/javascript,${encodeURIComponent(END_WITH_SCRIPT)}`;
   const angular = path.join('node_modules', '@angular', 'cli', 'bin', 'ng.js');
-  serve('frontend', process.execPath, [angular, 'serve'], FRONTEND);
+  serve('frontend', process.execPath, ['--import', endWithScript, angular, 'serve'], FRONTEND, [
+    'ignore',
+    'inherit',
+    'inherit',
+    'ipc',
+  ]);
   await waitFor('frontend', PAGE);
   if (stopping) return;
 
